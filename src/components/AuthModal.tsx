@@ -1,0 +1,229 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { toast } from "sonner";
+import { loginAction, signUpAction } from "@/actions/auth";
+import { trpc } from "@/lib/trpc";
+import { ArrowRight, Loader2, Lock, Mail, Sparkles, User } from "lucide-react";
+
+export function AuthModal() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isPending, setIsPending] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const utils = trpc.useUtils();
+
+  useEffect(() => {
+    const handleOpen = (e: Event) => {
+      const customEvent = e as CustomEvent<{ mode?: "signin" | "signup" }>;
+      if (customEvent.detail?.mode) {
+        setMode(customEvent.detail.mode);
+      }
+      setErrorMessage(null);
+      setIsOpen(true);
+    };
+
+    window.addEventListener("open-auth-modal", handleOpen);
+    return () => {
+      window.removeEventListener("open-auth-modal", handleOpen);
+    };
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMessage(null);
+    setIsPending(true);
+
+    try {
+      if (mode === "signup") {
+        if (!name.trim()) throw new Error("Please enter your name");
+        if (!email.trim()) throw new Error("Please enter your email");
+        if (!password || password.length < 6) throw new Error("Password must be at least 6 characters");
+
+        const result = await signUpAction({
+          name: name.trim(),
+          email: email.trim(),
+          password,
+        });
+
+        toast.success(`Welcome to Techperty, ${result.name}! Your account has been created.`);
+        setIsOpen(false);
+        utils.auth.me.invalidate();
+        utils.member.home.invalidate();
+        window.location.reload();
+      } else {
+        if (!email.trim() || !password) throw new Error("Please enter both email and password");
+
+        const user = await loginAction({
+          email: email.trim(),
+          password,
+        });
+
+        if (user.role === "admin") {
+          toast.success(`Welcome back, Admin ${user.name}!`);
+          if (window.location.pathname !== "/admin") {
+            window.location.href = "/admin";
+            return;
+          }
+        } else {
+          toast.success(`Welcome back, ${user.name || "Member"}!`);
+        }
+
+        setIsOpen(false);
+        utils.auth.me.invalidate();
+        utils.member.home.invalidate();
+        window.location.reload();
+      }
+    } catch (err: any) {
+      setErrorMessage(err?.message || "Authentication failed. Please check your details.");
+    } finally {
+      setIsPending(false);
+    }
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogContent className="max-w-md rounded-3xl border-slate-200 p-6 sm:p-8 bg-white shadow-2xl">
+        <DialogHeader className="text-left space-y-2">
+          <div className="flex items-center gap-2">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#071b42] p-1.5 shadow-md shadow-orange-200">
+              <img
+                src="/manus-storage/techperty-logo-white_539a04aa.png"
+                alt="Techperty"
+                className="h-full w-full object-contain"
+              />
+            </div>
+            <div>
+              <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-orange-600">
+                Techperty Identity
+              </div>
+              <DialogTitle className="text-xl font-semibold tracking-tight text-slate-950">
+                {mode === "signin" ? "Sign in to Techperty" : "Create your account"}
+              </DialogTitle>
+            </div>
+          </div>
+          <DialogDescription className="text-xs text-slate-500">
+            {mode === "signin"
+              ? "Access your learning progress, classes, and member ecosystem."
+              : "Join the tech and business growth community. All data is saved in MySQL."}
+          </DialogDescription>
+        </DialogHeader>
+
+        {/* Tab Switcher */}
+        <div className="mt-2 grid grid-cols-2 rounded-2xl bg-slate-100 p-1 text-xs font-medium text-slate-600">
+          <button
+            type="button"
+            onClick={() => {
+              setMode("signin");
+              setErrorMessage(null);
+            }}
+            className={`rounded-xl py-2 transition ${
+              mode === "signin"
+                ? "bg-white font-semibold text-slate-950 shadow-sm"
+                : "hover:text-slate-950"
+            }`}
+          >
+            Sign in
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMode("signup");
+              setErrorMessage(null);
+            }}
+            className={`rounded-xl py-2 transition ${
+              mode === "signup"
+                ? "bg-white font-semibold text-slate-950 shadow-sm"
+                : "hover:text-slate-950"
+            }`}
+          >
+            Create account
+          </button>
+        </div>
+
+        {errorMessage && (
+          <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
+            {errorMessage}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+          {mode === "signup" && (
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-slate-700">Full Name</Label>
+              <div className="relative">
+                <User className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                <Input
+                  type="text"
+                  placeholder="e.g. John Doe"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="rounded-xl border-slate-200 pl-9"
+                  required
+                />
+              </div>
+            </div>
+          )}
+
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium text-slate-700">Email Address</Label>
+            <div className="relative">
+              <Mail className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+              <Input
+                type="email"
+                placeholder="name@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="rounded-xl border-slate-200 pl-9"
+                required
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium text-slate-700">Password</Label>
+            <div className="relative">
+              <Lock className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+              <Input
+                type="password"
+                placeholder={mode === "signup" ? "At least 6 characters" : "••••••••"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="rounded-xl border-slate-200 pl-9"
+                required
+              />
+            </div>
+          </div>
+
+          <Button
+            type="submit"
+            disabled={isPending}
+            className="w-full rounded-xl bg-orange-500 font-medium text-white shadow-lg shadow-orange-200 hover:bg-orange-600"
+          >
+            {isPending ? (
+              <span className="flex items-center gap-2">
+                <Loader2 className="h-4 w-4 animate-spin" /> Processing…
+              </span>
+            ) : mode === "signin" ? (
+              <span className="flex items-center gap-2">
+                Sign in <ArrowRight className="h-4 w-4" />
+              </span>
+            ) : (
+              <span className="flex items-center gap-2">
+                Create account <Sparkles className="h-4 w-4" />
+              </span>
+            )}
+          </Button>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

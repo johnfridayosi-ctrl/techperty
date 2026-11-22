@@ -1,0 +1,406 @@
+"use client";
+
+import { useState, useEffect, useCallback, useRef } from "react";
+import * as contentActions from "@/actions/content";
+import * as memberActions from "@/actions/member";
+import * as adminActions from "@/actions/admin";
+import * as authActions from "@/actions/auth";
+
+type QueryOptions<T> = {
+  enabled?: boolean;
+  initialData?: T;
+  retry?: boolean;
+  refetchOnWindowFocus?: boolean;
+};
+
+type MutationOptions<TData, TVariables> = {
+  onSuccess?: (data: TData, variables: TVariables) => unknown;
+  onError?: (error: Error, variables: TVariables) => unknown;
+};
+
+type Listener = () => void;
+const listeners = new Map<string, Set<Listener>>();
+
+function subscribe(key: string, listener: Listener) {
+  if (!listeners.has(key)) {
+    listeners.set(key, new Set());
+  }
+  listeners.get(key)!.add(listener);
+  return () => {
+    listeners.get(key)?.delete(listener);
+  };
+}
+
+function notify(key: string) {
+  listeners.get(key)?.forEach((fn) => fn());
+  const prefix = key.split(".")[0];
+  if (prefix && prefix !== key) {
+    listeners.get(prefix)?.forEach((fn) => fn());
+  }
+}
+
+function createQueryHook<TInput, TOutput>(
+  key: string,
+  fetcher: (input: TInput) => Promise<TOutput>
+) {
+  return function useQuery(input?: TInput, options?: QueryOptions<TOutput>) {
+    const { enabled = true, initialData } = options ?? {};
+    const [data, setData] = useState<TOutput | undefined>(initialData);
+    const [isLoading, setIsLoading] = useState<boolean>(enabled && initialData === undefined);
+    const [error, setError] = useState<Error | null>(null);
+    const inputRef = useRef(input);
+    inputRef.current = input;
+
+    const execute = useCallback(async () => {
+      if (!enabled) return;
+      try {
+        setIsLoading(true);
+        setError(null);
+        const result = await fetcher(inputRef.current as TInput);
+        setData(result);
+      } catch (err: any) {
+        setError(err instanceof Error ? err : new Error(String(err)));
+      } finally {
+        setIsLoading(false);
+      }
+    }, [enabled]);
+
+    useEffect(() => {
+      execute();
+    }, [execute, JSON.stringify(input)]);
+
+    useEffect(() => {
+      return subscribe(key, execute);
+    }, [key, execute]);
+
+    return {
+      data,
+      isLoading,
+      isPending: isLoading,
+      error,
+      refetch: execute,
+    };
+  };
+}
+
+function createMutationHook<TInput, TOutput>(
+  invalidateKeys: string[],
+  action: (input: TInput) => Promise<TOutput>
+) {
+  return function useMutation(options?: MutationOptions<TOutput, TInput>) {
+    const [isPending, setIsPending] = useState(false);
+    const [error, setError] = useState<Error | null>(null);
+
+    const mutateAsync = useCallback(
+      async (variables: TInput): Promise<TOutput> => {
+        setIsPending(true);
+        setError(null);
+        try {
+          const result = await action(variables);
+          invalidateKeys.forEach(notify);
+          if (options?.onSuccess) {
+            await options.onSuccess(result, variables);
+          }
+          return result;
+        } catch (err: any) {
+          const e = err instanceof Error ? err : new Error(String(err));
+          setError(e);
+          if (options?.onError) {
+            await options.onError(e, variables);
+          }
+          throw e;
+        } finally {
+          setIsPending(false);
+        }
+      },
+      [options]
+    );
+
+    const mutate = useCallback(
+      (variables: TInput) => {
+        mutateAsync(variables).catch(() => {});
+      },
+      [mutateAsync]
+    );
+
+    return {
+      mutate,
+      mutateAsync,
+      isPending,
+      isLoading: isPending,
+      error,
+    };
+  };
+}
+
+export const trpc = {
+  auth: {
+    me: {
+      useQuery: createQueryHook("auth.me", () => authActions.getCurrentUserAction()),
+    },
+    login: {
+      useMutation: createMutationHook(["auth.me", "member.home", "admin.management"], (input: { email: string; password: string }) =>
+        authActions.loginAction(input)
+      ),
+    },
+    signUp: {
+      useMutation: createMutationHook(["auth.me", "member.home"], (input: { name: string; email: string; password: string }) =>
+        authActions.signUpAction(input)
+      ),
+    },
+    logout: {
+      useMutation: createMutationHook(["auth.me", "member.home"], () => authActions.logoutAction()),
+    },
+  },
+  content: {
+    preview: {
+      useQuery: createQueryHook("content.preview", () => contentActions.getPreviewContent()),
+    },
+    courses: {
+      useQuery: createQueryHook("content.courses", (input?: { category?: string }) =>
+        contentActions.getCourses(input?.category)
+      ),
+    },
+    community: {
+      useQuery: createQueryHook("content.community", (input?: { channel?: string }) =>
+        contentActions.getCommunityFeed(input?.channel)
+      ),
+    },
+    thread: {
+      useQuery: createQueryHook("content.thread", (input: { postId: number }) =>
+        contentActions.getCommunityThread(input?.postId)
+      ),
+    },
+    opportunities: {
+      useQuery: createQueryHook("content.opportunities", () => contentActions.getOpportunities()),
+    },
+    classes: {
+      useQuery: createQueryHook("content.classes", () => contentActions.getClasses()),
+    },
+  },
+  member: {
+    home: {
+      useQuery: createQueryHook("member.home", () => memberActions.getMemberHome()),
+    },
+    saveProfile: {
+      useMutation: createMutationHook(["member.home"], (input: Parameters<typeof memberActions.saveProfile>[0]) =>
+        memberActions.saveProfile(input)
+      ),
+    },
+    enroll: {
+      useMutation: createMutationHook(["member.home", "content.courses"], (input: { courseId: number }) =>
+        memberActions.enrollInCourse(input.courseId)
+      ),
+    },
+    registerClass: {
+      useMutation: createMutationHook(["member.home", "content.classes"], (input: { classId: number }) =>
+        memberActions.registerForClass(input.classId)
+      ),
+    },
+    createPost: {
+      useMutation: createMutationHook(["member.home", "content.community"], (input: { title: string; body: string; channel: string }) =>
+        memberActions.createPost(input)
+      ),
+    },
+    mentionableUsers: {
+      useQuery: createQueryHook("member.mentionableUsers", (input: { query: string }) =>
+        memberActions.searchMentionableUsers(input.query)
+      ),
+    },
+    replyToThread: {
+      useMutation: createMutationHook(["content.thread", "content.community", "member.home"], (input: {
+        postId: number;
+        body: string;
+        parentCommentId?: number;
+        quotedText?: string;
+      }) => memberActions.createCommunityReply(input)),
+    },
+    react: {
+      useMutation: createMutationHook(["content.community", "content.thread"], (input: { postId: number }) =>
+        memberActions.reactToPost(input.postId)
+      ),
+    },
+    applyOpportunity: {
+      useMutation: createMutationHook(["member.home", "content.opportunities"], (input: { opportunityId: number; message?: string }) =>
+        memberActions.applyToOpportunity(input.opportunityId, input.message)
+      ),
+    },
+    pledgeOpportunity: {
+      useMutation: createMutationHook(["member.home", "content.opportunities"], (input: {
+        opportunityId: number;
+        pledgedAmount: number;
+        participationUnits: number;
+        message?: string;
+      }) => memberActions.createOpportunityPledge(input)),
+    },
+    rewards: {
+      useQuery: createQueryHook("member.rewards", () => memberActions.getRewardsForUser()),
+    },
+    redeemReward: {
+      useMutation: createMutationHook(["member.rewards", "member.home"], (input: { rewardId: number }) =>
+        memberActions.redeemReward(input.rewardId)
+      ),
+    },
+    checklist: {
+      useQuery: createQueryHook("member.checklist", () => memberActions.getChecklistForUser()),
+    },
+    updateChecklist: {
+      useMutation: createMutationHook(["member.checklist", "member.home"], (input: { itemId: number; completed: boolean }) =>
+        memberActions.completeChecklistItem(input.itemId, input.completed)
+      ),
+    },
+    assessment: {
+      useMutation: createMutationHook(["member.home", "member.rewards"], (input: { answers: Record<string, string> }) =>
+        memberActions.completeAssessment(input.answers)
+      ),
+    },
+    activateTestSubscription: {
+      useMutation: createMutationHook(["member.home"], (input: { planId: number; billingPeriod: "monthly" | "annual" }) =>
+        memberActions.activateTestSubscription(input.planId, input.billingPeriod)
+      ),
+    },
+    initializePaystack: {
+      useMutation: createMutationHook(["member.home"], (input: { planId: number; billingPeriod: "monthly" | "annual"; callbackUrl: string }) =>
+        memberActions.initializePaystack(input)
+      ),
+    },
+    initializeMachinePledge: {
+      useMutation: createMutationHook(["member.home", "content.opportunities"], (input: { pledgeId: number; callbackUrl: string }) =>
+        memberActions.initializeMachinePledge(input)
+      ),
+    },
+    verifyPaystack: {
+      useMutation: createMutationHook(["member.home", "member.billingDetails"], (input: { reference: string }) =>
+        memberActions.verifyPaystack(input.reference)
+      ),
+    },
+    billingDetails: {
+      useQuery: createQueryHook("member.billingDetails", () =>
+        memberActions.getMemberBillingDetails()
+      ),
+    },
+    unsaveCard: {
+      useMutation: createMutationHook(["member.billingDetails"], (input: { cardId: number }) =>
+        memberActions.unsaveCardAction(input.cardId)
+      ),
+    },
+    setDefaultCard: {
+      useMutation: createMutationHook(["member.billingDetails"], (input: { cardId: number }) =>
+        memberActions.setDefaultCardAction(input.cardId)
+      ),
+    },
+  },
+  admin: {
+    runRenewals: {
+      useMutation: createMutationHook(["admin.management", "member.billingDetails"], () =>
+        memberActions.runRecurringBillingNowAction()
+      ),
+    },
+    stats: {
+      useQuery: createQueryHook("admin.stats", () => adminActions.getAdminStats()),
+    },
+    management: {
+      useQuery: createQueryHook("admin.management", () => adminActions.getAdminManagementData()),
+    },
+    createClass: {
+      useMutation: createMutationHook(["admin.management", "content.classes"], (input: Parameters<typeof adminActions.adminCreateClass>[0]) =>
+        adminActions.adminCreateClass(input)
+      ),
+    },
+    updateClass: {
+      useMutation: createMutationHook(["admin.management", "content.classes"], (input: { id: number; data: any }) =>
+        adminActions.adminUpdateClass(input.id, input.data)
+      ),
+    },
+    uploadClassPdf: {
+      useMutation: createMutationHook(["admin.management"], (input: Parameters<typeof adminActions.adminUploadClassPdf>[0]) =>
+        adminActions.adminUploadClassPdf(input)
+      ),
+    },
+    createCourse: {
+      useMutation: createMutationHook(["admin.management", "content.courses"], (input: Parameters<typeof adminActions.adminCreateCourse>[0]) =>
+        adminActions.adminCreateCourse(input)
+      ),
+    },
+    updateCourse: {
+      useMutation: createMutationHook(["admin.management", "content.courses"], (input: { id: number; data: any }) =>
+        adminActions.adminUpdateCourse(input.id, input.data)
+      ),
+    },
+    createOpportunity: {
+      useMutation: createMutationHook(["admin.management", "content.opportunities"], (input: Parameters<typeof adminActions.adminCreateOpportunity>[0]) =>
+        adminActions.adminCreateOpportunity(input)
+      ),
+    },
+    updateOpportunity: {
+      useMutation: createMutationHook(["admin.management", "content.opportunities"], (input: { id: number; data: any }) =>
+        adminActions.adminUpdateOpportunity(input.id, input.data)
+      ),
+    },
+    updatePlan: {
+      useMutation: createMutationHook(["admin.management", "content.preview"], (input: { id: number; data: any }) =>
+        adminActions.adminUpdatePlan(input.id, input.data)
+      ),
+    },
+    updateCommunityThread: {
+      useMutation: createMutationHook(["admin.management", "content.community", "admin.communityThread"], (input: { postId: number; data: any }) =>
+        adminActions.adminUpdateCommunityThread(input.postId, input.data)
+      ),
+    },
+    replyToCommunityThread: {
+      useMutation: createMutationHook(["admin.management", "admin.communityThread", "content.thread"], (input: {
+        postId: number;
+        body: string;
+        parentCommentId?: number;
+        quotedText?: string;
+      }) => adminActions.adminReplyToCommunityThread(input.postId, input.body, input.parentCommentId, input.quotedText)),
+    },
+    machineManagement: {
+      useQuery: createQueryHook("admin.machineManagement", (input: { opportunityId: number }) =>
+        adminActions.getAdminMachineManagement(input.opportunityId)
+      ),
+    },
+    communityThread: {
+      useQuery: createQueryHook("admin.communityThread", (input: { postId: number }) =>
+        adminActions.getAdminCommunityThread(input.postId)
+      ),
+    },
+    updateOpportunityOwner: {
+      useMutation: createMutationHook(["admin.machineManagement"], (input: { pledgeId: number; data: any }) =>
+        adminActions.adminUpdateOpportunityOwner(input.pledgeId, input.data)
+      ),
+    },
+    addOpportunityNote: {
+      useMutation: createMutationHook(["admin.machineManagement"], (input: { opportunityId: number; note: string }) =>
+        adminActions.adminAddOpportunityNote(input.opportunityId, input.note)
+      ),
+    },
+  },
+  useUtils: () => ({
+    auth: {
+      me: {
+        invalidate: () => notify("auth.me"),
+        setData: (_?: any, _val?: any) => notify("auth.me"),
+      },
+    },
+    member: {
+      home: { invalidate: () => notify("member.home") },
+      checklist: { invalidate: () => notify("member.checklist") },
+      rewards: { invalidate: () => notify("member.rewards") },
+      billingDetails: { invalidate: () => notify("member.billingDetails") },
+    },
+    content: {
+      preview: { invalidate: () => notify("content.preview") },
+      courses: { invalidate: () => notify("content.courses") },
+      community: { invalidate: () => notify("content.community") },
+      thread: { invalidate: (_?: any) => notify("content.thread") },
+      opportunities: { invalidate: () => notify("content.opportunities") },
+      classes: { invalidate: () => notify("content.classes") },
+    },
+    admin: {
+      management: { invalidate: () => notify("admin.management") },
+      machineManagement: { invalidate: (_?: any) => notify("admin.machineManagement") },
+      communityThread: { invalidate: (_?: any) => notify("admin.communityThread") },
+    },
+  }),
+};

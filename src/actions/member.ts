@@ -1,0 +1,944 @@
+"use server";
+
+import { prisma } from "@/lib/prisma";
+import { getCurrentUser, requireUser } from "@/lib/session";
+import { awardDailyLogin, awardPointsCapped, POINTS } from "@/lib/points";
+import { ensureStarterContent, withClassCalendarLink } from "@/lib/starter-content";
+import {
+  BUSINESS_QUESTIONS,
+  DAILY_LOGIN_POINTS,
+  rateBusiness,
+  REWARD_CAP,
+  scoreBusinessAnswers,
+  type BusinessAnswers,
+} from "@shared/rewards";
+import { extractMentionHandles, mentionHandle } from "@/lib/mentions";
+import { handleSuccessfulPlanPayment, unsaveCard, processSubscriptionRenewals } from "@/lib/paystack";
+import { revalidatePath } from "next/cache";
+
+export async function getMemberHome() {
+  await ensureStarterContent();
+  const user = await getCurrentUser();
+  if (!user) return null;
+
+  await awardDailyLogin(user.id);
+
+  const [
+    dbUser,
+    profile,
+    pointAccount,
+    activeSubscription,
+    enrollmentRows,
+    registrationRows,
+    posts,
+    opportunities,
+    notifications,
+  ] = await Promise.all([
+    prisma.user.findUnique({ where: { id: user.id } }),
+    prisma.profile.findUnique({ where: { userId: user.id } }),
+    prisma.pointsAccount.findUnique({ where: { userId: user.id } }),
+    prisma.subscription.findFirst({
+      where: { userId: user.id, status: "active" },
+      include: { plan: true },
+    }),
+    prisma.enrollment.findMany({
+      where: { userId: user.id },
+      include: { course: true },
+      orderBy: { enrolledAt: "desc" },
+      take: 6,
+    }),
+    prisma.classRegistration.findMany({
+      where: { userId: user.id },
+      include: { class: true },
+      orderBy: { class: { startsAt: "asc" } },
+      take: 5,
+    }),
+    prisma.post.findMany({
+      where: { status: "published" },
+      orderBy: [{ isPinned: "desc" }, { lastActivityAt: "desc" }],
+      take: 6,
+    }),
+    prisma.utilityOpportunity.findMany({
+      where: { status: "open_for_applications" },
+      orderBy: { createdAt: "desc" },
+      take: 3,
+    }),
+    prisma.notification.findMany({
+      where: { userId: user.id },
+      orderBy: { createdAt: "desc" },
+      take: 5,
+    }),
+  ]);
+
+  return {
+    user: dbUser,
+    profile,
+    points: pointAccount ?? { balance: 0, lifetimeEarned: 0 },
+    subscription: activeSubscription ? { subscription: activeSubscription, plan: activeSubscription.plan } : null,
+    enrollments: enrollmentRows.map((e) => ({ enrollment: e, course: e.course })),
+    registrations: registrationRows.map((r) => ({
+      registration: r,
+      class: r.class ? withClassCalendarLink(r.class) : null,
+    })),
+    posts,
+    opportunities,
+    notifications,
+  };
+}
+
+export async function saveProfile(input: {
+  fullName: string;
+  location?: string;
+  interests?: string;
+  businessStage?: string;
+  learningGoals?: string;
+  businessChallenges?: string;
+  preferredTechnologies?: string;
+  coOwnershipInterest?: boolean;
+}) {
+  const user = await requireUser();
+
+  const filled = [
+    input.fullName,
+    input.location,
+    input.interests,
+    input.businessStage,
+    input.learningGoals,
+    input.businessChallenges,
+    input.preferredTechnologies,
+  ].filter(Boolean).length;
+  const completionPct = Math.min(100, Math.round((filled / 7) * 100));
+
+  const profile = await prisma.profile.upsert({
+    where: { userId: user.id },
+    create: {
+      userId: user.id,
+      fullName: input.fullName,
+      location: input.location,
+      interests: input.interests,
+      businessStage: input.businessStage,
+      learningGoals: input.learningGoals,
+      businessChallenges: input.businessChallenges,
+      preferredTechnologies: input.preferredTechnologies,
+      coOwnershipInterest: input.coOwnershipInterest ?? false,
+      completionPct,
+    },
+    update: {
+      fullName: input.fullName,
+      location: input.location,
+      interests: input.interests,
+      businessStage: input.businessStage,
+      learningGoals: input.learningGoals,
+      businessChallenges: input.businessChallenges,
+      preferredTechnologies: input.preferredTechnologies,
+      coOwnershipInterest: input.coOwnershipInterest ?? false,
+      completionPct,
+    },
+  });
+
+  revalidatePath("/workspace");
+  return profile;
+}
+
+export async function enrollInCourse(courseId: number) {
+  const user = await requireUser();
+
+  const existing = await prisma.enrollment.findUnique({
+    where: {
+      userId_courseId: {
+        userId: user.id,
+        courseId,
+      },
+    },
+  });
+
+  await prisma.enrollment.upsert({
+    where: {
+      userId_courseId: {
+        userId: user.id,
+        courseId,
+      },
+    },
+    create: {
+      userId: user.id,
+      courseId,
+      status: "active",
+      progressPct: 0,
+    },
+    update: {
+      status: "active",
+    },
+  });
+
+  if (!existing) {
+    await awardPointsCapped(user.id, POINTS.courseStart, "Started a course", `course-start:${user.id}:${courseId}`);
+  }
+
+  revalidatePath("/workspace");
+  return true;
+}
+
+export async function registerForClass(classId: number) {
+  const user = await requireUser();
+
+  await prisma.classRegistration.upsert({
+    where: {
+      userId_classId: {
+        userId: user.id,
+        classId,
+      },
+    },
+    create: {
+      userId: user.id,
+      classId,
+      status: "registered",
+    },
+    update: {
+      status: "registered",
+    },
+  });
+
+  revalidatePath("/workspace");
+  return true;
+}
+
+export async function createPost(input: { title: string; body: string; channel: string }) {
+  const user = await requireUser();
+
+  const post = await prisma.post.create({
+    data: {
+      title: input.title,
+      body: input.body,
+      channel: input.channel,
+      authorId: user.id,
+      isOfficial: false,
+      isStarter: false,
+      status: "published",
+    },
+  });
+
+  const sourceKey = `conversation:${post.id}`;
+  const pointsAwarded = await awardPointsCapped(user.id, POINTS.conversationStart, "Started a community conversation", sourceKey);
+
+  revalidatePath("/workspace");
+  return { postId: post.id, pointsAwarded };
+}
+
+export async function searchMentionableUsers(query: string) {
+  const user = await requireUser();
+  const normalized = query.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
+  if (!normalized) return [];
+
+  const head = normalized.split(/[._-]/)[0] || normalized;
+
+  const users = await prisma.user.findMany({
+    where: {
+      id: { not: user.id },
+      OR: [
+        { name: { contains: head } },
+        { email: { contains: head } },
+      ],
+    },
+    select: { id: true, name: true, email: true },
+    take: 12,
+  });
+
+  return users
+    .map((u) => ({ ...u, handle: mentionHandle(u) }))
+    .filter(
+      (u) =>
+        u.handle.includes(normalized) ||
+        (u.name || "").toLowerCase().includes(head) ||
+        (u.email || "").toLowerCase().includes(head)
+    )
+    .slice(0, 8);
+}
+
+export async function createCommunityReply(input: {
+  postId: number;
+  body: string;
+  parentCommentId?: number;
+  quotedText?: string;
+}) {
+  const user = await requireUser();
+
+  const post = await prisma.post.findUnique({
+    where: { id: input.postId },
+    select: { id: true, isLocked: true },
+  });
+
+  if (!post) throw new Error("Conversation not found");
+  if (post.isLocked) throw new Error("This conversation is locked by an administrator.");
+
+  let validParentId: number | undefined;
+  if (input.parentCommentId) {
+    const parent = await prisma.comment.findFirst({
+      where: {
+        id: input.parentCommentId,
+        postId: input.postId,
+        status: "published",
+      },
+    });
+    if (!parent) throw new Error("The reply target is no longer available.");
+    validParentId = input.parentCommentId;
+  }
+
+  const comment = await prisma.comment.create({
+    data: {
+      postId: input.postId,
+      authorId: user.id,
+      parentCommentId: validParentId,
+      quotedText: input.quotedText?.trim().slice(0, 600) || null,
+      body: input.body,
+      status: "published",
+    },
+  });
+
+  const handles = extractMentionHandles(input.body);
+  if (handles.length > 0) {
+    for (const handle of handles) {
+      const head = handle.split(/[._-]/)[0] || handle;
+      const candidates = await prisma.user.findMany({
+        where: {
+          id: { not: user.id },
+          OR: [
+            { name: { contains: head } },
+            { email: { contains: head } },
+          ],
+        },
+        take: 20,
+      });
+
+      const matched = candidates.find((cand) => mentionHandle(cand) === handle);
+      if (matched) {
+        await prisma.commentMention.upsert({
+          where: {
+            commentId_mentionedUserId: {
+              commentId: comment.id,
+              mentionedUserId: matched.id,
+            },
+          },
+          create: {
+            commentId: comment.id,
+            mentionedUserId: matched.id,
+            handle,
+          },
+          update: { handle },
+        });
+
+        await prisma.notification.create({
+          data: {
+            userId: matched.id,
+            title: "You were mentioned in Community",
+            body: `You were mentioned in a reply: @${handle}`,
+          },
+        });
+      }
+    }
+  }
+
+  await prisma.post.update({
+    where: { id: input.postId },
+    data: {
+      commentsCount: { increment: 1 },
+      lastActivityAt: new Date(),
+    },
+  });
+
+  revalidatePath("/workspace");
+  return true;
+}
+
+export async function reactToPost(postId: number) {
+  const user = await requireUser();
+
+  const existing = await prisma.postReaction.findUnique({
+    where: {
+      postId_userId_reaction: {
+        postId,
+        userId: user.id,
+        reaction: "like",
+      },
+    },
+  });
+
+  if (!existing) {
+    await prisma.postReaction.create({
+      data: {
+        postId,
+        userId: user.id,
+        reaction: "like",
+      },
+    });
+    await prisma.post.update({
+      where: { id: postId },
+      data: { likesCount: { increment: 1 } },
+    });
+  }
+
+  revalidatePath("/workspace");
+  return true;
+}
+
+export async function applyToOpportunity(opportunityId: number, message?: string) {
+  const user = await requireUser();
+
+  const app = await prisma.opportunityApplication.upsert({
+    where: {
+      opportunityId_userId: {
+        opportunityId,
+        userId: user.id,
+      },
+    },
+    create: {
+      opportunityId,
+      userId: user.id,
+      message,
+      status: "submitted",
+    },
+    update: {
+      message,
+      status: "submitted",
+    },
+  });
+
+  await prisma.opportunityPledge.upsert({
+    where: {
+      applicationId: app.id,
+    },
+    create: {
+      opportunityId,
+      applicationId: app.id,
+      userId: user.id,
+      status: "interested",
+    },
+    update: {
+      updatedAt: new Date(),
+    },
+  });
+
+  await prisma.notification.create({
+    data: {
+      userId: user.id,
+      title: "Expression of interest received",
+      body: "Your application is recorded for review. No funds or ownership have been accepted.",
+    },
+  });
+
+  revalidatePath("/workspace");
+  return true;
+}
+
+export async function createOpportunityPledge(input: {
+  opportunityId: number;
+  pledgedAmount: number;
+  participationUnits: number;
+  message?: string;
+}) {
+  const user = await requireUser();
+
+  const opp = await prisma.utilityOpportunity.findUnique({
+    where: { id: input.opportunityId },
+  });
+
+  if (!opp || opp.status === "closed") throw new Error("Opportunity is not open");
+
+  const app = await prisma.opportunityApplication.upsert({
+    where: {
+      opportunityId_userId: {
+        opportunityId: input.opportunityId,
+        userId: user.id,
+      },
+    },
+    create: {
+      opportunityId: input.opportunityId,
+      userId: user.id,
+      message: input.message,
+      status: "submitted",
+    },
+    update: {
+      message: input.message,
+      status: "submitted",
+    },
+  });
+
+  const pledge = await prisma.opportunityPledge.upsert({
+    where: {
+      applicationId: app.id,
+    },
+    create: {
+      opportunityId: input.opportunityId,
+      applicationId: app.id,
+      userId: user.id,
+      pledgedAmount: input.pledgedAmount,
+      participationUnits: input.participationUnits,
+      status: "submitted",
+      paymentStatus: "unpaid",
+    },
+    update: {
+      pledgedAmount: input.pledgedAmount,
+      participationUnits: input.participationUnits,
+      status: "submitted",
+      updatedAt: new Date(),
+    },
+  });
+
+  revalidatePath("/workspace");
+  return [pledge];
+}
+
+export async function getRewardsForUser() {
+  await ensureStarterContent();
+  const user = await requireUser();
+
+  await awardDailyLogin(user.id);
+
+  const [account, rewards, ledger, earnedSum] = await Promise.all([
+    prisma.pointsAccount.findUnique({ where: { userId: user.id } }),
+    prisma.reward.findMany({ where: { status: "available" } }),
+    prisma.pointsLedger.findMany({
+      where: { userId: user.id },
+      orderBy: { createdAt: "desc" },
+      take: 10,
+    }),
+    prisma.pointsLedger.aggregate({
+      where: { userId: user.id, amount: { gt: 0 } },
+      _sum: { amount: true },
+    }),
+  ]);
+
+  const acc = account ?? { balance: 0, lifetimeEarned: 0 };
+  const lifetime = Math.min(
+    REWARD_CAP,
+    Math.max(Number(acc.lifetimeEarned ?? 0), Number(earnedSum._sum.amount ?? 0), Number(acc.balance ?? 0))
+  );
+
+  return {
+    account: { ...acc, lifetimeEarned: lifetime },
+    rewards,
+    ledger,
+    rewardCap: REWARD_CAP,
+    remaining: Math.max(0, REWARD_CAP - lifetime),
+  };
+}
+
+export async function redeemReward(rewardId: number) {
+  const user = await requireUser();
+
+  const [reward, account] = await Promise.all([
+    prisma.reward.findUnique({ where: { id: rewardId } }),
+    prisma.pointsAccount.findUnique({ where: { userId: user.id } }),
+  ]);
+
+  if (!reward || !account || account.balance < reward.cost || reward.availability <= 0) {
+    return false;
+  }
+
+  await prisma.$transaction([
+    prisma.pointsAccount.update({
+      where: { userId: user.id },
+      data: { balance: { decrement: reward.cost } },
+    }),
+    prisma.reward.update({
+      where: { id: rewardId },
+      data: { availability: { decrement: 1 } },
+    }),
+    prisma.pointsLedger.create({
+      data: {
+        userId: user.id,
+        amount: -reward.cost,
+        reason: `Redeemed ${reward.name}`,
+        sourceKey: `reward:${user.id}:${rewardId}:${Date.now()}`,
+      },
+    }),
+    prisma.rewardRedemption.create({
+      data: {
+        userId: user.id,
+        rewardId,
+        status: "requested",
+      },
+    }),
+  ]);
+
+  revalidatePath("/workspace");
+  return true;
+}
+
+export async function getChecklistForUser() {
+  await ensureStarterContent();
+  const user = await requireUser();
+
+  const items = await prisma.checklistItem.findMany({
+    orderBy: { id: "asc" },
+    include: {
+      progress: {
+        where: { userId: user.id },
+      },
+    },
+  });
+
+  return items.map((item) => ({
+    item,
+    progress: item.progress[0] ?? null,
+  }));
+}
+
+export async function completeChecklistItem(itemId: number, completed: boolean) {
+  const user = await requireUser();
+
+  await prisma.checklistProgress.upsert({
+    where: {
+      userId_itemId: {
+        userId: user.id,
+        itemId,
+      },
+    },
+    create: {
+      userId: user.id,
+      itemId,
+      completed,
+    },
+    update: {
+      completed,
+    },
+  });
+
+  revalidatePath("/workspace");
+  return true;
+}
+
+export async function completeAssessment(answers: BusinessAnswers) {
+  const user = await requireUser();
+
+  const normalizedAnswers = Object.fromEntries(
+    BUSINESS_QUESTIONS.map((q) => [q.id, answers[q.id]?.trim() ?? ""])
+  );
+  const score = scoreBusinessAnswers(normalizedAnswers);
+  const rating = rateBusiness(score);
+  const pointsAwarded = await awardPointsCapped(
+    user.id,
+    score,
+    "Business readiness questionnaire",
+    `business-assessment:${user.id}:v1`
+  );
+
+  const result =
+    rating === "Exceptional readiness"
+      ? "Your idea has strong evidence, a defined customer, and a credible path to action. Protect the basics and run the next test."
+      : rating === "Strong potential"
+      ? "Your business shows useful clarity. Strengthen the weakest answer with one customer conversation or measurable test."
+      : rating === "Promising idea"
+      ? "There is a workable starting point. Focus on validating the problem, customer, and payment path before scaling."
+      : "Your next win is validation: speak to a specific customer, test the problem, and write down what you learn.";
+
+  await prisma.businessAssessment.create({
+    data: {
+      userId: user.id,
+      answers: JSON.stringify(normalizedAnswers),
+      result,
+      score,
+      rating,
+      pointsAwarded,
+    },
+  });
+
+  revalidatePath("/workspace");
+  return {
+    score,
+    rating,
+    result,
+    pointsAwarded,
+    maxScore: BUSINESS_QUESTIONS.length * 25,
+    rewardCap: REWARD_CAP,
+  };
+}
+
+export async function activateTestSubscription(planId: number, billingPeriod: "monthly" | "annual") {
+  const user = await requireUser();
+
+  const plan = await prisma.membershipPlan.findUnique({
+    where: { id: planId },
+  });
+  if (!plan) throw new Error("Plan not found");
+
+  const renewsAt = new Date();
+  renewsAt.setMonth(renewsAt.getMonth() + (billingPeriod === "annual" ? 12 : 1));
+
+  // Cancel any active subscriptions
+  await prisma.subscription.updateMany({
+    where: { userId: user.id, status: "active" },
+    data: { status: "canceled", canceledAt: new Date() },
+  });
+
+  const sub = await prisma.subscription.create({
+    data: {
+      userId: user.id,
+      planId,
+      status: "active",
+      billingPeriod,
+      mode: "test",
+      renewsAt,
+    },
+  });
+
+  await prisma.payment.create({
+    data: {
+      userId: user.id,
+      subscriptionId: sub.id,
+      amount: billingPeriod === "annual" ? plan.priceAnnual : plan.priceMonthly,
+      currency: "NGN",
+      status: "test_success",
+      provider: "mock",
+      idempotencyKey: `mock:${user.id}:${planId}:${billingPeriod}:${Date.now()}`,
+    },
+  });
+
+  revalidatePath("/workspace");
+  return { plan, mode: "test" as const, renewsAt };
+}
+
+export async function initializePaystack(input: {
+  planId: number;
+  billingPeriod: "monthly" | "annual";
+  callbackUrl: string;
+}) {
+  const user = await requireUser();
+  if (!user.email) throw new Error("A member email is required for Paystack checkout.");
+
+  const plan = await prisma.membershipPlan.findUnique({
+    where: { id: input.planId },
+  });
+  if (!plan || !plan.active) throw new Error("Membership plan is unavailable.");
+
+  const reference = `rox_${user.id}_${plan.id}_${Date.now()}`;
+  const secretKey = process.env.PAYSTACK_SECRET_KEY;
+
+  if (!secretKey) {
+    // Graceful mock payment flow with saved card simulation and invoice
+    await handleSuccessfulPlanPayment({
+      userId: user.id,
+      planId: plan.id,
+      billingPeriod: input.billingPeriod,
+      reference,
+      amount: input.billingPeriod === "annual" ? plan.priceAnnual : plan.priceMonthly,
+      authorization: {
+        authorization_code: `AUTH_mock_${Date.now()}`,
+        last4: "4081",
+        exp_month: "12",
+        exp_year: "2030",
+        card_type: "visa",
+        bank: "Test Bank",
+        brand: "visa",
+        reusable: true,
+      },
+    });
+
+    revalidatePath("/workspace");
+    return {
+      authorization_url: `${input.callbackUrl}?status=test_success&ref=${reference}`,
+      access_code: "mock_access_code",
+      reference,
+    };
+  }
+
+  const response = await fetch("https://api.paystack.co/transaction/initialize", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${secretKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      email: user.email,
+      amount: (input.billingPeriod === "annual" ? plan.priceAnnual : plan.priceMonthly) * 100,
+      currency: "NGN",
+      reference,
+      callback_url: input.callbackUrl,
+      metadata: {
+        userId: user.id,
+        planId: plan.id,
+        billingPeriod: input.billingPeriod,
+      },
+    }),
+  });
+
+  const body = (await response.json()) as any;
+  if (!response.ok || !body.status || !body.data) {
+    throw new Error(body.message || "Paystack could not initialize transaction");
+  }
+
+  return { ...body.data, reference };
+}
+
+export async function initializeMachinePledge(input: {
+  pledgeId: number;
+  callbackUrl: string;
+}) {
+  const user = await requireUser();
+  if (!user.email) throw new Error("A member email is required for Paystack checkout.");
+
+  const pledge = await prisma.opportunityPledge.findFirst({
+    where: { id: input.pledgeId, userId: user.id },
+    include: { opportunity: true },
+  });
+
+  if (!pledge || pledge.pledgedAmount <= 0) {
+    throw new Error("Add a valid pledge amount before starting payment.");
+  }
+
+  const reference = `rox_machine_${pledge.id}_${Date.now()}`;
+  const secretKey = process.env.PAYSTACK_SECRET_KEY;
+
+  if (!secretKey) {
+    // Record mock success
+    await prisma.opportunityPledge.update({
+      where: { id: pledge.id },
+      data: {
+        paymentStatus: "paid",
+        paymentReference: reference,
+        paidAmount: pledge.pledgedAmount,
+        paidAt: new Date(),
+        status: "payment_confirmed",
+      },
+    });
+    await prisma.utilityOpportunity.update({
+      where: { id: pledge.opportunityId },
+      data: { currentFunding: { increment: pledge.pledgedAmount } },
+    });
+    return {
+      authorization_url: `${input.callbackUrl}?status=test_success&ref=${reference}`,
+      access_code: "mock_access_code",
+      reference,
+    };
+  }
+
+  const response = await fetch("https://api.paystack.co/transaction/initialize", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${secretKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      email: user.email,
+      amount: pledge.pledgedAmount * 100,
+      currency: "NGN",
+      reference,
+      callback_url: input.callbackUrl,
+      metadata: {
+        kind: "machine_pledge",
+        pledgeId: pledge.id,
+        opportunityId: pledge.opportunity.id,
+        userId: user.id,
+      },
+    }),
+  });
+
+  const body = (await response.json()) as any;
+  if (!response.ok || !body.status || !body.data) {
+    throw new Error(body.message || "Paystack could not initialize payment");
+  }
+
+  await prisma.opportunityPledge.update({
+    where: { id: pledge.id },
+    data: {
+      paymentStatus: "pending",
+      paymentReference: reference,
+    },
+  });
+
+  return { ...body.data, reference };
+}
+
+export async function verifyPaystack(reference: string) {
+  const secretKey = process.env.PAYSTACK_SECRET_KEY;
+  if (!secretKey) {
+    return { status: "success", reference };
+  }
+
+  const response = await fetch(
+    `https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`,
+    {
+      headers: { Authorization: `Bearer ${secretKey}` },
+    }
+  );
+  const body = (await response.json()) as any;
+  if (!response.ok || !body.status || !body.data) {
+    throw new Error(body.message || "Paystack could not verify transaction");
+  }
+
+  const data = body.data;
+  if (data.status === "success" && data.metadata?.planId && data.metadata?.userId) {
+    await handleSuccessfulPlanPayment({
+      userId: Number(data.metadata.userId),
+      planId: Number(data.metadata.planId),
+      billingPeriod: (data.metadata.billingPeriod || "monthly") as "monthly" | "annual",
+      reference: data.reference,
+      amount: data.amount ? data.amount / 100 : undefined,
+      authorization: data.authorization,
+    });
+  }
+
+  return data;
+}
+
+export async function getMemberBillingDetails() {
+  const user = await requireUser();
+
+  const subscription = await prisma.subscription.findFirst({
+    where: { userId: user.id, status: "active" },
+    include: { plan: true },
+    orderBy: { id: "desc" },
+  });
+
+  const savedCards = await prisma.savedCard.findMany({
+    where: { userId: user.id },
+    orderBy: [{ isDefault: "desc" }, { id: "desc" }],
+  });
+
+  const invoices = await prisma.invoice.findMany({
+    where: { userId: user.id },
+    orderBy: { id: "desc" },
+    take: 10,
+  });
+
+  const dbUser = await prisma.user.findUnique({
+    where: { id: user.id },
+    select: { membershipTier: true, role: true },
+  });
+
+  return {
+    subscription,
+    membershipTier: dbUser?.membershipTier || "free",
+    savedCards,
+    invoices,
+  };
+}
+
+export async function unsaveCardAction(cardId: number) {
+  const user = await requireUser();
+  await unsaveCard(user.id, cardId);
+  revalidatePath("/workspace");
+  return { success: true };
+}
+
+export async function setDefaultCardAction(cardId: number) {
+  const user = await requireUser();
+  await prisma.savedCard.updateMany({
+    where: { userId: user.id },
+    data: { isDefault: false },
+  });
+  await prisma.savedCard.update({
+    where: { id: cardId, userId: user.id },
+    data: { isDefault: true },
+  });
+  revalidatePath("/workspace");
+  return { success: true };
+}
+
+export async function runRecurringBillingNowAction() {
+  const user = await requireUser();
+  if (user.role !== "admin") throw new Error("Admin access required.");
+  const results = await processSubscriptionRenewals();
+  revalidatePath("/admin");
+  revalidatePath("/workspace");
+  return results;
+}

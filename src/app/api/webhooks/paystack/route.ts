@@ -1,0 +1,96 @@
+import { NextRequest, NextResponse } from "next/server";
+import crypto from "node:crypto";
+import { handleSuccessfulPlanPayment, saveCardAuthorization } from "@/lib/paystack";
+import { prisma } from "@/lib/prisma";
+
+export async function POST(req: NextRequest) {
+  try {
+    const rawBody = await req.text();
+    const secretKey = process.env.PAYSTACK_SECRET_KEY;
+
+    // Verify Paystack HMAC-SHA512 Signature if secret key is present
+    if (secretKey) {
+      const signature = req.headers.get("x-paystack-signature");
+      const hash = crypto
+        .createHmac("sha512", secretKey)
+        .update(rawBody)
+        .digest("hex");
+
+      if (hash !== signature) {
+        console.warn("[Paystack Webhook] Invalid signature received.");
+        return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
+      }
+    }
+
+    const event = JSON.parse(rawBody);
+    console.log(`[Paystack Webhook] Received event: ${event.event}`);
+
+    if (event.event === "charge.success") {
+      const data = event.data;
+      const metadata = data.metadata || {};
+      const reference = data.reference;
+      const authorization = data.authorization;
+
+      // Check if this was a membership plan checkout
+      if (metadata.planId && metadata.userId) {
+        const userId = Number(metadata.userId);
+        const planId = Number(metadata.planId);
+        const billingPeriod = (metadata.billingPeriod || "monthly") as "monthly" | "annual";
+
+        await handleSuccessfulPlanPayment({
+          userId,
+          planId,
+          billingPeriod,
+          reference,
+          amount: data.amount ? data.amount / 100 : undefined,
+          authorization,
+        });
+
+        console.log(`[Paystack Webhook] Processed plan payment for user ${userId}, plan ${planId}`);
+      } else if (metadata.kind === "machine_pledge" && metadata.pledgeId) {
+        // Machine opportunity pledge payment
+        const pledgeId = Number(metadata.pledgeId);
+        const pledge = await prisma.opportunityPledge.findUnique({
+          where: { id: pledgeId },
+        });
+
+        if (pledge) {
+          await prisma.opportunityPledge.update({
+            where: { id: pledge.id },
+            data: {
+              paymentStatus: "paid",
+              paidAmount: data.amount ? data.amount / 100 : pledge.pledgedAmount,
+              paidAt: new Date(),
+              paymentReference: reference,
+              status: "payment_confirmed",
+            },
+          });
+
+          await prisma.utilityOpportunity.update({
+            where: { id: pledge.opportunityId },
+            data: {
+              currentFunding: {
+                increment: data.amount ? data.amount / 100 : pledge.pledgedAmount,
+              },
+            },
+          });
+
+          // Save card token if customer checked out with card
+          if (authorization && authorization.reusable && pledge.userId) {
+            await saveCardAuthorization(pledge.userId, authorization).catch((e) =>
+              console.error("[Paystack Webhook] Error saving card for pledge:", e)
+            );
+          }
+        }
+      }
+    }
+
+    return NextResponse.json({ status: "success" }, { status: 200 });
+  } catch (error: any) {
+    console.error("[Paystack Webhook] Error handling webhook:", error);
+    return NextResponse.json(
+      { error: error?.message || "Webhook handling failed" },
+      { status: 500 }
+    );
+  }
+}

@@ -1,0 +1,585 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  openId       String   @unique @db.VarChar(64)
+  name         String?  @db.Text
+  email        String?  @unique @db.VarChar(320)
+  password     String?  @db.VarChar(255)
+  loginMethod  String?  @db.VarChar(64)
+  role         String   @default("user") @db.VarChar(32)
+  membershipTier String @default("free") @db.VarChar(32)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now()) @updatedAt
+  lastSignedIn DateTime @default(now())
+
+  profile                  Profile?
+  subscriptions            Subscription[]
+  payments                 Payment[]
+  savedCards               SavedCard[]
+  invoices                 Invoice[]
+  enrollments              Enrollment[]
+  lessonProgress           LessonProgress[]
+  classRegistrations       ClassRegistration[]
+  posts                    Post[]
+  comments                 Comment[]
+  commentMentions          CommentMention[]
+  postReactions            PostReaction[]
+  opportunityApplications  OpportunityApplication[]
+  opportunityPledges       OpportunityPledge[]
+  opportunityNotes         OpportunityManagementNote[]
+  pointsAccount            PointsAccount?
+  pointsLedger             PointsLedger[]
+  userBadges               UserBadge[]
+  rewardRedemptions        RewardRedemption[]
+  checklistProgress        ChecklistProgress[]
+  businessAssessments      BusinessAssessment[]
+  notifications            Notification[]
+
+  @@index([email])
+  @@map("users")
+}
+
+model Profile {
+  id                    Int      @id @default(autoincrement())
+  userId                Int      @unique
+  fullName              String   @db.VarChar(160)
+  phone                 String?  @db.VarChar(40)
+  location              String?  @db.VarChar(120)
+  interests             String?  @db.Text
+  businessStage         String?  @db.VarChar(80)
+  learningGoals         String?  @db.Text
+  businessChallenges    String?  @db.Text
+  preferredTechnologies String?  @db.Text
+  coOwnershipInterest   Boolean  @default(false)
+  completionPct         Int      @default(20)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @default(now()) @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("profiles")
+}
+
+model MembershipPlan {
+  id           Int      @id @default(autoincrement())
+  slug         String   @unique @db.VarChar(40)
+  name         String   @db.VarChar(80)
+  subtitle     String   @db.VarChar(180)
+  priceMonthly Int
+  priceAnnual  Int
+  entitlements String   @db.Text
+  accent       String   @default("blue") @db.VarChar(24)
+  featured     Boolean  @default(false)
+  active       Boolean  @default(true)
+  isStarter    Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  subscriptions Subscription[]
+
+  @@index([active])
+  @@map("membership_plans")
+}
+
+model Subscription {
+  id            Int       @id @default(autoincrement())
+  userId        Int
+  planId        Int
+  status        String    @default("trialing") @db.VarChar(32)
+  billingPeriod String    @default("monthly") @db.VarChar(16)
+  mode          String    @default("test") @db.VarChar(24)
+  startedAt     DateTime  @default(now())
+  renewsAt      DateTime?
+  canceledAt    DateTime?
+
+  user User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan MembershipPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  payments Payment[]
+  invoices Invoice[]
+
+  @@index([userId, status])
+  @@map("subscriptions")
+}
+
+model Payment {
+  id             Int      @id @default(autoincrement())
+  userId         Int
+  subscriptionId Int?
+  amount         Int
+  currency       String   @default("NGN") @db.VarChar(8)
+  status         String   @default("test_success") @db.VarChar(24)
+  provider       String   @default("mock") @db.VarChar(32)
+  idempotencyKey String   @unique @db.VarChar(120)
+  createdAt      DateTime @default(now())
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@map("payments")
+}
+
+model SavedCard {
+  id                Int      @id @default(autoincrement())
+  userId            Int
+  authorizationCode String   @db.VarChar(120)
+  bin               String?  @db.VarChar(16)
+  last4             String   @db.VarChar(8)
+  expMonth          String   @db.VarChar(4)
+  expYear           String   @db.VarChar(6)
+  cardType          String?  @db.VarChar(32)
+  bank              String?  @db.VarChar(80)
+  brand             String?  @db.VarChar(32)
+  signature         String?  @db.VarChar(120)
+  reusable          Boolean  @default(true)
+  isDefault         Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @default(now()) @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("saved_cards")
+}
+
+model Invoice {
+  id               Int       @id @default(autoincrement())
+  invoiceNumber    String    @unique @db.VarChar(64)
+  userId           Int
+  subscriptionId   Int?
+  amount           Int
+  currency         String    @default("NGN") @db.VarChar(8)
+  status           String    @default("paid") @db.VarChar(24)
+  billingPeriod    String    @default("monthly") @db.VarChar(16)
+  planName         String    @db.VarChar(80)
+  dueDate          DateTime
+  paidAt           DateTime?
+  sentAt           DateTime?
+  paymentReference String?   @db.VarChar(120)
+  createdAt        DateTime  @default(now())
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@map("invoices")
+}
+
+model Course {
+  id              Int      @id @default(autoincrement())
+  slug            String   @unique @db.VarChar(80)
+  title           String   @db.VarChar(180)
+  category        String   @db.VarChar(80)
+  description     String   @db.Text
+  level           String   @default("Beginner") @db.VarChar(32)
+  durationMinutes Int      @default(90)
+  lessonsCount    Int      @default(4)
+  videoUrl        String?  @db.VarChar(1000)
+  thumbnailUrl    String?  @db.VarChar(1000)
+  published       Boolean  @default(true)
+  isStarter       Boolean  @default(true)
+  createdAt       DateTime @default(now())
+
+  lessons     Lesson[]
+  enrollments Enrollment[]
+
+  @@index([category])
+  @@map("courses")
+}
+
+model Lesson {
+  id              Int    @id @default(autoincrement())
+  courseId        Int
+  title           String @db.VarChar(180)
+  description     String @db.Text
+  type            String @default("article") @db.VarChar(24)
+  orderIndex      Int    @default(1)
+  durationMinutes Int    @default(15)
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([courseId])
+  @@map("lessons")
+}
+
+model Enrollment {
+  id          Int       @id @default(autoincrement())
+  userId      Int
+  courseId    Int
+  status      String    @default("active") @db.VarChar(24)
+  progressPct Int       @default(0)
+  enrolledAt  DateTime  @default(now())
+  completedAt DateTime?
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@map("enrollments")
+}
+
+model LessonProgress {
+  id          Int       @id @default(autoincrement())
+  userId      Int
+  lessonId    Int
+  completed   Boolean   @default(false)
+  completedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@map("lesson_progress")
+}
+
+model Class {
+  id               Int      @id @default(autoincrement())
+  title            String   @db.VarChar(180)
+  description      String   @db.Text
+  instructor       String   @db.VarChar(120)
+  startsAt         DateTime
+  durationMinutes  Int      @default(60)
+  capacity         Int      @default(30)
+  eligibility      String   @default("Explorer and above") @db.VarChar(100)
+  format           String   @default("Virtual") @db.VarChar(32)
+  location         String?  @db.VarChar(160)
+  pdfUrl           String?  @db.Text
+  pdfKey           String?  @db.VarChar(500)
+  calendarEventUrl String?  @db.Text
+  calendarEventId  String?  @db.VarChar(255)
+  status           String   @default("scheduled") @db.VarChar(24)
+  isStarter        Boolean  @default(true)
+
+  registrations ClassRegistration[]
+
+  @@index([startsAt])
+  @@map("classes")
+}
+
+model ClassRegistration {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  classId   Int
+  status    String   @default("registered") @db.VarChar(24)
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  class Class @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, classId])
+  @@map("class_registrations")
+}
+
+model Post {
+  id             Int      @id @default(autoincrement())
+  authorId       Int?
+  title          String   @db.VarChar(180)
+  body           String   @db.Text
+  channel        String   @db.VarChar(80)
+  kind           String   @default("discussion") @db.VarChar(32)
+  status         String   @default("published") @db.VarChar(24)
+  isPinned       Boolean  @default(false)
+  isLocked       Boolean  @default(false)
+  isOfficial     Boolean  @default(false)
+  isStarter      Boolean  @default(true)
+  likesCount     Int      @default(0)
+  commentsCount  Int      @default(0)
+  viewCount      Int      @default(0)
+  createdAt      DateTime @default(now())
+  lastActivityAt DateTime @default(now())
+
+  author    User?          @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  comments  Comment[]
+  reactions PostReaction[]
+
+  @@index([channel, status, lastActivityAt])
+  @@index([isPinned, lastActivityAt])
+  @@map("posts")
+}
+
+model Comment {
+  id              Int      @id @default(autoincrement())
+  postId          Int
+  authorId        Int
+  parentCommentId Int?
+  quotedText      String?  @db.Text
+  body            String   @db.Text
+  status          String   @default("published") @db.VarChar(24)
+  createdAt       DateTime @default(now())
+
+  post     Post             @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author   User             @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  mentions CommentMention[]
+
+  @@index([postId])
+  @@index([parentCommentId])
+  @@map("comments")
+}
+
+model CommentMention {
+  id              Int      @id @default(autoincrement())
+  commentId       Int
+  mentionedUserId Int
+  handle          String   @db.VarChar(120)
+  createdAt       DateTime @default(now())
+
+  comment       Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  mentionedUser User    @relation(fields: [mentionedUserId], references: [id], onDelete: Cascade)
+
+  @@unique([commentId, mentionedUserId])
+  @@index([mentionedUserId, createdAt])
+  @@map("comment_mentions")
+}
+
+model PostReaction {
+  id       Int    @id @default(autoincrement())
+  postId   Int
+  userId   Int
+  reaction String @default("like") @db.VarChar(24)
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId, reaction])
+  @@map("post_reactions")
+}
+
+model UtilityOpportunity {
+  id                 Int      @id @default(autoincrement())
+  name               String   @db.VarChar(180)
+  category           String   @db.VarChar(80)
+  status             String   @default("open_for_applications") @db.VarChar(40)
+  location           String   @db.VarChar(120)
+  summary            String   @db.Text
+  description        String   @db.Text
+  estimatedCost      Int
+  requiredFunding    Int
+  minParticipation   Int
+  participationUnits Int
+  currentFunding     Int      @default(0)
+  ownershipStructure String   @db.Text
+  operatingModel     String   @db.Text
+  risks              String   @db.Text
+  disclosures        String   @db.Text
+  isStarter          Boolean  @default(true)
+  createdAt          DateTime @default(now())
+
+  applications OpportunityApplication[]
+  pledges      OpportunityPledge[]
+  notes        OpportunityManagementNote[]
+
+  @@index([status])
+  @@map("utility_opportunities")
+}
+
+model OpportunityApplication {
+  id            Int      @id @default(autoincrement())
+  opportunityId Int
+  userId        Int
+  status        String   @default("submitted") @db.VarChar(32)
+  message       String?  @db.Text
+  createdAt     DateTime @default(now())
+
+  opportunity UtilityOpportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pledge      OpportunityPledge?
+
+  @@unique([opportunityId, userId])
+  @@map("opportunity_applications")
+}
+
+model OpportunityPledge {
+  id                 Int       @id @default(autoincrement())
+  opportunityId      Int
+  applicationId      Int       @unique
+  userId             Int
+  pledgedAmount      Int       @default(0)
+  paidAmount         Int       @default(0)
+  participationUnits Int       @default(0)
+  status             String    @default("interested") @db.VarChar(32)
+  paymentStatus      String    @default("unpaid") @db.VarChar(24)
+  paymentReference   String?   @unique @db.VarChar(140)
+  agreementStatus    String    @default("not_started") @db.VarChar(32)
+  adminNotes         String?   @db.Text
+  paidAt             DateTime?
+  reviewedAt         DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @default(now()) @updatedAt
+
+  opportunity UtilityOpportunity     @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  application OpportunityApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  user        User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([opportunityId, status])
+  @@index([userId])
+  @@map("opportunity_pledges")
+}
+
+model OpportunityManagementNote {
+  id            Int      @id @default(autoincrement())
+  opportunityId Int
+  authorId      Int
+  note          String   @db.Text
+  createdAt     DateTime @default(now())
+
+  opportunity UtilityOpportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  author      User               @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([opportunityId, createdAt])
+  @@map("opportunity_management_notes")
+}
+
+model PointsAccount {
+  id             Int      @id @default(autoincrement())
+  userId         Int      @unique
+  balance        Int      @default(0)
+  lifetimeEarned Int      @default(0)
+  updatedAt      DateTime @default(now()) @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("points_accounts")
+}
+
+model PointsLedger {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  amount    Int
+  reason    String   @db.VarChar(180)
+  sourceKey String   @unique @db.VarChar(140)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("points_ledger")
+}
+
+model Badge {
+  id          Int    @id @default(autoincrement())
+  slug        String @unique @db.VarChar(60)
+  name        String @db.VarChar(80)
+  description String @db.Text
+  color       String @default("blue") @db.VarChar(24)
+
+  userBadges UserBadge[]
+
+  @@map("badges")
+}
+
+model UserBadge {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  badgeId   Int
+  awardedAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badge Badge @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, badgeId])
+  @@map("user_badges")
+}
+
+model Reward {
+  id           Int      @id @default(autoincrement())
+  name         String   @db.VarChar(140)
+  description  String   @db.Text
+  cost         Int
+  eligibility  String   @default("All active members") @db.VarChar(100)
+  availability Int      @default(0)
+  status       String   @default("available") @db.VarChar(24)
+  isStarter    Boolean  @default(true)
+
+  redemptions RewardRedemption[]
+
+  @@map("rewards")
+}
+
+model RewardRedemption {
+  id        Int      @id @default(autoincrement())
+  rewardId  Int
+  userId    Int
+  status    String   @default("requested") @db.VarChar(24)
+  createdAt DateTime @default(now())
+
+  reward Reward @relation(fields: [rewardId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("reward_redemptions")
+}
+
+model ChecklistItem {
+  id          Int      @id @default(autoincrement())
+  slug        String   @unique @db.VarChar(60)
+  title       String   @db.VarChar(140)
+  category    String   @db.VarChar(60)
+  description String   @db.Text
+
+  progress ChecklistProgress[]
+
+  @@map("checklist_items")
+}
+
+model ChecklistProgress {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  itemId    Int
+  completed Boolean  @default(false)
+  updatedAt DateTime @default(now()) @updatedAt
+
+  user User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item ChecklistItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, itemId])
+  @@map("checklist_progress")
+}
+
+model BusinessAssessment {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  answers       String   @db.Text
+  result        String   @db.Text
+  score         Int      @default(0)
+  rating        String   @default("Needs validation") @db.VarChar(80)
+  pointsAwarded Int      @default(0)
+  createdAt     DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("business_assessments")
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  title     String   @db.VarChar(160)
+  body      String   @db.Text
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read])
+  @@map("notifications")
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  actorId    Int?
+  action     String   @db.VarChar(100)
+  entityType String   @db.VarChar(80)
+  entityId   String?  @db.VarChar(80)
+  metadata   String?  @db.Text
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}

@@ -1,0 +1,733 @@
+"use client";
+
+import { useAuth } from "@/_core/hooks/useAuth";
+import { startLogin, startSignUp } from "@/const";
+import AdminHub from "./AdminHub";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { MentionComposer, MentionText, ReplyTarget } from "@/components/MentionComposer";
+import { Progress } from "@/components/ui/progress";
+import { Separator } from "@/components/ui/separator";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "sonner";
+import { trpc } from "@/lib/trpc";
+import { BUSINESS_QUESTIONS } from "@shared/rewards";
+import { Link, useLocation } from "wouter";
+import {
+  ArrowRight,
+  Award,
+  Bell,
+  BookOpen,
+  BrainCircuit,
+  Building2,
+  CalendarDays,
+  Check,
+  CheckCircle2,
+  ChevronRight,
+  CircleDollarSign,
+  Compass,
+  CreditCard,
+  Database,
+  FileText,
+  Gauge,
+  GraduationCap,
+  Heart,
+  LayoutDashboard,
+  Lightbulb,
+  Menu,
+  MessageCircle,
+  Network,
+  Play,
+  Plus,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Target,
+  Trash2,
+  Users,
+  Wrench,
+  X,
+  Zap,
+} from "lucide-react";
+import { useMemo, useState } from "react";
+
+const formatNgn = (value: number) => value === 0 ? "Free" : `₦${new Intl.NumberFormat("en-NG").format(value)}`;
+const dateLabel = (value: string | Date) => new Date(value).toLocaleDateString("en-NG", { month: "short", day: "numeric" });
+const initials = (value?: string | null) => (value || "R").split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase();
+
+const channels = ["All discussions", "AI & Automation", "Business Growth", "New Technology Discoveries", "Techperty Announcements"];
+const navItems = [
+  { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "learn", label: "Learn", icon: BookOpen },
+  { id: "community", label: "Community", icon: MessageCircle },
+  { id: "classes", label: "Classes", icon: CalendarDays },
+  { id: "opportunities", label: "Utility machines opportunities", icon: Wrench },
+  { id: "rewards", label: "Rewards", icon: Award },
+  { id: "membership", label: "Membership", icon: CircleDollarSign },
+  { id: "growth", label: "Business growth", icon: Target },
+];
+
+function Brand({ compact = false }: { compact?: boolean }) {
+  return <div className="flex items-center gap-3">
+    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#071b42] p-1 shadow-lg shadow-orange-200/60">
+      <img src="/manus-storage/techperty-logo-white_539a04aa.png" alt="Techperty logo" className="h-full w-full object-contain" />
+    </div>
+    {!compact && <div className="font-semibold uppercase tracking-[0.08em] text-slate-950">Techperty</div>}
+  </div>;
+}
+
+function SectionEyebrow({ children }: { children: React.ReactNode }) {
+  return <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-orange-600"><span className="h-1.5 w-1.5 rounded-full bg-orange-500" />{children}</div>;
+}
+
+function Landing({ preview }: { preview: any }) {
+  const { user } = useAuth();
+  return <div className="min-h-screen overflow-hidden bg-[#fffaf5] text-slate-900">
+    <div className="pointer-events-none absolute inset-x-0 top-0 h-[620px] bg-[radial-gradient(circle_at_78%_5%,rgba(56,189,248,0.20),transparent_33%),radial-gradient(circle_at_18%_5%,rgba(37,99,235,0.13),transparent_35%)]" />
+    <header className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-5 py-5 lg:px-8">
+      <Brand />
+      <nav className="hidden items-center gap-7 text-sm text-slate-600 md:flex"><a href="#how-it-works" className="transition hover:text-orange-600">How it works</a><a href="#paths" className="transition hover:text-orange-600">Learning paths</a><a href="#membership" className="transition hover:text-orange-600">Membership</a></nav>
+      <div className="flex items-center gap-2">
+        {user ? (
+          <div className="flex items-center gap-2">
+            {user.role === "admin" && (
+              <Link href="/admin">
+                <Button variant="outline" size="sm" className="rounded-full border-orange-200 text-orange-700 hover:bg-orange-50 font-medium">
+                  <ShieldCheck className="mr-1.5 h-3.5 w-3.5" /> Admin Hub
+                </Button>
+              </Link>
+            )}
+            <Link href="/workspace">
+              <Button size="sm" className="rounded-full px-5">
+                Open workspace <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </Link>
+          </div>
+        ) : (
+          <>
+            <Button variant="ghost" className="hidden text-slate-700 sm:inline-flex" onClick={() => startLogin()}>
+              Sign in
+            </Button>
+            <Button size="sm" className="rounded-full px-5 shadow-lg shadow-orange-200 bg-orange-500 hover:bg-orange-600 text-white font-medium" onClick={() => startSignUp()}>
+              Join the Techperty <ArrowRight className="ml-2 h-4 w-4" />
+            </Button>
+          </>
+        )}
+      </div>
+    </header>
+    <main className="relative z-10">
+      <section className="mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-14 lg:grid-cols-[1.08fr_.92fr] lg:px-8 lg:pb-32 lg:pt-24">
+        <div>
+          <SectionEyebrow>Your Community for Tech-Powered Growth</SectionEyebrow>
+          <h1 className="max-w-3xl text-5xl font-semibold leading-[1.04] tracking-[-0.055em] text-slate-950 sm:text-6xl lg:text-[76px]">You don't have to build everything <span className="bg-gradient-to-r from-[#071b42] via-[#2254a3] to-[#ff7a2f] bg-clip-text text-transparent">alone.</span></h1>
+          <p className="mt-7 max-w-xl text-lg leading-8 text-slate-600">A premium technology and business growth ecosystem for people building what is next. Learn practical AI, improve your systems, meet thoughtful operators, and explore transparent opportunities.</p>
+          <div className="mt-9 flex flex-col gap-3 sm:flex-row"><Button size="lg" className="h-12 rounded-full px-7 shadow-xl shadow-orange-200 bg-orange-500 hover:bg-orange-600 text-white font-medium" onClick={() => startSignUp()}>Start your Techperty journey <ArrowRight className="ml-2 h-4 w-4" /></Button><Link href="/workspace"><Button variant="outline" size="lg" className="h-12 rounded-full border-slate-300 bg-white px-7">Explore the workspace <Play className="ml-2 h-4 w-4 fill-current" /></Button></Link></div>
+          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-500"><div className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-orange-600" /> Secure sign-in</div><div className="flex items-center gap-2"><Database className="h-4 w-4 text-orange-600" /> Real member workflows</div><div className="flex items-center gap-2"><CircleDollarSign className="h-4 w-4 text-orange-600" /> Secure Paystack billing</div></div>
+        </div>
+        <div className="relative mx-auto w-full max-w-[540px] lg:pt-8">
+          <div className="absolute -inset-6 rounded-[40px] bg-gradient-to-br from-orange-200/70 via-pink-100/45 to-sky-100/60 blur-2xl" />
+          <div className="relative rounded-[30px] border border-white/80 bg-[#071b42] p-3 shadow-2xl shadow-blue-900/20">
+            <div className="rounded-[22px] bg-gradient-to-br from-[#102e63] to-[#0a1e43] p-6 text-white sm:p-7">
+              <div className="flex items-center justify-between"><div className="flex items-center gap-2 text-xs text-blue-100"><span className="h-2 w-2 rounded-full bg-emerald-400" /> Your Techperty workspace</div><Badge className="border-0 bg-white/10 text-blue-100">Starter preview</Badge></div>
+              <div className="mt-5"><div className="text-sm text-blue-100">Good morning, builder</div><div className="mt-1 text-3xl font-semibold tracking-tight">Make the next useful move.</div></div>
+              <div className="mt-7 grid grid-cols-3 gap-3"><MiniMetric value="2.4k" label="Techperty points" tone="sky" /><MiniMetric value="03" label="day streak" tone="indigo" /><MiniMetric value="68%" label="profile ready" tone="emerald" /></div>
+              <div className="mt-7 rounded-2xl border border-white/10 bg-white/10 p-4"><div className="flex items-center justify-between"><div><div className="text-xs font-medium text-blue-100">Continue learning</div><div className="mt-1 font-medium">AI Tools Every Business Owner Should Know</div></div><div className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-400 text-[#071b42]"><ArrowRight className="h-4 w-4" /></div></div><div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full w-[64%] rounded-full bg-sky-300" /></div><div className="mt-2 flex justify-between text-xs text-blue-100"><span>Lesson 3 of 4</span><span>64%</span></div></div>
+              <div className="mt-4 grid grid-cols-2 gap-3"><div className="rounded-2xl border border-white/10 bg-white/5 p-4"><Lightbulb className="h-4 w-4 text-amber-300" /><div className="mt-3 text-sm font-medium">Daily insight</div><div className="mt-1 text-xs leading-5 text-blue-100">Document the problem before choosing the tool.</div></div><div className="rounded-2xl border border-white/10 bg-white/5 p-4"><Users className="h-4 w-4 text-sky-300" /><div className="mt-3 text-sm font-medium">Community</div><div className="mt-1 text-xs leading-5 text-blue-100">12 useful conversations today.</div></div></div>
+            </div>
+          </div>
+          <div className="absolute -bottom-6 -left-5 hidden rounded-2xl border border-blue-100 bg-white p-4 shadow-xl shadow-blue-900/10 sm:block"><div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"><CheckCircle2 className="h-5 w-5" /></div><div><div className="text-xs text-slate-500">Next milestone</div><div className="text-sm font-semibold text-slate-900">Earn your First Step badge</div></div></div></div>
+        </div>
+      </section>
+      <section id="how-it-works" className="border-y border-slate-200/70 bg-white/70"><div className="mx-auto max-w-7xl px-5 py-16 lg:px-8"><SectionEyebrow>The Techperty rhythm</SectionEyebrow><div className="grid gap-8 md:grid-cols-4">{[{n:"01",t:"Observe",d:"See your work and your market more clearly."},{n:"02",t:"Research",d:"Find the signal and test what is actually useful."},{n:"03",t:"Build",d:"Turn one insight into a practical system or habit."},{n:"04",t:"Sell",d:"Create more value for customers with less friction."}].map((item) => <div key={item.n} className="group"><div className="text-xs font-semibold text-blue-500">{item.n}</div><div className="mt-5 text-2xl font-semibold tracking-tight text-slate-950 transition group-hover:text-orange-600">{item.t}</div><p className="mt-2 max-w-[220px] text-sm leading-6 text-slate-500">{item.d}</p></div>)}</div></div></section>
+      <section id="paths" className="mx-auto max-w-7xl px-5 py-20 lg:px-8"><div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><SectionEyebrow>Built for momentum</SectionEyebrow><h2 className="max-w-2xl text-4xl font-semibold tracking-[-0.04em] text-slate-950">Everything you need to make progress that compounds.</h2></div><Link href="/workspace"><Button variant="outline" className="w-fit rounded-full border-slate-300">See the workspace <ArrowRight className="ml-2 h-4 w-4" /></Button></Link></div><div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4"><FeatureCard icon={BrainCircuit} title="Learn practical AI" body="Short courses, live classes, and a learning assistant that keeps the next step grounded." tone="blue" /><FeatureCard icon={MessageCircle} title="Build in public" body="Ask better questions, share useful discoveries, and find people working through similar problems." tone="indigo" /><FeatureCard icon={Wrench} title="Improve the system" body="Assess your business, track the basics, and turn scattered work into a clearer operating rhythm." tone="sky" /><FeatureCard icon={Compass} title="Explore transparently" body="Follow utility machines opportunity research with clear assumptions, risks, and approval-based workflows." tone="emerald" /></div></section>
+      <section id="membership" className="bg-gradient-to-br from-[#071b42] via-[#173b7a] to-[#e75c10] py-20 text-white"><div className="mx-auto max-w-7xl px-5 lg:px-8"><div className="max-w-2xl"><SectionEyebrow>Membership, your way</SectionEyebrow><h2 className="text-4xl font-semibold tracking-[-0.04em]">Start where you are. Grow when it is useful.</h2><p className="mt-4 leading-7 text-blue-100">Plans are configurable by Rox Technologies. Members can pay securely through hosted Paystack checkout.</p></div><div className="mt-10 grid gap-4 md:grid-cols-3">{(preview?.plans || []).map((plan: any) => <div key={plan.id} className={`rounded-2xl border p-5 ${plan.featured ? "border-sky-300 bg-white/10" : "border-white/10 bg-white/5"}`}><div className="flex items-start justify-between gap-2"><div><div className="font-semibold">{plan.name}</div><div className="mt-1 text-sm text-blue-100">{plan.subtitle}</div></div>{plan.featured && <Badge className="border-0 bg-sky-300 text-[#071b42]">Popular</Badge>}</div><div className="mt-6 text-2xl font-semibold">{formatNgn(plan.priceMonthly)}{plan.priceMonthly > 0 && <span className="text-sm font-normal text-blue-100"> / mo</span>}</div><ul className="mt-5 space-y-3 text-sm text-blue-50">{JSON.parse(plan.entitlements || "[]").slice(0, 5).map((item: string) => <li key={item} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-sky-300" />{item}</li>)}</ul><Link href="/workspace"><Button className="mt-7 w-full rounded-full border border-white/15 bg-white/10 text-white hover:bg-white/20">Preview plan</Button></Link></div>)}</div></div></section>
+      <section className="mx-auto max-w-7xl px-5 py-20 lg:px-8"><div className="rounded-[30px] bg-gradient-to-br from-[#2563eb] via-[#7c3aed] to-[#f97316] px-7 py-10 text-white shadow-2xl shadow-orange-200 sm:px-12 sm:py-14"><div className="grid items-center gap-8 lg:grid-cols-[1fr_auto]"><div><div className="text-sm font-medium text-blue-100">Your next useful move is waiting.</div><h2 className="mt-3 max-w-2xl text-4xl font-semibold tracking-[-0.04em]">Build with more clarity, community, and courage.</h2></div><Button size="lg" className="h-12 rounded-full bg-white px-7 text-orange-700 hover:bg-orange-50 font-medium" onClick={() => startSignUp()}>Join the Techperty <ArrowRight className="ml-2 h-4 w-4" /></Button></div></div></section>
+    </main>
+    <footer className="border-t border-slate-200/70 bg-white"><div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 px-5 py-8 text-sm text-slate-500 sm:flex-row lg:px-8"><Brand compact /><div>© 2026 Rox Technologies Limited · Learn · Build · Connect</div></div></footer>
+  </div>;
+}
+
+function MiniMetric({ value, label, tone }: { value: string; label: string; tone: string }) {
+  return <div className="rounded-2xl border border-white/10 bg-white/5 p-3"><div className={`text-xl font-semibold ${tone === "emerald" ? "text-emerald-300" : tone === "indigo" ? "text-indigo-200" : "text-sky-200"}`}>{value}</div><div className="mt-1 text-[11px] text-blue-100">{label}</div></div>;
+}
+
+function FeatureCard({ icon: Icon, title, body, tone }: { icon: any; title: string; body: string; tone: string }) {
+  const tones: Record<string, string> = { blue: "bg-orange-50 text-orange-700", indigo: "bg-indigo-50 text-indigo-700", sky: "bg-sky-50 text-sky-700", emerald: "bg-emerald-50 text-emerald-700" };
+  return <div className="group rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-200/60"><div className={`flex h-11 w-11 items-center justify-center rounded-xl ${tones[tone]}`}><Icon className="h-5 w-5" /></div><h3 className="mt-6 text-lg font-semibold text-slate-950">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-500">{body}</p><div className="mt-6 flex items-center text-sm font-medium text-orange-700 opacity-0 transition group-hover:opacity-100">Explore <ArrowRight className="ml-2 h-4 w-4" /></div></div>;
+}
+
+function Workspace({ preview }: { preview: any }) {
+  const { user, isAuthenticated, logout } = useAuth();
+  const [, setLocation] = useLocation();
+  const [active, setActive] = useState("overview");
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [showProfile, setShowProfile] = useState(false);
+  const memberQuery = trpc.member.home.useQuery(undefined, { enabled: isAuthenticated });
+  const member = memberQuery.data;
+  const displayUser = member?.user || user;
+  const demoMode = !isAuthenticated;
+  const title = demoMode ? "Demo workspace" : `Good morning, ${(displayUser?.name || "builder").split(" ")[0]}`;
+  const profile = member?.profile;
+  const points = member?.points?.balance ?? (demoMode ? 2400 : 0);
+  const courses = preview?.courses || [];
+  const classes = preview?.classes || [];
+  const posts = member?.posts || preview?.posts || [];
+  const opportunities = member?.opportunities || preview?.opportunities || [];
+  const currentEnrollments = member?.enrollments || [];
+  const currentRegistrations = member?.registrations || [];
+  const invalidate = trpc.useUtils();
+
+  const go = (id: string) => { setActive(id); setMobileOpen(false); };
+  const signOut = async () => { await logout(); setLocation("/"); };
+  return <div className="min-h-screen bg-[#fffaf5] text-slate-900">
+    <div className="flex min-h-screen">
+      <aside className={`fixed inset-y-0 left-0 z-40 flex w-[270px] flex-col border-r border-slate-200 bg-white transition-transform lg:static lg:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}>
+        <div className="flex h-20 items-center border-b border-slate-100 px-5"><Brand /></div>
+        <div className="flex-1 px-3 py-5"><div className="px-3 pb-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Workspace</div><nav className="space-y-1">{navItems.map((item) => { const Icon = item.icon; return <button key={item.id} onClick={() => go(item.id)} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition ${active === item.id ? "bg-orange-50 font-semibold text-orange-700" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"}`}><Icon className="h-[18px] w-[18px]" />{item.label}{item.id === "opportunities" && <span className="ml-auto rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">2</span>}</button>; })}</nav><div className="mt-8 rounded-2xl bg-gradient-to-br from-[#061633] via-[#0b2554] to-orange-600 p-4 text-white"><div className="flex items-center gap-2 text-xs text-blue-100"><Sparkles className="h-3.5 w-3.5" /> Your next move</div><div className="mt-3 text-sm font-medium leading-5">Complete your profile to unlock better recommendations.</div><Progress value={profile?.completionPct ?? (demoMode ? 68 : 20)} className="mt-4 h-1.5 bg-white/20" /><div className="mt-2 text-[11px] text-blue-100">{profile?.completionPct ?? (demoMode ? 68 : 20)}% complete</div></div></div>
+        <div className="border-t border-slate-100 p-3">
+          {demoMode ? (
+            <div className="space-y-2">
+              <Button onClick={() => startSignUp()} className="w-full rounded-xl bg-orange-500 font-medium text-white hover:bg-orange-600 shadow-md shadow-orange-200/50">
+                Join the Techperty
+              </Button>
+              <Button variant="outline" onClick={() => startLogin()} className="w-full rounded-xl border-slate-200 text-xs">
+                Sign in to account
+              </Button>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {user?.role === "admin" && (
+                <Link href="/admin">
+                  <Button variant="outline" className="w-full justify-start rounded-xl border-orange-200 text-xs text-orange-700 hover:bg-orange-50 font-medium">
+                    <ShieldCheck className="mr-2 h-3.5 w-3.5 text-orange-600" /> Admin Management Hub
+                  </Button>
+                </Link>
+              )}
+              <button onClick={signOut} className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm text-slate-600 hover:bg-slate-50 transition">
+                <Avatar className="h-8 w-8">
+                  <AvatarFallback className="bg-blue-100 text-orange-700">{initials(displayUser?.name)}</AvatarFallback>
+                </Avatar>
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-xs font-medium text-slate-900">{displayUser?.name || "Techperty member"}</div>
+                  <div className="truncate text-[10px] text-slate-400">{displayUser?.email}</div>
+                </div>
+                <X className="h-4 w-4 text-slate-400" />
+              </button>
+            </div>
+          )}
+        </div>
+      </aside>
+      {mobileOpen && <button aria-label="Close menu" onClick={() => setMobileOpen(false)} className="fixed inset-0 z-30 bg-slate-950/20 lg:hidden" />}
+      <div className="min-w-0 flex-1"><header className="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-slate-200/70 bg-white/85 px-5 backdrop-blur lg:px-9"><div className="flex items-center gap-3"><Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobileOpen(true)}><Menu className="h-5 w-5" /></Button><div><div className="text-sm text-slate-500">{demoMode ? "Starter preview · read-only" : "Techperty member workspace"}</div><div className="font-semibold tracking-tight text-slate-950">{title}</div></div></div><div className="flex items-center gap-2">
+  {demoMode && (
+    <>
+      <Button variant="ghost" size="sm" className="hidden text-xs text-slate-700 sm:inline-flex" onClick={() => startLogin()}>
+        Sign in
+      </Button>
+      <Button size="sm" className="hidden sm:inline-flex rounded-full px-3.5 text-xs bg-orange-500 hover:bg-orange-600 text-white font-medium" onClick={() => startSignUp()}>
+        Sign up
+      </Button>
+    </>
+  )}
+  <button onClick={() => go("rewards")} className="hidden items-center gap-2 rounded-full bg-amber-50 px-3 py-2 text-sm font-medium text-amber-700 sm:flex"><Award className="h-4 w-4" />{points.toLocaleString()} points</button><button onClick={() => go("overview")} className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:bg-slate-50"><Bell className="h-4 w-4" /><span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-orange-500" /></button>{!demoMode && <Avatar className="h-10 w-10"><AvatarFallback className="bg-blue-100 font-semibold text-orange-700">{initials(displayUser?.name)}</AvatarFallback></Avatar>}</div></header><main className="mx-auto max-w-[1500px] p-5 lg:p-9">{demoMode && <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><CircleDollarSign className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /><div><span className="font-semibold">Starter preview:</span> Content is real seeded demo data. Sign in to create posts, save learning progress, register for classes, earn points, and submit expressions of interest.</div></div>}{active === "overview" && <Overview data={{ ...preview, member, courses, classes, posts, opportunities, points, demoMode }} onNavigate={go} />}{active === "learn" && <Learn courses={courses} enrollments={currentEnrollments} demoMode={demoMode} invalidate={invalidate} />}{active === "community" && <Community posts={posts} demoMode={demoMode} invalidate={invalidate} />}{active === "classes" && <Classes classes={classes} registrations={currentRegistrations} demoMode={demoMode} invalidate={invalidate} />}{active === "opportunities" && <Opportunities opportunities={opportunities} demoMode={demoMode} invalidate={invalidate} />}{active === "rewards" && <Rewards previewRewards={preview?.rewards || []} demoMode={demoMode} invalidate={invalidate} points={points} />} {active === "membership" && <Membership plans={preview?.plans || []} demoMode={demoMode} />}{active === "growth" && <Growth demoMode={demoMode} invalidate={invalidate} />}{showProfile && <ProfileDialog profile={profile} user={displayUser} onClose={() => setShowProfile(false)} invalidate={invalidate} />}</main></div>
+    </div>
+    {!demoMode && <button onClick={() => setShowProfile(true)} className="fixed bottom-5 right-5 flex items-center gap-2 rounded-full bg-slate-950 px-4 py-3 text-sm font-medium text-white shadow-xl shadow-slate-300 transition hover:bg-[#071b42]"><Avatar className="h-6 w-6"><AvatarFallback className="bg-white/20 text-xs text-white">{initials(displayUser?.name)}</AvatarFallback></Avatar> Profile & settings</button>}
+  </div>;
+}
+
+function Overview({ data, onNavigate }: { data: any; onNavigate: (id: string) => void }) {
+  const { member, courses, classes, posts, opportunities, points, demoMode } = data;
+  const profilePct = member?.profile?.completionPct ?? (demoMode ? 68 : 20);
+  const featuredCourse = courses[0];
+  return <div className="space-y-7"><div className="flex flex-col justify-between gap-4 md:flex-row md:items-end"><div><SectionEyebrow>Member dashboard</SectionEyebrow><h1 className="text-3xl font-semibold tracking-[-0.04em] text-slate-950 sm:text-4xl">Build a week that moves you forward.</h1><p className="mt-2 max-w-xl text-sm leading-6 text-slate-500">Your learning, conversations, practical actions, and transparent opportunity research in one calm space.</p></div><Button variant="outline" className="w-fit rounded-full border-slate-300" onClick={() => onNavigate("growth")}><Target className="mr-2 h-4 w-4" /> Take the business assessment</Button></div><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"><StatCard icon={Zap} label="Techperty points" value={points.toLocaleString()} detail="Meaningful activity" tone="blue" /><StatCard icon={BookOpen} label="Learning progress" value={demoMode ? "64%" : `${member?.enrollments?.[0]?.enrollment?.progressPct ?? 0}%`} detail="Keep the streak alive" tone="indigo" /><StatCard icon={CalendarDays} label="Upcoming class" value={classes[0] ? dateLabel(classes[0].startsAt) : "—"} detail={classes[0]?.title || "Explore classes"} tone="sky" /><StatCard icon={Compass} label="Open opportunities" value={String(opportunities.length)} detail="Research with context" tone="emerald" /></div><div className="grid gap-5 xl:grid-cols-[1.4fr_.8fr]"><Card className="overflow-hidden border-0 bg-gradient-to-br from-[#061633] via-[#0b2554] to-orange-600 text-white shadow-xl shadow-orange-200/50"><CardContent className="p-7"><div className="flex items-start justify-between gap-5"><div><Badge className="border-0 bg-white/10 text-blue-100">Daily technology insight</Badge><h2 className="mt-5 max-w-xl text-2xl font-semibold tracking-tight sm:text-3xl">The best tool is the one your team can keep using.</h2><p className="mt-4 max-w-xl text-sm leading-6 text-blue-100">Before you automate, name the owner, define the handoff, and choose one small proof point. Sustainable systems beat impressive demos.</p></div><div className="hidden h-14 w-14 items-center justify-center rounded-2xl bg-white/10 sm:flex"><Lightbulb className="h-7 w-7 text-amber-300" /></div></div><div className="mt-7 flex flex-wrap gap-3"><Button className="rounded-full bg-white text-orange-700 hover:bg-orange-50" onClick={() => onNavigate("learn")}>Continue learning <ArrowRight className="ml-2 h-4 w-4" /></Button><Button variant="ghost" className="rounded-full text-white hover:bg-white/10" onClick={() => onNavigate("community")}>Discuss this insight</Button></div></CardContent></Card><Card className="border-slate-200/80 shadow-sm"><CardHeader><div className="flex items-center justify-between"><div><CardTitle className="text-lg">Profile momentum</CardTitle><CardDescription>Better context, better recommendations.</CardDescription></div><span className="text-2xl font-semibold text-orange-700">{profilePct}%</span></div></CardHeader><CardContent><Progress value={profilePct} className="h-2 bg-blue-50" /><div className="mt-5 space-y-3 text-sm">{["Location and business context", "Learning goals", "Preferred technologies"].map((label, i) => <div key={label} className="flex items-center gap-3 text-slate-600"><span className={`flex h-5 w-5 items-center justify-center rounded-full ${i < Math.ceil(profilePct / 34) ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-400"}`}>{i < Math.ceil(profilePct / 34) ? <Check className="h-3 w-3" /> : <span className="h-1.5 w-1.5 rounded-full bg-current" />}</span>{label}</div>)}</div><Button variant="outline" className="mt-6 w-full rounded-xl" onClick={() => onNavigate("growth")}>Improve your profile <ChevronRight className="ml-auto h-4 w-4" /></Button></CardContent></Card></div><div className="grid gap-5 lg:grid-cols-3"><Card className="border-slate-200/80 shadow-sm lg:col-span-2"><CardHeader><div className="flex items-center justify-between"><div><CardTitle className="text-lg">Recommended for you</CardTitle><CardDescription>Starter content to help you make the next useful move.</CardDescription></div><Button variant="ghost" size="sm" className="text-blue-700" onClick={() => onNavigate("learn")}>View all <ArrowRight className="ml-2 h-4 w-4" /></Button></div></CardHeader><CardContent className="grid gap-3 sm:grid-cols-2">{courses.slice(0, 2).map((course: any, i: number) => <div key={course.id} className="group rounded-2xl border border-slate-200 p-4 transition hover:border-orange-200 hover:bg-orange-50/40"><div className="flex items-center justify-between"><div className={`flex h-9 w-9 items-center justify-center rounded-xl ${i === 0 ? "bg-indigo-50 text-indigo-700" : "bg-sky-50 text-sky-700"}`}><GraduationCap className="h-4 w-4" /></div><Badge variant="outline" className="border-slate-200 text-[10px]">{course.level}</Badge></div><div className="mt-4 line-clamp-2 font-medium text-slate-900">{course.title}</div><div className="mt-2 flex items-center justify-between text-xs text-slate-500"><span>{course.category}</span><span>{course.durationMinutes} min</span></div><button onClick={() => onNavigate("learn")} className="mt-4 flex items-center text-xs font-semibold text-orange-700">Start course <ArrowRight className="ml-1 h-3 w-3" /></button></div>)}</CardContent></Card><Card className="border-slate-200/80 shadow-sm"><CardHeader><CardTitle className="text-lg">Community pulse</CardTitle><CardDescription>Useful conversations, not noise.</CardDescription></CardHeader><CardContent className="space-y-4">{posts.slice(0, 3).map((post: any) => <button key={post.id} onClick={() => onNavigate("community")} className="block w-full text-left"><div className="flex items-start gap-3"><div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-700"><MessageCircle className="h-4 w-4" /></div><div className="min-w-0"><div className="line-clamp-1 text-sm font-medium text-slate-900">{post.title}</div><div className="mt-1 text-xs text-slate-500">{post.channel} · {post.likesCount} useful reactions</div></div></div></button>)}</CardContent></Card></div></div>;
+}
+
+function StatCard({ icon: Icon, label, value, detail, tone }: any) { const colors: any = { blue: "bg-orange-50 text-orange-700", indigo: "bg-indigo-50 text-indigo-700", sky: "bg-sky-50 text-sky-700", emerald: "bg-emerald-50 text-emerald-700" }; return <Card className="border-slate-200/80 shadow-sm"><CardContent className="flex items-start gap-4 p-5"><div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${colors[tone]}`}><Icon className="h-4 w-4" /></div><div className="min-w-0"><div className="text-xs font-medium text-slate-500">{label}</div><div className="mt-1 truncate text-2xl font-semibold tracking-tight text-slate-950">{value}</div><div className="mt-1 truncate text-xs text-slate-500">{detail}</div></div></CardContent></Card>; }
+
+function Membership({ plans, demoMode }: { plans: any[]; demoMode: boolean }) {
+  const [period, setPeriod] = useState<"monthly" | "annual">("monthly");
+  const billingQuery = trpc.member.billingDetails.useQuery(undefined, { enabled: !demoMode });
+  const utils = trpc.useUtils();
+
+  const checkout = trpc.member.initializePaystack.useMutation({
+    onSuccess: (data) => {
+      window.location.assign(data.authorization_url);
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const unsaveCard = trpc.member.unsaveCard.useMutation({
+    onSuccess: () => {
+      toast.success("Card removed successfully.");
+      utils.member.billingDetails.invalidate();
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const billingData = billingQuery.data;
+  const currentSub = billingData?.subscription;
+  const currentPlan = currentSub?.plan;
+  const savedCards = billingData?.savedCards || [];
+  const invoices = billingData?.invoices || [];
+
+  return (
+    <div className="space-y-8">
+      <PageHeading
+        eyebrow="Membership & Billing"
+        title="Choose the access layer that fits your next move."
+        description="Start free or use secure Paystack checkout. Active plans auto-renew using saved cards which you can manage or unsave anytime below."
+        action={
+          <Badge className="border-0 bg-emerald-50 text-emerald-700">
+            <CheckCircle2 className="mr-1 h-3.5 w-3.5" /> Paystack Tokenized & Secure
+          </Badge>
+        }
+      />
+
+      {/* Active Member Status & Expiry Bar */}
+      {!demoMode && currentSub && (
+        <Card className="border-slate-200/80 bg-gradient-to-r from-white via-orange-50/20 to-white shadow-sm">
+          <CardContent className="flex flex-wrap items-center justify-between gap-4 p-6">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold uppercase tracking-wider text-orange-600">
+                  Current Membership
+                </span>
+                <Badge className="border-0 bg-orange-100 text-orange-800 font-semibold">
+                  {currentPlan?.name || "Active"} Plan
+                </Badge>
+                <Badge variant="outline" className="text-xs capitalize">
+                  {currentSub.status}
+                </Badge>
+              </div>
+              <div className="text-xl font-semibold text-slate-900">
+                Techperty {currentPlan?.name} (₦{currentSub.billingPeriod === "annual" ? currentPlan?.priceAnnual.toLocaleString() : currentPlan?.priceMonthly.toLocaleString()}/{currentSub.billingPeriod === "annual" ? "yr" : "mo"})
+              </div>
+              <p className="text-xs text-slate-500">
+                {currentSub.renewsAt ? (
+                  <>
+                    Next renewal / expiration:{" "}
+                    <strong className="text-slate-800">
+                      {new Date(currentSub.renewsAt).toLocaleDateString("en-NG", {
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric",
+                      })}
+                    </strong>
+                  </>
+                ) : (
+                  "Active subscription"
+                )}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-slate-500 hidden sm:inline">
+                {savedCards.length > 0
+                  ? "Auto-renews with saved card"
+                  : "No saved card (manual renewal)"}
+              </span>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Available Plans Selector */}
+      <div className="space-y-4">
+        <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
+          <Button
+            onClick={() => setPeriod("monthly")}
+            variant={period === "monthly" ? "default" : "ghost"}
+            className="rounded-xl"
+          >
+            Monthly
+          </Button>
+          <Button
+            onClick={() => setPeriod("annual")}
+            variant={period === "annual" ? "default" : "ghost"}
+            className="rounded-xl"
+          >
+            Annual (Save ~16%)
+          </Button>
+          <span className="ml-auto hidden text-xs text-slate-500 sm:block">
+            Paid plans are processed on Paystack
+          </span>
+        </div>
+
+        <div className="grid gap-5 lg:grid-cols-3">
+          {plans.map((plan) => {
+            const isCurrent =
+              currentSub?.planId === plan.id && currentSub?.status === "active";
+            const price = period === "annual" ? plan.priceAnnual : plan.priceMonthly;
+            return (
+              <Card
+                key={plan.id}
+                className={`border-slate-200/80 shadow-sm transition hover:shadow-md ${
+                  plan.featured ? "ring-2 ring-orange-300" : ""
+                } ${isCurrent ? "border-emerald-300 bg-emerald-50/10" : ""}`}
+              >
+                <CardHeader>
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <CardTitle>{plan.name}</CardTitle>
+                      <CardDescription className="mt-1">{plan.subtitle}</CardDescription>
+                    </div>
+                    {isCurrent ? (
+                      <Badge className="border-0 bg-emerald-100 text-emerald-800">
+                        Your Plan
+                      </Badge>
+                    ) : plan.featured ? (
+                      <Badge className="border-0 bg-orange-50 text-orange-700">Popular</Badge>
+                    ) : null}
+                  </div>
+                  <div className="pt-3 text-3xl font-semibold">
+                    {formatNgn(price)}
+                    {price > 0 && (
+                      <span className="text-sm font-normal text-slate-500">
+                        {" "}
+                        / {period === "annual" ? "year" : "month"}
+                      </span>
+                    )}
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <ul className="space-y-3 text-sm text-slate-600">
+                    {JSON.parse(plan.entitlements || "[]")
+                      .slice(0, 5)
+                      .map((item: string) => (
+                        <li key={item} className="flex gap-2">
+                          <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                          {item}
+                        </li>
+                      ))}
+                  </ul>
+                  <Button
+                    disabled={
+                      plan.priceMonthly === 0 ||
+                      demoMode ||
+                      checkout.isPending ||
+                      isCurrent
+                    }
+                    onClick={() =>
+                      checkout.mutate({
+                        planId: plan.id,
+                        billingPeriod: period,
+                        callbackUrl: `${window.location.origin}/workspace`,
+                      })
+                    }
+                    className={`mt-6 w-full rounded-xl ${
+                      isCurrent
+                        ? "bg-slate-100 text-slate-500 hover:bg-slate-100"
+                        : "bg-orange-500 hover:bg-orange-600 text-white"
+                    }`}
+                  >
+                    {isCurrent
+                      ? "Current Active Plan"
+                      : plan.priceMonthly === 0
+                      ? "Included with Account"
+                      : demoMode
+                      ? "Sign in to subscribe"
+                      : checkout.isPending
+                      ? "Opening Paystack…"
+                      : "Upgrade with Paystack"}
+                    {!isCurrent && plan.priceMonthly > 0 && (
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    )}
+                  </Button>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Saved Payment Cards & Invoices */}
+      {!demoMode && (
+        <div className="grid gap-6 md:grid-cols-2">
+          <Card className="border-slate-200/80 shadow-sm">
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <CreditCard className="h-4 w-4 text-orange-600" />
+                Saved Payment Cards
+              </CardTitle>
+              <CardDescription className="text-xs text-slate-500 mt-1">
+                When you subscribe, Paystack tokenizes your card for seamless recurring billing. You can unsave it anytime below.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {savedCards.length > 0 ? (
+                savedCards.map((card: any) => (
+                  <div
+                    key={card.id}
+                    className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white transition"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-700 font-bold text-xs uppercase shadow-sm">
+                        {card.brand?.slice(0, 4) || "Card"}
+                      </div>
+                      <div>
+                        <div className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                          •••• •••• •••• {card.last4}
+                          {card.isDefault && (
+                            <Badge className="border-0 bg-blue-50 text-blue-700 text-[10px] py-0">
+                              Default
+                            </Badge>
+                          )}
+                        </div>
+                        <div className="text-xs text-slate-500">
+                          Expires {card.expMonth}/{card.expYear} · {card.bank || "Card"}
+                        </div>
+                      </div>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={unsaveCard.isPending}
+                      onClick={() => unsaveCard.mutate({ cardId: card.id })}
+                      className="text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-xl"
+                    >
+                      <Trash2 className="h-3.5 w-3.5 mr-1" /> Unsave
+                    </Button>
+                  </div>
+                ))
+              ) : (
+                <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">
+                  No cards saved yet. When you upgrade via Paystack, your card is automatically saved for renewals.
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Past Invoices & Receipts */}
+          <Card className="border-slate-200/80 shadow-sm">
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <FileText className="h-4 w-4 text-orange-600" />
+                Invoices & Receipts
+              </CardTitle>
+              <CardDescription className="text-xs text-slate-500 mt-1">
+                Invoices generated automatically for each subscription cycle and sent to your email.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {invoices.length > 0 ? (
+                invoices.map((inv: any) => (
+                  <div
+                    key={inv.id}
+                    className="flex items-center justify-between p-3 rounded-xl border border-slate-100 bg-slate-50 text-xs"
+                  >
+                    <div>
+                      <div className="font-semibold text-slate-900">{inv.invoiceNumber}</div>
+                      <div className="text-slate-500 text-[11px]">
+                        {inv.planName} ({inv.billingPeriod}) ·{" "}
+                        {new Date(inv.createdAt).toLocaleDateString()}
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="font-semibold text-slate-900">
+                        ₦{new Intl.NumberFormat("en-NG").format(inv.amount)}
+                      </div>
+                      <Badge className="border-0 bg-emerald-50 text-emerald-700 text-[10px]">
+                        {inv.status}
+                      </Badge>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">
+                  No invoice records yet. Once a payment or auto-renewal completes, invoices will appear here.
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
+        <span className="font-semibold">Payment note:</span> All card data is handled and tokenized securely through Paystack. Auto-renewals can be turned off anytime by clicking "Unsave" on your card.
+      </div>
+    </div>
+  );
+}
+
+function getVideoEmbedUrl(videoUrl?: string | null) {
+  if (!videoUrl) return null;
+  try {
+    const url = new URL(videoUrl);
+    if (url.hostname === "youtu.be" || url.hostname.endsWith("youtube.com")) {
+      const id = url.hostname === "youtu.be" ? url.pathname.slice(1) : url.searchParams.get("v") || url.pathname.split("/").filter(Boolean).pop();
+      return id ? `https://www.youtube.com/embed/${id}?rel=0` : null;
+    }
+    if (url.hostname.endsWith("vimeo.com")) {
+      const id = url.pathname.split("/").filter(Boolean).pop();
+      return id && /^\d+$/.test(id) ? `https://player.vimeo.com/video/${id}` : null;
+    }
+    return /^https?:$/.test(url.protocol) ? videoUrl : null;
+  } catch {
+    return null;
+  }
+}
+
+function isDirectVideo(videoUrl?: string | null) {
+  return Boolean(videoUrl && /\.(mp4|webm|ogg)(\?.*)?$/i.test(videoUrl));
+}
+
+function CourseVideo({ course, active, onPlay }: { course: any; active: boolean; onPlay: () => void }) {
+  if (!course.videoUrl && !course.thumbnailUrl) return <div className="flex h-28 items-center justify-center bg-gradient-to-br from-[#071b42] to-[#0b2a66] text-blue-100"><GraduationCap className="h-8 w-8 opacity-70" /></div>;
+  if (active && course.videoUrl) {
+    return <div className="aspect-video overflow-hidden bg-slate-950"><div className="relative h-full w-full">{isDirectVideo(course.videoUrl) ? <video src={course.videoUrl} controls autoPlay playsInline className="h-full w-full object-contain" /> : <iframe src={getVideoEmbedUrl(course.videoUrl) || undefined} title={`${course.title} course video`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen className="h-full w-full border-0" />}</div></div>;
+  }
+  return <button type="button" onClick={onPlay} className="group relative block aspect-video w-full overflow-hidden bg-slate-950 text-left"><img src={course.thumbnailUrl || undefined} alt={`${course.title} thumbnail`} className="h-full w-full object-cover opacity-90 transition duration-200 group-hover:scale-105 group-hover:opacity-100" /><div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/10 to-transparent" /><span className="absolute bottom-3 left-3 flex items-center gap-2 rounded-full bg-orange-500 px-3 py-2 text-xs font-semibold text-white shadow-lg"><Play className="h-3.5 w-3.5 fill-current" /> Watch inside Rox</span></button>;
+}
+
+function Learn({ courses, enrollments, demoMode, invalidate }: any) {
+  const [category, setCategory] = useState("All");
+  const [search, setSearch] = useState("");
+  const [activeCourseId, setActiveCourseId] = useState<number | null>(null);
+  const enroll = trpc.member.enroll.useMutation({ onSuccess: () => { toast.success("Course added to your learning path"); invalidate.member.home.invalidate(); invalidate.content.courses.invalidate(); }, onError: (error) => toast.error(error.message) });
+  const categories = ["All", ...Array.from(new Set(courses.map((course: any) => course.category))) as string[]];
+  const filtered = courses.filter((course: any) => (category === "All" || course.category === category) && course.title.toLowerCase().includes(search.toLowerCase()));
+  const enrolledIds = new Set((enrollments || []).map((entry: any) => entry.course?.id));
+  return <div className="space-y-7"><PageHeading eyebrow="Learning academy" title="Learn the skills that make your work lighter." description="Short, practical courses and live classes for AI, emerging technology, and business growth." action={<div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-500"><Search className="h-4 w-4" /><Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search the academy" className="h-7 w-44 border-0 p-0 text-sm shadow-none focus-visible:ring-0" /></div>} /><div className="flex gap-2 overflow-x-auto pb-1">{categories.map((item) => <button key={item} onClick={() => setCategory(item)} className={`whitespace-nowrap rounded-full px-4 py-2 text-sm transition ${category === item ? "bg-[#071b42] text-white" : "border border-slate-200 bg-white text-slate-600 hover:border-orange-200 hover:text-orange-600"}`}>{item}</button>)}</div><div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{filtered.map((course: any, index: number) => <Card key={course.id} className="group overflow-hidden border-slate-200/80 shadow-sm transition hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-200/60"><CourseVideo course={course} active={activeCourseId === course.id} onPlay={() => setActiveCourseId(course.id)} /><CardHeader><div className="flex items-center justify-between"><Badge variant="outline" className="border-slate-200 text-xs">{course.category}</Badge><span className="text-xs text-slate-500">{course.durationMinutes} min</span></div><CardTitle className="mt-3 text-xl leading-7">{course.title}</CardTitle><CardDescription className="line-clamp-3 leading-6">{course.description}</CardDescription></CardHeader><CardContent><div className="flex items-center justify-between text-xs text-slate-500"><span>{course.lessonsCount} lessons</span><span>{course.level}</span></div>{enrolledIds.has(course.id) ? <Button className="mt-5 w-full rounded-xl bg-emerald-600 hover:bg-emerald-700"><Check className="mr-2 h-4 w-4" /> In your learning path</Button> : <Button disabled={demoMode || enroll.isPending} onClick={() => enroll.mutate({ courseId: course.id })} className="mt-5 w-full rounded-xl">{demoMode ? "Sign in to enroll" : "Add to learning path"}<ArrowRight className="ml-2 h-4 w-4" /></Button>}</CardContent></Card>)}</div></div>;
+}
+function Community({ posts, demoMode, invalidate }: any) {
+  const [channel, setChannel] = useState("All discussions");
+  const [sort, setSort] = useState<"latest" | "popular">("latest");
+  const [showComposer, setShowComposer] = useState(false);
+  const [selectedThreadId, setSelectedThreadId] = useState<number | null>(null);
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [reply, setReply] = useState("");
+  const [replyTarget, setReplyTarget] = useState<ReplyTarget | null>(null);
+  const threadInput = useMemo(() => ({ postId: selectedThreadId ?? 0 }), [selectedThreadId]);
+  const threadQuery = trpc.content.thread.useQuery(threadInput, { enabled: selectedThreadId !== null });
+  const create = trpc.member.createPost.useMutation({ onSuccess: (result) => { toast.success(`Conversation started — +${result?.pointsAwarded ?? 5} Rox Points`); setTitle(""); setBody(""); setShowComposer(false); invalidate.member.home.invalidate(); invalidate.content.community.invalidate(); }, onError: (error) => toast.error(error.message) });
+  const replyToThread = trpc.member.replyToThread.useMutation({ onSuccess: () => { toast.success("Reply added to the conversation"); setReply(""); setReplyTarget(null); if (selectedThreadId) invalidate.content.thread.invalidate({ postId: selectedThreadId }); invalidate.content.community.invalidate(); invalidate.member.home.invalidate(); }, onError: (error) => toast.error(error.message) });
+  const availablePosts = posts ?? [];
+  const filtered = availablePosts.filter((post: any) => channel === "All discussions" || post.channel === channel).sort((a: any, b: any) => sort === "latest" ? new Date(b.lastActivityAt || b.createdAt).getTime() - new Date(a.lastActivityAt || a.createdAt).getTime() : (b.likesCount + b.commentsCount) - (a.likesCount + a.commentsCount));
+  const selected = threadQuery.data?.thread?.thread;
+  const selectedAuthor = threadQuery.data?.thread?.author;
+  const submitPost = () => create.mutate({ title: title.trim(), body: body.trim(), channel: channel === "All discussions" ? "AI & Automation" : channel });
+  const submitReply = () => { if (selectedThreadId && reply.trim()) replyToThread.mutate({ postId: selectedThreadId, body: reply.trim(), parentCommentId: replyTarget?.id, quotedText: replyTarget?.text }); };
+  const chooseReplyTarget = (item: any) => setReplyTarget({ id: item.reply.id, author: item.author?.name || item.author?.email || "Techperty member", text: item.reply.body });
+  return <div className="space-y-7">
+    <PageHeading eyebrow="Community forum" title="Build in public, thoughtfully." description="A focused discussion board for useful questions, practical discoveries, and honest operator conversations." action={<Button onClick={() => setShowComposer(!showComposer)} className="rounded-full"><Plus className="mr-2 h-4 w-4" /> New conversation</Button>} />
+    <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex gap-2 overflow-x-auto pb-1">{channels.map((item) => <button key={item} onClick={() => setChannel(item)} className={`whitespace-nowrap rounded-full px-4 py-2 text-sm transition ${channel === item ? "bg-[#071b42] text-white" : "border border-slate-200 bg-white text-slate-600 hover:border-orange-200"}`}>{item}</button>)}</div><div className="flex items-center gap-2 text-sm"><span className="text-slate-500">Sort</span><button onClick={() => setSort("latest")} className={`rounded-full px-3 py-1.5 ${sort === "latest" ? "bg-orange-50 font-semibold text-orange-700" : "text-slate-500"}`}>Latest</button><button onClick={() => setSort("popular")} className={`rounded-full px-3 py-1.5 ${sort === "popular" ? "bg-orange-50 font-semibold text-orange-700" : "text-slate-500"}`}>Popular</button></div></div>
+    {showComposer && <Card className="border-orange-200 bg-orange-50/40"><CardHeader><CardTitle className="text-lg">Start a conversation</CardTitle><CardDescription>Members earn 5 Techperty Points for each new conversation they start. Use @mentions after you sign in to bring another member into the discussion.</CardDescription></CardHeader><CardContent className="space-y-3"><Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Give your conversation a clear title" className="bg-white" /><Textarea value={body} onChange={(e) => setBody(e.target.value)} placeholder="What would be useful for the community to know?" className="min-h-28 bg-white" /><div className="flex gap-2"><Button disabled={demoMode || create.isPending || title.trim().length < 4 || body.trim().length < 10} onClick={submitPost}>{demoMode ? "Sign in to post" : "Start conversation"}</Button><Button variant="ghost" onClick={() => setShowComposer(false)}>Cancel</Button></div></CardContent></Card>}
+    {selectedThreadId !== null && <Card className="border-blue-200 bg-white shadow-sm"><CardContent className="p-5 sm:p-7">{threadQuery.isLoading ? <div className="text-sm text-slate-500">Loading conversation…</div> : selected ? <><div className="flex flex-wrap items-start justify-between gap-4"><div><button onClick={() => { setSelectedThreadId(null); setReplyTarget(null); }} className="mb-4 flex items-center gap-1 text-sm font-medium text-orange-700 hover:text-orange-800"><ChevronRight className="h-4 w-4 rotate-180" /> Back to conversations</button><div className="flex flex-wrap items-center gap-2"><Badge variant="outline">{selected.channel}</Badge>{selected.isPinned && <Badge className="border-0 bg-amber-50 text-amber-700">Pinned</Badge>}{selected.isLocked && <Badge className="border-0 bg-slate-100 text-slate-700">Locked</Badge>}</div><h2 className="mt-3 text-2xl font-semibold tracking-tight text-slate-950">{selected.title}</h2><div className="mt-2 text-xs text-slate-500">Started by {selected.isOfficial ? "Techperty" : selectedAuthor?.name || selectedAuthor?.email || "Techperty member"} · {new Date(selected.createdAt).toLocaleString()} · {selected.viewCount} views</div></div></div><div className="mt-6 rounded-2xl bg-slate-50 p-5 text-sm leading-7 text-slate-700"><MentionText text={selected.body} /></div><div className="mt-6 space-y-4"><div className="flex items-center gap-2 text-sm font-semibold"><MessageCircle className="h-4 w-4 text-orange-600" /> {threadQuery.data?.replies?.length ?? 0} replies</div>{(threadQuery.data?.replies ?? []).map((item: any, index: number) => <div key={item.reply.id} className={`flex gap-3 border-t border-slate-100 pt-4 ${item.reply.parentCommentId ? "ml-6 border-l-2 border-orange-100 pl-4" : ""}`}><Avatar className="h-9 w-9"><AvatarFallback className="bg-blue-100 text-orange-700">{initials(item.author?.name)}</AvatarFallback></Avatar><div className="min-w-0 flex-1"><div className="text-sm font-semibold text-slate-900">{item.author?.name || item.author?.email || "Techperty member"}<span className="ml-2 text-xs font-normal text-slate-400">Reply {index + 1} · {new Date(item.reply.createdAt).toLocaleString()}</span></div>{item.reply.quotedText && <div className="mt-2 rounded-lg border-l-2 border-orange-300 bg-orange-50/70 px-3 py-2 text-xs italic text-orange-900">“{item.reply.quotedText}”</div>}<p className="mt-1 text-sm leading-6 text-slate-600"><MentionText text={item.reply.body} /></p><button type="button" onClick={() => chooseReplyTarget(item)} className="mt-2 text-xs font-semibold text-orange-700 hover:text-orange-800">Reply to this text</button></div></div>)}{demoMode ? <Button onClick={() => startLogin()} variant="outline" className="rounded-xl">Join the Techperty to reply</Button> : selected.isLocked ? <div className="rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-500">This conversation is locked by an administrator.</div> : <MentionComposer value={reply} onChange={setReply} placeholder="Reply to the conversation or use @ to mention a member…" disabled={replyToThread.isPending} isPending={replyToThread.isPending} onSubmit={submitReply} submitLabel="Reply to conversation" quote={replyTarget} onClearQuote={() => setReplyTarget(null)} />}</div></> : <div className="text-sm text-slate-500">This conversation is no longer available.</div>}</CardContent></Card>}
+    {selectedThreadId === null && <div className="grid gap-5 lg:grid-cols-[1fr_300px]"><div className="space-y-3">{filtered.map((post: any) => <button type="button" key={post.id} onClick={() => setSelectedThreadId(post.id)} className="block w-full text-left"><Card className="border-slate-200/80 shadow-sm transition hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-md"><CardContent className="p-5 sm:p-6"><div className="flex items-start justify-between gap-4"><div className="flex min-w-0 items-start gap-3"><Avatar className="h-10 w-10"><AvatarFallback className="bg-blue-100 text-orange-700">{post.isOfficial ? "R" : "M"}</AvatarFallback></Avatar><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="text-sm font-semibold text-slate-900">{post.isOfficial ? "Techperty" : "Techperty member"}</span>{post.isOfficial && <Badge className="border-0 bg-blue-50 text-[10px] text-orange-700">Official Techperty</Badge>}{post.isPinned && <Badge className="border-0 bg-amber-50 text-[10px] text-amber-700">Pinned</Badge>}{post.isLocked && <Badge className="border-0 bg-slate-100 text-[10px] text-slate-600">Locked</Badge>}</div><div className="mt-1 text-xs text-slate-500">{post.channel} · {new Date(post.lastActivityAt || post.createdAt).toLocaleString()}</div></div></div><ChevronRight className="h-4 w-4 text-slate-400" /></div><h3 className="mt-5 text-lg font-semibold tracking-tight text-slate-950">{post.title}</h3><p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600"><MentionText text={post.body} /></p><div className="mt-5 flex items-center gap-5 text-sm text-slate-500"><span className="flex items-center gap-2"><Heart className="h-4 w-4" />{post.likesCount || 0}</span><span className="flex items-center gap-2"><MessageCircle className="h-4 w-4" />{post.commentsCount || 0} replies</span><span className="ml-auto">{post.viewCount || 0} views</span></div></CardContent></Card></button>)}{filtered.length === 0 && <div className="rounded-2xl bg-slate-50 p-8 text-sm text-slate-500">No conversations in this category yet. Start one and earn 5 Techperty Points.</div>}</div><Card className="h-fit border-slate-200/80 shadow-sm"><CardHeader><CardTitle className="text-lg">Community norms</CardTitle><CardDescription>Like a good forum, Techperty works best when people add context and return to help.</CardDescription></CardHeader><CardContent className="space-y-4 text-sm leading-6 text-slate-600"><Norm icon={ShieldCheck} text="Share what is useful, not what is loud." /><Norm icon={Users} text="Assume good intent and add context." /><Norm icon={Target} text="Keep questions grounded in a real goal." /><Separator /><div className="text-xs text-slate-500">Use “Reply to this text” to quote a specific message. Type @ to mention a member; mentioned members receive a notification.</div></CardContent></Card></div>}
+  </div>;
+}
+function BookmarkIcon() { return <span className="inline-block h-4 w-3 rounded-sm border border-current" />; }
+function Norm({ icon: Icon, text }: any) { return <div className="flex items-start gap-3"><Icon className="mt-1 h-4 w-4 shrink-0 text-orange-600" /><span>{text}</span></div>; }
+
+function Classes({ classes, registrations, demoMode, invalidate }: any) {
+  const register = trpc.member.registerClass.useMutation({ onSuccess: () => { toast.success("You're registered for the class"); invalidate.member.home.invalidate(); }, onError: (error) => toast.error(error.message) });
+  const registeredIds = new Set((registrations || []).map((item: any) => item.class?.id));
+  return <div className="space-y-7"><PageHeading eyebrow="Classes & events" title="Learn with a room full of people." description="Practical sessions, office hours, and working clinics designed around real questions." action={<Badge className="border-0 bg-orange-50 text-orange-700">UTC dates · local display</Badge>} /><div className="grid gap-5 lg:grid-cols-2">{classes.map((item: any, index: number) => <Card key={item.id} className="border-slate-200/80 shadow-sm"><CardContent className="p-6"><div className="flex items-start justify-between gap-4"><div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${index === 0 ? "bg-orange-50 text-orange-700" : "bg-indigo-50 text-indigo-700"}`}><CalendarDays className="h-5 w-5" /></div><Badge variant="outline" className="border-slate-200">{item.format}</Badge></div><div className="mt-6 text-sm font-semibold text-orange-700">{dateLabel(item.startsAt)} · {new Date(item.startsAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</div><h3 className="mt-2 text-xl font-semibold tracking-tight">{item.title}</h3><p className="mt-3 text-sm leading-6 text-slate-600">{item.description}</p><div className="mt-5 grid grid-cols-2 gap-3 text-xs text-slate-500"><div><div className="font-medium text-slate-800">Instructor</div><div className="mt-1">{item.instructor}</div></div><div><div className="font-medium text-slate-800">Eligibility</div><div className="mt-1">{item.eligibility}</div></div></div><div className="mt-5 flex flex-wrap gap-2">{item.calendarEventUrl && <a href={item.calendarEventUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-800 hover:bg-blue-100"><CalendarDays className="h-3.5 w-3.5" /> Add to Google Calendar</a>}{item.pdfUrl && <a href={item.pdfUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-orange-200 bg-orange-50 px-3 py-2 text-xs font-semibold text-orange-800 hover:bg-orange-100"><FileText className="h-3.5 w-3.5" /> Class PDF</a>}</div>{registeredIds.has(item.id) ? <Button className="mt-4 w-full rounded-xl bg-emerald-600 hover:bg-emerald-700"><Check className="mr-2 h-4 w-4" /> Registered</Button> : <Button disabled={demoMode || register.isPending} onClick={() => register.mutate({ classId: item.id })} className="mt-4 w-full rounded-xl">{demoMode ? "Sign in to register" : "Register for this class"}<ArrowRight className="ml-2 h-4 w-4" /></Button>}</CardContent></Card>)}</div></div>;
+}
+function Opportunities({ opportunities, demoMode, invalidate }: any) {
+  const [selected, setSelected] = useState<any>(null);
+  const [pledgedAmount, setPledgedAmount] = useState("");
+  const [participationUnits, setParticipationUnits] = useState("1");
+  const [message, setMessage] = useState("");
+  const pledge = trpc.member.pledgeOpportunity.useMutation({
+    onSuccess: (rows) => {
+      const created = rows?.[0];
+      if (created && Number(created.pledgedAmount || 0) > 0) {
+        pay.mutate({ pledgeId: created.id, callbackUrl: `${window.location.origin}/workspace` });
+      } else {
+        toast.success("Your interest was recorded for review");
+        closeModal();
+      }
+    },
+    onError: (error) => toast.error(error.message),
+  });
+  const pay = trpc.member.initializeMachinePledge.useMutation({
+    onSuccess: (data) => window.location.assign(data.authorization_url),
+    onError: (error) => toast.error(error.message),
+  });
+  const closeModal = () => {
+    setSelected(null);
+    setPledgedAmount("");
+    setParticipationUnits("1");
+    setMessage("");
+  };
+  const openModal = (item: any) => {
+    setSelected(item);
+    setPledgedAmount(item.pledge?.pledgedAmount ? String(item.pledge.pledgedAmount) : "");
+    setParticipationUnits(item.pledge?.participationUnits ? String(item.pledge.participationUnits) : "1");
+    setMessage(item.application?.message || "");
+  };
+  const submit = () => {
+    if (!selected) return;
+    const opportunity = selected.opportunity || selected;
+    pledge.mutate({ opportunityId: opportunity.id, pledgedAmount: Number(pledgedAmount), participationUnits: Number(participationUnits), message });
+  };
+  return <div className="space-y-7"><PageHeading eyebrow="Rox Utility Machines Opportunities" title="Explore with transparency." description="A structured research space for utility machines and manufacturing opportunities. Expressions of interest do not create investment, funding, or ownership claims." action={<Badge className="border-0 bg-amber-50 text-amber-800"><ShieldCheck className="mr-1 h-3.5 w-3.5" /> Approval-based workflow</Badge>} /><div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-sm leading-6 text-amber-950"><span className="font-semibold">Important disclosure:</span> Figures below are starter assumptions for product demonstration. They are not offers, projected returns, guarantees, or a request for funds. Any actual participation would require eligibility checks, approved legal documentation, and separately authorized payment processes.</div><div className="grid gap-5 xl:grid-cols-2">{opportunities.map((item: any) => { const opportunity = item.opportunity || item; const application = item.application; const pledgeRecord = item.pledge; const pct = Math.min(100, Math.round((opportunity.currentFunding / opportunity.requiredFunding) * 100)); return <Card key={opportunity.id} className="border-slate-200/80 shadow-sm"><CardContent className="p-6"><div className="flex items-start justify-between gap-4"><div><Badge variant="outline" className="border-slate-200 text-xs">{opportunity.category}</Badge><h3 className="mt-3 text-xl font-semibold tracking-tight">{opportunity.name}</h3><p className="mt-1 text-sm text-slate-500">{opportunity.location}</p></div><div className="rounded-xl bg-blue-50 px-3 py-2 text-right"><div className="text-[10px] font-semibold uppercase tracking-wider text-orange-600">Status</div><div className="mt-1 text-xs font-semibold text-blue-800">{opportunity.status.replaceAll("_", " ")}</div></div></div><p className="mt-5 text-sm leading-6 text-slate-600">{opportunity.summary}</p><div className="mt-5 grid grid-cols-2 gap-3 rounded-2xl bg-slate-50 p-4 sm:grid-cols-3"><InfoStat label="Est. acquisition" value={formatNgn(opportunity.estimatedCost)} /><InfoStat label="Min. participation" value={formatNgn(opportunity.minParticipation)} /><InfoStat label="Units" value={String(opportunity.participationUnits)} /></div><div className="mt-5"><div className="flex justify-between text-xs text-slate-500"><span>Funding status · starter data</span><span>{pct}%</span></div><Progress value={pct} className="mt-2 h-2 bg-slate-100" /></div>{application ? <div className="mt-5 rounded-xl bg-emerald-50 px-3 py-3 text-sm text-emerald-800"><div className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4" /> Expression of interest: {application.status}</div>{pledgeRecord && <div className="mt-1 pl-6 text-xs">Pledge: {formatNgn(pledgeRecord.pledgedAmount)} · Payment: {pledgeRecord.paymentStatus}</div>}</div> : null}<Button disabled={demoMode} onClick={() => openModal(item)} className="mt-6 w-full rounded-xl">{demoMode ? "Sign in to express interest" : application ? "Review pledge & payment" : "Express interest & pledge"}<ArrowRight className="ml-2 h-4 w-4" /></Button></CardContent></Card>; })}</div>{selected && (() => { const opportunity = selected.opportunity || selected; const existingPledge = selected.pledge; return <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/30 p-4 sm:items-center"><Card className="max-h-[90vh] w-full max-w-2xl overflow-auto border-slate-200 shadow-2xl"><CardHeader><div className="flex items-start justify-between"><div><Badge variant="outline">{opportunity.category}</Badge><CardTitle className="mt-3 text-2xl">{opportunity.name}</CardTitle></div><Button variant="ghost" size="icon" onClick={closeModal}><X className="h-4 w-4" /></Button></div><CardDescription>{opportunity.description}</CardDescription></CardHeader><CardContent className="space-y-5"><div className="grid gap-3 sm:grid-cols-2"><div className="rounded-xl bg-slate-50 p-4"><div className="text-xs text-slate-500">Ownership structure</div><div className="mt-1 text-sm leading-6 text-slate-800">{opportunity.ownershipStructure}</div></div><div className="rounded-xl bg-slate-50 p-4"><div className="text-xs text-slate-500">Operating model</div><div className="mt-1 text-sm leading-6 text-slate-800">{opportunity.operatingModel}</div></div></div><div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm leading-6 text-rose-900"><span className="font-semibold">Risks and assumptions:</span> {opportunity.risks}<br /><span className="font-semibold">Disclosure:</span> {opportunity.disclosures}</div><div className="grid gap-3 sm:grid-cols-2"><label><span className="text-xs font-medium text-slate-600">Pledge amount (₦)</span><Input type="number" min={opportunity.minParticipation} value={pledgedAmount} onChange={(event) => setPledgedAmount(event.target.value)} placeholder={String(opportunity.minParticipation)} className="mt-1 rounded-xl" /></label><label><span className="text-xs font-medium text-slate-600">Participation units</span><Input type="number" min="1" value={participationUnits} onChange={(event) => setParticipationUnits(event.target.value)} className="mt-1 rounded-xl" /></label></div><Textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder="What would you like to understand about this opportunity? (optional)" /><div className="rounded-xl bg-blue-50 p-3 text-sm leading-6 text-blue-900">Your pledge is recorded as an expression of interest. Continue to Paystack only when you are ready to make the contribution; ownership is subject to approved documentation.</div><Button disabled={demoMode || pledge.isPending || pay.isPending || (Boolean(pledgedAmount) && Number(pledgedAmount) < opportunity.minParticipation)} onClick={submit} className="w-full rounded-xl">{demoMode ? "Sign in to continue" : pledge.isPending || pay.isPending ? "Opening Paystack…" : existingPledge?.paymentStatus === "paid" ? "Update pledge details" : Number(pledgedAmount) > 0 ? "Save pledge & pay with Paystack" : "Save expression of interest"}<ArrowRight className="ml-2 h-4 w-4" /></Button></CardContent></Card></div>; })()}</div>;
+}
+function InfoStat({ label, value }: any) { return <div><div className="text-[10px] uppercase tracking-wider text-slate-400">{label}</div><div className="mt-1 text-sm font-semibold text-slate-800">{value}</div></div>; }
+
+function Rewards({ previewRewards, demoMode, invalidate, points }: any) {
+  const rewardsQuery = trpc.member.rewards.useQuery(undefined, { enabled: !demoMode });
+  const [answers, setAnswers] = useState<Record<string, string>>(() => Object.fromEntries(BUSINESS_QUESTIONS.map((question) => [question.id, ""])));
+  const [result, setResult] = useState<any>(null);
+  const redeem = trpc.member.redeemReward.useMutation({ onSuccess: (success) => { if (success) { toast.success("Reward requested — Rox will review the redemption"); invalidate.member.rewards.invalidate(); invalidate.member.home.invalidate(); } else toast.error("You need more points or this reward is unavailable"); }, onError: (error) => toast.error(error.message) });
+  const assessment = trpc.member.assessment.useMutation({ onSuccess: (assessmentResult) => { setResult(assessmentResult); toast.success(`Business rated: ${assessmentResult?.rating} · ${assessmentResult?.pointsAwarded ?? 0} points awarded`); invalidate.member.rewards.invalidate(); invalidate.member.home.invalidate(); }, onError: (error) => toast.error(error.message) });
+  const rewards = rewardsQuery.data?.rewards || previewRewards;
+  const balance = rewardsQuery.data?.account?.balance ?? points;
+  const lifetimeEarned = Number((rewardsQuery.data?.account as any)?.lifetimeEarned ?? balance);
+  const remaining = rewardsQuery.data?.remaining ?? Math.max(0, 2500 - lifetimeEarned);
+  const answered = BUSINESS_QUESTIONS.filter((question) => Boolean(answers[question.id]?.trim())).length;
+  const updateAnswer = (id: string, value: string) => setAnswers((current) => ({ ...current, [id]: value }));
+  return <div className="space-y-7"><PageHeading eyebrow="Rox Points & rewards" title="Turn your business idea into momentum." description="Answer practical questions about your idea, customer, problem, registration, and next test. Every answer is scored transparently, with no more than 25 points per question and 2,500 points over your lifetime." action={<div className="flex items-center gap-2 rounded-full bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-700"><Award className="h-4 w-4" /> {balance.toLocaleString()} points</div>} /><div className="grid gap-5 md:grid-cols-3"><Card className="border-0 bg-gradient-to-br from-[#061633] via-[#0b2554] to-orange-600 text-white shadow-xl shadow-orange-200/50 md:col-span-2"><CardContent className="p-7"><div className="flex items-start justify-between"><div><div className="text-sm text-blue-100">Your points balance</div><div className="mt-2 text-5xl font-semibold tracking-tight">{balance.toLocaleString()}</div><div className="mt-2 text-sm text-blue-100">{remaining.toLocaleString()} points remain available before the lifetime cap.</div></div><Award className="h-9 w-9 text-amber-300" /></div><div className="mt-8 grid gap-3 sm:grid-cols-3"><RewardRule label="Business questions" value="Up to +250" /><RewardRule label="Daily login" value="+1 / day" /><RewardRule label="Lifetime maximum" value="2,500" /></div></CardContent></Card><Card className="border-slate-200/80 shadow-sm"><CardHeader><CardTitle className="text-lg">How scoring works</CardTitle><CardDescription>Clear answers earn more than vague claims.</CardDescription></CardHeader><CardContent className="space-y-3 text-sm text-slate-600"><div className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /><span>Each question is worth 0–25 points.</span></div><div className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /><span>Proper registration earns the full 25-point registration score.</span></div><div className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /><span>Submitting again does not farm duplicate questionnaire points.</span></div></CardContent></Card></div><Card className="border-slate-200/80 shadow-sm"><CardHeader><div className="flex flex-wrap items-start justify-between gap-4"><div><CardTitle className="text-2xl">Business idea readiness check</CardTitle><CardDescription className="mt-2 max-w-2xl">There are no trick answers. Give your most accurate answer today; your rating shows the next business question to improve.</CardDescription></div><Badge variant="outline" className="border-orange-200 text-orange-700">{answered}/{BUSINESS_QUESTIONS.length} answered</Badge></div><Progress value={(answered / BUSINESS_QUESTIONS.length) * 100} className="mt-4 h-2 bg-orange-50" /></CardHeader><CardContent className="space-y-5">{BUSINESS_QUESTIONS.map((question, index) => <div key={question.id} className="rounded-2xl border border-slate-200 p-5 transition hover:border-orange-200"><div className="flex items-start justify-between gap-4"><div><div className="text-xs font-semibold uppercase tracking-[0.14em] text-orange-600">Question {index + 1}</div><h3 className="mt-1 text-base font-semibold text-slate-950">{question.label}</h3><p className="mt-1 text-xs leading-5 text-slate-500">{question.helper}</p></div><Badge variant="outline" className="shrink-0 border-slate-200">Max 25 pts</Badge></div>{question.type === "textarea" ? <Textarea value={answers[question.id] || ""} onChange={(event) => updateAnswer(question.id, event.target.value)} placeholder={question.placeholder} className="mt-4 min-h-24 rounded-xl border-slate-200" /> : <select value={answers[question.id] || ""} onChange={(event) => updateAnswer(question.id, event.target.value)} className="mt-4 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-100"><option value="">Choose the most accurate answer…</option>{question.options.map((option) => <option key={option.value} value={option.value}>{option.label} · {option.points}/25</option>)}</select>}</div>)}<Button disabled={demoMode || assessment.isPending || answered < BUSINESS_QUESTIONS.length} onClick={() => assessment.mutate({ answers })} className="w-full rounded-xl bg-orange-500 hover:bg-orange-600">{demoMode ? "Sign in to rate your idea" : assessment.isPending ? "Scoring your business idea…" : "Rate my business idea & award points"}<ArrowRight className="ml-2 h-4 w-4" /></Button>{result && <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5"><div className="flex flex-wrap items-center justify-between gap-3"><div><div className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700">Assessment result</div><div className="mt-1 text-xl font-semibold text-emerald-950">{result.rating}</div></div><div className="rounded-xl bg-white px-3 py-2 text-right"><div className="text-2xl font-semibold text-emerald-700">{result.score}/{result.maxScore}</div><div className="text-[11px] text-emerald-700">{result.pointsAwarded} points awarded</div></div></div><p className="mt-3 text-sm leading-6 text-emerald-900">{result.result}</p></div>}</CardContent></Card><div><div className="mb-4 flex items-center justify-between"><div><h2 className="text-xl font-semibold tracking-tight">Rewards store</h2><p className="mt-1 text-sm text-slate-500">Admin-approved benefits with visible eligibility and availability.</p></div></div><div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{rewards.map((reward: any) => <Card key={reward.id} className="border-slate-200/80 shadow-sm"><CardHeader><div className="flex items-center justify-between"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-700"><Sparkles className="h-4 w-4" /></div><Badge variant="outline" className="border-slate-200">{reward.cost} pts</Badge></div><CardTitle className="mt-4 text-lg">{reward.name}</CardTitle><CardDescription>{reward.description}</CardDescription></CardHeader><CardContent><div className="flex items-center justify-between text-xs text-slate-500"><span>{reward.eligibility}</span><span>{reward.availability} available</span></div><Button disabled={demoMode || redeem.isPending || balance < reward.cost} onClick={() => redeem.mutate({ rewardId: reward.id })} className="mt-5 w-full rounded-xl">{demoMode ? "Sign in to redeem" : balance < reward.cost ? "Keep earning points" : "Request redemption"}</Button></CardContent></Card>)}</div></div></div>;
+}
+function RewardRule({ label, value }: any) { return <div className="rounded-xl border border-white/10 bg-white/10 p-3"><div className="text-lg font-semibold text-sky-200">{value}</div><div className="mt-1 text-xs text-blue-100">{label}</div></div>; }
+
+function Growth({ demoMode, invalidate }: any) {
+  const checklist = trpc.member.checklist.useQuery(undefined, { enabled: !demoMode });
+  const update = trpc.member.updateChecklist.useMutation({ onSuccess: () => invalidate.member.checklist.invalidate(), onError: (error) => toast.error(error.message) });
+  const assessment = trpc.member.assessment.useMutation({ onSuccess: (result) => toast.success(`Assessment complete · ${result?.score ?? 0}% focus score`), onError: (error) => toast.error(error.message) });
+  const [answers, setAnswers] = useState<Record<string, string>>({ stage: "Growing", focus: "Operations", confidence: "Building" });
+  const items = checklist.data || [{ item: { id: 1, title: "Create one source of truth for customer records", category: "Operations", description: "Choose where customer information should live." }, progress: { completed: true } }, { item: { id: 2, title: "Set a weekly follow-up rhythm", category: "Sales", description: "Make follow-up visible." }, progress: { completed: false } }, { item: { id: 3, title: "Document a repeatable content workflow", category: "Marketing", description: "Move from one-off inspiration." }, progress: { completed: false } }];
+  return <div className="space-y-7"><PageHeading eyebrow="Business growth tools" title="Turn ambition into a clearer operating system." description="Start with a structured assessment, then track the small systems that create room for better growth." /><div className="grid gap-5 lg:grid-cols-[1fr_1fr]"><Card className="border-slate-200/80 shadow-sm"><CardHeader><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700"><BrainCircuit className="h-5 w-5" /></div><CardTitle className="mt-4">Business improvement assessment</CardTitle><CardDescription>Three quick signals help you choose a practical first move. Your answers are saved to your member record.</CardDescription></CardHeader><CardContent className="space-y-4"><SelectField label="Where is your business today?" value={answers.stage} onChange={(value: string) => setAnswers({ ...answers, stage: value })} options={["Exploring", "Early traction", "Growing", "Established"]} /><SelectField label="What deserves attention first?" value={answers.focus} onChange={(value: string) => setAnswers({ ...answers, focus: value })} options={["Marketing", "Sales", "Operations", "Finance"]} /><SelectField label="How ready is your team for change?" value={answers.confidence} onChange={(value: string) => setAnswers({ ...answers, confidence: value })} options={["Learning", "Building", "Ready to scale"]} /><Button disabled={demoMode || assessment.isPending} onClick={() => assessment.mutate({ answers })} className="mt-2 w-full rounded-xl">{demoMode ? "Sign in to save assessment" : "Generate improvement plan"}<ArrowRight className="ml-2 h-4 w-4" /></Button></CardContent></Card><Card className="border-slate-200/80 shadow-sm"><CardHeader><div className="flex items-center justify-between"><div><CardTitle className="text-lg">Business systems checklist</CardTitle><CardDescription>Track foundations across the business.</CardDescription></div><Badge className="border-0 bg-emerald-50 text-emerald-700">{items.filter((entry: any) => entry.progress?.completed).length}/{items.length} done</Badge></div></CardHeader><CardContent className="space-y-3">{items.map((entry: any) => <label key={entry.item.id} className="flex items-start gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-orange-200 hover:bg-orange-50/30"><Checkbox disabled={demoMode} checked={Boolean(entry.progress?.completed)} onCheckedChange={(checked) => update.mutate({ itemId: entry.item.id, completed: Boolean(checked) })} /><span className="min-w-0"><span className={`block text-sm font-medium ${entry.progress?.completed ? "text-slate-400 line-through" : "text-slate-900"}`}>{entry.item.title}</span><span className="mt-1 block text-xs leading-5 text-slate-500">{entry.item.category} · {entry.item.description}</span></span></label>)}</CardContent></Card></div></div>;
+}
+function SelectField({ label, value, onChange, options }: any) { return <label className="block"><span className="text-xs font-medium text-slate-600">{label}</span><select value={value} onChange={(event) => onChange(event.target.value)} className="mt-2 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100">{options.map((option: string) => <option key={option}>{option}</option>)}</select></label>; }
+
+function ProfileDialog({ profile, user, onClose, invalidate }: any) {
+  const save = trpc.member.saveProfile.useMutation({ onSuccess: () => { toast.success("Profile saved"); onClose(); invalidate.member.home.invalidate(); }, onError: (error) => toast.error(error.message) });
+  const [form, setForm] = useState({ fullName: profile?.fullName || user?.name || "", location: profile?.location || "", interests: profile?.interests || "", businessStage: profile?.businessStage || "Growing", learningGoals: profile?.learningGoals || "", businessChallenges: profile?.businessChallenges || "", preferredTechnologies: profile?.preferredTechnologies || "", coOwnershipInterest: Boolean(profile?.coOwnershipInterest) });
+  const set = (key: string, value: any) => setForm({ ...form, [key]: value });
+  return <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/30 p-4 sm:items-center"><Card className="max-h-[92vh] w-full max-w-2xl overflow-auto border-slate-200 shadow-2xl"><CardHeader><div className="flex items-start justify-between"><div><SectionEyebrow>Onboarding & profile</SectionEyebrow><CardTitle className="text-2xl">Tell Rox what you are building.</CardTitle><CardDescription>Use your context to improve recommendations. You can update these details anytime.</CardDescription></div><Button variant="ghost" size="icon" onClick={onClose}><X className="h-4 w-4" /></Button></div></CardHeader><CardContent className="space-y-4"><div className="grid gap-4 sm:grid-cols-2"><Field label="Full name" value={form.fullName} onChange={(value: string) => set("fullName", value)} /><Field label="Location" value={form.location} onChange={(value: string) => set("location", value)} placeholder="Lagos, Nigeria" /></div><Field label="Business or professional interests" value={form.interests} onChange={(value: string) => set("interests", value)} placeholder="e.g. AI, operations, marketing" /><SelectField label="Current business stage" value={form.businessStage} onChange={(value: string) => set("businessStage", value)} options={["Exploring", "Early traction", "Growing", "Established", "Professional / career"]} /><Field label="What do you want to learn?" value={form.learningGoals} onChange={(value: string) => set("learningGoals", value)} placeholder="e.g. automation, new technology research" /><Field label="What challenge would you like to solve?" value={form.businessChallenges} onChange={(value: string) => set("businessChallenges", value)} placeholder="e.g. consistent follow-up" /><Field label="Preferred technologies" value={form.preferredTechnologies} onChange={(value: string) => set("preferredTechnologies", value)} placeholder="e.g. no-code, AI assistants, analytics" /><label className="flex items-start gap-3 rounded-xl border border-slate-200 p-4"><Checkbox checked={form.coOwnershipInterest} onCheckedChange={(checked) => set("coOwnershipInterest", Boolean(checked))} /><span className="text-sm text-slate-700"><span className="font-medium">I want to learn about utility machines opportunity research.</span><span className="mt-1 block text-xs leading-5 text-slate-500">This is an interest preference only. It does not create an investment or ownership claim.</span></span></label><Button disabled={save.isPending} onClick={() => save.mutate(form)} className="w-full rounded-xl">Save profile <Check className="ml-2 h-4 w-4" /></Button></CardContent></Card></div>;
+}
+function Field({ label, value, onChange, placeholder }: any) { return <label className="block"><span className="text-xs font-medium text-slate-600">{label}</span><Input value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} className="mt-2 rounded-xl border-slate-200" /></label>; }
+function PageHeading({ eyebrow, title, description, action }: any) { return <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end"><div><SectionEyebrow>{eyebrow}</SectionEyebrow><h1 className="text-3xl font-semibold tracking-[-0.04em] text-slate-950 sm:text-4xl">{title}</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">{description}</p></div>{action}</div>; }
+
+function AdminDashboard() {
+  const { user } = useAuth();
+  const stats = trpc.admin.stats.useQuery(undefined, { enabled: user?.role === "admin" });
+  if (user?.role !== "admin") {
+    return <div className="flex min-h-screen items-center justify-center bg-[#fffaf5] p-5"><Card className="max-w-md border-slate-200 shadow-xl"><CardHeader><div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600"><ShieldCheck className="h-6 w-6" /></div><CardTitle className="mt-4">Admin access required</CardTitle><CardDescription>This route is protected by server-side role authorization. Sign in with an approved Rox administrator account to continue.</CardDescription></CardHeader><CardContent><Link href="/workspace"><Button className="w-full rounded-xl">Return to workspace</Button></Link></CardContent></Card></div>;
+  }
+  const data = stats.data;
+  const metrics = [
+    ["Registered members", data?.members ?? "—", Users],
+    ["Paid members", data?.paidMembers ?? "—", CircleDollarSign],
+    ["Published courses", data?.courses ?? "—", BookOpen],
+    ["Community posts", data?.posts ?? "—", MessageCircle],
+    ["Utility machines opportunities", data?.opportunities ?? "—", Wrench],
+    ["Payment revenue", data ? formatNgn(data.revenue) : "—", Gauge],
+  ] as const;
+  return <div className="min-h-screen bg-[#fffaf5] text-slate-900"><header className="flex h-20 items-center justify-between border-b border-slate-200 bg-white px-5 lg:px-10"><Brand /><div className="flex items-center gap-3"><Badge className="border-0 bg-orange-50 text-orange-700">Protected admin</Badge><Link href="/workspace"><Button variant="outline" className="rounded-full">Member workspace</Button></Link></div></header><main className="mx-auto max-w-7xl space-y-8 p-5 lg:p-10"><div><SectionEyebrow>Techperty operations</SectionEyebrow><h1 className="text-4xl font-semibold tracking-[-0.05em]">Admin overview</h1><p className="mt-2 text-sm text-slate-500">Real database metrics and starter-content management surfaces. Payment revenue reflects verified Paystack records.</p></div><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{metrics.map(([label, value, Icon]) => <Card key={label} className="border-slate-200/80 shadow-sm"><CardContent className="flex items-start gap-4 p-5"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-orange-700"><Icon className="h-4 w-4" /></div><div><div className="text-xs text-slate-500">{label}</div><div className="mt-1 text-2xl font-semibold tracking-tight">{value}</div></div></CardContent></Card>)}</div><div className="grid gap-5 lg:grid-cols-[1.2fr_.8fr]"><Card className="border-slate-200/80 shadow-sm"><CardHeader><CardTitle>Manage the Techperty ecosystem</CardTitle><CardDescription>Core surfaces are connected to database records and ready for deeper CRUD expansion.</CardDescription></CardHeader><CardContent className="grid gap-3 sm:grid-cols-2"><div className="rounded-2xl border border-slate-200 p-4"><div className="font-medium">Members</div><div className="mt-1 text-xs text-slate-500">Search, roles, status, profiles</div></div><div className="rounded-2xl border border-slate-200 p-4"><div className="font-medium">Courses & classes</div><div className="mt-1 text-xs text-slate-500">Content, schedules, attendance</div></div><div className="rounded-2xl border border-slate-200 p-4"><div className="font-medium">Rewards</div><div className="mt-1 text-xs text-slate-500">Point rules, badges, redemptions</div></div><div className="rounded-2xl border border-slate-200 p-4"><div className="font-medium">Opportunities</div><div className="mt-1 text-xs text-slate-500">Disclosures, applications, status</div></div></CardContent></Card><Card className="border-slate-200/80 shadow-sm"><CardHeader><CardTitle>Control notes</CardTitle><CardDescription>Safety and trust defaults for launch readiness.</CardDescription></CardHeader><CardContent className="space-y-4 text-sm text-slate-600"><Norm icon={ShieldCheck} text="Admin procedures are server-side role protected." /><Norm icon={CircleDollarSign} text="Billing is verified through Paystack webhooks." /><Norm icon={FileText} text="Opportunity interest is not investment acceptance." /><Norm icon={Database} text="Metrics use stored records; unavailable values stay unavailable." /></CardContent></Card></div></main></div>;
+}
+
+export default function Home() {
+  const [location] = useLocation();
+  const preview = trpc.content.preview.useQuery();
+  const isWorkspace = location === "/workspace" || location.startsWith("/workspace/");
+  if (location === "/admin") return <AdminHub />;
+  return isWorkspace ? <Workspace preview={preview.data} /> : <Landing preview={preview.data} />;
+}
