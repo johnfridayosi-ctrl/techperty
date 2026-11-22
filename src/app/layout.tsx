@@ -10,7 +10,9 @@ export const metadata: Metadata = {
   description:
     "A premium technology and business growth ecosystem for people building what is next. Learn practical AI, improve your systems, meet thoughtful operators, and explore transparent opportunities.",
   icons: {
-    icon: "/manifest.json",
+    icon: "/favicon.ico",
+    shortcut: "/favicon.ico",
+    apple: "/icon.png",
   },
 };
 

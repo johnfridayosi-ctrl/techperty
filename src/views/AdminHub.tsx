@@ -51,9 +51,9 @@ type Tab = (typeof tabs)[number]["id"];
 function Brand() {
   return (
     <div className="flex items-center gap-3">
-      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#071b42] p-1 shadow-lg shadow-orange-200/60">
+      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1 shadow-md shadow-purple-500/10 border border-slate-200/80 overflow-hidden">
         <img
-          src="/manus-storage/techperty-logo-white_539a04aa.png"
+          src="/techperty-logo.png"
           alt="Techperty logo"
           className="h-full w-full object-contain"
         />

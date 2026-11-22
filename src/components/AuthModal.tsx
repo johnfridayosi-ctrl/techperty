@@ -94,9 +94,9 @@ export function AuthModal() {
       <DialogContent className="max-w-md rounded-3xl border-slate-200 p-6 sm:p-8 bg-white shadow-2xl">
         <DialogHeader className="text-left space-y-2">
           <div className="flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#071b42] p-1.5 shadow-md shadow-orange-200">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1 shadow-md shadow-slate-200 border border-slate-200/80 overflow-hidden">
               <img
-                src="/manus-storage/techperty-logo-white_539a04aa.png"
+                src="/techperty-logo.png"
                 alt="Techperty"
                 className="h-full w-full object-contain"
               />

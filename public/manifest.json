@@ -6,5 +6,5 @@
   "display": "standalone",
   "background_color": "#fffaf5",
   "theme_color": "#071b42",
-  "icons": [{"src": "/manus-storage/techperty-logo-white_539a04aa.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any maskable"}]
+  "icons": [{"src": "/techperty-logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]
 }
