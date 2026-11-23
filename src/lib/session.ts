@@ -28,7 +28,7 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
       return null;
     }
 
-    // Session token can be openId or user id
+    // Session token can be openId, email, or user id
     const user = await prisma.user.findFirst({
       where: {
         OR: [
@@ -37,9 +37,31 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
           ...(isNaN(Number(sessionToken)) ? [] : [{ id: Number(sessionToken) }]),
         ],
       },
+      select: {
+        id: true,
+        openId: true,
+        name: true,
+        email: true,
+        role: true,
+        createdAt: true,
+        updatedAt: true,
+        lastSignedIn: true,
+      },
     });
 
     if (!user) return null;
+
+    // Safely query membershipTier without crashing if column is missing
+    let membershipTier = "free";
+    try {
+      const tierRows = await prisma.$queryRawUnsafe<any[]>(
+        "SELECT membershipTier FROM users WHERE id = ? LIMIT 1",
+        user.id
+      );
+      if (tierRows && tierRows[0]?.membershipTier) {
+        membershipTier = tierRows[0].membershipTier;
+      }
+    } catch (e) {}
 
     return {
       id: user.id,
@@ -47,7 +69,7 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
       name: user.name,
       email: user.email,
       role: user.role,
-      membershipTier: user.membershipTier || "free",
+      membershipTier,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
       lastSignedIn: user.lastSignedIn,

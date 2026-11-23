@@ -34,9 +34,22 @@ export async function getMemberHome() {
     opportunities,
     notifications,
   ] = await Promise.all([
-    prisma.user.findUnique({ where: { id: user.id } }),
-    prisma.profile.findUnique({ where: { userId: user.id } }),
-    prisma.pointsAccount.findUnique({ where: { userId: user.id } }),
+    prisma.user.findUnique({
+      where: { id: user.id },
+      select: {
+        id: true,
+        openId: true,
+        name: true,
+        email: true,
+        role: true,
+        membershipTier: true,
+        createdAt: true,
+        updatedAt: true,
+        lastSignedIn: true,
+      },
+    }).catch(() => null),
+    prisma.profile.findUnique({ where: { userId: user.id } }).catch(() => null),
+    prisma.pointsAccount.findUnique({ where: { userId: user.id } }).catch(() => null),
     prisma.subscription.findFirst({
       where: { userId: user.id, status: "active" },
       include: { plan: true },
