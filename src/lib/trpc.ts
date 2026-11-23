@@ -141,14 +141,22 @@ export const trpc = {
       useQuery: createQueryHook("auth.me", () => authActions.getCurrentUserAction()),
     },
     login: {
-      useMutation: createMutationHook(["auth.me", "member.home", "admin.management"], (input: { email: string; password: string }) =>
-        authActions.loginAction(input)
-      ),
+      useMutation: createMutationHook(["auth.me", "member.home", "admin.management"], async (input: { email: string; password: string }) => {
+        const res = await authActions.loginAction(input);
+        if (!res.success) {
+          throw new Error(res.error || "Login failed");
+        }
+        return res.user || res;
+      }),
     },
     signUp: {
-      useMutation: createMutationHook(["auth.me", "member.home"], (input: { name: string; email: string; password: string }) =>
-        authActions.signUpAction(input)
-      ),
+      useMutation: createMutationHook(["auth.me", "member.home"], async (input: { name: string; email: string; password: string; referredByCode?: string }) => {
+        const res = await authActions.signUpAction(input);
+        if (!res.success) {
+          throw new Error(res.error || "Signup failed");
+        }
+        return res.user || res;
+      }),
     },
     logout: {
       useMutation: createMutationHook(["auth.me", "member.home"], () => authActions.logoutAction()),

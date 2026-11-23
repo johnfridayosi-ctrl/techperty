@@ -54,9 +54,21 @@ export function AuthModal() {
 
     try {
       if (mode === "signup") {
-        if (!name.trim()) throw new Error("Please enter your name");
-        if (!email.trim()) throw new Error("Please enter your email");
-        if (!password || password.length < 6) throw new Error("Password must be at least 6 characters");
+        if (!name.trim()) {
+          setErrorMessage("Please enter your name");
+          setIsPending(false);
+          return;
+        }
+        if (!email.trim()) {
+          setErrorMessage("Please enter your email");
+          setIsPending(false);
+          return;
+        }
+        if (!password || password.length < 6) {
+          setErrorMessage("Password must be at least 6 characters");
+          setIsPending(false);
+          return;
+        }
 
         const result = await signUpAction({
           name: name.trim(),
@@ -65,21 +77,39 @@ export function AuthModal() {
           referredByCode: referralCode.trim() || undefined,
         });
 
-        toast.success(`Welcome to Techperty, ${result.name}! Your account has been created.`);
+        if (!result.success) {
+          setErrorMessage(result.error || "Could not create account. Please check your details.");
+          setIsPending(false);
+          return;
+        }
+
+        toast.success(`Welcome to Techperty, ${result.name || "Member"}! Your account has been created.`);
         setIsOpen(false);
         utils.auth.me.invalidate();
         utils.member.home.invalidate();
         window.location.reload();
       } else {
-        if (!email.trim() || !password) throw new Error("Please enter both email and password");
+        if (!email.trim() || !password) {
+          setErrorMessage("Please enter both email and password");
+          setIsPending(false);
+          return;
+        }
 
-        const user = await loginAction({
+        const res = await loginAction({
           email: email.trim(),
           password,
         });
 
+        if (!res.success) {
+          setErrorMessage(res.error || "Authentication failed. Please check your credentials.");
+          setIsPending(false);
+          return;
+        }
+
+        const user = res.user || res;
+
         if (user.role === "admin") {
-          toast.success(`Welcome back, Admin ${user.name}!`);
+          toast.success(`Welcome back, Admin ${user.name || user.email}!`);
           if (window.location.pathname !== "/admin") {
             window.location.href = "/admin";
             return;

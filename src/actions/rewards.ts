@@ -17,52 +17,75 @@ export async function getCurrentProgrammeYear(): Promise<number> {
 }
 
 /**
- * Ensures user has an initialized PointsAccount & Wallet
+ * Ensures user has an initialized PointsAccount & Wallet (fail-safe)
  */
 export async function ensureUserLoyaltyAccount(userId: number) {
-  const currentYear = await getCurrentProgrammeYear();
+  try {
+    const currentYear = await getCurrentProgrammeYear();
 
-  let [pointsAccount, wallet] = await Promise.all([
-    prisma.pointsAccount.findUnique({ where: { userId } }),
-    prisma.wallet.findUnique({ where: { userId } }),
-  ]);
+    let [pointsAccount, wallet] = await Promise.all([
+      prisma.pointsAccount.findUnique({ where: { userId } }).catch((err) => {
+        console.warn("[Rewards] pointsAccount table lookup skipped:", err?.message || err);
+        return null;
+      }),
+      prisma.wallet.findUnique({ where: { userId } }).catch((err) => {
+        console.warn("[Rewards] wallet table lookup skipped:", err?.message || err);
+        return null;
+      }),
+    ]);
 
-  if (!pointsAccount) {
-    pointsAccount = await prisma.pointsAccount.create({
-      data: {
-        userId,
-        balance: 25,
-        lifetimeEarned: 25,
-        annualPoints: 25,
-        programmeYear: currentYear,
-      },
-    });
-  } else if (pointsAccount.programmeYear !== currentYear) {
-    // New programme year roll-over: reset annual points while preserving wallet balance
-    pointsAccount = await prisma.pointsAccount.update({
-      where: { userId },
-      data: {
-        annualPoints: 0,
-        isGrandChampion: false,
-        grandChampionRank: null,
-        programmeYear: currentYear,
-      },
-    });
+    if (!pointsAccount) {
+      try {
+        pointsAccount = await prisma.pointsAccount.create({
+          data: {
+            userId,
+            balance: 25,
+            lifetimeEarned: 25,
+            annualPoints: 25,
+            programmeYear: currentYear,
+          },
+        });
+      } catch (err) {
+        console.warn("[Rewards] Could not create pointsAccount:", err);
+      }
+    } else if (pointsAccount.programmeYear !== currentYear) {
+      // New programme year roll-over: reset annual points while preserving wallet balance
+      try {
+        pointsAccount = await prisma.pointsAccount.update({
+          where: { userId },
+          data: {
+            annualPoints: 0,
+            isGrandChampion: false,
+            grandChampionRank: null,
+            programmeYear: currentYear,
+          },
+        });
+      } catch (err) {
+        console.warn("[Rewards] Could not update pointsAccount rollover:", err);
+      }
+    }
+
+    if (!wallet) {
+      try {
+        wallet = await prisma.wallet.create({
+          data: {
+            userId,
+            commissionBalance: 0,
+            totalCommissionEarned: 0,
+            totalWithdrawn: 0,
+            pendingWithdrawal: 0,
+          },
+        });
+      } catch (err) {
+        console.warn("[Rewards] Could not create wallet:", err);
+      }
+    }
+
+    return { pointsAccount, wallet };
+  } catch (err) {
+    console.warn("[Rewards] ensureUserLoyaltyAccount non-critical error:", err);
+    return { pointsAccount: null, wallet: null };
   }
-
-  if (!wallet) {
-    wallet = await prisma.wallet.create({
-      data: {
-        userId,
-        commissionBalance: 0,
-        totalCommissionEarned: 0,
-        totalWithdrawn: 0,
-        pendingWithdrawal: 0,
-      },
-    });
-  }
-
-  return { pointsAccount, wallet };
 }
 
 /**

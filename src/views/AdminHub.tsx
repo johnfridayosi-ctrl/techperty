@@ -111,9 +111,22 @@ function AdminAuthScreen({
     setError(null);
     setIsSubmitting(true);
     try {
-      const loggedUser = await loginAction({ email, password });
+      if (!email.trim() || !password) {
+        setError("Admin email and password are required.");
+        setIsSubmitting(false);
+        return;
+      }
+      const res = await loginAction({ email, password });
+      if (!res.success) {
+        setError(res.error || "Login failed. Please check your admin credentials.");
+        setIsSubmitting(false);
+        return;
+      }
+      const loggedUser = res.user || res;
       if (loggedUser.role !== "admin") {
-        throw new Error("This account is not registered as an administrator in MySQL.");
+        setError("This account is not registered as an administrator in MySQL.");
+        setIsSubmitting(false);
+        return;
       }
       toast.success(`Welcome back, Admin ${loggedUser.name || loggedUser.email}!`);
       onLoggedIn();
