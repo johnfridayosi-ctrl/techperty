@@ -17,8 +17,13 @@ export type SessionUser = {
 export async function getCurrentUser(): Promise<SessionUser | null> {
   try {
     const cookieStore = await cookies();
-    const sessionToken = cookieStore.get(COOKIE_NAME)?.value;
+    const rawToken = cookieStore.get(COOKIE_NAME)?.value;
 
+    if (!rawToken) {
+      return null;
+    }
+
+    const sessionToken = decodeURIComponent(rawToken).replace(/^"(.*)"$/, "$1").trim();
     if (!sessionToken) {
       return null;
     }

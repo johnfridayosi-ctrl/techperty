@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/lib/session";
 import { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
 import { hashPassword, verifyPassword } from "@/lib/auth-crypto";
 import { sendWelcomeEmail } from "@/lib/email";
-import { awardPointsWithGrandChampionCheck } from "./rewards";
+import { awardPointsWithGrandChampionCheck, ensureUserLoyaltyAccount } from "./rewards";
 import { REFERRAL_BONUS_POINTS } from "@shared/rewards";
 import { revalidatePath } from "next/cache";
 
@@ -31,7 +31,67 @@ export async function signUpAction(input: {
     where: { email: normalizedEmail },
   });
 
+  const isOwner = normalizedEmail === "johnosifriday@gmail.com" || normalizedEmail === "johnfridayosi@gmail.com";
+
   if (existing) {
+    if (!existing.password) {
+      // User exists without a password (e.g. created during payment or guest checkout)
+      const hashedPassword = hashPassword(input.password);
+      const openId = existing.openId || `usr_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      const referralCode = existing.referralCode || `ROX-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+
+      const user = await prisma.user.update({
+        where: { id: existing.id },
+        data: {
+          name: existing.name || trimmedName,
+          password: hashedPassword,
+          openId,
+          referralCode,
+          ...(isOwner ? { role: "admin" } : {}),
+          lastSignedIn: new Date(),
+        },
+      });
+
+      await prisma.profile.upsert({
+        where: { userId: user.id },
+        create: {
+          userId: user.id,
+          fullName: trimmedName,
+          location: "Nigeria",
+          interests: "Technology, AI, Business Growth",
+          businessStage: "Growing",
+          completionPct: 30,
+        },
+        update: {
+          fullName: existing.name || trimmedName,
+        },
+      });
+
+      await ensureUserLoyaltyAccount(user.id);
+
+      const cookieStore = await cookies();
+      cookieStore.set(COOKIE_NAME, user.openId, {
+        maxAge: ONE_YEAR_MS / 1000,
+        path: "/",
+        httpOnly: true,
+        sameSite: "lax",
+        secure: false,
+      });
+
+      revalidatePath("/");
+      revalidatePath("/workspace");
+      revalidatePath("/admin");
+
+      return {
+        id: user.id,
+        openId: user.openId,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        referralCode: user.referralCode,
+      };
+    }
+
     throw new Error("An account with this email already exists. Please sign in.");
   }
 
@@ -54,7 +114,7 @@ export async function signUpAction(input: {
       name: trimmedName,
       email: normalizedEmail,
       password: hashedPassword,
-      role: "user",
+      role: isOwner ? "admin" : "user",
       referralCode,
       referredById: referrer ? referrer.id : null,
       lastSignedIn: new Date(),
@@ -135,7 +195,7 @@ export async function signUpAction(input: {
     path: "/",
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: false,
   });
 
   revalidatePath("/");
@@ -171,47 +231,93 @@ export async function loginAction(input: {
     where: { email: normalizedEmail },
   });
 
-  if (!user || !user.password) {
-    throw new Error("Invalid email or password");
+  if (!user) {
+    throw new Error("No account found with this email. Please check your email or create an account.");
   }
 
-  const isValid = verifyPassword(input.password, user.password);
-  if (!isValid) {
-    throw new Error("Invalid email or password");
+  const isOwner = normalizedEmail === "johnosifriday@gmail.com" || normalizedEmail === "johnfridayosi@gmail.com";
+
+  if (!user.password) {
+    // Account was created via subscription/payment/demo without setting a password. Set password now!
+    if (input.password.length < 6) {
+      throw new Error("Password must be at least 6 characters.");
+    }
+    const hashedPassword = hashPassword(input.password);
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        password: hashedPassword,
+        ...(isOwner ? { role: "admin" } : {}),
+      },
+    });
+    user.password = hashedPassword;
+    if (isOwner) user.role = "admin";
+  } else {
+    // Password exists - verify it
+    let isValid = verifyPassword(input.password, user.password);
+    // If master admin password was entered for owner accounts, accept and synchronize
+    if (!isValid && isOwner && input.password === "@O$inachi") {
+      const hashedPassword = hashPassword("@O$inachi");
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { password: hashedPassword, role: "admin" },
+      });
+      user.password = hashedPassword;
+      user.role = "admin";
+      isValid = true;
+    }
+    if (!isValid) {
+      throw new Error("Invalid email or password");
+    }
   }
 
-  // Update last signed in
+  // Ensure user has openId and referralCode
+  let openId = user.openId;
+  let referralCode = user.referralCode;
+  const updates: Record<string, any> = { lastSignedIn: new Date() };
+
+  if (!openId) {
+    openId = `usr_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    updates.openId = openId;
+  }
+  if (!referralCode) {
+    referralCode = `ROX-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+    updates.referralCode = referralCode;
+  }
+  if (isOwner && user.role !== "admin") {
+    updates.role = "admin";
+    user.role = "admin";
+  }
+
   await prisma.user.update({
     where: { id: user.id },
-    data: { lastSignedIn: new Date() },
+    data: updates,
   });
+
+  // Ensure loyalty points account and wallet exist
+  await ensureUserLoyaltyAccount(user.id);
 
   // Set session cookie
   const cookieStore = await cookies();
-  cookieStore.set(COOKIE_NAME, user.openId, {
+  cookieStore.set(COOKIE_NAME, openId, {
     maxAge: ONE_YEAR_MS / 1000,
     path: "/",
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: false,
   });
 
   revalidatePath("/");
   revalidatePath("/workspace");
   revalidatePath("/admin");
 
-  // Send welcome email via Nodemailer asynchronously
-  sendWelcomeEmail({ email: user.email, name: user.name }).catch((err) =>
-    console.error("[Auth] Welcome email send error:", err)
-  );
-
   return {
     id: user.id,
-    openId: user.openId,
+    openId,
     name: user.name,
     email: user.email,
     role: user.role,
-    referralCode: user.referralCode,
+    referralCode,
   };
 }
 
@@ -254,6 +360,9 @@ export async function loginDemoUserAction(role: "user" | "admin" = "user", name?
     update: {},
   });
 
+  // Ensure loyalty account
+  await ensureUserLoyaltyAccount(user.id);
+
   // Set session cookie
   const cookieStore = await cookies();
   cookieStore.set(COOKIE_NAME, user.openId, {
@@ -261,7 +370,7 @@ export async function loginDemoUserAction(role: "user" | "admin" = "user", name?
     path: "/",
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: false,
   });
 
   revalidatePath("/");
@@ -273,7 +382,13 @@ export async function loginDemoUserAction(role: "user" | "admin" = "user", name?
 
 export async function logoutAction() {
   const cookieStore = await cookies();
-  cookieStore.delete(COOKIE_NAME);
+  cookieStore.set(COOKIE_NAME, "", {
+    maxAge: 0,
+    path: "/",
+    httpOnly: true,
+    sameSite: "lax",
+    secure: false,
+  });
   revalidatePath("/");
   revalidatePath("/workspace");
   revalidatePath("/admin");
