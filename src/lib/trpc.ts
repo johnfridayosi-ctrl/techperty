@@ -284,8 +284,13 @@ export const trpc = {
       }),
     },
     verifyPaystack: {
-      useMutation: createMutationHook(["member.home", "member.billingDetails"], (input: { reference: string }) =>
+      useMutation: createMutationHook(["member.home", "auth.me", "member.billingDetails"], (input: { reference: string }) =>
         memberActions.verifyPaystack(input.reference)
+      ),
+    },
+    syncLatestPayment: {
+      useMutation: createMutationHook(["member.home", "auth.me", "member.billingDetails"], () =>
+        memberActions.syncLatestPaymentAction()
       ),
     },
     billingDetails: {

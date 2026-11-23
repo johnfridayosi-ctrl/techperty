@@ -746,6 +746,30 @@ export async function initializePaystack(input: {
       };
     }
 
+    // Check if member already has an active subscription to this plan (resubscribe lock)
+    const existingActiveSubscription = await prisma.subscription.findFirst({
+      where: {
+        userId: user.id,
+        status: "active",
+        planId: plan.id,
+        renewsAt: { gt: new Date() },
+      },
+    });
+
+    if (existingActiveSubscription) {
+      const renewsDate = existingActiveSubscription.renewsAt
+        ? new Date(existingActiveSubscription.renewsAt).toLocaleDateString("en-NG", {
+            month: "long",
+            day: "numeric",
+            year: "numeric",
+          })
+        : "the next billing cycle";
+      return {
+        success: false,
+        error: `Your ${plan.name} membership is already active until ${renewsDate}. You cannot resubscribe until the next billing cycle.`,
+      };
+    }
+
     const reference = `rox_${user.id}_${plan.id}_${Date.now()}`;
     const secretKey = process.env.PAYSTACK_SECRET_KEY?.trim();
 
@@ -966,18 +990,108 @@ export async function verifyPaystack(reference: string) {
   }
 
   const data = body.data;
-  if (data.status === "success" && data.metadata?.planId && data.metadata?.userId) {
-    await handleSuccessfulPlanPayment({
-      userId: Number(data.metadata.userId),
-      planId: Number(data.metadata.planId),
-      billingPeriod: (data.metadata.billingPeriod || "monthly") as "monthly" | "annual",
-      reference: data.reference,
-      amount: data.amount ? data.amount / 100 : undefined,
-      authorization: data.authorization,
-    });
+  if (data.status === "success") {
+    let targetUserId = Number(data.metadata?.userId);
+    let targetPlanId = Number(data.metadata?.planId);
+    let billingPeriod = (data.metadata?.billingPeriod || "monthly") as "monthly" | "annual";
+
+    // Fallback: If metadata lacks userId, look up customer by email
+    if (!targetUserId || isNaN(targetUserId)) {
+      const customerEmail = data.customer?.email;
+      if (customerEmail) {
+        const dbUser = await prisma.user.findFirst({
+          where: { email: customerEmail },
+        });
+        if (dbUser) targetUserId = dbUser.id;
+      }
+    }
+
+    // Fallback: If metadata lacks planId, resolve plan by amount
+    if (!targetPlanId || isNaN(targetPlanId)) {
+      const amountNgn = data.amount ? data.amount / 100 : 0;
+      const matchedPlan = await prisma.membershipPlan.findFirst({
+        where: { priceMonthly: amountNgn },
+      });
+      if (matchedPlan) {
+        targetPlanId = matchedPlan.id;
+      } else {
+        const fallbackPlan = await prisma.membershipPlan.findFirst({
+          where: { slug: amountNgn >= 3000 ? "core" : "standard" },
+        });
+        if (fallbackPlan) targetPlanId = fallbackPlan.id;
+      }
+    }
+
+    if (targetUserId && targetPlanId) {
+      await handleSuccessfulPlanPayment({
+        userId: targetUserId,
+        planId: targetPlanId,
+        billingPeriod,
+        reference: data.reference,
+        amount: data.amount ? data.amount / 100 : undefined,
+        authorization: data.authorization,
+      });
+
+      const targetPlan = await prisma.membershipPlan.findUnique({ where: { id: targetPlanId } });
+      const planName = targetPlan?.name || "Standard";
+
+      // Store in-app notification
+      try {
+        await prisma.notification.create({
+          data: {
+            userId: targetUserId,
+            title: `Membership Upgraded to ${planName}!`,
+            body: `Congratulations! Your payment of ₦${((data.amount || 0) / 100).toLocaleString()} was confirmed. Your ${planName} membership is active.`,
+            read: false,
+          },
+        });
+      } catch (err) {
+        console.warn("[Paystack Verification] Notification write skipped:", err);
+      }
+    }
   }
 
   return data;
+}
+
+export async function syncLatestPaymentAction() {
+  const user = await requireUser();
+  if (!user.email) throw new Error("A user email is required to sync Paystack payments.");
+  const secretKey = process.env.PAYSTACK_SECRET_KEY;
+  if (!secretKey) throw new Error("Paystack secret key is not configured.");
+
+  const response = await fetch(
+    `https://api.paystack.co/transaction?customer=${encodeURIComponent(user.email)}&perPage=5`,
+    {
+      headers: { Authorization: `Bearer ${secretKey}` },
+    }
+  );
+  const body = (await response.json()) as any;
+  if (!body.status || !body.data) {
+    throw new Error(body.message || "Could not query Paystack transactions.");
+  }
+
+  const successTx = body.data.find((tx: any) => tx.status === "success");
+  if (!successTx) {
+    return {
+      success: false,
+      message: "No successful payment was found on Paystack for your account.",
+    };
+  }
+
+  await verifyPaystack(successTx.reference);
+
+  const updatedUser = await prisma.user.findUnique({
+    where: { id: user.id },
+    select: { membershipTier: true },
+  });
+
+  return {
+    success: true,
+    reference: successTx.reference,
+    amount: successTx.amount / 100,
+    tier: updatedUser?.membershipTier,
+  };
 }
 
 export async function getMemberBillingDetails() {

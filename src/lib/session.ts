@@ -8,6 +8,7 @@ export type SessionUser = {
   name: string | null;
   email: string | null;
   role: string;
+  membershipTier?: string;
   createdAt: Date;
   updatedAt: Date;
   lastSignedIn: Date;
@@ -41,6 +42,7 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
       name: user.name,
       email: user.email,
       role: user.role,
+      membershipTier: user.membershipTier || "free",
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
       lastSignedIn: user.lastSignedIn,

@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { trpc } from "@/lib/trpc";
 import { loginAction } from "@/actions/auth";
+import { MembershipTierBadge } from "@/components/MembershipTierBadge";
 import {
   BookOpen,
   CalendarDays,
@@ -921,7 +922,10 @@ function Payments({ data, updatePlan }: { data: any; updatePlan: any }) {
               className="grid gap-3 rounded-2xl border border-slate-200 p-4 md:grid-cols-[1.2fr_1fr_140px_140px_auto] md:items-center"
             >
               <div>
-                <div className="font-semibold">{plan.name}</div>
+                <div className="font-semibold flex items-center gap-2">
+                  <span>{plan.name}</span>
+                  <MembershipTierBadge tier={plan.slug || plan.name} />
+                </div>
                 <div className="text-xs text-slate-500">{plan.subtitle}</div>
               </div>
               <Input
@@ -981,7 +985,10 @@ function Payments({ data, updatePlan }: { data: any; updatePlan: any }) {
                   className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4"
                 >
                   <div>
-                    <div className="font-medium">{row.user?.email ?? `User #${row.payment.userId}`}</div>
+                    <div className="font-medium flex items-center gap-2">
+                      <span>{row.user?.email ?? `User #${row.payment.userId}`}</span>
+                      <MembershipTierBadge tier={row.plan?.slug || row.user?.membershipTier || row.plan?.name} />
+                    </div>
                     <div className="text-xs text-slate-500">
                       {row.plan?.name ?? "Membership"} · {row.payment.provider}
                     </div>
@@ -990,7 +997,9 @@ function Payments({ data, updatePlan }: { data: any; updatePlan: any }) {
                     <div className="font-semibold">
                       ₦{new Intl.NumberFormat("en-NG").format(row.payment.amount)}
                     </div>
-                    <Badge variant="outline">{row.payment.status}</Badge>
+                    <Badge variant="outline" className={row.payment.status === "success" ? "border-emerald-300 text-emerald-700 bg-emerald-50" : ""}>
+                      {row.payment.status}
+                    </Badge>
                   </div>
                 </div>
               ))}
