@@ -433,13 +433,14 @@ function Membership({ plans, demoMode, user }: { plans: any[]; demoMode: boolean
             const isPro = planSlug === "pro" || planSlug === "core";
             const isFree = planSlug === "free";
 
-            const isCurrent =
-              (currentSub?.planId === plan.id ||
-                displayTier === planSlug ||
-                (displayTier === "pro" && isPro)) &&
-              (currentSub?.status === "active" || (!currentSub && displayTier === planSlug) || (displayTier === "free" && isFree));
+            // Tier hierarchy: Free (0), Standard (1), Pro (2)
+            const currentTierRank = displayTier === "pro" ? 2 : displayTier === "standard" ? 1 : 0;
+            const planTierRank = isPro ? 2 : isStandard ? 1 : 0;
 
-            const isLockedResubscribe = isCurrent && plan.priceMonthly > 0;
+            const isCurrent = currentTierRank === planTierRank && (currentTierRank === 0 || currentSub?.status === "active" || Boolean(currentSub));
+            const isUpgrade = planTierRank > currentTierRank;
+            const isDowngrade = planTierRank < currentTierRank;
+
             const price = period === "annual" ? plan.priceAnnual : plan.priceMonthly;
 
             let cardClasses = "border-slate-200/80 bg-white shadow-sm transition hover:shadow-md";
@@ -450,7 +451,9 @@ function Membership({ plans, demoMode, user }: { plans: any[]; demoMode: boolean
             }
 
             let buttonClasses = "mt-6 w-full rounded-xl transition";
-            if (isCurrent) {
+            if (isCurrent && isFree) {
+              buttonClasses += " bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed";
+            } else if (isDowngrade) {
               buttonClasses += isPro
                 ? " bg-white/10 text-slate-400 border border-white/10 cursor-not-allowed"
                 : " bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed";
@@ -460,6 +463,32 @@ function Membership({ plans, demoMode, user }: { plans: any[]; demoMode: boolean
               buttonClasses += " bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-md shadow-emerald-600/30";
             } else {
               buttonClasses += " bg-slate-100 text-slate-600 hover:bg-slate-200";
+            }
+
+            const isButtonDisabled =
+              plan.priceMonthly === 0 ||
+              checkout.isPending ||
+              (isCurrent && isFree) ||
+              isDowngrade;
+
+            let buttonText = "Upgrade with Paystack";
+            if (checkout.isPending) {
+              buttonText = "Opening Paystack…";
+            } else if (demoMode) {
+              buttonText = "Sign in to subscribe";
+            } else if (isCurrent) {
+              if (isFree) {
+                buttonText = "Included with Account";
+              } else {
+                const dateStr = currentSub?.renewsAt
+                  ? new Date(currentSub.renewsAt).toLocaleDateString("en-NG", { month: "short", day: "numeric" })
+                  : "";
+                buttonText = dateStr ? `Active (${dateStr}) · Extend Plan` : "Active Plan · Extend";
+              }
+            } else if (isDowngrade) {
+              buttonText = `Included in your ${displayTier === "pro" ? "Pro" : "current"} Tier`;
+            } else if (isUpgrade) {
+              buttonText = isPro ? "Upgrade to Pro Anytime" : "Upgrade to Standard";
             }
 
             return (
@@ -506,11 +535,7 @@ function Membership({ plans, demoMode, user }: { plans: any[]; demoMode: boolean
                   </ul>
 
                   <Button
-                    disabled={
-                      plan.priceMonthly === 0 ||
-                      checkout.isPending ||
-                      isCurrent
-                    }
+                    disabled={isButtonDisabled}
                     onClick={() => {
                       if (demoMode) {
                         startSignUp();
@@ -524,30 +549,16 @@ function Membership({ plans, demoMode, user }: { plans: any[]; demoMode: boolean
                     }}
                     className={buttonClasses}
                   >
-                    {isCurrent
-                      ? currentSub?.renewsAt
-                        ? `Active · Valid until ${new Date(currentSub.renewsAt).toLocaleDateString("en-NG", { month: "short", day: "numeric" })}`
-                        : "Current Active Plan"
-                      : plan.priceMonthly === 0
-                      ? "Included with Account"
-                      : demoMode
-                      ? "Sign in to subscribe"
-                      : checkout.isPending
-                      ? "Opening Paystack…"
-                      : isStandard && displayTier === "free"
-                      ? "Upgrade to Standard"
-                      : isPro
-                      ? "Upgrade to Pro"
-                      : "Upgrade with Paystack"}
-                    {!isCurrent && plan.priceMonthly > 0 && (
+                    {buttonText}
+                    {isUpgrade && plan.priceMonthly > 0 && (
                       <ArrowRight className="ml-2 h-4 w-4" />
                     )}
                   </Button>
 
-                  {/* Resubscribe Lock Notice */}
-                  {isLockedResubscribe && (
-                    <div className="mt-3 rounded-lg border border-amber-500/20 bg-amber-500/10 p-2 text-center text-[11px] leading-tight text-amber-600 dark:text-amber-300">
-                      🔒 You are currently subscribed to {plan.name} until{" "}
+                  {/* Active plan status */}
+                  {isCurrent && !isFree && (
+                    <div className="mt-3 rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-2 text-center text-[11px] leading-tight text-emerald-700 dark:text-emerald-300">
+                      ✓ Your {plan.name} membership is active until{" "}
                       <strong>
                         {currentSub?.renewsAt
                           ? new Date(currentSub.renewsAt).toLocaleDateString("en-NG", {
@@ -557,7 +568,14 @@ function Membership({ plans, demoMode, user }: { plans: any[]; demoMode: boolean
                             })
                           : "next billing cycle"}
                       </strong>
-                      . Resubscription is locked until the next billing cycle.
+                      .{isStandard && " You can upgrade to Pro at anytime!"}
+                    </div>
+                  )}
+
+                  {/* Upgrade prompt on Pro card when user is on Standard */}
+                  {isUpgrade && isPro && currentTierRank === 1 && (
+                    <div className="mt-3 rounded-lg border border-amber-400/30 bg-amber-400/10 p-2 text-center text-[11px] font-medium text-amber-300">
+                      ⚡ Upgrade anytime this month to immediately unlock all AI tools & VIP features!
                     </div>
                   )}
                 </CardContent>

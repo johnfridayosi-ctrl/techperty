@@ -152,8 +152,20 @@ export async function handleSuccessfulPlanPayment(input: {
   const planCost =
     input.amount || (billingPeriod === "annual" ? plan.priceAnnual : plan.priceMonthly);
 
-  // Compute next expiration / renewal date
-  const renewsAt = new Date();
+  // Compute next expiration / renewal date:
+  // If member is renewing / extending their existing active plan, extend from current renewsAt!
+  // If member is upgrading to a new tier, the upgrade takes effect immediately from now.
+  const existingActiveSub = await prisma.subscription.findFirst({
+    where: {
+      userId,
+      planId,
+      status: "active",
+      renewsAt: { gt: new Date() },
+    },
+  });
+
+  const baseDate = existingActiveSub && existingActiveSub.renewsAt ? new Date(existingActiveSub.renewsAt) : new Date();
+  const renewsAt = new Date(baseDate);
   if (billingPeriod === "annual") {
     renewsAt.setFullYear(renewsAt.getFullYear() + 1);
   } else {

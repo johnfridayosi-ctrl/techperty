@@ -767,30 +767,6 @@ export async function initializePaystack(input: {
       };
     }
 
-    // Check if member already has an active subscription to this plan (resubscribe lock)
-    const existingActiveSubscription = await prisma.subscription.findFirst({
-      where: {
-        userId: user.id,
-        status: "active",
-        planId: plan.id,
-        renewsAt: { gt: new Date() },
-      },
-    });
-
-    if (existingActiveSubscription) {
-      const renewsDate = existingActiveSubscription.renewsAt
-        ? new Date(existingActiveSubscription.renewsAt).toLocaleDateString("en-NG", {
-            month: "long",
-            day: "numeric",
-            year: "numeric",
-          })
-        : "the next billing cycle";
-      return {
-        success: false,
-        error: `Your ${plan.name} membership is already active until ${renewsDate}. You cannot resubscribe until the next billing cycle.`,
-      };
-    }
-
     const reference = `rox_${user.id}_${plan.id}_${Date.now()}`;
     const secretKey = process.env.PAYSTACK_SECRET_KEY?.trim();
 
