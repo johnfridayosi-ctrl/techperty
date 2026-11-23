@@ -5,6 +5,8 @@ import * as contentActions from "@/actions/content";
 import * as memberActions from "@/actions/member";
 import * as adminActions from "@/actions/admin";
 import * as authActions from "@/actions/auth";
+import * as rewardActions from "@/actions/rewards";
+import * as adminRewardActions from "@/actions/admin-rewards";
 
 type QueryOptions<T> = {
   enabled?: boolean;
@@ -92,21 +94,21 @@ function createMutationHook<TInput, TOutput>(
     const [error, setError] = useState<Error | null>(null);
 
     const mutateAsync = useCallback(
-      async (variables: TInput): Promise<TOutput> => {
+      async (variables?: TInput): Promise<TOutput> => {
         setIsPending(true);
         setError(null);
         try {
-          const result = await action(variables);
+          const result = await action(variables as TInput);
           invalidateKeys.forEach(notify);
           if (options?.onSuccess) {
-            await options.onSuccess(result, variables);
+            await options.onSuccess(result, variables as TInput);
           }
           return result;
         } catch (err: any) {
           const e = err instanceof Error ? err : new Error(String(err));
           setError(e);
           if (options?.onError) {
-            await options.onError(e, variables);
+            await options.onError(e, variables as TInput);
           }
           throw e;
         } finally {
@@ -117,8 +119,8 @@ function createMutationHook<TInput, TOutput>(
     );
 
     const mutate = useCallback(
-      (variables: TInput) => {
-        mutateAsync(variables).catch(() => {});
+      (variables?: TInput) => {
+        mutateAsync(variables as TInput).catch(() => {});
       },
       [mutateAsync]
     );
@@ -308,6 +310,45 @@ export const trpc = {
         memberActions.setDefaultCardAction(input.cardId)
       ),
     },
+    rewardsOverview: {
+      useQuery: createQueryHook("member.rewardsOverview", () =>
+        rewardActions.getMemberRewardsOverview()
+      ),
+    },
+    claimDailyLogin: {
+      useMutation: createMutationHook(["member.rewardsOverview", "member.home"], () =>
+        rewardActions.claimDailyLoginAction()
+      ),
+    },
+    claimTask: {
+      useMutation: createMutationHook(["member.rewardsOverview", "member.home"], (input: {
+        taskId: number;
+        proofText?: string;
+        proofUrl?: string;
+      }) => rewardActions.claimTaskAction(input)),
+    },
+    saveBankDetails: {
+      useMutation: createMutationHook(["member.rewardsOverview"], (input: {
+        bankName: string;
+        accountNumber: string;
+        accountName: string;
+      }) => rewardActions.saveBankDetailsAction(input)),
+    },
+    requestWithdrawal: {
+      useMutation: createMutationHook(["member.rewardsOverview", "member.home"], (input: { amount: number }) =>
+        rewardActions.requestWithdrawalAction(input.amount)
+      ),
+    },
+    leaderboard: {
+      useQuery: createQueryHook("member.leaderboard", (input?: { year?: number }) =>
+        rewardActions.getLeaderboardAction(input?.year)
+      ),
+    },
+    grandChampionsHistory: {
+      useQuery: createQueryHook("member.grandChampionsHistory", () =>
+        rewardActions.getGrandChampionsHistoryAction()
+      ),
+    },
   },
   admin: {
     runRenewals: {
@@ -419,6 +460,47 @@ export const trpc = {
         adminActions.adminAddOpportunityNote(input.opportunityId, input.note)
       ),
     },
+    rewardsData: {
+      useQuery: createQueryHook("admin.rewardsData", () =>
+        adminRewardActions.getAdminRewardsData()
+      ),
+    },
+    processWithdrawal: {
+      useMutation: createMutationHook(["admin.rewardsData", "member.rewardsOverview"], (input: {
+        requestId: number;
+        action: "paid" | "rejected";
+        adminNote?: string;
+      }) => adminRewardActions.adminProcessWithdrawal(input.requestId, input.action, input.adminNote)),
+    },
+    createRewardTask: {
+      useMutation: createMutationHook(["admin.rewardsData", "member.rewardsOverview"], (input: any) =>
+        adminRewardActions.adminCreateRewardTask(input)
+      ),
+    },
+    updateRewardTask: {
+      useMutation: createMutationHook(["admin.rewardsData", "member.rewardsOverview"], (input: { taskId: number; data: any }) =>
+        adminRewardActions.adminUpdateRewardTask(input.taskId, input.data)
+      ),
+    },
+    deleteRewardTask: {
+      useMutation: createMutationHook(["admin.rewardsData", "member.rewardsOverview"], (input: { taskId: number }) =>
+        adminRewardActions.adminDeleteRewardTask(input.taskId)
+      ),
+    },
+    reviewTaskSubmission: {
+      useMutation: createMutationHook(["admin.rewardsData", "member.rewardsOverview"], (input: {
+        submissionId: number;
+        status: "approved" | "rejected";
+        adminNote?: string;
+      }) => adminRewardActions.adminReviewTaskSubmission(input.submissionId, input.status, input.adminNote)),
+    },
+    adjustUserPoints: {
+      useMutation: createMutationHook(["admin.rewardsData", "member.rewardsOverview", "member.home"], (input: {
+        userId: number;
+        amount: number;
+        reason: string;
+      }) => adminRewardActions.adminAdjustUserPoints(input.userId, input.amount, input.reason)),
+    },
   },
   useUtils: () => ({
     auth: {
@@ -431,6 +513,8 @@ export const trpc = {
       home: { invalidate: () => notify("member.home") },
       checklist: { invalidate: () => notify("member.checklist") },
       rewards: { invalidate: () => notify("member.rewards") },
+      rewardsOverview: { invalidate: () => notify("member.rewardsOverview") },
+      leaderboard: { invalidate: () => notify("member.leaderboard") },
       billingDetails: { invalidate: () => notify("member.billingDetails") },
     },
     content: {
@@ -445,6 +529,7 @@ export const trpc = {
       management: { invalidate: () => notify("admin.management") },
       machineManagement: { invalidate: (_?: any) => notify("admin.machineManagement") },
       communityThread: { invalidate: (_?: any) => notify("admin.communityThread") },
+      rewardsData: { invalidate: () => notify("admin.rewardsData") },
     },
   }),
 };

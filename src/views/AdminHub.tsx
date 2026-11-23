@@ -11,6 +11,7 @@ import { trpc } from "@/lib/trpc";
 import { loginAction } from "@/actions/auth";
 import { MembershipTierBadge } from "@/components/MembershipTierBadge";
 import {
+  Award,
   BookOpen,
   CalendarDays,
   CheckCircle2,
@@ -40,6 +41,7 @@ import { toast } from "sonner";
 import MachineManagement from "./MachineManagement";
 import CommunityManagement from "./CommunityManagement";
 import ClassManagement from "./ClassManagement";
+import AdminRewardsManagement from "./AdminRewardsManagement";
 
 const tabs = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
@@ -47,6 +49,7 @@ const tabs = [
   { id: "classes", label: "Classes & events", icon: CalendarDays },
   { id: "machines", label: "Machine opportunities", icon: Wrench },
   { id: "community", label: "Community threads", icon: MessageCircle },
+  { id: "rewards", label: "Rewards & Commissions", icon: Award },
   { id: "payments", label: "Paystack payments", icon: CircleDollarSign },
 ] as const;
 type Tab = (typeof tabs)[number]["id"];
@@ -672,6 +675,8 @@ function AdminHub() {
           )}
 
           {tab === "community" && <CommunityManagement threads={data?.community ?? []} />}
+
+          {tab === "rewards" && <AdminRewardsManagement />}
 
           {tab === "payments" && <Payments data={data} updatePlan={updatePlan} />}
         </main>

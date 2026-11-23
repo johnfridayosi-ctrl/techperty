@@ -6,6 +6,8 @@ import { getCurrentUser } from "@/lib/session";
 import { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
 import { hashPassword, verifyPassword } from "@/lib/auth-crypto";
 import { sendWelcomeEmail } from "@/lib/email";
+import { awardPointsWithGrandChampionCheck } from "./rewards";
+import { REFERRAL_BONUS_POINTS } from "@shared/rewards";
 import { revalidatePath } from "next/cache";
 
 export async function getCurrentUserAction() {
@@ -16,6 +18,7 @@ export async function signUpAction(input: {
   name: string;
   email: string;
   password: string;
+  referredByCode?: string;
 }) {
   const normalizedEmail = input.email.trim().toLowerCase();
   const trimmedName = input.name.trim();
@@ -32,8 +35,18 @@ export async function signUpAction(input: {
     throw new Error("An account with this email already exists. Please sign in.");
   }
 
+  // Look up referrer if referral code provided
+  let referrer = null;
+  const rawRef = input.referredByCode?.trim().toUpperCase();
+  if (rawRef) {
+    referrer = await prisma.user.findUnique({
+      where: { referralCode: rawRef },
+    });
+  }
+
   const hashedPassword = hashPassword(input.password);
   const openId = `usr_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const referralCode = `ROX-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
 
   const user = await prisma.user.create({
     data: {
@@ -42,6 +55,8 @@ export async function signUpAction(input: {
       email: normalizedEmail,
       password: hashedPassword,
       role: "user",
+      referralCode,
+      referredById: referrer ? referrer.id : null,
       lastSignedIn: new Date(),
     },
   });
@@ -57,13 +72,61 @@ export async function signUpAction(input: {
     },
   });
 
+  const currentYear = new Date().getFullYear();
   await prisma.pointsAccount.create({
     data: {
       userId: user.id,
       balance: 25,
       lifetimeEarned: 25,
+      annualPoints: 25,
+      programmeYear: currentYear,
     },
   });
+
+  await prisma.wallet.create({
+    data: {
+      userId: user.id,
+      commissionBalance: 0,
+      totalCommissionEarned: 0,
+      totalWithdrawn: 0,
+      pendingWithdrawal: 0,
+    },
+  });
+
+  // Track direct referral and award bonus points to referrer
+  if (referrer && referrer.id !== user.id) {
+    const oneYearLater = new Date();
+    oneYearLater.setFullYear(oneYearLater.getFullYear() + 1);
+
+    await prisma.referral.create({
+      data: {
+        referrerId: referrer.id,
+        referredUserId: user.id,
+        referralCodeUsed: rawRef!,
+        status: "registered",
+        commissionEligibleUntil: oneYearLater,
+        totalCommissionPaid: 0,
+      },
+    });
+
+    // Award referrer +50 bonus points
+    const bonusKey = `ref-bonus:${referrer.id}:${user.id}`;
+    await awardPointsWithGrandChampionCheck(
+      referrer.id,
+      REFERRAL_BONUS_POINTS,
+      `Direct member referral bonus (${trimmedName})`,
+      bonusKey
+    );
+
+    // Notify referrer
+    await prisma.notification.create({
+      data: {
+        userId: referrer.id,
+        title: "🎉 New Referral Registered (+50 Points)!",
+        body: `${trimmedName} just joined Rox Community using your referral code ${rawRef}! You earned +50 points and will receive 1.80% monthly commission on their subscription for 12 months.`,
+      },
+    });
+  }
 
   // Set session cookie
   const cookieStore = await cookies();
@@ -90,6 +153,7 @@ export async function signUpAction(input: {
     name: user.name,
     email: user.email,
     role: user.role,
+    referralCode: user.referralCode,
   };
 }
 
@@ -147,6 +211,7 @@ export async function loginAction(input: {
     name: user.name,
     email: user.email,
     role: user.role,
+    referralCode: user.referralCode,
   };
 }
 

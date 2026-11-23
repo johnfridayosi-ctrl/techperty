@@ -16,11 +16,16 @@ model User {
   loginMethod  String?  @db.VarChar(64)
   role         String   @default("user") @db.VarChar(32)
   membershipTier String @default("free") @db.VarChar(32)
+  referralCode String?  @unique @db.VarChar(32)
+  referredById Int?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @default(now()) @updatedAt
   lastSignedIn DateTime @default(now())
 
+  referredBy               User?                     @relation("UserReferrals", fields: [referredById], references: [id], onDelete: SetNull)
+  referrals                User[]                    @relation("UserReferrals")
   profile                  Profile?
+  wallet                   Wallet?
   subscriptions            Subscription[]
   payments                 Payment[]
   savedCards               SavedCard[]
@@ -42,8 +47,16 @@ model User {
   checklistProgress        ChecklistProgress[]
   businessAssessments      BusinessAssessment[]
   notifications            Notification[]
+  directReferrals          Referral[]                @relation("Referrer")
+  referredRecord           Referral?                 @relation("Referred")
+  commissionsEarned        CommissionLedger[]        @relation("CommissionRecipient")
+  commissionsGenerated     CommissionLedger[]        @relation("CommissionSource")
+  withdrawalRequests       WithdrawalRequest[]
+  grandChampions           GrandChampion[]
+  taskSubmissions          UserTaskSubmission[]
 
   @@index([email])
+  @@index([referralCode])
   @@map("users")
 }
 
@@ -123,6 +136,7 @@ model Payment {
 
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  commissions  CommissionLedger[]
 
   @@index([userId])
   @@map("payments")
@@ -439,14 +453,20 @@ model OpportunityManagementNote {
 }
 
 model PointsAccount {
-  id             Int      @id @default(autoincrement())
-  userId         Int      @unique
-  balance        Int      @default(0)
-  lifetimeEarned Int      @default(0)
-  updatedAt      DateTime @default(now()) @updatedAt
+  id                Int       @id @default(autoincrement())
+  userId            Int       @unique
+  balance           Int       @default(0)
+  lifetimeEarned    Int       @default(0)
+  annualPoints      Int       @default(0)
+  programmeYear     Int       @default(2026)
+  isGrandChampion   Boolean   @default(false)
+  grandChampionRank Int?
+  lastDailyClaimAt  DateTime?
+  updatedAt         DateTime  @default(now()) @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([annualPoints])
   @@map("points_accounts")
 }
 
@@ -583,4 +603,136 @@ model AuditLog {
 
   @@index([entityType, entityId])
   @@map("audit_logs")
+}
+
+model GrandChampion {
+  id            Int      @id @default(autoincrement())
+  programmeYear Int      @default(2026)
+  rank          Int      // 1, 2, or 3
+  userId        Int
+  pointsLocked  Int      @default(3000)
+  rewardTitle   String   @default("Grand Champion") @db.VarChar(120)
+  achievedAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([programmeYear, rank])
+  @@unique([programmeYear, userId])
+  @@index([programmeYear])
+  @@map("grand_champions")
+}
+
+model Referral {
+  id                      Int       @id @default(autoincrement())
+  referrerId              Int
+  referredUserId          Int       @unique
+  referralCodeUsed        String    @db.VarChar(32)
+  status                  String    @default("registered") @db.VarChar(32)
+  commissionEligibleUntil DateTime
+  totalCommissionPaid     Float     @default(0)
+  createdAt               DateTime  @default(now())
+
+  referrer     User @relation("Referrer", fields: [referrerId], references: [id], onDelete: Cascade)
+  referredUser User @relation("Referred", fields: [referredUserId], references: [id], onDelete: Cascade)
+
+  @@index([referrerId])
+  @@map("referrals")
+}
+
+model Wallet {
+  id                    Int       @id @default(autoincrement())
+  userId                Int       @unique
+  commissionBalance     Float     @default(0.0)
+  totalCommissionEarned Float     @default(0.0)
+  totalWithdrawn        Float     @default(0.0)
+  pendingWithdrawal     Float     @default(0.0)
+  bankName              String?   @db.VarChar(120)
+  accountNumber         String?   @db.VarChar(30)
+  accountName           String?   @db.VarChar(160)
+  updatedAt             DateTime  @default(now()) @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("wallets")
+}
+
+model CommissionLedger {
+  id               Int      @id @default(autoincrement())
+  recipientId      Int
+  sourceUserId     Int
+  paymentId        Int?
+  subscriptionPlan String   @db.VarChar(64)
+  paymentAmount    Float
+  commissionRate   Float    @default(0.018)
+  commissionAmount Float
+  monthNumber      Int      @default(1)
+  status           String   @default("credited") @db.VarChar(32)
+  reference        String   @unique @db.VarChar(120)
+  createdAt        DateTime @default(now())
+
+  recipient  User     @relation("CommissionRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  sourceUser User     @relation("CommissionSource", fields: [sourceUserId], references: [id], onDelete: Cascade)
+  payment    Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+
+  @@index([recipientId, createdAt])
+  @@index([sourceUserId])
+  @@map("commission_ledgers")
+}
+
+model WithdrawalRequest {
+  id            Int       @id @default(autoincrement())
+  userId        Int
+  amount        Float
+  bankName      String    @db.VarChar(120)
+  accountNumber String    @db.VarChar(30)
+  accountName   String    @db.VarChar(160)
+  status        String    @default("pending") @db.VarChar(32)
+  adminNote     String?   @db.Text
+  reference     String    @unique @db.VarChar(120)
+  processedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @default(now()) @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([status])
+  @@map("withdrawal_requests")
+}
+
+model RewardTask {
+  id            Int      @id @default(autoincrement())
+  title         String   @db.VarChar(180)
+  category      String   @default("social") @db.VarChar(64)
+  description   String   @db.Text
+  pointsAward   Int      @default(10)
+  actionUrl     String?  @db.VarChar(500)
+  isRecurring   Boolean  @default(false)
+  recurrence    String?  @default("once") @db.VarChar(32)
+  active        Boolean  @default(true)
+  requiresProof Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  submissions UserTaskSubmission[]
+
+  @@index([active, category])
+  @@map("reward_tasks")
+}
+
+model UserTaskSubmission {
+  id            Int       @id @default(autoincrement())
+  userId        Int
+  taskId        Int
+  status        String    @default("approved") @db.VarChar(32)
+  proofText     String?   @db.Text
+  proofUrl      String?   @db.VarChar(500)
+  pointsAwarded Int       @default(0)
+  reviewedAt    DateTime?
+  createdAt     DateTime  @default(now())
+
+  user User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  task RewardTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([userId, taskId])
+  @@map("user_task_submissions")
 }

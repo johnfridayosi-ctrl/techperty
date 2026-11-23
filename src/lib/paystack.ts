@@ -1,5 +1,6 @@
 import { prisma } from "./prisma";
 import { sendEmail } from "./email";
+import { processReferralCommission } from "@/actions/rewards";
 
 export interface PaystackAuthorizationData {
   authorization_code: string;
@@ -179,7 +180,7 @@ export async function handleSuccessfulPlanPayment(input: {
   });
 
   // 3. Record Payment
-  await prisma.payment.create({
+  const paymentRecord = await prisma.payment.create({
     data: {
       userId,
       subscriptionId: subscription.id,
@@ -190,6 +191,13 @@ export async function handleSuccessfulPlanPayment(input: {
       idempotencyKey: reference,
     },
   });
+
+  // 3b. Process direct referral commission (1.80% monthly for 12 months)
+  try {
+    await processReferralCommission(paymentRecord.id);
+  } catch (commErr) {
+    console.error("[Paystack] Error processing referral commission:", commErr);
+  }
 
   // 4. Update user membership tier & level according to plan
   // slug can be "standard", "core" (Pro), etc.

@@ -1,7 +1,11 @@
-export const REWARD_CAP = 2500;
+export const REWARD_CAP = 3000;
+export const MAX_GRAND_CHAMPIONS_PER_YEAR = 3;
+export const COMMISSION_RATE = 0.018; // 1.80% monthly commission
+export const COMMISSION_MONTHS_DURATION = 12; // 12 months eligibility
 export const QUESTION_MAX_POINTS = 25;
-export const DAILY_LOGIN_POINTS = 1;
+export const DAILY_LOGIN_POINTS = 5;
 export const REGISTRATION_BONUS_POINTS = 25;
+export const REFERRAL_BONUS_POINTS = 50;
 
 export const BUSINESS_QUESTIONS = [
   { id: "idea", label: "What business idea are you considering?", helper: "Name the product or service in one clear sentence.", type: "textarea", placeholder: "I want to help…" },

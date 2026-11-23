@@ -1,0 +1,1010 @@
+"use server";
+
+import { prisma } from "@/lib/prisma";
+import { getCurrentUser, requireUser, requireAdmin } from "@/lib/session";
+import {
+  REWARD_CAP,
+  MAX_GRAND_CHAMPIONS_PER_YEAR,
+  COMMISSION_RATE,
+  COMMISSION_MONTHS_DURATION,
+  DAILY_LOGIN_POINTS,
+  REFERRAL_BONUS_POINTS,
+} from "@shared/rewards";
+import { revalidatePath } from "next/cache";
+
+export async function getCurrentProgrammeYear(): Promise<number> {
+  return new Date().getFullYear();
+}
+
+/**
+ * Ensures user has an initialized PointsAccount & Wallet
+ */
+export async function ensureUserLoyaltyAccount(userId: number) {
+  const currentYear = await getCurrentProgrammeYear();
+
+  let [pointsAccount, wallet] = await Promise.all([
+    prisma.pointsAccount.findUnique({ where: { userId } }),
+    prisma.wallet.findUnique({ where: { userId } }),
+  ]);
+
+  if (!pointsAccount) {
+    pointsAccount = await prisma.pointsAccount.create({
+      data: {
+        userId,
+        balance: 25,
+        lifetimeEarned: 25,
+        annualPoints: 25,
+        programmeYear: currentYear,
+      },
+    });
+  } else if (pointsAccount.programmeYear !== currentYear) {
+    // New programme year roll-over: reset annual points while preserving wallet balance
+    pointsAccount = await prisma.pointsAccount.update({
+      where: { userId },
+      data: {
+        annualPoints: 0,
+        isGrandChampion: false,
+        grandChampionRank: null,
+        programmeYear: currentYear,
+      },
+    });
+  }
+
+  if (!wallet) {
+    wallet = await prisma.wallet.create({
+      data: {
+        userId,
+        commissionBalance: 0,
+        totalCommissionEarned: 0,
+        totalWithdrawn: 0,
+        pendingWithdrawal: 0,
+      },
+    });
+  }
+
+  return { pointsAccount, wallet };
+}
+
+/**
+ * Core points awarding engine with strict 3,000 annual ceiling
+ * and strict 3 Grand Champions limit per programme year.
+ */
+export async function awardPointsWithGrandChampionCheck(
+  userId: number,
+  amount: number,
+  reason: string,
+  sourceKey: string
+): Promise<{
+  awarded: number;
+  newAnnual: number;
+  isGrandChampion: boolean;
+  grandChampionRank: number | null;
+  message?: string;
+}> {
+  if (amount <= 0) {
+    return { awarded: 0, newAnnual: 0, isGrandChampion: false, grandChampionRank: null };
+  }
+
+  // Idempotency check: don't double award for same sourceKey
+  const existingLedger = await prisma.pointsLedger.findUnique({
+    where: { sourceKey },
+  });
+  if (existingLedger) {
+    const account = await prisma.pointsAccount.findUnique({ where: { userId } });
+    return {
+      awarded: 0,
+      newAnnual: account?.annualPoints ?? 0,
+      isGrandChampion: account?.isGrandChampion ?? false,
+      grandChampionRank: account?.grandChampionRank ?? null,
+      message: "Already awarded",
+    };
+  }
+
+  const { pointsAccount } = await ensureUserLoyaltyAccount(userId);
+  const programmeYear = pointsAccount.programmeYear;
+  const currentAnnual = pointsAccount.annualPoints;
+  const projectedAnnual = currentAnnual + amount;
+
+  // Check if projected exceeds or reaches 3000
+  if (projectedAnnual >= REWARD_CAP) {
+    // 1. Check if user is ALREADY one of the Grand Champions for this year
+    const userChampionRecord = await prisma.grandChampion.findUnique({
+      where: {
+        programmeYear_userId: {
+          programmeYear,
+          userId,
+        },
+      },
+    });
+
+    if (userChampionRecord) {
+      // Already a champion, cap strictly at 3000
+      const actualAward = Math.max(0, REWARD_CAP - currentAnnual);
+      if (actualAward > 0) {
+        await prisma.$transaction([
+          prisma.pointsAccount.update({
+            where: { userId },
+            data: {
+              annualPoints: REWARD_CAP,
+              balance: { increment: actualAward },
+              lifetimeEarned: { increment: actualAward },
+            },
+          }),
+          prisma.pointsLedger.create({
+            data: {
+              userId,
+              amount: actualAward,
+              reason: `${reason} (Grand Champion #${userChampionRecord.rank})`,
+              sourceKey,
+            },
+          }),
+        ]);
+      }
+      return {
+        awarded: actualAward,
+        newAnnual: REWARD_CAP,
+        isGrandChampion: true,
+        grandChampionRank: userChampionRecord.rank,
+      };
+    }
+
+    // 2. Count existing Grand Champions for this programme year
+    const existingChampionsCount = await prisma.grandChampion.count({
+      where: { programmeYear },
+    });
+
+    if (existingChampionsCount < MAX_GRAND_CHAMPIONS_PER_YEAR) {
+      // Slot available! Crown this member as Grand Champion (rank: 1, 2, or 3)
+      const rank = existingChampionsCount + 1;
+      const actualAward = Math.max(0, REWARD_CAP - currentAnnual);
+
+      await prisma.$transaction([
+        prisma.grandChampion.create({
+          data: {
+            programmeYear,
+            rank,
+            userId,
+            pointsLocked: REWARD_CAP,
+            rewardTitle: `Grand Champion ${programmeYear} - Rank #${rank}`,
+          },
+        }),
+        prisma.pointsAccount.update({
+          where: { userId },
+          data: {
+            annualPoints: REWARD_CAP,
+            balance: { increment: actualAward },
+            lifetimeEarned: { increment: actualAward },
+            isGrandChampion: true,
+            grandChampionRank: rank,
+          },
+        }),
+        prisma.pointsLedger.create({
+          data: {
+            userId,
+            amount: actualAward,
+            reason: `${reason} [CROWNED GRAND CHAMPION RANK #${rank}]`,
+            sourceKey,
+          },
+        }),
+        prisma.notification.create({
+          data: {
+            userId,
+            title: `🏆 GRAND CHAMPION CROWNED! (Rank #${rank})`,
+            body: `Congratulations! You have reached 3,000 points and claimed Grand Champion Position #${rank} for ${programmeYear}! Your position in the Hall of Fame is permanently locked.`,
+          },
+        }),
+        prisma.auditLog.create({
+          data: {
+            actorId: userId,
+            action: "GRAND_CHAMPION_CROWNED",
+            entityType: "points_account",
+            entityId: String(userId),
+            metadata: JSON.stringify({ programmeYear, rank, points: REWARD_CAP }),
+          },
+        }),
+      ]);
+
+      return {
+        awarded: actualAward,
+        newAnnual: REWARD_CAP,
+        isGrandChampion: true,
+        grandChampionRank: rank,
+        message: `Congratulations! You are Grand Champion #${rank} for ${programmeYear}!`,
+      };
+    } else {
+      // 3. All 3 Grand Champion positions are already claimed!
+      // Cap this user strictly at 2,999 points.
+      const ceilingCap = REWARD_CAP - 1; // 2,999
+      const actualAward = Math.max(0, ceilingCap - currentAnnual);
+
+      if (actualAward > 0) {
+        await prisma.$transaction([
+          prisma.pointsAccount.update({
+            where: { userId },
+            data: {
+              annualPoints: ceilingCap,
+              balance: { increment: actualAward },
+              lifetimeEarned: { increment: actualAward },
+            },
+          }),
+          prisma.pointsLedger.create({
+            data: {
+              userId,
+              amount: actualAward,
+              reason: `${reason} (Capped at 2,999 - Grand Champion slots filled)`,
+              sourceKey,
+            },
+          }),
+          prisma.notification.create({
+            data: {
+              userId,
+              title: "Points Ceiling Reached (2,999 pts)",
+              body: `You have reached the maximum 2,999 points. All 3 Grand Champion slots for ${programmeYear} have been claimed. Excellent performance!`,
+            },
+          }),
+        ]);
+      }
+
+      return {
+        awarded: actualAward,
+        newAnnual: ceilingCap,
+        isGrandChampion: false,
+        grandChampionRank: null,
+        message: "Maximum annual ceiling reached (2,999 points).",
+      };
+    }
+  }
+
+  // Projected annual is below 3,000: award full amount
+  await prisma.$transaction([
+    prisma.pointsAccount.update({
+      where: { userId },
+      data: {
+        annualPoints: projectedAnnual,
+        balance: { increment: amount },
+        lifetimeEarned: { increment: amount },
+      },
+    }),
+    prisma.pointsLedger.create({
+      data: {
+        userId,
+        amount,
+        reason,
+        sourceKey,
+      },
+    }),
+  ]);
+
+  return {
+    awarded: amount,
+    newAnnual: projectedAnnual,
+    isGrandChampion: false,
+    grandChampionRank: null,
+  };
+}
+
+/**
+ * Daily login claim action (+5 points per day)
+ */
+export async function claimDailyLoginAction() {
+  const user = await requireUser();
+  const { pointsAccount } = await ensureUserLoyaltyAccount(user.id);
+
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const lastClaimStr = pointsAccount.lastDailyClaimAt
+    ? pointsAccount.lastDailyClaimAt.toISOString().slice(0, 10)
+    : null;
+
+  if (lastClaimStr === todayStr) {
+    throw new Error("You have already claimed today's daily 5 points! Come back tomorrow.");
+  }
+
+  const sourceKey = `daily-login:${user.id}:${todayStr}`;
+
+  // Update last daily claim timestamp
+  await prisma.pointsAccount.update({
+    where: { userId: user.id },
+    data: { lastDailyClaimAt: new Date() },
+  });
+
+  const result = await awardPointsWithGrandChampionCheck(
+    user.id,
+    DAILY_LOGIN_POINTS,
+    `Daily login check-in (${todayStr})`,
+    sourceKey
+  );
+
+  revalidatePath("/workspace");
+  return {
+    success: true,
+    pointsAwarded: result.awarded,
+    newAnnual: result.newAnnual,
+    isGrandChampion: result.isGrandChampion,
+    grandChampionRank: result.grandChampionRank,
+    message: `+${result.awarded} points earned for daily check-in!`,
+  };
+}
+
+/**
+ * Process referral commission (1.80% monthly for 12 months)
+ * Called whenever a subscription payment is successfully verified.
+ */
+export async function processReferralCommission(paymentId: number) {
+  const payment = await prisma.payment.findUnique({
+    where: { id: paymentId },
+    include: {
+      user: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          referredById: true,
+        },
+      },
+      subscription: {
+        include: { plan: true },
+      },
+    },
+  });
+
+  if (!payment || !payment.user || !payment.user.referredById) {
+    return { commission: 0, reason: "No referrer" };
+  }
+
+  const refereeId = payment.userId;
+  const referrerId = payment.user.referredById;
+
+  // Retrieve referral record
+  const referral = await prisma.referral.findUnique({
+    where: { referredUserId: refereeId },
+  });
+
+  if (!referral) {
+    return { commission: 0, reason: "Referral record not found" };
+  }
+
+  // Check 12-month eligibility window
+  const now = new Date();
+  if (now > referral.commissionEligibleUntil) {
+    return { commission: 0, reason: "12-month commission eligibility period has expired" };
+  }
+
+  // Check how many monthly commissions have been paid so far for this referral
+  const pastCommissionsCount = await prisma.commissionLedger.count({
+    where: {
+      recipientId: referrerId,
+      sourceUserId: refereeId,
+    },
+  });
+
+  const monthNumber = pastCommissionsCount + 1;
+  if (monthNumber > COMMISSION_MONTHS_DURATION) {
+    return { commission: 0, reason: "Maximum 12 months of commission already paid" };
+  }
+
+  // Prevent duplicate commission for the exact same payment
+  const existingCommission = await prisma.commissionLedger.findFirst({
+    where: { paymentId: payment.id },
+  });
+  if (existingCommission) {
+    return { commission: 0, reason: "Commission already processed for this payment" };
+  }
+
+  // Calculate 1.80% commission
+  const paymentAmount = payment.amount;
+  const commissionAmount = Math.round(paymentAmount * COMMISSION_RATE * 100) / 100;
+
+  if (commissionAmount <= 0) {
+    return { commission: 0, reason: "Commission amount is 0" };
+  }
+
+  const planName = payment.subscription?.plan?.name || "Subscription";
+  const commissionRef = `COMM-${payment.id}-${Date.now()}`;
+
+  // Execute in atomic transaction
+  await prisma.$transaction(async (tx) => {
+    // 1. Create commission ledger entry
+    await tx.commissionLedger.create({
+      data: {
+        recipientId: referrerId,
+        sourceUserId: refereeId,
+        paymentId: payment.id,
+        subscriptionPlan: planName,
+        paymentAmount,
+        commissionRate: COMMISSION_RATE,
+        commissionAmount,
+        monthNumber,
+        status: "credited",
+        reference: commissionRef,
+      },
+    });
+
+    // 2. Ensure referrer wallet exists and credit commission balance
+    await tx.wallet.upsert({
+      where: { userId: referrerId },
+      update: {
+        commissionBalance: { increment: commissionAmount },
+        totalCommissionEarned: { increment: commissionAmount },
+      },
+      create: {
+        userId: referrerId,
+        commissionBalance: commissionAmount,
+        totalCommissionEarned: commissionAmount,
+        totalWithdrawn: 0,
+        pendingWithdrawal: 0,
+      },
+    });
+
+    // 3. Update referral record
+    await tx.referral.update({
+      where: { id: referral.id },
+      data: {
+        status: "active_subscriber",
+        totalCommissionPaid: { increment: commissionAmount },
+      },
+    });
+
+    // 4. Notify referrer
+    await tx.notification.create({
+      data: {
+        userId: referrerId,
+        title: `💵 Commission Earned: ₦${commissionAmount.toLocaleString()}`,
+        body: `You received a 1.80% monthly commission (₦${commissionAmount.toFixed(2)}) for Month ${monthNumber}/12 from direct referral ${payment.user.name || payment.user.email} (${planName}).`,
+      },
+    });
+
+    // 5. Audit log
+    await tx.auditLog.create({
+      data: {
+        actorId: refereeId,
+        action: "REFERRAL_COMMISSION_CREDITED",
+        entityType: "wallet",
+        entityId: String(referrerId),
+        metadata: JSON.stringify({
+          refereeId,
+          paymentId: payment.id,
+          paymentAmount,
+          commissionAmount,
+          monthNumber,
+          commissionRef,
+        }),
+      },
+    });
+  });
+
+  return {
+    success: true,
+    commissionAmount,
+    monthNumber,
+    referrerId,
+  };
+}
+
+/**
+ * Seeds starter tasks if none exist
+ */
+export async function seedStarterRewardTasks() {
+  const count = await prisma.rewardTask.count();
+  if (count > 0) return;
+
+  const starterTasks = [
+    {
+      title: "Daily Login Check-In",
+      category: "daily",
+      description: "Sign in daily to keep your learning streak active and claim points.",
+      pointsAward: DAILY_LOGIN_POINTS,
+      isRecurring: true,
+      recurrence: "daily",
+      requiresProof: false,
+    },
+    {
+      title: "Complete Member Profile",
+      category: "milestone",
+      description: "Fill in your location, business stage, and tech goals in your profile settings.",
+      pointsAward: 35,
+      isRecurring: false,
+      recurrence: "once",
+      requiresProof: false,
+    },
+    {
+      title: "Enroll in Your First Tech Course",
+      category: "learning",
+      description: "Start any academy course or workshop series from the learning library.",
+      pointsAward: 25,
+      isRecurring: false,
+      recurrence: "once",
+      requiresProof: false,
+    },
+    {
+      title: "Start a Discussion in the Community",
+      category: "community",
+      description: "Share a project question, idea, or industry insight with fellow tech founders.",
+      pointsAward: 15,
+      isRecurring: false,
+      recurrence: "once",
+      requiresProof: false,
+    },
+    {
+      title: "Refer a Tech Founder or Developer",
+      category: "referral",
+      description: "Share your unique referral link. Earn +50 bonus points upon registration plus 1.80% monthly cash commission on their paid subscriptions for 12 months.",
+      pointsAward: REFERRAL_BONUS_POINTS,
+      isRecurring: true,
+      recurrence: "per_referral",
+      requiresProof: false,
+    },
+    {
+      title: "Complete Business Readiness Assessment",
+      category: "milestone",
+      description: "Take the 10-question business diagnostic test to score your startup readiness.",
+      pointsAward: 50,
+      isRecurring: false,
+      recurrence: "once",
+      requiresProof: false,
+    },
+    {
+      title: "Follow Rox Technologies on LinkedIn / X",
+      category: "social",
+      description: "Connect with Rox Technologies official pages to stay updated on tech news and bounties.",
+      pointsAward: 20,
+      actionUrl: "https://linkedin.com/company/rox-technologies",
+      isRecurring: false,
+      recurrence: "once",
+      requiresProof: false,
+    },
+  ];
+
+  for (const task of starterTasks) {
+    await prisma.rewardTask.create({ data: task });
+  }
+}
+
+/**
+ * Fetch comprehensive rewards & wallet overview for current user
+ */
+export async function getMemberRewardsOverview() {
+  const user = await requireUser();
+  await seedStarterRewardTasks();
+  const currentYear = await getCurrentProgrammeYear();
+
+  // Ensure user has points account & wallet & referral code
+  let [dbUser, pointsAccount, wallet] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: user.id },
+      select: { id: true, name: true, email: true, referralCode: true, membershipTier: true },
+    }),
+    prisma.pointsAccount.findUnique({ where: { userId: user.id } }),
+    prisma.wallet.findUnique({ where: { userId: user.id } }),
+  ]);
+
+  if (!pointsAccount || !wallet) {
+    const initialized = await ensureUserLoyaltyAccount(user.id);
+    pointsAccount = initialized.pointsAccount;
+    wallet = initialized.wallet;
+  }
+
+  // Ensure user has a referral code
+  if (dbUser && !dbUser.referralCode) {
+    const code = `ROX-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+    dbUser = await prisma.user.update({
+      where: { id: user.id },
+      data: { referralCode: code },
+      select: { id: true, name: true, email: true, referralCode: true, membershipTier: true },
+    });
+  }
+
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const lastClaimStr = pointsAccount.lastDailyClaimAt
+    ? pointsAccount.lastDailyClaimAt.toISOString().slice(0, 10)
+    : null;
+  const canClaimDailyLogin = lastClaimStr !== todayStr;
+
+  // Parallel fetch: Grand Champions, Leaderboard snippet, Referrals, Commissions, Withdrawals, Tasks
+  const [
+    grandChampions,
+    topRankings,
+    referrals,
+    recentCommissions,
+    withdrawals,
+    tasks,
+    userSubmissions,
+    pointsHistory,
+    totalReferralsCount,
+  ] = await Promise.all([
+    prisma.grandChampion.findMany({
+      where: { programmeYear: currentYear },
+      orderBy: { rank: "asc" },
+      include: {
+        user: { select: { id: true, name: true, email: true, membershipTier: true } },
+      },
+    }),
+    prisma.pointsAccount.findMany({
+      where: { programmeYear: currentYear },
+      orderBy: [{ annualPoints: "desc" }, { updatedAt: "asc" }],
+      take: 10,
+      include: {
+        user: { select: { id: true, name: true, email: true, membershipTier: true } },
+      },
+    }),
+    prisma.referral.findMany({
+      where: { referrerId: user.id },
+      orderBy: { createdAt: "desc" },
+      take: 20,
+      include: {
+        referredUser: {
+          select: { id: true, name: true, email: true, membershipTier: true, createdAt: true },
+        },
+      },
+    }),
+    prisma.commissionLedger.findMany({
+      where: { recipientId: user.id },
+      orderBy: { createdAt: "desc" },
+      take: 20,
+      include: {
+        sourceUser: { select: { id: true, name: true, email: true } },
+      },
+    }),
+    prisma.withdrawalRequest.findMany({
+      where: { userId: user.id },
+      orderBy: { createdAt: "desc" },
+      take: 20,
+    }),
+    prisma.rewardTask.findMany({
+      where: { active: true },
+      orderBy: { id: "asc" },
+    }),
+    prisma.userTaskSubmission.findMany({
+      where: { userId: user.id },
+    }),
+    prisma.pointsLedger.findMany({
+      where: { userId: user.id },
+      orderBy: { createdAt: "desc" },
+      take: 25,
+    }),
+    prisma.referral.count({
+      where: { referrerId: user.id },
+    }),
+  ]);
+
+  // Compute user's current ranking in programme year
+  const higherPointsCount = await prisma.pointsAccount.count({
+    where: {
+      programmeYear: currentYear,
+      annualPoints: { gt: pointsAccount.annualPoints },
+    },
+  });
+  const currentRank = higherPointsCount + 1;
+
+  // Map completed tasks
+  const completedTaskIds = new Set(
+    userSubmissions
+      .filter((s) => s.status === "approved")
+      .map((s) => s.taskId)
+  );
+
+  return {
+    programmeYear: currentYear,
+    pointsAccount: {
+      balance: pointsAccount.balance,
+      annualPoints: pointsAccount.annualPoints,
+      annualCeiling: REWARD_CAP,
+      lifetimeEarned: pointsAccount.lifetimeEarned,
+      isGrandChampion: pointsAccount.isGrandChampion,
+      grandChampionRank: pointsAccount.grandChampionRank,
+      canClaimDailyLogin,
+      currentRank,
+    },
+    wallet: {
+      commissionBalance: wallet.commissionBalance,
+      totalCommissionEarned: wallet.totalCommissionEarned,
+      pendingWithdrawal: wallet.pendingWithdrawal,
+      totalWithdrawn: wallet.totalWithdrawn,
+      bankName: wallet.bankName,
+      accountNumber: wallet.accountNumber,
+      accountName: wallet.accountName,
+    },
+    referralInfo: {
+      referralCode: dbUser?.referralCode || "",
+      commissionRatePercent: COMMISSION_RATE * 100, // 1.80%
+      commissionDurationMonths: COMMISSION_MONTHS_DURATION,
+      totalReferrals: totalReferralsCount,
+      referralsList: referrals.map((r) => ({
+        id: r.id,
+        user: r.referredUser,
+        status: r.status,
+        commissionEligibleUntil: r.commissionEligibleUntil,
+        totalCommissionPaid: r.totalCommissionPaid,
+        createdAt: r.createdAt,
+      })),
+    },
+    grandChampions: grandChampions.map((c) => ({
+      rank: c.rank,
+      user: c.user,
+      pointsLocked: c.pointsLocked,
+      rewardTitle: c.rewardTitle,
+      achievedAt: c.achievedAt,
+    })),
+    grandChampionsSlotsRemaining: Math.max(0, MAX_GRAND_CHAMPIONS_PER_YEAR - grandChampions.length),
+    topRankings: topRankings.map((t, idx) => ({
+      rank: idx + 1,
+      user: t.user,
+      annualPoints: t.annualPoints,
+      isGrandChampion: t.isGrandChampion,
+      grandChampionRank: t.grandChampionRank,
+    })),
+    tasks: tasks.map((t) => ({
+      ...t,
+      isCompleted: completedTaskIds.has(t.id),
+    })),
+    recentCommissions: recentCommissions.map((c) => ({
+      id: c.id,
+      amount: c.commissionAmount,
+      sourceUser: c.sourceUser,
+      plan: c.subscriptionPlan,
+      monthNumber: c.monthNumber,
+      reference: c.reference,
+      createdAt: c.createdAt,
+    })),
+    withdrawals,
+    pointsHistory,
+  };
+}
+
+/**
+ * Save bank account details for withdrawal payouts
+ */
+export async function saveBankDetailsAction(data: {
+  bankName: string;
+  accountNumber: string;
+  accountName: string;
+}) {
+  const user = await requireUser();
+  const bankName = data.bankName.trim();
+  const accountNumber = data.accountNumber.trim();
+  const accountName = data.accountName.trim();
+
+  if (!bankName || !accountNumber || !accountName) {
+    throw new Error("Bank name, account number, and account holder name are all required.");
+  }
+  if (!/^\d{10}$/.test(accountNumber)) {
+    throw new Error("Nigerian bank account number must be exactly 10 digits.");
+  }
+
+  await prisma.wallet.upsert({
+    where: { userId: user.id },
+    update: { bankName, accountNumber, accountName },
+    create: {
+      userId: user.id,
+      bankName,
+      accountNumber,
+      accountName,
+    },
+  });
+
+  revalidatePath("/workspace");
+  return { success: true, message: "Bank details saved securely." };
+}
+
+/**
+ * Member requests cash withdrawal from commission balance
+ */
+export async function requestWithdrawalAction(amount: number) {
+  const user = await requireUser();
+  const { wallet } = await ensureUserLoyaltyAccount(user.id);
+
+  if (amount <= 0) {
+    throw new Error("Withdrawal amount must be greater than zero.");
+  }
+
+  if (wallet.commissionBalance < amount) {
+    throw new Error(
+      `Insufficient available commission balance. Available: ₦${wallet.commissionBalance.toLocaleString()}, Requested: ₦${amount.toLocaleString()}`
+    );
+  }
+
+  if (!wallet.bankName || !wallet.accountNumber || !wallet.accountName) {
+    throw new Error("Please save your bank account details before requesting a withdrawal.");
+  }
+
+  const reference = `WTH-${user.id}-${Date.now()}`;
+
+  await prisma.$transaction(async (tx) => {
+    // Deduct from available balance, add to pending withdrawal
+    await tx.wallet.update({
+      where: { userId: user.id },
+      data: {
+        commissionBalance: { decrement: amount },
+        pendingWithdrawal: { increment: amount },
+      },
+    });
+
+    // Create withdrawal record
+    await tx.withdrawalRequest.create({
+      data: {
+        userId: user.id,
+        amount,
+        bankName: wallet.bankName!,
+        accountNumber: wallet.accountNumber!,
+        accountName: wallet.accountName!,
+        status: "pending",
+        reference,
+      },
+    });
+
+    // Notification
+    await tx.notification.create({
+      data: {
+        userId: user.id,
+        title: "Withdrawal Request Submitted",
+        body: `Your withdrawal request of ₦${amount.toLocaleString()} to ${wallet.bankName} (${wallet.accountNumber}) has been submitted for processing.`,
+      },
+    });
+
+    // Audit log
+    await tx.auditLog.create({
+      data: {
+        actorId: user.id,
+        action: "WITHDRAWAL_REQUESTED",
+        entityType: "wallet",
+        entityId: String(user.id),
+        metadata: JSON.stringify({ amount, reference, bankName: wallet.bankName }),
+      },
+    });
+  });
+
+  revalidatePath("/workspace");
+  return {
+    success: true,
+    message: `Withdrawal request for ₦${amount.toLocaleString()} submitted successfully!`,
+  };
+}
+
+/**
+ * Claim reward task
+ */
+export async function claimTaskAction(input: {
+  taskId: number;
+  proofText?: string;
+  proofUrl?: string;
+}) {
+  const user = await requireUser();
+  const { taskId, proofText, proofUrl } = input;
+
+  const task = await prisma.rewardTask.findUnique({
+    where: { id: taskId },
+  });
+
+  if (!task || !task.active) {
+    throw new Error("Reward task not found or inactive.");
+  }
+
+  // Check if non-recurring task was already completed
+  if (!task.isRecurring) {
+    const existingSubmission = await prisma.userTaskSubmission.findFirst({
+      where: { userId: user.id, taskId, status: { in: ["approved", "pending"] } },
+    });
+    if (existingSubmission) {
+      throw new Error("You have already submitted or completed this task.");
+    }
+  }
+
+  if (task.requiresProof) {
+    if (!proofText && !proofUrl) {
+      throw new Error("This activity requires verification details or link proof.");
+    }
+
+    await prisma.userTaskSubmission.create({
+      data: {
+        userId: user.id,
+        taskId,
+        status: "pending",
+        proofText,
+        proofUrl,
+        pointsAwarded: 0,
+      },
+    });
+
+    return {
+      success: true,
+      pendingReview: true,
+      message: "Submission received! Points will be awarded upon admin review.",
+    };
+  }
+
+  // Instant reward task
+  const sourceKey = `task:${user.id}:${taskId}:${task.isRecurring ? new Date().toISOString().slice(0, 10) : "once"}`;
+
+  await prisma.userTaskSubmission.create({
+    data: {
+      userId: user.id,
+      taskId,
+      status: "approved",
+      pointsAwarded: task.pointsAward,
+      reviewedAt: new Date(),
+    },
+  });
+
+  const result = await awardPointsWithGrandChampionCheck(
+    user.id,
+    task.pointsAward,
+    `Completed task: ${task.title}`,
+    sourceKey
+  );
+
+  revalidatePath("/workspace");
+  return {
+    success: true,
+    pointsAwarded: result.awarded,
+    newAnnual: result.newAnnual,
+    message: `Activity completed! +${result.awarded} points added to your balance.`,
+  };
+}
+
+/**
+ * Leaderboard & Grand Champions Hall of Fame
+ */
+export async function getLeaderboardAction(year?: number) {
+  const programmeYear = year || (await getCurrentProgrammeYear());
+
+  const [grandChampions, leaders, totalParticipants] = await Promise.all([
+    prisma.grandChampion.findMany({
+      where: { programmeYear },
+      orderBy: { rank: "asc" },
+      include: {
+        user: { select: { id: true, name: true, email: true, membershipTier: true } },
+      },
+    }),
+    prisma.pointsAccount.findMany({
+      where: { programmeYear },
+      orderBy: [{ annualPoints: "desc" }, { updatedAt: "asc" }],
+      take: 50,
+      include: {
+        user: { select: { id: true, name: true, email: true, membershipTier: true } },
+      },
+    }),
+    prisma.pointsAccount.count({
+      where: { programmeYear },
+    }),
+  ]);
+
+  return {
+    programmeYear,
+    annualCeiling: REWARD_CAP,
+    maxGrandChampions: MAX_GRAND_CHAMPIONS_PER_YEAR,
+    grandChampions: grandChampions.map((c) => ({
+      rank: c.rank,
+      user: c.user,
+      pointsLocked: c.pointsLocked,
+      rewardTitle: c.rewardTitle,
+      achievedAt: c.achievedAt,
+    })),
+    leaderboard: leaders.map((item, index) => ({
+      rank: index + 1,
+      user: item.user,
+      annualPoints: item.annualPoints,
+      isGrandChampion: item.isGrandChampion,
+      grandChampionRank: item.grandChampionRank,
+    })),
+    totalParticipants,
+  };
+}
+
+/**
+ * Historical Grand Champions across all programme years
+ */
+export async function getGrandChampionsHistoryAction() {
+  const champions = await prisma.grandChampion.findMany({
+    orderBy: [{ programmeYear: "desc" }, { rank: "asc" }],
+    include: {
+      user: { select: { id: true, name: true, email: true, membershipTier: true } },
+    },
+  });
+
+  const grouped: Record<number, typeof champions> = {};
+  for (const c of champions) {
+    if (!grouped[c.programmeYear]) grouped[c.programmeYear] = [];
+    grouped[c.programmeYear].push(c);
+  }
+
+  return grouped;
+}

@@ -16,12 +16,22 @@ export function AuthModal() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [referralCode, setReferralCode] = useState("");
   const [isPending, setIsPending] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const utils = trpc.useUtils();
 
   useEffect(() => {
+    // Check if URL has ?ref= query parameter
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const ref = params.get("ref");
+      if (ref) {
+        setReferralCode(ref.trim().toUpperCase());
+      }
+    }
+
     const handleOpen = (e: Event) => {
       const customEvent = e as CustomEvent<{ mode?: "signin" | "signup" }>;
       if (customEvent.detail?.mode) {
@@ -52,6 +62,7 @@ export function AuthModal() {
           name: name.trim(),
           email: email.trim(),
           password,
+          referredByCode: referralCode.trim() || undefined,
         });
 
         toast.success(`Welcome to Techperty, ${result.name}! Your account has been created.`);
@@ -202,6 +213,24 @@ export function AuthModal() {
               />
             </div>
           </div>
+
+          {mode === "signup" && (
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <Label className="text-xs font-medium text-slate-700">Referral Code (Optional)</Label>
+                {referralCode && (
+                  <span className="text-[10px] font-bold text-emerald-600">Referral Applied ✓</span>
+                )}
+              </div>
+              <Input
+                type="text"
+                placeholder="e.g. ROX-ABC123"
+                value={referralCode}
+                onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
+                className="rounded-xl border-slate-200 uppercase font-mono text-xs"
+              />
+            </div>
+          )}
 
           <Button
             type="submit"
