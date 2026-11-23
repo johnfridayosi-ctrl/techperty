@@ -626,10 +626,10 @@ export async function completeAssessment(answers: BusinessAnswers) {
     rating === "Exceptional readiness"
       ? "Your idea has strong evidence, a defined customer, and a credible path to action. Protect the basics and run the next test."
       : rating === "Strong potential"
-      ? "Your business shows useful clarity. Strengthen the weakest answer with one customer conversation or measurable test."
-      : rating === "Promising idea"
-      ? "There is a workable starting point. Focus on validating the problem, customer, and payment path before scaling."
-      : "Your next win is validation: speak to a specific customer, test the problem, and write down what you learn.";
+        ? "Your business shows useful clarity. Strengthen the weakest answer with one customer conversation or measurable test."
+        : rating === "Promising idea"
+          ? "There is a workable starting point. Focus on validating the problem, customer, and payment path before scaling."
+          : "Your next win is validation: speak to a specific customer, test the problem, and write down what you learn.";
 
   await prisma.businessAssessment.create({
     data: {
@@ -701,151 +701,251 @@ export async function initializePaystack(input: {
   planId: number;
   billingPeriod: "monthly" | "annual";
   callbackUrl: string;
-}) {
-  const user = await requireUser();
-  if (!user.email) throw new Error("A member email is required for Paystack checkout.");
+}): Promise<{
+  success: boolean;
+  authorization_url?: string;
+  access_code?: string;
+  reference?: string;
+  error?: string;
+  needLogin?: boolean;
+}> {
+  try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return {
+        success: false,
+        needLogin: true,
+        error: "Please sign in to your account before upgrading your membership.",
+      };
+    }
 
-  const plan = await prisma.membershipPlan.findUnique({
-    where: { id: input.planId },
-  });
-  if (!plan || !plan.active) throw new Error("Membership plan is unavailable.");
+    if (!user.email) {
+      return {
+        success: false,
+        error: "A valid email address on your member profile is required for Paystack checkout.",
+      };
+    }
 
-  const reference = `rox_${user.id}_${plan.id}_${Date.now()}`;
-  const secretKey = process.env.PAYSTACK_SECRET_KEY;
+    let plan;
+    try {
+      plan = await prisma.membershipPlan.findUnique({
+        where: { id: input.planId },
+      });
+    } catch (dbErr: any) {
+      console.error("[Paystack] Database error querying plan:", dbErr);
+      return {
+        success: false,
+        error: "Database connection failed. Please ensure MySQL is running.",
+      };
+    }
 
-  if (!secretKey) {
-    // Graceful mock payment flow with saved card simulation and invoice
-    await handleSuccessfulPlanPayment({
-      userId: user.id,
-      planId: plan.id,
-      billingPeriod: input.billingPeriod,
-      reference,
-      amount: input.billingPeriod === "annual" ? plan.priceAnnual : plan.priceMonthly,
-      authorization: {
-        authorization_code: `AUTH_mock_${Date.now()}`,
-        last4: "4081",
-        exp_month: "12",
-        exp_year: "2030",
-        card_type: "visa",
-        bank: "Test Bank",
-        brand: "visa",
-        reusable: true,
+    if (!plan || !plan.active) {
+      return {
+        success: false,
+        error: "The selected membership plan is currently unavailable.",
+      };
+    }
+
+    const reference = `rox_${user.id}_${plan.id}_${Date.now()}`;
+    const secretKey = process.env.PAYSTACK_SECRET_KEY?.trim();
+
+    if (!secretKey) {
+      // Graceful fallback mock payment flow with saved card simulation and invoice
+      try {
+        await handleSuccessfulPlanPayment({
+          userId: user.id,
+          planId: plan.id,
+          billingPeriod: input.billingPeriod,
+          reference,
+          amount: input.billingPeriod === "annual" ? plan.priceAnnual : plan.priceMonthly,
+          authorization: {
+            authorization_code: `AUTH_mock_${Date.now()}`,
+            last4: "4081",
+            exp_month: "12",
+            exp_year: "2030",
+            card_type: "visa",
+            bank: "Test Bank",
+            brand: "visa",
+            reusable: true,
+          },
+        });
+      } catch (mockErr: any) {
+        console.error("[Paystack Mock Payment] Payment record error:", mockErr);
+      }
+
+      return {
+        success: true,
+        authorization_url: `${input.callbackUrl}?status=test_success&ref=${reference}`,
+        access_code: "mock_access_code",
+        reference,
+      };
+    }
+
+    const planCost = input.billingPeriod === "annual" ? plan.priceAnnual : plan.priceMonthly;
+    const response = await fetch("https://api.paystack.co/transaction/initialize", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${secretKey}`,
+        "Content-Type": "application/json",
       },
+      body: JSON.stringify({
+        email: user.email,
+        amount: Math.round(planCost * 100),
+        currency: "NGN",
+        reference,
+        callback_url: input.callbackUrl,
+        metadata: {
+          userId: user.id,
+          planId: plan.id,
+          billingPeriod: input.billingPeriod,
+        },
+      }),
     });
 
-    revalidatePath("/workspace");
+    const body = (await response.json()) as any;
+    if (!response.ok || !body.status || !body.data?.authorization_url) {
+      console.error("[Paystack] Initialization rejected:", body);
+      return {
+        success: false,
+        error: body?.message || "Paystack could not initialize transaction. Please check your Paystack API key.",
+      };
+    }
+
     return {
-      authorization_url: `${input.callbackUrl}?status=test_success&ref=${reference}`,
-      access_code: "mock_access_code",
+      success: true,
+      authorization_url: body.data.authorization_url,
+      access_code: body.data.access_code,
       reference,
     };
+  } catch (err: any) {
+    console.error("[Paystack] Unexpected initialization failure:", err);
+    return {
+      success: false,
+      error: err?.message || "An unexpected error occurred while connecting to Paystack.",
+    };
   }
-
-  const response = await fetch("https://api.paystack.co/transaction/initialize", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${secretKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      email: user.email,
-      amount: (input.billingPeriod === "annual" ? plan.priceAnnual : plan.priceMonthly) * 100,
-      currency: "NGN",
-      reference,
-      callback_url: input.callbackUrl,
-      metadata: {
-        userId: user.id,
-        planId: plan.id,
-        billingPeriod: input.billingPeriod,
-      },
-    }),
-  });
-
-  const body = (await response.json()) as any;
-  if (!response.ok || !body.status || !body.data) {
-    throw new Error(body.message || "Paystack could not initialize transaction");
-  }
-
-  return { ...body.data, reference };
 }
 
 export async function initializeMachinePledge(input: {
   pledgeId: number;
   callbackUrl: string;
-}) {
-  const user = await requireUser();
-  if (!user.email) throw new Error("A member email is required for Paystack checkout.");
+}): Promise<{
+  success: boolean;
+  authorization_url?: string;
+  access_code?: string;
+  reference?: string;
+  error?: string;
+  needLogin?: boolean;
+}> {
+  try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return {
+        success: false,
+        needLogin: true,
+        error: "Please sign in to your account before making a pledge payment.",
+      };
+    }
 
-  const pledge = await prisma.opportunityPledge.findFirst({
-    where: { id: input.pledgeId, userId: user.id },
-    include: { opportunity: true },
-  });
+    if (!user.email) {
+      return {
+        success: false,
+        error: "A member email is required for Paystack checkout.",
+      };
+    }
 
-  if (!pledge || pledge.pledgedAmount <= 0) {
-    throw new Error("Add a valid pledge amount before starting payment.");
-  }
+    const pledge = await prisma.opportunityPledge.findFirst({
+      where: { id: input.pledgeId, userId: user.id },
+      include: { opportunity: true },
+    });
 
-  const reference = `rox_machine_${pledge.id}_${Date.now()}`;
-  const secretKey = process.env.PAYSTACK_SECRET_KEY;
+    if (!pledge || pledge.pledgedAmount <= 0) {
+      return {
+        success: false,
+        error: "Add a valid pledge amount before starting payment.",
+      };
+    }
 
-  if (!secretKey) {
-    // Record mock success
+    const reference = `rox_machine_${pledge.id}_${Date.now()}`;
+    const secretKey = process.env.PAYSTACK_SECRET_KEY?.trim();
+
+    if (!secretKey) {
+      try {
+        await prisma.opportunityPledge.update({
+          where: { id: pledge.id },
+          data: {
+            paymentStatus: "paid",
+            paymentReference: reference,
+            paidAmount: pledge.pledgedAmount,
+            paidAt: new Date(),
+            status: "payment_confirmed",
+          },
+        });
+        await prisma.utilityOpportunity.update({
+          where: { id: pledge.opportunityId },
+          data: { currentFunding: { increment: pledge.pledgedAmount } },
+        });
+      } catch (mockErr: any) {
+        console.error("[Paystack Mock Pledge] Record error:", mockErr);
+      }
+      return {
+        success: true,
+        authorization_url: `${input.callbackUrl}?status=test_success&ref=${reference}`,
+        access_code: "mock_access_code",
+        reference,
+      };
+    }
+
+    const response = await fetch("https://api.paystack.co/transaction/initialize", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${secretKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        email: user.email,
+        amount: Math.round(pledge.pledgedAmount * 100),
+        currency: "NGN",
+        reference,
+        callback_url: input.callbackUrl,
+        metadata: {
+          kind: "machine_pledge",
+          pledgeId: pledge.id,
+          opportunityId: pledge.opportunity.id,
+          userId: user.id,
+        },
+      }),
+    });
+
+    const body = (await response.json()) as any;
+    if (!response.ok || !body.status || !body.data?.authorization_url) {
+      return {
+        success: false,
+        error: body?.message || "Paystack could not initialize payment.",
+      };
+    }
+
     await prisma.opportunityPledge.update({
       where: { id: pledge.id },
       data: {
-        paymentStatus: "paid",
+        paymentStatus: "pending",
         paymentReference: reference,
-        paidAmount: pledge.pledgedAmount,
-        paidAt: new Date(),
-        status: "payment_confirmed",
       },
     });
-    await prisma.utilityOpportunity.update({
-      where: { id: pledge.opportunityId },
-      data: { currentFunding: { increment: pledge.pledgedAmount } },
-    });
+
     return {
-      authorization_url: `${input.callbackUrl}?status=test_success&ref=${reference}`,
-      access_code: "mock_access_code",
+      success: true,
+      authorization_url: body.data.authorization_url,
+      access_code: body.data.access_code,
       reference,
     };
+  } catch (err: any) {
+    console.error("[Paystack Pledge] Unexpected error:", err);
+    return {
+      success: false,
+      error: err?.message || "An unexpected error occurred while connecting to Paystack.",
+    };
   }
-
-  const response = await fetch("https://api.paystack.co/transaction/initialize", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${secretKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      email: user.email,
-      amount: pledge.pledgedAmount * 100,
-      currency: "NGN",
-      reference,
-      callback_url: input.callbackUrl,
-      metadata: {
-        kind: "machine_pledge",
-        pledgeId: pledge.id,
-        opportunityId: pledge.opportunity.id,
-        userId: user.id,
-      },
-    }),
-  });
-
-  const body = (await response.json()) as any;
-  if (!response.ok || !body.status || !body.data) {
-    throw new Error(body.message || "Paystack could not initialize payment");
-  }
-
-  await prisma.opportunityPledge.update({
-    where: { id: pledge.id },
-    data: {
-      paymentStatus: "pending",
-      paymentReference: reference,
-    },
-  });
-
-  return { ...body.data, reference };
 }
 
 export async function verifyPaystack(reference: string) {
@@ -881,36 +981,54 @@ export async function verifyPaystack(reference: string) {
 }
 
 export async function getMemberBillingDetails() {
-  const user = await requireUser();
+  try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return {
+        subscription: null,
+        membershipTier: "free",
+        savedCards: [],
+        invoices: [],
+      };
+    }
 
-  const subscription = await prisma.subscription.findFirst({
-    where: { userId: user.id, status: "active" },
-    include: { plan: true },
-    orderBy: { id: "desc" },
-  });
+    const subscription = await prisma.subscription.findFirst({
+      where: { userId: user.id, status: "active" },
+      include: { plan: true },
+      orderBy: { id: "desc" },
+    });
 
-  const savedCards = await prisma.savedCard.findMany({
-    where: { userId: user.id },
-    orderBy: [{ isDefault: "desc" }, { id: "desc" }],
-  });
+    const savedCards = await prisma.savedCard.findMany({
+      where: { userId: user.id },
+      orderBy: [{ isDefault: "desc" }, { id: "desc" }],
+    });
 
-  const invoices = await prisma.invoice.findMany({
-    where: { userId: user.id },
-    orderBy: { id: "desc" },
-    take: 10,
-  });
+    const invoices = await prisma.invoice.findMany({
+      where: { userId: user.id },
+      orderBy: { id: "desc" },
+      take: 10,
+    });
 
-  const dbUser = await prisma.user.findUnique({
-    where: { id: user.id },
-    select: { membershipTier: true, role: true },
-  });
+    const dbUser = await prisma.user.findUnique({
+      where: { id: user.id },
+      select: { membershipTier: true, role: true },
+    });
 
-  return {
-    subscription,
-    membershipTier: dbUser?.membershipTier || "free",
-    savedCards,
-    invoices,
-  };
+    return {
+      subscription,
+      membershipTier: dbUser?.membershipTier || "free",
+      savedCards,
+      invoices,
+    };
+  } catch (err: any) {
+    console.error("[Billing Details] Error querying billing details:", err);
+    return {
+      subscription: null,
+      membershipTier: "free",
+      savedCards: [],
+      invoices: [],
+    };
+  }
 }
 
 export async function unsaveCardAction(cardId: number) {

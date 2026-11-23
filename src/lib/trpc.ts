@@ -260,14 +260,28 @@ export const trpc = {
       ),
     },
     initializePaystack: {
-      useMutation: createMutationHook(["member.home"], (input: { planId: number; billingPeriod: "monthly" | "annual"; callbackUrl: string }) =>
-        memberActions.initializePaystack(input)
-      ),
+      useMutation: createMutationHook(["member.home"], async (input: { planId: number; billingPeriod: "monthly" | "annual"; callbackUrl: string }) => {
+        const res = await memberActions.initializePaystack(input);
+        if (res && res.success === false) {
+          if (res.needLogin) {
+            window.dispatchEvent(new CustomEvent("open-auth-modal", { detail: { mode: "signin" } }));
+          }
+          throw new Error(res.error || "Could not initialize Paystack checkout.");
+        }
+        return res;
+      }),
     },
     initializeMachinePledge: {
-      useMutation: createMutationHook(["member.home", "content.opportunities"], (input: { pledgeId: number; callbackUrl: string }) =>
-        memberActions.initializeMachinePledge(input)
-      ),
+      useMutation: createMutationHook(["member.home", "content.opportunities"], async (input: { pledgeId: number; callbackUrl: string }) => {
+        const res = await memberActions.initializeMachinePledge(input);
+        if (res && res.success === false) {
+          if (res.needLogin) {
+            window.dispatchEvent(new CustomEvent("open-auth-modal", { detail: { mode: "signin" } }));
+          }
+          throw new Error(res.error || "Could not initialize pledge payment.");
+        }
+        return res;
+      }),
     },
     verifyPaystack: {
       useMutation: createMutationHook(["member.home", "member.billingDetails"], (input: { reference: string }) =>

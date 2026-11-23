@@ -407,17 +407,20 @@ function Membership({ plans, demoMode }: { plans: any[]; demoMode: boolean }) {
                   <Button
                     disabled={
                       plan.priceMonthly === 0 ||
-                      demoMode ||
                       checkout.isPending ||
                       isCurrent
                     }
-                    onClick={() =>
+                    onClick={() => {
+                      if (demoMode) {
+                        startSignUp();
+                        return;
+                      }
                       checkout.mutate({
                         planId: plan.id,
                         billingPeriod: period,
                         callbackUrl: `${window.location.origin}/workspace`,
-                      })
-                    }
+                      });
+                    }}
                     className={`mt-6 w-full rounded-xl ${
                       isCurrent
                         ? "bg-slate-100 text-slate-500 hover:bg-slate-100"
