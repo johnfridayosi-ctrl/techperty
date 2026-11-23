@@ -14,6 +14,11 @@ export async function getPreviewContent() {
     }),
     prisma.course.findMany({
       where: { published: true },
+      include: {
+        lessons: {
+          orderBy: { orderIndex: "asc" },
+        },
+      },
       orderBy: { id: "asc" },
     }),
     prisma.class.findMany({
@@ -53,6 +58,9 @@ export async function getCourses(category?: string) {
       ...(category && category !== "All" ? { category } : {}),
     },
     include: {
+      lessons: {
+        orderBy: { orderIndex: "asc" },
+      },
       enrollments: user ? { where: { userId: user.id } } : false,
     },
     orderBy: { id: "asc" },

@@ -346,6 +346,31 @@ export const trpc = {
         adminActions.adminUpdateCourse(input.id, input.data)
       ),
     },
+    updateLesson: {
+      useMutation: createMutationHook(
+        ["admin.management", "content.courses", "member.home"],
+        (input: { id: number; data: any }) => adminActions.adminUpdateLesson(input)
+      ),
+    },
+    createLesson: {
+      useMutation: createMutationHook(
+        ["admin.management", "content.courses", "member.home"],
+        (input: {
+          courseId: number;
+          title: string;
+          description?: string;
+          videoUrl?: string | null;
+          durationMinutes?: number;
+          orderIndex?: number;
+        }) => adminActions.adminCreateLesson(input)
+      ),
+    },
+    deleteLesson: {
+      useMutation: createMutationHook(
+        ["admin.management", "content.courses", "member.home"],
+        (input: { id: number }) => adminActions.adminDeleteLesson(input)
+      ),
+    },
     createOpportunity: {
       useMutation: createMutationHook(["admin.management", "content.opportunities"], (input: Parameters<typeof adminActions.adminCreateOpportunity>[0]) =>
         adminActions.adminCreateOpportunity(input)

@@ -197,13 +197,14 @@ model Course {
 }
 
 model Lesson {
-  id              Int    @id @default(autoincrement())
+  id              Int     @id @default(autoincrement())
   courseId        Int
-  title           String @db.VarChar(180)
-  description     String @db.Text
-  type            String @default("article") @db.VarChar(24)
-  orderIndex      Int    @default(1)
-  durationMinutes Int    @default(15)
+  title           String  @db.VarChar(180)
+  description     String  @db.Text
+  type            String  @default("article") @db.VarChar(24)
+  orderIndex      Int     @default(1)
+  durationMinutes Int     @default(15)
+  videoUrl        String? @db.VarChar(1000)
 
   course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
 

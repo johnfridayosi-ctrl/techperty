@@ -273,6 +273,108 @@ export async function ensureStarterContent() {
         }
       }
 
+      // Ensure all courses have lesson topics with video links
+      const allExistingCourses = await prisma.course.findMany({
+        include: { lessons: true },
+      });
+
+      for (const crs of allExistingCourses) {
+        if (!crs.videoUrl) {
+          const defaultCourseVideo = crs.id % 2 === 1 
+            ? "https://www.youtube.com/watch?v=2eWuYf-aZE4" 
+            : "https://www.youtube.com/watch?v=7Pq-S557XQU";
+          await prisma.course.update({
+            where: { id: crs.id },
+            data: {
+              videoUrl: defaultCourseVideo,
+              thumbnailUrl: deriveVideoThumbnail(defaultCourseVideo, crs.thumbnailUrl),
+            },
+          });
+        }
+
+        if (!crs.lessons || crs.lessons.length === 0) {
+          const sampleTopics = crs.slug.includes("automation")
+            ? [
+                {
+                  title: "1. Mapping Repetitive Work in Your Operations",
+                  description: "Identify high-friction, repetitive processes before choosing an automation tool.",
+                  orderIndex: 1,
+                  durationMinutes: 12,
+                  videoUrl: "https://www.youtube.com/watch?v=7Pq-S557XQU",
+                },
+                {
+                  title: "2. Setting Up Triggers, Actions & Connected Tools",
+                  description: "Step-by-step connection of webhooks and everyday business applications.",
+                  orderIndex: 2,
+                  durationMinutes: 16,
+                  videoUrl: "https://www.youtube.com/watch?v=1bUtwZ1p6o8",
+                },
+                {
+                  title: "3. Error Handling and System Reliability",
+                  description: "Keep your automations running quietly without broken handoffs or missed alerts.",
+                  orderIndex: 3,
+                  durationMinutes: 14,
+                  videoUrl: "https://www.youtube.com/watch?v=p4vA4Y0_Nhs",
+                },
+                {
+                  title: "4. Building a Repeatable Weekly Rhythm",
+                  description: "Review outcomes, train your team, and scale compound efficiencies.",
+                  orderIndex: 4,
+                  durationMinutes: 15,
+                  videoUrl: "https://www.youtube.com/watch?v=vVj4u_3n4iA",
+                },
+              ]
+            : [
+                {
+                  title: "1. Core Principles of Practical AI for Businesses",
+                  description: "Understand the core concepts, common traps, and opportunities before selecting tools.",
+                  orderIndex: 1,
+                  durationMinutes: 14,
+                  videoUrl: "https://www.youtube.com/watch?v=2eWuYf-aZE4",
+                },
+                {
+                  title: "2. Choosing the Right AI Tools for Your Workflow",
+                  description: "Evaluating models, capabilities, and daily business use-cases for small teams.",
+                  orderIndex: 2,
+                  durationMinutes: 18,
+                  videoUrl: "https://www.youtube.com/watch?v=zjkBMFhNj_g",
+                },
+                {
+                  title: "3. Effective Prompting & Delegation to AI",
+                  description: "Turn broad ideas into accurate, reproducible drafts, analyses, and code.",
+                  orderIndex: 3,
+                  durationMinutes: 15,
+                  videoUrl: "https://www.youtube.com/watch?v=jC4v5AS4RIM",
+                },
+                {
+                  title: "4. Responsible Adoption, Ethics & Safe Guardrails",
+                  description: "Protect client data, maintain quality standards, and avoid hallucinations.",
+                  orderIndex: 4,
+                  durationMinutes: 12,
+                  videoUrl: "https://www.youtube.com/watch?v=reUZRyHEXHM",
+                },
+              ];
+
+          for (const top of sampleTopics) {
+            await prisma.lesson.create({
+              data: {
+                courseId: crs.id,
+                title: top.title,
+                description: top.description,
+                orderIndex: top.orderIndex,
+                durationMinutes: top.durationMinutes,
+                videoUrl: top.videoUrl,
+              },
+            });
+          }
+
+          await prisma.course.update({
+            where: { id: crs.id },
+            data: { lessonsCount: sampleTopics.length },
+          });
+        }
+      }
+
       const classCount = await prisma.class.count();
       if (classCount === 0) {
         await prisma.class.createMany({

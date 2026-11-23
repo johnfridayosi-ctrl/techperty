@@ -24,11 +24,13 @@ import {
   LogOut,
   Mail,
   MessageCircle,
+  Play,
   Plus,
   Save,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
+  Trash2,
   Video,
   Wrench,
 } from "lucide-react";
@@ -678,24 +680,212 @@ function AdminHub() {
   );
 }
 
+function LessonEditorRow({
+  lesson,
+  updateLesson,
+  deleteLesson,
+}: {
+  lesson: any;
+  updateLesson: any;
+  deleteLesson: any;
+}) {
+  const [title, setTitle] = useState(lesson.title || "");
+  const [videoUrl, setVideoUrl] = useState(lesson.videoUrl || "");
+  const [durationMinutes, setDurationMinutes] = useState(lesson.durationMinutes || 15);
+  const [isSaved, setIsSaved] = useState(true);
+
+  const handleSave = () => {
+    updateLesson.mutate(
+      {
+        id: lesson.id,
+        data: {
+          title,
+          videoUrl: videoUrl || null,
+          durationMinutes: Number(durationMinutes),
+        },
+      },
+      {
+        onSuccess: () => {
+          setIsSaved(true);
+          toast.success(`Lesson "${title}" saved`);
+        },
+      }
+    );
+  };
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5 transition hover:bg-slate-50">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-xs font-semibold text-slate-800">
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-orange-100 text-orange-700 font-bold text-[10px]">
+            {lesson.orderIndex || 1}
+          </span>
+          <span>Topic {lesson.orderIndex || 1}</span>
+          {lesson.videoUrl ? (
+            <Badge className="border-0 bg-red-50 text-red-700 font-normal text-[10px] py-0 inline-flex items-center gap-1">
+              <Play className="h-2.5 w-2.5 fill-current" /> YouTube Video Active
+            </Badge>
+          ) : (
+            <Badge variant="outline" className="text-[10px] text-slate-400 font-normal py-0">
+              No custom video (uses course video)
+            </Badge>
+          )}
+        </div>
+        <div className="flex items-center gap-1.5">
+          {videoUrl && (
+            <a
+              href={videoUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="text-xs text-orange-600 hover:text-orange-700 inline-flex items-center gap-1 mr-2"
+              title="Test YouTube video URL"
+            >
+              <ExternalLink className="h-3 w-3" /> Test
+            </a>
+          )}
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              if (confirm(`Delete lesson "${lesson.title}"?`)) {
+                deleteLesson.mutate({ id: lesson.id });
+              }
+            }}
+            disabled={deleteLesson.isPending}
+            className="h-7 px-2 text-xs text-rose-600 hover:bg-rose-50 hover:text-rose-700 rounded-lg"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </Button>
+        </div>
+      </div>
+
+      <div className="grid gap-2 sm:grid-cols-[1.5fr_2fr_90px_auto] items-end">
+        <div>
+          <label className="text-[10px] font-medium text-slate-500 block mb-0.5">Topic Title</label>
+          <Input
+            value={title}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              setIsSaved(false);
+            }}
+            placeholder="e.g. 1. Introduction to practical tools"
+            className="h-8 rounded-lg bg-white text-xs border-slate-200"
+          />
+        </div>
+        <div>
+          <label className="text-[10px] font-medium text-slate-500 block mb-0.5">
+            YouTube Video URL (plays on topic click)
+          </label>
+          <Input
+            value={videoUrl}
+            onChange={(e) => {
+              setVideoUrl(e.target.value);
+              setIsSaved(false);
+            }}
+            placeholder="https://www.youtube.com/watch?v=..."
+            className="h-8 rounded-lg bg-white text-xs border-slate-200 font-mono"
+          />
+        </div>
+        <div>
+          <label className="text-[10px] font-medium text-slate-500 block mb-0.5">Mins</label>
+          <Input
+            type="number"
+            value={durationMinutes}
+            onChange={(e) => {
+              setDurationMinutes(Number(e.target.value));
+              setIsSaved(false);
+            }}
+            className="h-8 rounded-lg bg-white text-xs border-slate-200"
+          />
+        </div>
+        <div>
+          <Button
+            size="sm"
+            onClick={handleSave}
+            disabled={isSaved || updateLesson.isPending}
+            className={`h-8 px-3 text-xs rounded-lg ${
+              isSaved
+                ? "bg-slate-100 text-slate-400 hover:bg-slate-100"
+                : "bg-orange-600 hover:bg-orange-700 text-white shadow-sm"
+            }`}
+          >
+            <Save className="h-3 w-3 mr-1" />
+            {isSaved ? "Saved" : "Save"}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function CourseMediaRow({ item, updateCourse }: { item: any; updateCourse: any }) {
   const [videoUrl, setVideoUrl] = useState(item.videoUrl || "");
   const [thumbnailUrl, setThumbnailUrl] = useState(item.thumbnailUrl || "");
+  const [showLessons, setShowLessons] = useState(true);
+  const [showNewLesson, setShowNewLesson] = useState(false);
+  const [newTitle, setNewTitle] = useState("");
+  const [newVideoUrl, setNewVideoUrl] = useState("");
+  const [newDuration, setNewDuration] = useState("15");
+
+  const utils = trpc.useUtils();
+
+  const updateLesson = trpc.admin.updateLesson.useMutation({
+    onSuccess: () => {
+      utils.admin.management.invalidate();
+    },
+    onError: (err) => toast.error(err.message),
+  });
+
+  const deleteLesson = trpc.admin.deleteLesson.useMutation({
+    onSuccess: () => {
+      toast.success("Lesson topic removed");
+      utils.admin.management.invalidate();
+    },
+    onError: (err) => toast.error(err.message),
+  });
+
+  const createLesson = trpc.admin.createLesson.useMutation({
+    onSuccess: () => {
+      toast.success("Lesson topic added!");
+      setNewTitle("");
+      setNewVideoUrl("");
+      setShowNewLesson(false);
+      utils.admin.management.invalidate();
+    },
+    onError: (err) => toast.error(err.message),
+  });
+
+  const handleAddLesson = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTitle.trim()) {
+      toast.error("Please enter a lesson topic title");
+      return;
+    }
+    const nextOrder = (item.lessons?.length || 0) + 1;
+    createLesson.mutate({
+      courseId: item.id,
+      title: newTitle.trim(),
+      videoUrl: newVideoUrl.trim() || null,
+      durationMinutes: Number(newDuration) || 15,
+      orderIndex: nextOrder,
+    });
+  };
+
   return (
-    <Card>
+    <Card className="border-slate-200/80 shadow-sm">
       <CardContent className="space-y-4 p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <div className="font-semibold">{item.title}</div>
+              <div className="font-semibold text-slate-900">{item.title}</div>
               {item.videoUrl && (
                 <Badge className="border-0 bg-sky-50 text-sky-700">
-                  <Video className="mr-1 h-3 w-3" /> Inline video
+                  <Video className="mr-1 h-3 w-3" /> Course Video
                 </Badge>
               )}
             </div>
             <div className="mt-1 text-sm text-slate-500">
-              {item.category} · {item.durationMinutes} min · {item.lessonsCount} lessons
+              {item.category} · {item.durationMinutes} min · {item.lessons?.length || item.lessonsCount} lesson topics
             </div>
           </div>
           <Button
@@ -708,9 +898,10 @@ function CourseMediaRow({ item, updateCourse }: { item: any; updateCourse: any }
             {item.published ? "Unpublish" : "Publish"}
           </Button>
         </div>
+
         <div className="grid gap-3 md:grid-cols-2">
           <label>
-            <span className="text-[11px] font-medium text-slate-500">Video link</span>
+            <span className="text-[11px] font-medium text-slate-500">Course Main Video link</span>
             <Input
               value={videoUrl}
               onChange={(event) => setVideoUrl(event.target.value)}
@@ -720,7 +911,7 @@ function CourseMediaRow({ item, updateCourse }: { item: any; updateCourse: any }
                   data: { videoUrl: videoUrl || null, thumbnailUrl: thumbnailUrl || null },
                 })
               }
-              placeholder="YouTube, Vimeo, or direct .mp4 link"
+              placeholder="YouTube URL (e.g. https://www.youtube.com/watch?v=...)"
               className="mt-1 rounded-xl"
             />
           </label>
@@ -740,11 +931,124 @@ function CourseMediaRow({ item, updateCourse }: { item: any; updateCourse: any }
             />
           </label>
         </div>
-        <div className="flex items-center gap-2 text-xs text-slate-500">
-          <ImageIcon className="h-3.5 w-3.5 text-orange-600" />
-          {item.thumbnailUrl
-            ? "Thumbnail ready for the student course card."
-            : "Save a video link to auto-generate a YouTube thumbnail when supported."}
+
+        {/* Lesson Topics & YouTube Videos Management */}
+        <div className="pt-3 border-t border-slate-100">
+          <div className="flex items-center justify-between pb-3">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-800">
+                Lesson Topics & YouTube Videos ({item.lessons?.length || 0})
+              </span>
+              <Badge variant="outline" className="text-[10px] text-slate-500">
+                Opens video on topic click
+              </Badge>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowLessons(!showLessons)}
+                className="text-xs h-7 rounded-lg"
+              >
+                {showLessons ? "Hide Topics" : "Show Topics"}
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setShowLessons(true);
+                  setShowNewLesson(true);
+                }}
+                className="text-xs h-7 rounded-lg bg-orange-500 hover:bg-orange-600 text-white"
+              >
+                <Plus className="h-3 w-3 mr-1" /> Add Topic
+              </Button>
+            </div>
+          </div>
+
+          {showLessons && (
+            <div className="space-y-2.5">
+              {showNewLesson && (
+                <form
+                  onSubmit={handleAddLesson}
+                  className="rounded-xl border-2 border-dashed border-orange-200 bg-orange-50/40 p-3.5 space-y-2.5"
+                >
+                  <div className="text-xs font-semibold text-orange-950 flex items-center gap-1.5">
+                    <Plus className="h-3.5 w-3.5 text-orange-600" />
+                    New Lesson Topic
+                  </div>
+                  <div className="grid gap-2 sm:grid-cols-[1.5fr_2fr_90px_auto] items-end">
+                    <div>
+                      <label className="text-[10px] font-medium text-slate-600 block mb-1">
+                        Topic Title *
+                      </label>
+                      <Input
+                        value={newTitle}
+                        onChange={(e) => setNewTitle(e.target.value)}
+                        placeholder="e.g. 5. Advanced Automation Workflows"
+                        className="h-8 rounded-lg bg-white text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-medium text-slate-600 block mb-1">
+                        YouTube Video URL
+                      </label>
+                      <Input
+                        value={newVideoUrl}
+                        onChange={(e) => setNewVideoUrl(e.target.value)}
+                        placeholder="https://www.youtube.com/watch?v=..."
+                        className="h-8 rounded-lg bg-white text-xs font-mono"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-medium text-slate-600 block mb-1">
+                        Duration (mins)
+                      </label>
+                      <Input
+                        type="number"
+                        value={newDuration}
+                        onChange={(e) => setNewDuration(e.target.value)}
+                        className="h-8 rounded-lg bg-white text-xs"
+                      />
+                    </div>
+                    <div className="flex gap-1.5">
+                      <Button
+                        type="submit"
+                        size="sm"
+                        disabled={createLesson.isPending}
+                        className="h-8 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs"
+                      >
+                        {createLesson.isPending ? "Adding..." : "Add"}
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setShowNewLesson(false)}
+                        className="h-8 text-xs"
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  </div>
+                </form>
+              )}
+
+              {item.lessons && item.lessons.length > 0 ? (
+                item.lessons.map((lesson: any) => (
+                  <LessonEditorRow
+                    key={lesson.id}
+                    lesson={lesson}
+                    updateLesson={updateLesson}
+                    deleteLesson={deleteLesson}
+                  />
+                ))
+              ) : (
+                <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">
+                  No lesson topics created yet. Click "+ Add Topic" to add the first lesson with a YouTube URL.
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </CardContent>
     </Card>

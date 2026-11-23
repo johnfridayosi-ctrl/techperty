@@ -43,7 +43,15 @@ export async function getMemberHome() {
     }),
     prisma.enrollment.findMany({
       where: { userId: user.id },
-      include: { course: true },
+      include: {
+        course: {
+          include: {
+            lessons: {
+              orderBy: { orderIndex: "asc" },
+            },
+          },
+        },
+      },
       orderBy: { enrolledAt: "desc" },
       take: 6,
     }),

@@ -675,17 +675,44 @@ function Membership({ plans, demoMode, user }: { plans: any[]; demoMode: boolean
   );
 }
 
-function getVideoEmbedUrl(videoUrl?: string | null) {
+function getYouTubeThumbnail(videoUrl?: string | null) {
   if (!videoUrl) return null;
   try {
-    const url = new URL(videoUrl);
-    if (url.hostname === "youtu.be" || url.hostname.endsWith("youtube.com")) {
-      const id = url.hostname === "youtu.be" ? url.pathname.slice(1) : url.searchParams.get("v") || url.pathname.split("/").filter(Boolean).pop();
-      return id ? `https://www.youtube.com/embed/${id}?rel=0` : null;
+    const url = new URL(videoUrl.trim());
+    let id = "";
+    if (url.hostname === "youtu.be") {
+      id = url.pathname.slice(1);
+    } else if (url.hostname.endsWith("youtube.com")) {
+      id = url.searchParams.get("v") || url.pathname.split("/").filter(Boolean).pop() || "";
+    }
+    return id ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : null;
+  } catch {
+    return null;
+  }
+}
+
+function getVideoEmbedUrl(videoUrl?: string | null, autoplay = true) {
+  if (!videoUrl) return null;
+  try {
+    const url = new URL(videoUrl.trim());
+    let id = "";
+    if (url.hostname === "youtu.be") {
+      id = url.pathname.slice(1);
+    } else if (url.hostname.endsWith("youtube.com")) {
+      if (url.pathname.startsWith("/shorts/")) {
+        id = url.pathname.split("/")[2] || "";
+      } else if (url.pathname.startsWith("/embed/")) {
+        id = url.pathname.split("/")[2] || "";
+      } else {
+        id = url.searchParams.get("v") || url.pathname.split("/").filter(Boolean).pop() || "";
+      }
+    }
+    if (id) {
+      return `https://www.youtube.com/embed/${id}?autoplay=${autoplay ? 1 : 0}&rel=0`;
     }
     if (url.hostname.endsWith("vimeo.com")) {
-      const id = url.pathname.split("/").filter(Boolean).pop();
-      return id && /^\d+$/.test(id) ? `https://player.vimeo.com/video/${id}` : null;
+      const vid = url.pathname.split("/").filter(Boolean).pop();
+      return vid && /^\d+$/.test(vid) ? `https://player.vimeo.com/video/${vid}?autoplay=${autoplay ? 1 : 0}` : null;
     }
     return /^https?:$/.test(url.protocol) ? videoUrl : null;
   } catch {
@@ -697,23 +724,320 @@ function isDirectVideo(videoUrl?: string | null) {
   return Boolean(videoUrl && /\.(mp4|webm|ogg)(\?.*)?$/i.test(videoUrl));
 }
 
-function CourseVideo({ course, active, onPlay }: { course: any; active: boolean; onPlay: () => void }) {
-  if (!course.videoUrl && !course.thumbnailUrl) return <div className="flex h-28 items-center justify-center bg-gradient-to-br from-[#071b42] to-[#0b2a66] text-blue-100"><GraduationCap className="h-8 w-8 opacity-70" /></div>;
-  if (active && course.videoUrl) {
-    return <div className="aspect-video overflow-hidden bg-slate-950"><div className="relative h-full w-full">{isDirectVideo(course.videoUrl) ? <video src={course.videoUrl} controls autoPlay playsInline className="h-full w-full object-contain" /> : <iframe src={getVideoEmbedUrl(course.videoUrl) || undefined} title={`${course.title} course video`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen className="h-full w-full border-0" />}</div></div>;
+function CourseVideo({
+  course,
+  active,
+  activeLesson,
+  onPlay,
+  onClose,
+}: {
+  course: any;
+  active: boolean;
+  activeLesson?: any;
+  onPlay: (lesson?: any) => void;
+  onClose: () => void;
+}) {
+  const currentVideo = activeLesson?.videoUrl || course.videoUrl;
+  const embedUrl = getVideoEmbedUrl(currentVideo, true);
+
+  if (active && currentVideo) {
+    return (
+      <div className="relative aspect-video overflow-hidden bg-slate-950">
+        <div className="relative h-full w-full">
+          {isDirectVideo(currentVideo) ? (
+            <video
+              src={currentVideo}
+              controls
+              autoPlay
+              playsInline
+              className="h-full w-full object-contain"
+            />
+          ) : (
+            <iframe
+              src={embedUrl || undefined}
+              title={`${activeLesson?.title || course.title} video`}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+              className="h-full w-full border-0"
+            />
+          )}
+        </div>
+        <div className="absolute top-2 right-2 z-10">
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={(e) => {
+              e.stopPropagation();
+              onClose();
+            }}
+            className="h-7 w-7 rounded-full bg-black/60 p-0 text-white hover:bg-black/90 backdrop-blur-sm"
+            title="Close video player"
+          >
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+        {activeLesson && (
+          <div className="absolute bottom-0 inset-x-0 bg-slate-950/90 backdrop-blur-sm px-3 py-1.5 flex items-center justify-between text-xs text-white">
+            <div className="truncate flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+              <span className="text-[11px] text-slate-300">Playing:</span>
+              <span className="font-medium text-white truncate">{activeLesson.title}</span>
+            </div>
+            <span className="text-[10px] text-slate-400 shrink-0 ml-2">
+              {activeLesson.durationMinutes} min
+            </span>
+          </div>
+        )}
+      </div>
+    );
   }
-  return <button type="button" onClick={onPlay} className="group relative block aspect-video w-full overflow-hidden bg-slate-950 text-left"><img src={course.thumbnailUrl || undefined} alt={`${course.title} thumbnail`} className="h-full w-full object-cover opacity-90 transition duration-200 group-hover:scale-105 group-hover:opacity-100" /><div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/10 to-transparent" /><span className="absolute bottom-3 left-3 flex items-center gap-2 rounded-full bg-orange-500 px-3 py-2 text-xs font-semibold text-white shadow-lg"><Play className="h-3.5 w-3.5 fill-current" /> Watch inside Rox</span></button>;
+
+  const thumb =
+    course.thumbnailUrl ||
+    getYouTubeThumbnail(course.videoUrl) ||
+    getYouTubeThumbnail(course.lessons?.[0]?.videoUrl);
+
+  return (
+    <button
+      type="button"
+      onClick={() => onPlay(course.lessons?.[0])}
+      className="group relative block aspect-video w-full overflow-hidden bg-slate-950 text-left"
+    >
+      {thumb ? (
+        <img
+          src={thumb}
+          alt={`${course.title} thumbnail`}
+          className="h-full w-full object-cover opacity-90 transition duration-200 group-hover:scale-105 group-hover:opacity-100"
+        />
+      ) : (
+        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#071b42] to-[#0b2a66] text-blue-100">
+          <GraduationCap className="h-10 w-10 opacity-70" />
+        </div>
+      )}
+      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/10 to-transparent" />
+      <span className="absolute bottom-3 left-3 flex items-center gap-2 rounded-full bg-orange-500 px-3 py-2 text-xs font-semibold text-white shadow-lg transition group-hover:bg-orange-600">
+        <Play className="h-3.5 w-3.5 fill-current" /> Watch Lesson Videos
+      </span>
+      {course.lessons && course.lessons.length > 0 && (
+        <span className="absolute top-3 right-3 rounded-full bg-black/60 backdrop-blur-sm px-2.5 py-1 text-[10px] font-medium text-white">
+          {course.lessons.length} topics
+        </span>
+      )}
+    </button>
+  );
 }
 
 function Learn({ courses, enrollments, demoMode, invalidate }: any) {
   const [category, setCategory] = useState("All");
   const [search, setSearch] = useState("");
   const [activeCourseId, setActiveCourseId] = useState<number | null>(null);
-  const enroll = trpc.member.enroll.useMutation({ onSuccess: () => { toast.success("Course added to your learning path"); invalidate.member.home.invalidate(); invalidate.content.courses.invalidate(); }, onError: (error) => toast.error(error.message) });
-  const categories = ["All", ...Array.from(new Set(courses.map((course: any) => course.category))) as string[]];
-  const filtered = courses.filter((course: any) => (category === "All" || course.category === category) && course.title.toLowerCase().includes(search.toLowerCase()));
+  const [activeLessonState, setActiveLessonState] = useState<{ courseId: number; lesson: any } | null>(null);
+
+  const enroll = trpc.member.enroll.useMutation({
+    onSuccess: () => {
+      toast.success("Course added to your learning path");
+      invalidate.member.home.invalidate();
+      invalidate.content.courses.invalidate();
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const categories = [
+    "All",
+    ...((Array.from(new Set(courses.map((course: any) => course.category))) as string[])),
+  ];
+
+  const filtered = courses.filter(
+    (course: any) =>
+      (category === "All" || course.category === category) &&
+      (course.title.toLowerCase().includes(search.toLowerCase()) ||
+        course.description?.toLowerCase().includes(search.toLowerCase()))
+  );
+
   const enrolledIds = new Set((enrollments || []).map((entry: any) => entry.course?.id));
-  return <div className="space-y-7"><PageHeading eyebrow="Learning academy" title="Learn the skills that make your work lighter." description="Short, practical courses and live classes for AI, emerging technology, and business growth." action={<div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-500"><Search className="h-4 w-4" /><Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search the academy" className="h-7 w-44 border-0 p-0 text-sm shadow-none focus-visible:ring-0" /></div>} /><div className="flex gap-2 overflow-x-auto pb-1">{categories.map((item) => <button key={item} onClick={() => setCategory(item)} className={`whitespace-nowrap rounded-full px-4 py-2 text-sm transition ${category === item ? "bg-[#071b42] text-white" : "border border-slate-200 bg-white text-slate-600 hover:border-orange-200 hover:text-orange-600"}`}>{item}</button>)}</div><div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{filtered.map((course: any, index: number) => <Card key={course.id} className="group overflow-hidden border-slate-200/80 shadow-sm transition hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-200/60"><CourseVideo course={course} active={activeCourseId === course.id} onPlay={() => setActiveCourseId(course.id)} /><CardHeader><div className="flex items-center justify-between"><Badge variant="outline" className="border-slate-200 text-xs">{course.category}</Badge><span className="text-xs text-slate-500">{course.durationMinutes} min</span></div><CardTitle className="mt-3 text-xl leading-7">{course.title}</CardTitle><CardDescription className="line-clamp-3 leading-6">{course.description}</CardDescription></CardHeader><CardContent><div className="flex items-center justify-between text-xs text-slate-500"><span>{course.lessonsCount} lessons</span><span>{course.level}</span></div>{enrolledIds.has(course.id) ? <Button className="mt-5 w-full rounded-xl bg-emerald-600 hover:bg-emerald-700"><Check className="mr-2 h-4 w-4" /> In your learning path</Button> : <Button disabled={demoMode || enroll.isPending} onClick={() => enroll.mutate({ courseId: course.id })} className="mt-5 w-full rounded-xl">{demoMode ? "Sign in to enroll" : "Add to learning path"}<ArrowRight className="ml-2 h-4 w-4" /></Button>}</CardContent></Card>)}</div></div>;
+
+  const handlePlayLesson = (courseId: number, lesson: any) => {
+    setActiveCourseId(courseId);
+    setActiveLessonState({ courseId, lesson });
+    toast.info(`Now playing: ${lesson.title}`);
+  };
+
+  return (
+    <div className="space-y-7">
+      <PageHeading
+        eyebrow="Learning academy"
+        title="Learn the skills that make your work lighter."
+        description="Short, practical courses and live classes for AI, emerging technology, and business growth. Click any lesson topic below to watch embedded YouTube lessons immediately."
+        action={
+          <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-500">
+            <Search className="h-4 w-4" />
+            <Input
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search academy..."
+              className="h-7 w-44 border-0 p-0 text-sm shadow-none focus-visible:ring-0"
+            />
+          </div>
+        }
+      />
+
+      <div className="flex gap-2 overflow-x-auto pb-1">
+        {categories.map((item) => (
+          <button
+            key={item}
+            onClick={() => setCategory(item)}
+            className={`whitespace-nowrap rounded-full px-4 py-2 text-sm transition ${
+              category === item
+                ? "bg-[#071b42] text-white"
+                : "border border-slate-200 bg-white text-slate-600 hover:border-orange-200 hover:text-orange-600"
+            }`}
+          >
+            {item}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        {filtered.map((course: any) => {
+          const isCourseActive = activeCourseId === course.id;
+          const currentActiveLesson =
+            isCourseActive && activeLessonState?.courseId === course.id
+              ? activeLessonState.lesson
+              : undefined;
+
+          return (
+            <Card
+              key={course.id}
+              className={`group overflow-hidden border transition shadow-sm hover:shadow-xl ${
+                isCourseActive
+                  ? "border-orange-300 ring-2 ring-orange-200 shadow-md"
+                  : "border-slate-200/80"
+              }`}
+            >
+              <CourseVideo
+                course={course}
+                active={isCourseActive}
+                activeLesson={currentActiveLesson}
+                onPlay={(lesson) => {
+                  setActiveCourseId(course.id);
+                  setActiveLessonState({
+                    courseId: course.id,
+                    lesson: lesson || course.lessons?.[0],
+                  });
+                }}
+                onClose={() => {
+                  setActiveCourseId(null);
+                  setActiveLessonState(null);
+                }}
+              />
+
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <Badge variant="outline" className="border-slate-200 text-xs">
+                    {course.category}
+                  </Badge>
+                  <span className="text-xs text-slate-500">{course.durationMinutes} min</span>
+                </div>
+                <CardTitle className="mt-3 text-xl leading-7">{course.title}</CardTitle>
+                <CardDescription className="line-clamp-2 leading-6">
+                  {course.description}
+                </CardDescription>
+              </CardHeader>
+
+              <CardContent className="space-y-4 pt-0">
+                {/* Lesson Topics List */}
+                <div className="border-t border-slate-100 pt-3">
+                  <div className="flex items-center justify-between text-xs text-slate-500 mb-2.5">
+                    <span className="font-semibold uppercase tracking-wider text-[10px] text-slate-600">
+                      Lesson Topics ({course.lessons?.length || 0})
+                    </span>
+                    <span className="text-[11px] text-orange-600 font-medium">Click to play video</span>
+                  </div>
+
+                  <div className="space-y-1.5 max-h-56 overflow-y-auto pr-0.5">
+                    {course.lessons && course.lessons.length > 0 ? (
+                      course.lessons.map((lesson: any, i: number) => {
+                        const isPlaying =
+                          isCourseActive && currentActiveLesson?.id === lesson.id;
+
+                        return (
+                          <button
+                            key={lesson.id}
+                            type="button"
+                            onClick={() => handlePlayLesson(course.id, lesson)}
+                            className={`w-full flex items-center justify-between gap-3 p-2.5 rounded-xl text-left transition border text-xs cursor-pointer ${
+                              isPlaying
+                                ? "bg-orange-50 border-orange-300 text-orange-950 font-semibold ring-1 ring-orange-400/20 shadow-sm"
+                                : "bg-slate-50/70 border-slate-200/70 text-slate-700 hover:bg-orange-50/50 hover:border-orange-200 hover:text-slate-950"
+                            }`}
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span
+                                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
+                                  isPlaying
+                                    ? "bg-orange-500 text-white"
+                                    : "bg-white border border-slate-200 text-slate-600"
+                                }`}
+                              >
+                                {isPlaying ? (
+                                  <Play className="h-2.5 w-2.5 fill-current" />
+                                ) : (
+                                  lesson.orderIndex || i + 1
+                                )}
+                              </span>
+                              <span className="truncate">{lesson.title}</span>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <span className="text-[10px] text-slate-400">
+                                {lesson.durationMinutes}m
+                              </span>
+                              {isPlaying ? (
+                                <Badge className="border-0 bg-emerald-500 text-white text-[9px] py-0 px-1.5 font-bold uppercase tracking-wide">
+                                  Playing
+                                </Badge>
+                              ) : (
+                                <span className="text-orange-600 font-semibold text-[11px] flex items-center gap-0.5 opacity-80 hover:opacity-100">
+                                  <Play className="h-3 w-3 fill-current" /> Play
+                                </span>
+                              )}
+                            </div>
+                          </button>
+                        );
+                      })
+                    ) : (
+                      <div className="text-xs text-slate-400 italic py-1">
+                        No lesson topics loaded yet.
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between text-xs text-slate-500 pt-1">
+                  <span>{course.lessonsCount || course.lessons?.length || 4} lessons</span>
+                  <span>{course.level}</span>
+                </div>
+
+                {enrolledIds.has(course.id) ? (
+                  <Button className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700">
+                    <Check className="mr-2 h-4 w-4" /> In your learning path
+                  </Button>
+                ) : (
+                  <Button
+                    disabled={demoMode || enroll.isPending}
+                    onClick={() => enroll.mutate({ courseId: course.id })}
+                    className="w-full rounded-xl bg-[#071b42] hover:bg-[#0b2554] text-white"
+                  >
+                    {demoMode ? "Sign in to enroll" : "Add to learning path"}
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Button>
+                )}
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 function Community({ posts, demoMode, invalidate }: any) {
   const [channel, setChannel] = useState("All discussions");

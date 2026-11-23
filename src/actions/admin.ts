@@ -38,7 +38,14 @@ export async function getAdminManagementData() {
   await requireAdmin();
 
   const [courses, opportunities, plans, payments, community, classes] = await Promise.all([
-    prisma.course.findMany({ orderBy: { createdAt: "desc" } }),
+    prisma.course.findMany({
+      orderBy: { createdAt: "desc" },
+      include: {
+        lessons: {
+          orderBy: { orderIndex: "asc" },
+        },
+      },
+    }),
     prisma.utilityOpportunity.findMany({ orderBy: { createdAt: "desc" } }),
     prisma.membershipPlan.findMany({ orderBy: { id: "asc" } }),
     prisma.payment.findMany({
@@ -576,4 +583,79 @@ export async function getAdminCommunityThread(postId: number) {
       author: reply.author,
     })),
   };
+}
+
+export async function adminUpdateLesson(input: {
+  id: number;
+  data: Partial<{
+    title: string;
+    description: string;
+    videoUrl: string | null;
+    durationMinutes: number;
+    orderIndex: number;
+  }>;
+}) {
+  await requireAdmin();
+  const updated = await prisma.lesson.update({
+    where: { id: input.id },
+    data: {
+      ...(input.data.title !== undefined ? { title: input.data.title.trim() } : {}),
+      ...(input.data.description !== undefined ? { description: input.data.description.trim() } : {}),
+      ...(input.data.videoUrl !== undefined ? { videoUrl: input.data.videoUrl?.trim() || null } : {}),
+      ...(input.data.durationMinutes !== undefined ? { durationMinutes: Number(input.data.durationMinutes) } : {}),
+      ...(input.data.orderIndex !== undefined ? { orderIndex: Number(input.data.orderIndex) } : {}),
+    },
+  });
+  revalidatePath("/admin");
+  revalidatePath("/workspace");
+  return updated;
+}
+
+export async function adminCreateLesson(input: {
+  courseId: number;
+  title: string;
+  description?: string;
+  videoUrl?: string | null;
+  durationMinutes?: number;
+  orderIndex?: number;
+}) {
+  await requireAdmin();
+  const lesson = await prisma.lesson.create({
+    data: {
+      courseId: input.courseId,
+      title: input.title.trim(),
+      description: input.description?.trim() || "Practical lesson topic",
+      videoUrl: input.videoUrl?.trim() || null,
+      durationMinutes: input.durationMinutes || 15,
+      orderIndex: input.orderIndex || 1,
+    },
+  });
+
+  const count = await prisma.lesson.count({ where: { courseId: input.courseId } });
+  await prisma.course.update({
+    where: { id: input.courseId },
+    data: { lessonsCount: count },
+  });
+
+  revalidatePath("/admin");
+  revalidatePath("/workspace");
+  return lesson;
+}
+
+export async function adminDeleteLesson(input: { id: number }) {
+  await requireAdmin();
+  const lesson = await prisma.lesson.findUnique({ where: { id: input.id } });
+  if (!lesson) throw new Error("Lesson not found");
+
+  await prisma.lesson.delete({ where: { id: input.id } });
+
+  const count = await prisma.lesson.count({ where: { courseId: lesson.courseId } });
+  await prisma.course.update({
+    where: { id: lesson.courseId },
+    data: { lessonsCount: count },
+  });
+
+  revalidatePath("/admin");
+  revalidatePath("/workspace");
+  return true;
 }
