@@ -88,6 +88,89 @@ function SectionEyebrow({ children }: { children: React.ReactNode }) {
   return <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-orange-600"><span className="h-1.5 w-1.5 rounded-full bg-orange-500" />{children}</div>;
 }
 
+export function ensureAllPlans(rawPlans: any[] = []) {
+  const plans = Array.isArray(rawPlans) ? rawPlans : [];
+  const dbFree = plans.find((p) => (p.slug || "").toLowerCase() === "free");
+  const dbStandard = plans.find((p) => (p.slug || "").toLowerCase() === "standard");
+  const dbPro = plans.find((p) => {
+    const s = (p.slug || "").toLowerCase();
+    return s === "pro" || s === "core";
+  });
+
+  const freePlan = dbFree || {
+    id: 0,
+    slug: "free",
+    name: "Free",
+    subtitle: "A simple starting point for curious builders.",
+    priceMonthly: 0,
+    priceAnnual: 0,
+    entitlements: JSON.stringify([
+      "Community discussions & networking",
+      "Selected technology insights",
+      "Public starter classes",
+      "Basic member profile",
+      "Earn loyalty points & 1.80% referral commissions",
+    ]),
+    accent: "slate",
+    featured: false,
+    active: true,
+  };
+
+  const standardPlan = dbStandard
+    ? {
+        ...dbStandard,
+        name: "Standard",
+        slug: "standard",
+      }
+    : {
+        id: 1,
+        slug: "standard",
+        name: "Standard",
+        subtitle: "A focused starting point for curious builders.",
+        priceMonthly: 1700,
+        priceAnnual: 17000,
+        entitlements: JSON.stringify([
+          "Selected technology insights",
+          "Community announcements",
+          "Free starter classes",
+          "Basic member profile",
+          "Utility machine co-ownership opportunities",
+          "1.80% monthly commission on direct referrals for 12 months",
+        ]),
+        accent: "emerald",
+        featured: true,
+        active: true,
+      };
+
+  const proPlan = dbPro
+    ? {
+        ...dbPro,
+        name: "Pro",
+        slug: "pro",
+      }
+    : {
+        id: 2,
+        slug: "pro",
+        name: "Pro",
+        subtitle: "The practical path from ideas to systems.",
+        priceMonthly: 4500,
+        priceAnnual: 45000,
+        entitlements: JSON.stringify([
+          "Everything in Standard tier",
+          "Core AI learning library & advanced classes",
+          "Live workshops & mastermind sessions",
+          "Business growth challenges",
+          "Utility machine co-ownership opportunities",
+          "Grand Champion podium & leaderboard eligibility",
+        ]),
+        accent: "regal-black",
+        featured: false,
+        active: true,
+      };
+
+  return [freePlan, standardPlan, proPlan];
+}
+
 function Landing({ preview }: { preview: any }) {
   const { user } = useAuth();
   return <div className="min-h-screen overflow-hidden bg-[#fffaf5] text-slate-900">
@@ -148,7 +231,7 @@ function Landing({ preview }: { preview: any }) {
       </section>
       <section id="how-it-works" className="border-y border-slate-200/70 bg-white/70"><div className="mx-auto max-w-7xl px-5 py-16 lg:px-8"><SectionEyebrow>The Techperty rhythm</SectionEyebrow><div className="grid gap-8 md:grid-cols-4">{[{n:"01",t:"Observe",d:"See your work and your market more clearly."},{n:"02",t:"Research",d:"Find the signal and test what is actually useful."},{n:"03",t:"Build",d:"Turn one insight into a practical system or habit."},{n:"04",t:"Sell",d:"Create more value for customers with less friction."}].map((item) => <div key={item.n} className="group"><div className="text-xs font-semibold text-blue-500">{item.n}</div><div className="mt-5 text-2xl font-semibold tracking-tight text-slate-950 transition group-hover:text-orange-600">{item.t}</div><p className="mt-2 max-w-[220px] text-sm leading-6 text-slate-500">{item.d}</p></div>)}</div></div></section>
       <section id="paths" className="mx-auto max-w-7xl px-5 py-20 lg:px-8"><div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><SectionEyebrow>Built for momentum</SectionEyebrow><h2 className="max-w-2xl text-4xl font-semibold tracking-[-0.04em] text-slate-950">Everything you need to make progress that compounds.</h2></div><Link href="/workspace"><Button variant="outline" className="w-fit rounded-full border-slate-300">See the workspace <ArrowRight className="ml-2 h-4 w-4" /></Button></Link></div><div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4"><FeatureCard icon={BrainCircuit} title="Learn practical AI" body="Short courses, live classes, and a learning assistant that keeps the next step grounded." tone="blue" /><FeatureCard icon={MessageCircle} title="Build in public" body="Ask better questions, share useful discoveries, and find people working through similar problems." tone="indigo" /><FeatureCard icon={Wrench} title="Improve the system" body="Assess your business, track the basics, and turn scattered work into a clearer operating rhythm." tone="sky" /><FeatureCard icon={Compass} title="Explore transparently" body="Follow utility machines opportunity research with clear assumptions, risks, and approval-based workflows." tone="emerald" /></div></section>
-      <section id="membership" className="bg-gradient-to-br from-[#071b42] via-[#173b7a] to-[#e75c10] py-20 text-white"><div className="mx-auto max-w-7xl px-5 lg:px-8"><div className="max-w-2xl"><SectionEyebrow>Membership, your way</SectionEyebrow><h2 className="text-4xl font-semibold tracking-[-0.04em]">Start where you are. Grow when it is useful.</h2><p className="mt-4 leading-7 text-blue-100">Plans are configurable by Rox Technologies. Members can pay securely through hosted Paystack checkout.</p></div><div className="mt-10 grid gap-4 md:grid-cols-3">{(preview?.plans || []).map((plan: any) => <div key={plan.id} className={`rounded-2xl border p-5 ${plan.featured ? "border-sky-300 bg-white/10" : "border-white/10 bg-white/5"}`}><div className="flex items-start justify-between gap-2"><div><div className="flex items-center gap-2 font-semibold"><span>{plan.name}</span><MembershipTierBadge tier={plan.slug} /></div><div className="mt-1 text-sm text-blue-100">{plan.subtitle}</div></div>{plan.featured && <Badge className="border-0 bg-sky-300 text-[#071b42]">Popular</Badge>}</div><div className="mt-6 text-2xl font-semibold">{formatNgn(plan.priceMonthly)}{plan.priceMonthly > 0 && <span className="text-sm font-normal text-blue-100"> / mo</span>}</div><ul className="mt-5 space-y-3 text-sm text-blue-50">{JSON.parse(plan.entitlements || "[]").slice(0, 5).map((item: string) => <li key={item} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-sky-300" />{item}</li>)}</ul><Link href="/workspace"><Button className="mt-7 w-full rounded-full border border-white/15 bg-white/10 text-white hover:bg-white/20">Preview plan</Button></Link></div>)}</div></div></section>
+      <section id="membership" className="bg-gradient-to-br from-[#071b42] via-[#173b7a] to-[#e75c10] py-20 text-white"><div className="mx-auto max-w-7xl px-5 lg:px-8"><div className="max-w-2xl"><SectionEyebrow>Membership, your way</SectionEyebrow><h2 className="text-4xl font-semibold tracking-[-0.04em]">Start where you are. Grow when it is useful.</h2><p className="mt-4 leading-7 text-blue-100">Plans are configurable by Rox Technologies. Members can pay securely through hosted Paystack checkout.</p></div><div className="mt-10 grid gap-4 md:grid-cols-3">{ensureAllPlans(preview?.plans || []).map((plan: any) => { const isPro = (plan.slug || "").toLowerCase() === "pro" || (plan.slug || "").toLowerCase() === "core"; const isStandard = (plan.slug || "").toLowerCase() === "standard"; return <div key={plan.id} className={`rounded-2xl border p-5 ${isPro ? "border-amber-400/50 bg-slate-950/80 ring-1 ring-amber-400/30" : isStandard ? "border-emerald-400 bg-white/10 ring-2 ring-emerald-400/30" : "border-white/10 bg-white/5"}`}><div className="flex items-start justify-between gap-2"><div><div className="flex items-center gap-2 font-semibold"><span>{plan.name}</span><MembershipTierBadge tier={plan.slug} /></div><div className="mt-1 text-sm text-blue-100">{plan.subtitle}</div></div>{isStandard ? <Badge className="border-0 bg-emerald-500 text-white font-bold">Recommended</Badge> : isPro ? <Badge className="border-0 bg-amber-400/20 text-amber-300 font-bold">VIP</Badge> : null}</div><div className="mt-6 text-2xl font-semibold">{formatNgn(plan.priceMonthly)}{plan.priceMonthly > 0 && <span className="text-sm font-normal text-blue-100"> / mo</span>}</div><ul className="mt-5 space-y-3 text-sm text-blue-50">{JSON.parse(plan.entitlements || "[]").slice(0, 5).map((item: string) => <li key={item} className="flex gap-2"><Check className={`mt-0.5 h-4 w-4 shrink-0 ${isPro ? "text-amber-400" : isStandard ? "text-emerald-400" : "text-sky-300"}`} />{item}</li>)}</ul><Link href="/workspace"><Button className={`mt-7 w-full rounded-full font-bold ${isPro ? "bg-amber-400 hover:bg-amber-500 text-slate-950" : isStandard ? "bg-emerald-600 hover:bg-emerald-700 text-white" : "border border-white/15 bg-white/10 text-white hover:bg-white/20"}`}>Preview plan</Button></Link></div>; })}</div></div></section>
       <section className="mx-auto max-w-7xl px-5 py-20 lg:px-8"><div className="rounded-[30px] bg-gradient-to-br from-[#2563eb] via-[#7c3aed] to-[#f97316] px-7 py-10 text-white shadow-2xl shadow-orange-200 sm:px-12 sm:py-14"><div className="grid items-center gap-8 lg:grid-cols-[1fr_auto]"><div><div className="text-sm font-medium text-blue-100">Your next useful move is waiting.</div><h2 className="mt-3 max-w-2xl text-4xl font-semibold tracking-[-0.04em]">Build with more clarity, community, and courage.</h2></div><Button size="lg" className="h-12 rounded-full bg-white px-7 text-orange-700 hover:bg-orange-50 font-medium" onClick={() => startSignUp()}>Join the Techperty <ArrowRight className="ml-2 h-4 w-4" /></Button></div></div></section>
     </main>
     <footer className="border-t border-slate-200/70 bg-white"><div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 px-5 py-8 text-sm text-slate-500 sm:flex-row lg:px-8"><Brand compact /><div>© 2026 Rox Technologies Limited · Learn · Build · Connect</div></div></footer>
@@ -284,10 +367,12 @@ function Overview({ data, onNavigate }: { data: any; onNavigate: (id: string) =>
 
 function StatCard({ icon: Icon, label, value, detail, tone }: any) { const colors: any = { blue: "bg-orange-50 text-orange-700", indigo: "bg-indigo-50 text-indigo-700", sky: "bg-sky-50 text-sky-700", emerald: "bg-emerald-50 text-emerald-700" }; return <Card className="border-slate-200/80 shadow-sm"><CardContent className="flex items-start gap-4 p-5"><div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${colors[tone]}`}><Icon className="h-4 w-4" /></div><div className="min-w-0"><div className="text-xs font-medium text-slate-500">{label}</div><div className="mt-1 truncate text-2xl font-semibold tracking-tight text-slate-950">{value}</div><div className="mt-1 truncate text-xs text-slate-500">{detail}</div></div></CardContent></Card>; }
 
-function Membership({ plans, demoMode, user }: { plans: any[]; demoMode: boolean; user?: any }) {
+function Membership({ plans: rawPlans, demoMode, user }: { plans: any[]; demoMode: boolean; user?: any }) {
   const [period, setPeriod] = useState<"monthly" | "annual">("monthly");
   const billingQuery = trpc.member.billingDetails.useQuery(undefined, { enabled: !demoMode });
   const utils = trpc.useUtils();
+
+  const plans = useMemo(() => ensureAllPlans(rawPlans), [rawPlans]);
 
   const checkout = trpc.member.initializePaystack.useMutation({
     onSuccess: (data) => {
@@ -443,14 +528,14 @@ function Membership({ plans, demoMode, user }: { plans: any[]; demoMode: boolean
 
             const price = period === "annual" ? plan.priceAnnual : plan.priceMonthly;
 
-            let cardClasses = "border-slate-200/80 bg-white shadow-sm transition hover:shadow-md";
+            let cardClasses = "border border-slate-200/90 bg-white shadow-sm transition hover:shadow-md hover:border-slate-300";
             if (isPro) {
-              cardClasses = "border-slate-800 bg-gradient-to-b from-slate-950 via-slate-900 to-[#070b14] text-white shadow-xl ring-1 ring-amber-400/25";
+              cardClasses = "border border-amber-500/40 bg-gradient-to-b from-slate-950 via-[#0a0f1d] to-[#040711] text-white shadow-2xl ring-2 ring-amber-400/30 transition hover:ring-amber-400/60";
             } else if (isStandard) {
-              cardClasses = "border-emerald-500 ring-2 ring-emerald-500/25 bg-white shadow-lg shadow-emerald-500/10";
+              cardClasses = "border-2 border-emerald-500 bg-white ring-4 ring-emerald-500/15 shadow-xl shadow-emerald-500/10 transition hover:shadow-emerald-500/25";
             }
 
-            let buttonClasses = "mt-6 w-full rounded-xl transition";
+            let buttonClasses = "mt-6 w-full rounded-xl py-2.5 font-bold transition flex items-center justify-center";
             if (isCurrent && isFree) {
               buttonClasses += " bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed";
             } else if (isDowngrade) {
@@ -458,9 +543,9 @@ function Membership({ plans, demoMode, user }: { plans: any[]; demoMode: boolean
                 ? " bg-white/10 text-slate-400 border border-white/10 cursor-not-allowed"
                 : " bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed";
             } else if (isPro) {
-              buttonClasses += " bg-slate-950 hover:bg-black text-amber-300 border border-amber-400/40 font-semibold shadow-xl ring-1 ring-amber-400/20";
+              buttonClasses += " bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-500 hover:to-amber-700 text-slate-950 font-extrabold shadow-xl shadow-amber-500/30 ring-1 ring-amber-300/40";
             } else if (isStandard) {
-              buttonClasses += " bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-md shadow-emerald-600/30";
+              buttonClasses += " bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-lg shadow-emerald-600/30";
             } else {
               buttonClasses += " bg-slate-100 text-slate-600 hover:bg-slate-200";
             }
@@ -478,12 +563,12 @@ function Membership({ plans, demoMode, user }: { plans: any[]; demoMode: boolean
               buttonText = "Sign in to subscribe";
             } else if (isCurrent) {
               if (isFree) {
-                buttonText = "Included with Account";
+                buttonText = "Current Tier · Included with Account";
               } else {
                 const dateStr = currentSub?.renewsAt
                   ? new Date(currentSub.renewsAt).toLocaleDateString("en-NG", { month: "short", day: "numeric" })
                   : "";
-                buttonText = dateStr ? `Active (${dateStr}) · Extend Plan` : "Active Plan · Extend";
+                buttonText = dateStr ? `Active (${dateStr}) · Extend Anytime` : "Active Plan · Extend Anytime";
               }
             } else if (isDowngrade) {
               buttonText = `Included in your ${displayTier === "pro" ? "Pro" : "current"} Tier`;

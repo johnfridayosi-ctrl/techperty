@@ -752,6 +752,13 @@ export async function initializePaystack(input: {
       plan = await prisma.membershipPlan.findUnique({
         where: { id: input.planId },
       });
+      if (!plan) {
+        if (input.planId === 1) {
+          plan = await prisma.membershipPlan.findFirst({ where: { slug: "standard", active: true } });
+        } else if (input.planId === 2) {
+          plan = await prisma.membershipPlan.findFirst({ where: { slug: { in: ["pro", "core"] }, active: true } });
+        }
+      }
     } catch (dbErr: any) {
       console.error("[Paystack] Database error querying plan:", dbErr);
       return {
