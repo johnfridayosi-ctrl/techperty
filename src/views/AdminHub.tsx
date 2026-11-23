@@ -821,7 +821,7 @@ function LessonEditorRow({
 function CourseMediaRow({ item, updateCourse }: { item: any; updateCourse: any }) {
   const [videoUrl, setVideoUrl] = useState(item.videoUrl || "");
   const [thumbnailUrl, setThumbnailUrl] = useState(item.thumbnailUrl || "");
-  const [showLessons, setShowLessons] = useState(true);
+  const [showLessons, setShowLessons] = useState(false);
   const [showNewLesson, setShowNewLesson] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newVideoUrl, setNewVideoUrl] = useState("");
@@ -900,23 +900,44 @@ function CourseMediaRow({ item, updateCourse }: { item: any; updateCourse: any }
         </div>
 
         <div className="grid gap-3 md:grid-cols-2">
-          <label>
-            <span className="text-[11px] font-medium text-slate-500">Course Main Video link</span>
-            <Input
-              value={videoUrl}
-              onChange={(event) => setVideoUrl(event.target.value)}
-              onBlur={() =>
-                updateCourse.mutate({
-                  id: item.id,
-                  data: { videoUrl: videoUrl || null, thumbnailUrl: thumbnailUrl || null },
-                })
-              }
-              placeholder="YouTube URL (e.g. https://www.youtube.com/watch?v=...)"
-              className="mt-1 rounded-xl"
-            />
-          </label>
-          <label>
-            <span className="text-[11px] font-medium text-slate-500">Thumbnail URL</span>
+          <div>
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-[11px] font-medium text-slate-700">Course YouTube Video link</span>
+              {videoUrl && (
+                <a
+                  href={videoUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[11px] text-orange-600 hover:text-orange-700 inline-flex items-center gap-1 font-medium"
+                >
+                  <ExternalLink className="h-3 w-3" /> Test Video
+                </a>
+              )}
+            </div>
+            <div className="flex gap-2">
+              <Input
+                value={videoUrl}
+                onChange={(event) => setVideoUrl(event.target.value)}
+                placeholder="https://www.youtube.com/watch?v=..."
+                className="rounded-xl font-mono text-xs"
+              />
+              <Button
+                size="sm"
+                onClick={() =>
+                  updateCourse.mutate({
+                    id: item.id,
+                    data: { videoUrl: videoUrl || null, thumbnailUrl: thumbnailUrl || null },
+                  })
+                }
+                disabled={updateCourse.isPending}
+                className="rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs shrink-0"
+              >
+                <Save className="h-3.5 w-3.5 mr-1" /> Save
+              </Button>
+            </div>
+          </div>
+          <div>
+            <span className="text-[11px] font-medium text-slate-700 block mb-1">Thumbnail URL</span>
             <Input
               value={thumbnailUrl}
               onChange={(event) => setThumbnailUrl(event.target.value)}
@@ -927,41 +948,40 @@ function CourseMediaRow({ item, updateCourse }: { item: any; updateCourse: any }
                 })
               }
               placeholder="Optional; YouTube thumbnails are automatic"
-              className="mt-1 rounded-xl"
+              className="rounded-xl text-xs"
             />
-          </label>
+          </div>
         </div>
 
         {/* Lesson Topics & YouTube Videos Management */}
-        <div className="pt-3 border-t border-slate-100">
-          <div className="flex items-center justify-between pb-3">
+        <div className="pt-2 border-t border-slate-100">
+          <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-800">
-                Lesson Topics & YouTube Videos ({item.lessons?.length || 0})
+              <span className="text-xs font-semibold text-slate-700">
+                Individual Lesson Topics ({item.lessons?.length || 0})
               </span>
-              <Badge variant="outline" className="text-[10px] text-slate-500">
-                Opens video on topic click
-              </Badge>
+              <span className="text-[11px] text-slate-400">
+                (Optional fine-grained links)
+              </span>
             </div>
             <div className="flex items-center gap-2">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setShowLessons(!showLessons)}
-                className="text-xs h-7 rounded-lg"
+                className="text-xs h-7 rounded-lg text-slate-600"
               >
-                {showLessons ? "Hide Topics" : "Show Topics"}
+                {showLessons ? "Hide Subtopics" : "Manage Subtopics"}
               </Button>
-              <Button
-                size="sm"
-                onClick={() => {
-                  setShowLessons(true);
-                  setShowNewLesson(true);
-                }}
-                className="text-xs h-7 rounded-lg bg-orange-500 hover:bg-orange-600 text-white"
-              >
-                <Plus className="h-3 w-3 mr-1" /> Add Topic
-              </Button>
+              {showLessons && (
+                <Button
+                  size="sm"
+                  onClick={() => setShowNewLesson(true)}
+                  className="text-xs h-7 rounded-lg bg-orange-500 hover:bg-orange-600 text-white"
+                >
+                  <Plus className="h-3 w-3 mr-1" /> Add Topic
+                </Button>
+              )}
             </div>
           </div>
 

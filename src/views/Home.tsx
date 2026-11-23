@@ -727,17 +727,15 @@ function isDirectVideo(videoUrl?: string | null) {
 function CourseVideo({
   course,
   active,
-  activeLesson,
   onPlay,
   onClose,
 }: {
   course: any;
   active: boolean;
-  activeLesson?: any;
-  onPlay: (lesson?: any) => void;
+  onPlay: () => void;
   onClose: () => void;
 }) {
-  const currentVideo = activeLesson?.videoUrl || course.videoUrl;
+  const currentVideo = course.videoUrl || course.lessons?.[0]?.videoUrl;
   const embedUrl = getVideoEmbedUrl(currentVideo, true);
 
   if (active && currentVideo) {
@@ -755,7 +753,7 @@ function CourseVideo({
           ) : (
             <iframe
               src={embedUrl || undefined}
-              title={`${activeLesson?.title || course.title} video`}
+              title={`${course.title} video`}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowFullScreen
               className="h-full w-full border-0"
@@ -771,23 +769,11 @@ function CourseVideo({
               onClose();
             }}
             className="h-7 w-7 rounded-full bg-black/60 p-0 text-white hover:bg-black/90 backdrop-blur-sm"
-            title="Close video player"
+            title="Close video"
           >
             <X className="h-4 w-4" />
           </Button>
         </div>
-        {activeLesson && (
-          <div className="absolute bottom-0 inset-x-0 bg-slate-950/90 backdrop-blur-sm px-3 py-1.5 flex items-center justify-between text-xs text-white">
-            <div className="truncate flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-              <span className="text-[11px] text-slate-300">Playing:</span>
-              <span className="font-medium text-white truncate">{activeLesson.title}</span>
-            </div>
-            <span className="text-[10px] text-slate-400 shrink-0 ml-2">
-              {activeLesson.durationMinutes} min
-            </span>
-          </div>
-        )}
       </div>
     );
   }
@@ -800,7 +786,7 @@ function CourseVideo({
   return (
     <button
       type="button"
-      onClick={() => onPlay(course.lessons?.[0])}
+      onClick={onPlay}
       className="group relative block aspect-video w-full overflow-hidden bg-slate-950 text-left"
     >
       {thumb ? (
@@ -815,12 +801,12 @@ function CourseVideo({
         </div>
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/10 to-transparent" />
-      <span className="absolute bottom-3 left-3 flex items-center gap-2 rounded-full bg-orange-500 px-3 py-2 text-xs font-semibold text-white shadow-lg transition group-hover:bg-orange-600">
-        <Play className="h-3.5 w-3.5 fill-current" /> Watch Lesson Videos
+      <span className="absolute bottom-3 left-3 flex items-center gap-2 rounded-full bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-lg transition group-hover:bg-red-700">
+        <Play className="h-3.5 w-3.5 fill-current" /> Watch Video
       </span>
-      {course.lessons && course.lessons.length > 0 && (
-        <span className="absolute top-3 right-3 rounded-full bg-black/60 backdrop-blur-sm px-2.5 py-1 text-[10px] font-medium text-white">
-          {course.lessons.length} topics
+      {course.durationMinutes && (
+        <span className="absolute bottom-3 right-3 rounded bg-black/80 px-2 py-0.5 text-[11px] font-medium text-white font-mono">
+          {course.durationMinutes} min
         </span>
       )}
     </button>
@@ -831,7 +817,6 @@ function Learn({ courses, enrollments, demoMode, invalidate }: any) {
   const [category, setCategory] = useState("All");
   const [search, setSearch] = useState("");
   const [activeCourseId, setActiveCourseId] = useState<number | null>(null);
-  const [activeLessonState, setActiveLessonState] = useState<{ courseId: number; lesson: any } | null>(null);
 
   const enroll = trpc.member.enroll.useMutation({
     onSuccess: () => {
@@ -856,18 +841,12 @@ function Learn({ courses, enrollments, demoMode, invalidate }: any) {
 
   const enrolledIds = new Set((enrollments || []).map((entry: any) => entry.course?.id));
 
-  const handlePlayLesson = (courseId: number, lesson: any) => {
-    setActiveCourseId(courseId);
-    setActiveLessonState({ courseId, lesson });
-    toast.info(`Now playing: ${lesson.title}`);
-  };
-
   return (
     <div className="space-y-7">
       <PageHeading
         eyebrow="Learning academy"
         title="Learn the skills that make your work lighter."
-        description="Short, practical courses and live classes for AI, emerging technology, and business growth. Click any lesson topic below to watch embedded YouTube lessons immediately."
+        description="Short, practical courses and live classes for AI, emerging technology, and business growth. Click any course to watch the embedded YouTube video immediately."
         action={
           <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-500">
             <Search className="h-4 w-4" />
@@ -900,10 +879,6 @@ function Learn({ courses, enrollments, demoMode, invalidate }: any) {
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         {filtered.map((course: any) => {
           const isCourseActive = activeCourseId === course.id;
-          const currentActiveLesson =
-            isCourseActive && activeLessonState?.courseId === course.id
-              ? activeLessonState.lesson
-              : undefined;
 
           return (
             <Card
@@ -917,18 +892,8 @@ function Learn({ courses, enrollments, demoMode, invalidate }: any) {
               <CourseVideo
                 course={course}
                 active={isCourseActive}
-                activeLesson={currentActiveLesson}
-                onPlay={(lesson) => {
-                  setActiveCourseId(course.id);
-                  setActiveLessonState({
-                    courseId: course.id,
-                    lesson: lesson || course.lessons?.[0],
-                  });
-                }}
-                onClose={() => {
-                  setActiveCourseId(null);
-                  setActiveLessonState(null);
-                }}
+                onPlay={() => setActiveCourseId(course.id)}
+                onClose={() => setActiveCourseId(null)}
               />
 
               <CardHeader className="pb-3">
@@ -936,99 +901,35 @@ function Learn({ courses, enrollments, demoMode, invalidate }: any) {
                   <Badge variant="outline" className="border-slate-200 text-xs">
                     {course.category}
                   </Badge>
-                  <span className="text-xs text-slate-500">{course.durationMinutes} min</span>
+                  <span className="text-xs text-slate-500 font-medium">{course.level}</span>
                 </div>
-                <CardTitle className="mt-3 text-xl leading-7">{course.title}</CardTitle>
-                <CardDescription className="line-clamp-2 leading-6">
+                <button
+                  type="button"
+                  onClick={() => setActiveCourseId(course.id)}
+                  className="mt-2 text-left transition group-hover:text-orange-600"
+                >
+                  <CardTitle className="text-lg font-semibold leading-snug line-clamp-2">
+                    {course.title}
+                  </CardTitle>
+                </button>
+                <CardDescription className="line-clamp-2 text-xs leading-5 mt-1">
                   {course.description}
                 </CardDescription>
               </CardHeader>
 
-              <CardContent className="space-y-4 pt-0">
-                {/* Lesson Topics List */}
-                <div className="border-t border-slate-100 pt-3">
-                  <div className="flex items-center justify-between text-xs text-slate-500 mb-2.5">
-                    <span className="font-semibold uppercase tracking-wider text-[10px] text-slate-600">
-                      Lesson Topics ({course.lessons?.length || 0})
-                    </span>
-                    <span className="text-[11px] text-orange-600 font-medium">Click to play video</span>
-                  </div>
-
-                  <div className="space-y-1.5 max-h-56 overflow-y-auto pr-0.5">
-                    {course.lessons && course.lessons.length > 0 ? (
-                      course.lessons.map((lesson: any, i: number) => {
-                        const isPlaying =
-                          isCourseActive && currentActiveLesson?.id === lesson.id;
-
-                        return (
-                          <button
-                            key={lesson.id}
-                            type="button"
-                            onClick={() => handlePlayLesson(course.id, lesson)}
-                            className={`w-full flex items-center justify-between gap-3 p-2.5 rounded-xl text-left transition border text-xs cursor-pointer ${
-                              isPlaying
-                                ? "bg-orange-50 border-orange-300 text-orange-950 font-semibold ring-1 ring-orange-400/20 shadow-sm"
-                                : "bg-slate-50/70 border-slate-200/70 text-slate-700 hover:bg-orange-50/50 hover:border-orange-200 hover:text-slate-950"
-                            }`}
-                          >
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <span
-                                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
-                                  isPlaying
-                                    ? "bg-orange-500 text-white"
-                                    : "bg-white border border-slate-200 text-slate-600"
-                                }`}
-                              >
-                                {isPlaying ? (
-                                  <Play className="h-2.5 w-2.5 fill-current" />
-                                ) : (
-                                  lesson.orderIndex || i + 1
-                                )}
-                              </span>
-                              <span className="truncate">{lesson.title}</span>
-                            </div>
-                            <div className="flex items-center gap-2 shrink-0">
-                              <span className="text-[10px] text-slate-400">
-                                {lesson.durationMinutes}m
-                              </span>
-                              {isPlaying ? (
-                                <Badge className="border-0 bg-emerald-500 text-white text-[9px] py-0 px-1.5 font-bold uppercase tracking-wide">
-                                  Playing
-                                </Badge>
-                              ) : (
-                                <span className="text-orange-600 font-semibold text-[11px] flex items-center gap-0.5 opacity-80 hover:opacity-100">
-                                  <Play className="h-3 w-3 fill-current" /> Play
-                                </span>
-                              )}
-                            </div>
-                          </button>
-                        );
-                      })
-                    ) : (
-                      <div className="text-xs text-slate-400 italic py-1">
-                        No lesson topics loaded yet.
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between text-xs text-slate-500 pt-1">
-                  <span>{course.lessonsCount || course.lessons?.length || 4} lessons</span>
-                  <span>{course.level}</span>
-                </div>
-
+              <CardContent className="pt-0 pb-5">
                 {enrolledIds.has(course.id) ? (
-                  <Button className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700">
-                    <Check className="mr-2 h-4 w-4" /> In your learning path
+                  <Button className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs h-9">
+                    <Check className="mr-1.5 h-3.5 w-3.5" /> In your learning path
                   </Button>
                 ) : (
                   <Button
                     disabled={demoMode || enroll.isPending}
                     onClick={() => enroll.mutate({ courseId: course.id })}
-                    className="w-full rounded-xl bg-[#071b42] hover:bg-[#0b2554] text-white"
+                    className="w-full rounded-xl bg-[#071b42] hover:bg-[#0b2554] text-white text-xs h-9"
                   >
                     {demoMode ? "Sign in to enroll" : "Add to learning path"}
-                    <ArrowRight className="ml-2 h-4 w-4" />
+                    <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
                   </Button>
                 )}
               </CardContent>
