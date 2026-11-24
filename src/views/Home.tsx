@@ -44,6 +44,7 @@ import {
   Heart,
   LayoutDashboard,
   Lightbulb,
+  Lock,
   Mail,
   MapPin,
   Menu,
@@ -271,6 +272,8 @@ function Workspace({ preview }: { preview: any }) {
   const displayUser: any = member?.user || user;
   const demoMode = !isAuthenticated;
   const title = demoMode ? "Demo workspace" : `Greetings, ${(displayUser?.name || "builder").split(" ")[0]}`;
+  const userTier = (displayUser?.membershipTier || "").toLowerCase();
+  const isPaidTier = !demoMode && (userTier === "standard" || userTier === "pro" || userTier === "core" || displayUser?.role === "admin");
   const profile = member?.profile;
   const points = member?.points?.balance ?? (demoMode ? 2400 : 0);
   const courses = preview?.courses || [];
@@ -316,7 +319,7 @@ function Workspace({ preview }: { preview: any }) {
     <div className="flex min-h-screen">
       <aside className={`fixed inset-y-0 left-0 z-40 flex w-[270px] flex-col border-r border-slate-200 bg-white transition-transform lg:static lg:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}>
         <div className="flex h-20 items-center border-b border-slate-100 px-5"><Brand /></div>
-        <div className="flex-1 px-3 py-5"><div className="px-3 pb-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Workspace</div><nav className="space-y-1">{navItems.map((item) => { const Icon = item.icon; return <button key={item.id} onClick={() => go(item.id)} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition ${active === item.id ? "bg-orange-50 font-semibold text-orange-700" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"}`}><Icon className="h-[18px] w-[18px]" />{item.label}{item.id === "opportunities" && <span className="ml-auto rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">2</span>}</button>; })}</nav><div className="mt-8 rounded-2xl bg-gradient-to-br from-[#061633] via-[#0b2554] to-orange-600 p-4 text-white"><div className="flex items-center gap-2 text-xs text-blue-100"><Sparkles className="h-3.5 w-3.5" /> Your next move</div><div className="mt-3 text-sm font-medium leading-5">Complete your profile to unlock better recommendations.</div><Progress value={profile?.completionPct ?? (demoMode ? 68 : 20)} className="mt-4 h-1.5 bg-white/20" /><div className="mt-2 text-[11px] text-blue-100">{profile?.completionPct ?? (demoMode ? 68 : 20)}% complete</div></div></div>
+        <div className="flex-1 px-3 py-5"><div className="px-3 pb-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Workspace</div><nav className="space-y-1">{navItems.map((item) => { const Icon = item.icon; const isOpportunities = item.id === "opportunities"; const isLocked = isOpportunities && !isPaidTier; if (isOpportunities && isLocked) { return <div key={item.id} className="rounded-xl border border-amber-200/70 bg-amber-50/60 p-2 space-y-1"><button onClick={() => { toast.info("Utility Machine Opportunities are exclusive to Standard & Pro members. Please upgrade your tier to view.", { action: { label: "Upgrade", onClick: () => go("membership") } }); go("membership"); }} className="flex w-full items-center justify-between text-left text-xs font-semibold text-amber-950 transition hover:text-orange-700"><div className="flex items-center gap-2"><Icon className="h-4 w-4 text-amber-600" /><span>{item.label}</span></div><span className="flex items-center gap-0.5 rounded-full bg-amber-200/80 px-1.5 py-0.5 text-[9px] font-bold text-amber-900"><Lock className="h-2.5 w-2.5" /> Std/Pro</span></button><div className="text-[10px] leading-tight text-amber-700 font-medium pl-6">🔒 Upgrade tier to view opportunities</div></div>; } return <button key={item.id} onClick={() => go(item.id)} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition ${active === item.id ? "bg-orange-50 font-semibold text-orange-700" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"}`}><Icon className="h-[18px] w-[18px]" />{item.label}{item.id === "opportunities" && <span className="ml-auto rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">2</span>}</button>; })}</nav><div className="mt-8 rounded-2xl bg-gradient-to-br from-[#061633] via-[#0b2554] to-orange-600 p-4 text-white"><div className="flex items-center gap-2 text-xs text-blue-100"><Sparkles className="h-3.5 w-3.5" /> Your next move</div><div className="mt-3 text-sm font-medium leading-5">Complete your profile to unlock better recommendations.</div><Progress value={profile?.completionPct ?? (demoMode ? 68 : 20)} className="mt-4 h-1.5 bg-white/20" /><div className="mt-2 text-[11px] text-blue-100">{profile?.completionPct ?? (demoMode ? 68 : 20)}% complete</div></div></div>
         <div className="border-t border-slate-100 p-3">
           {demoMode ? (
             <div className="space-y-2">
@@ -365,7 +368,7 @@ function Workspace({ preview }: { preview: any }) {
       </Button>
     </>
   )}
-  <button onClick={() => go("rewards")} className="hidden items-center gap-2 rounded-full bg-amber-50 px-3 py-2 text-sm font-medium text-amber-700 sm:flex"><Award className="h-4 w-4" />{points.toLocaleString()} points</button><button onClick={() => go("overview")} className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:bg-slate-50"><Bell className="h-4 w-4" /><span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-orange-500" /></button>{!demoMode && <Avatar className="h-10 w-10"><AvatarFallback className="bg-blue-100 font-semibold text-orange-700">{initials(displayUser?.name)}</AvatarFallback></Avatar>}</div></header><main className="mx-auto max-w-[1500px] p-5 lg:p-9">{demoMode && <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><CircleDollarSign className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /><div><span className="font-semibold">Starter preview:</span> Content is real seeded demo data. Sign in to create posts, save learning progress, register for classes, earn points, and submit expressions of interest.</div></div>}{active === "overview" && <Overview data={{ ...preview, member, courses, classes, posts, opportunities, points, demoMode }} onNavigate={go} />}{active === "learn" && <Learn courses={courses} enrollments={currentEnrollments} demoMode={demoMode} invalidate={invalidate} />}{active === "community" && <Community posts={posts} demoMode={demoMode} invalidate={invalidate} />}{active === "classes" && <Classes classes={classes} registrations={currentRegistrations} demoMode={demoMode} invalidate={invalidate} />}{active === "opportunities" && <Opportunities opportunities={opportunities} demoMode={demoMode} invalidate={invalidate} />}{active === "rewards" && <RewardsPlatform demoMode={demoMode} invalidate={invalidate} user={displayUser} />} {active === "membership" && <Membership plans={preview?.plans || []} demoMode={demoMode} user={displayUser} />}{(active === "contact" || active === "growth") && <ContactAdmin user={displayUser} demoMode={demoMode} />}{showProfile && <ProfileDialog profile={profile} user={displayUser} onClose={() => setShowProfile(false)} invalidate={invalidate} />}</main></div>
+  <button onClick={() => go("rewards")} className="hidden items-center gap-2 rounded-full bg-amber-50 px-3 py-2 text-sm font-medium text-amber-700 sm:flex"><Award className="h-4 w-4" />{points.toLocaleString()} points</button><button onClick={() => go("overview")} className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:bg-slate-50"><Bell className="h-4 w-4" /><span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-orange-500" /></button>{!demoMode && <Avatar className="h-10 w-10"><AvatarFallback className="bg-blue-100 font-semibold text-orange-700">{initials(displayUser?.name)}</AvatarFallback></Avatar>}</div></header><main className="mx-auto max-w-[1500px] p-5 lg:p-9">{demoMode && <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><CircleDollarSign className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /><div><span className="font-semibold">Starter preview:</span> Content is real seeded demo data. Sign in to create posts, save learning progress, register for classes, earn points, and submit expressions of interest.</div></div>}{active === "overview" && <Overview data={{ ...preview, member, courses, classes, posts, opportunities, points, demoMode }} onNavigate={go} />}{active === "learn" && <Learn courses={courses} enrollments={currentEnrollments} demoMode={demoMode} invalidate={invalidate} />}{active === "community" && <Community posts={posts} demoMode={demoMode} invalidate={invalidate} />}{active === "classes" && <Classes classes={classes} registrations={currentRegistrations} demoMode={demoMode} invalidate={invalidate} />}{active === "opportunities" && (isPaidTier ? <Opportunities opportunities={opportunities} demoMode={demoMode} invalidate={invalidate} /> : <LockedOpportunitiesGate onUpgrade={() => go("membership")} />)}{active === "rewards" && <RewardsPlatform demoMode={demoMode} invalidate={invalidate} user={displayUser} />} {active === "membership" && <Membership plans={preview?.plans || []} demoMode={demoMode} user={displayUser} />}{(active === "contact" || active === "growth") && <ContactAdmin user={displayUser} demoMode={demoMode} />}{showProfile && <ProfileDialog profile={profile} user={displayUser} onClose={() => setShowProfile(false)} invalidate={invalidate} />}</main></div>
     </div>
     {!demoMode && <button onClick={() => setShowProfile(true)} className="fixed bottom-5 right-5 flex items-center gap-2 rounded-full bg-slate-950 px-4 py-3 text-sm font-medium text-white shadow-xl shadow-slate-300 transition hover:bg-[#071b42]"><Avatar className="h-6 w-6"><AvatarFallback className="bg-white/20 text-xs text-white">{initials(displayUser?.name)}</AvatarFallback></Avatar> Profile & settings</button>}
   </div>;
@@ -1094,6 +1097,74 @@ function Classes({ classes, registrations, demoMode, invalidate }: any) {
   const registeredIds = new Set((registrations || []).map((item: any) => item.class?.id));
   return <div className="space-y-7"><PageHeading eyebrow="Classes & events" title="Learn with a room full of people." description="Practical sessions, office hours, and working clinics designed around real questions." action={<Badge className="border-0 bg-orange-50 text-orange-700">UTC dates · local display</Badge>} /><div className="grid gap-5 lg:grid-cols-2">{classes.map((item: any, index: number) => <Card key={item.id} className="border-slate-200/80 shadow-sm"><CardContent className="p-6"><div className="flex items-start justify-between gap-4"><div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${index === 0 ? "bg-orange-50 text-orange-700" : "bg-indigo-50 text-indigo-700"}`}><CalendarDays className="h-5 w-5" /></div><Badge variant="outline" className="border-slate-200">{item.format}</Badge></div><div className="mt-6 text-sm font-semibold text-orange-700">{dateLabel(item.startsAt)} · {new Date(item.startsAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</div><h3 className="mt-2 text-xl font-semibold tracking-tight">{item.title}</h3><p className="mt-3 text-sm leading-6 text-slate-600">{item.description}</p><div className="mt-5 grid grid-cols-2 gap-3 text-xs text-slate-500"><div><div className="font-medium text-slate-800">Instructor</div><div className="mt-1">{item.instructor}</div></div><div><div className="font-medium text-slate-800">Eligibility</div><div className="mt-1">{item.eligibility}</div></div></div><div className="mt-5 flex flex-wrap gap-2">{item.calendarEventUrl && <a href={item.calendarEventUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-800 hover:bg-blue-100"><CalendarDays className="h-3.5 w-3.5" /> Add to Google Calendar</a>}{item.pdfUrl && <a href={item.pdfUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-orange-200 bg-orange-50 px-3 py-2 text-xs font-semibold text-orange-800 hover:bg-orange-100"><FileText className="h-3.5 w-3.5" /> Class PDF</a>}</div>{registeredIds.has(item.id) ? <Button className="mt-4 w-full rounded-xl bg-emerald-600 hover:bg-emerald-700"><Check className="mr-2 h-4 w-4" /> Registered</Button> : <Button disabled={demoMode || register.isPending} onClick={() => register.mutate({ classId: item.id })} className="mt-4 w-full rounded-xl">{demoMode ? "Sign in to register" : "Register for this class"}<ArrowRight className="ml-2 h-4 w-4" /></Button>}</CardContent></Card>)}</div></div>;
 }
+function LockedOpportunitiesGate({ onUpgrade }: { onUpgrade: () => void }) {
+  return (
+    <div className="space-y-7">
+      <PageHeading
+        eyebrow="Rox Utility Machines Opportunities"
+        title="Exclusive to Standard & Pro Members"
+        description="A structured research and due-diligence space for real-world utility machines, local manufacturing, and co-ownership units."
+        action={
+          <Badge className="border-0 bg-amber-100 text-amber-900 font-bold px-3 py-1.5 gap-1.5">
+            <Lock className="h-3.5 w-3.5 text-amber-700" /> Tier Restricted
+          </Badge>
+        }
+      />
+
+      <Card className="border-2 border-amber-300 bg-gradient-to-br from-amber-50/70 via-white to-orange-50/40 p-2 sm:p-4 shadow-lg shadow-orange-100/50">
+        <CardContent className="p-6 sm:p-10 text-center max-w-2xl mx-auto space-y-6">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100 text-amber-800 shadow-inner">
+            <Lock className="h-8 w-8" />
+          </div>
+
+          <div className="space-y-2">
+            <Badge className="border-0 bg-amber-500 text-slate-950 font-bold text-xs uppercase tracking-wider">
+              Standard & Pro Members Only
+            </Badge>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-950">
+              Upgrade Your Membership to Access Utility Machine Opportunities
+            </h2>
+            <p className="text-sm leading-relaxed text-slate-600 max-w-xl mx-auto">
+              Utility machine opportunities provide members with deep due diligence, transparent operational models, machine servicing audits, and co-ownership participation units. These research workspaces and expression-of-interest forms are reserved exclusively for our active Standard and Pro tier members.
+            </p>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 text-left bg-white rounded-2xl border border-amber-200 p-4 shadow-sm">
+            <div className="flex items-start gap-2.5">
+              <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+              <div>
+                <div className="text-xs font-bold text-slate-900">Standard Tier (₦1,700/mo)</div>
+                <p className="text-[11px] text-slate-500 mt-0.5">Access to all utility machine opportunities, free starter classes, and 1.80% referral commission.</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-2.5">
+              <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+              <div>
+                <div className="text-xs font-bold text-slate-900">Pro Tier (₦3,750/mo)</div>
+                <p className="text-[11px] text-slate-500 mt-0.5">Everything in Standard plus AI mastermind workshops, priority due diligence, and Grand Champion podium eligibility.</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <Button
+              onClick={onUpgrade}
+              size="lg"
+              className="w-full sm:w-auto rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold px-8 shadow-md shadow-orange-300"
+            >
+              Upgrade Membership Now <ArrowRight className="ml-2 h-4 w-4" />
+            </Button>
+          </div>
+
+          <div className="text-xs text-slate-400">
+            Already made payment? Click Membership tab to sync your Paystack status instantly.
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
 function Opportunities({ opportunities, demoMode, invalidate }: any) {
   const [selected, setSelected] = useState<any>(null);
   const [pledgedAmount, setPledgedAmount] = useState("");
