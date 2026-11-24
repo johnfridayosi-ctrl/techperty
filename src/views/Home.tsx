@@ -4,6 +4,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { startLogin, startSignUp } from "@/const";
 import AdminHub from "./AdminHub";
 import { RewardsPlatform } from "./RewardsPlatform";
+import { NotificationsPage } from "./NotificationsPage";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -77,6 +78,7 @@ const initials = (value?: string | null) => (value || "R").split(" ").map((part)
 const channels = ["All discussions", "AI & Automation", "Business Growth", "New Technology Discoveries", "Techperty Announcements"];
 const navItems = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "notifications", label: "Notifications & Updates", icon: Bell },
   { id: "learn", label: "Learn", icon: BookOpen },
   { id: "community", label: "Community", icon: MessageCircle },
   { id: "classes", label: "Classes", icon: CalendarDays },
@@ -383,7 +385,7 @@ function Workspace({ preview }: { preview: any }) {
       </Button>
     </>
   )}
-  <button onClick={() => go("rewards")} className="hidden items-center gap-2 rounded-full bg-amber-50 px-3 py-2 text-sm font-medium text-amber-700 sm:flex"><Award className="h-4 w-4" />{points.toLocaleString()} points</button><button onClick={() => go("overview")} className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:bg-slate-50"><Bell className="h-4 w-4" /><span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-orange-500" /></button>{!demoMode && (
+  <button onClick={() => go("rewards")} className="hidden items-center gap-2 rounded-full bg-amber-50 px-3 py-2 text-sm font-medium text-amber-700 sm:flex"><Award className="h-4 w-4" />{points.toLocaleString()} points</button><button type="button" onClick={() => go("notifications")} title="Notifications & Announcements" aria-label="Notifications" className={`relative flex h-10 w-10 items-center justify-center rounded-full border transition ${active === "notifications" ? "border-orange-500 bg-orange-50 text-orange-700 ring-2 ring-orange-200" : "border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900"}`}><Bell className="h-4 w-4" /><span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-orange-500" /></button>{!demoMode && (
     <button
       type="button"
       onClick={() => setShowProfile(true)}
@@ -397,7 +399,7 @@ function Workspace({ preview }: { preview: any }) {
         </AvatarFallback>
       </Avatar>
     </button>
-  )}</div></header><main className="mx-auto max-w-[1500px] p-5 lg:p-9">{demoMode && <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><CircleDollarSign className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /><div><span className="font-semibold">Starter preview:</span> Content is real seeded demo data. Sign in to create posts, save learning progress, register for classes, earn points, and submit expressions of interest.</div></div>}{active === "overview" && <Overview data={{ ...preview, member, courses, classes, posts, opportunities, points, demoMode }} onNavigate={go} />}{active === "learn" && <Learn courses={courses} enrollments={currentEnrollments} demoMode={demoMode} invalidate={invalidate} />}{active === "community" && <Community posts={posts} demoMode={demoMode} invalidate={invalidate} />}{active === "classes" && <Classes classes={classes} registrations={currentRegistrations} demoMode={demoMode} invalidate={invalidate} />}{active === "opportunities" && (isPaidTier ? <Opportunities opportunities={opportunities} demoMode={demoMode} invalidate={invalidate} /> : <LockedOpportunitiesGate onUpgrade={() => go("membership")} />)}{active === "rewards" && <RewardsPlatform demoMode={demoMode} invalidate={invalidate} user={displayUser} />} {active === "membership" && <Membership plans={preview?.plans || []} demoMode={demoMode} user={displayUser} />}{(active === "contact" || active === "growth") && <ContactAdmin user={displayUser} demoMode={demoMode} />}{showProfile && <ProfileDialog profile={profile} user={displayUser} onClose={() => setShowProfile(false)} invalidate={invalidate} />}</main></div>
+  )}</div></header><main className="mx-auto max-w-[1500px] p-5 lg:p-9">{demoMode && <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><CircleDollarSign className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /><div><span className="font-semibold">Starter preview:</span> Content is real seeded demo data. Sign in to create posts, save learning progress, register for classes, earn points, and submit expressions of interest.</div></div>}{active === "overview" && <Overview data={{ ...preview, member, courses, classes, posts, opportunities, points, demoMode }} onNavigate={go} />}{active === "notifications" && <NotificationsPage user={displayUser} demoMode={demoMode} onNavigate={go} />}{active === "learn" && <Learn courses={courses} enrollments={currentEnrollments} demoMode={demoMode} invalidate={invalidate} />}{active === "community" && <Community posts={posts} demoMode={demoMode} invalidate={invalidate} />}{active === "classes" && <Classes classes={classes} registrations={currentRegistrations} demoMode={demoMode} invalidate={invalidate} />}{active === "opportunities" && (isPaidTier ? <Opportunities opportunities={opportunities} demoMode={demoMode} invalidate={invalidate} /> : <LockedOpportunitiesGate onUpgrade={() => go("membership")} />)}{active === "rewards" && <RewardsPlatform demoMode={demoMode} invalidate={invalidate} user={displayUser} />} {active === "membership" && <Membership plans={preview?.plans || []} demoMode={demoMode} user={displayUser} />}{(active === "contact" || active === "growth") && <ContactAdmin user={displayUser} demoMode={demoMode} />}{showProfile && <ProfileDialog profile={profile} user={displayUser} onClose={() => setShowProfile(false)} invalidate={invalidate} />}</main></div>
     </div>
   </div>;
 }

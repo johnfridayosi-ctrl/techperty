@@ -12,6 +12,7 @@ import { loginAction } from "@/actions/auth";
 import { MembershipTierBadge } from "@/components/MembershipTierBadge";
 import {
   Award,
+  Bell,
   BookOpen,
   CalendarDays,
   CheckCircle2,
@@ -24,6 +25,7 @@ import {
   Loader2,
   LogOut,
   Mail,
+  Megaphone,
   MessageCircle,
   Play,
   Plus,
@@ -42,9 +44,11 @@ import MachineManagement from "./MachineManagement";
 import CommunityManagement from "./CommunityManagement";
 import ClassManagement from "./ClassManagement";
 import AdminRewardsManagement from "./AdminRewardsManagement";
+import AdminAnnouncements from "./AdminAnnouncements";
 
 const tabs = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "announcements", label: "Announcements & Broadcasts", icon: Megaphone },
   { id: "courses", label: "Courses", icon: BookOpen },
   { id: "classes", label: "Classes & events", icon: CalendarDays },
   { id: "machines", label: "Machine opportunities", icon: Wrench },
@@ -687,6 +691,8 @@ function AdminHub() {
             </section>
           )}
 
+          {tab === "announcements" && <AdminAnnouncements />}
+
           {tab === "community" && <CommunityManagement threads={data?.community ?? []} />}
 
           {tab === "rewards" && <AdminRewardsManagement />}
@@ -1120,6 +1126,11 @@ function Header({
 
 function Overview({ data, setTab }: { data: any; setTab: (tab: Tab) => void }) {
   const items = [
+    {
+      label: "Broadcast announcements",
+      value: "Broadcast",
+      tab: "announcements" as Tab,
+    },
     {
       label: "Published courses",
       value: data?.courses?.filter((item: any) => item.published).length ?? "—",

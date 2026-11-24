@@ -7,6 +7,7 @@ import * as adminActions from "@/actions/admin";
 import * as authActions from "@/actions/auth";
 import * as rewardActions from "@/actions/rewards";
 import * as adminRewardActions from "@/actions/admin-rewards";
+import * as announcementActions from "@/actions/announcements";
 
 type QueryOptions<T> = {
   enabled?: boolean;
@@ -510,7 +511,36 @@ export const trpc = {
       }) => adminRewardActions.adminAdjustUserPoints(input.userId, input.amount, input.reason)),
     },
   },
+  announcements: {
+    list: {
+      useQuery: createQueryHook("announcements.list", () =>
+        announcementActions.getAnnouncements()
+      ),
+    },
+    create: {
+      useMutation: createMutationHook(
+        ["announcements.list", "member.home"],
+        (input: Parameters<typeof announcementActions.createAnnouncement>[0]) =>
+          announcementActions.createAnnouncement(input)
+      ),
+    },
+    delete: {
+      useMutation: createMutationHook(
+        ["announcements.list", "member.home"],
+        (input: { id: string }) => announcementActions.deleteAnnouncement(input)
+      ),
+    },
+    togglePin: {
+      useMutation: createMutationHook(
+        ["announcements.list"],
+        (input: { id: string }) => announcementActions.togglePinAnnouncement(input)
+      ),
+    },
+  },
   useUtils: () => ({
+    announcements: {
+      list: { invalidate: () => notify("announcements.list") },
+    },
     auth: {
       me: {
         invalidate: () => notify("auth.me"),
