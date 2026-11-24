@@ -46,7 +46,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
       "ALTER TABLE users ADD UNIQUE INDEX uq_users_referralCode (referralCode)"
     ).catch(() => {});
 
-    // 2. Ensure points_accounts table exists
+    // 2. Ensure points_accounts table exists and has all required columns
     await prisma.$executeRawUnsafe(`
       CREATE TABLE IF NOT EXISTS points_accounts (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -64,7 +64,16 @@ export async function ensureDatabaseSchema(): Promise<void> {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `).catch(() => {});
 
-    // 3. Ensure wallets table exists
+    // Ensure all columns exist if table was already created in earlier schema
+    await prisma.$executeRawUnsafe("ALTER TABLE points_accounts ADD COLUMN lastDailyClaimAt DATETIME NULL").catch(() => {});
+    await prisma.$executeRawUnsafe("ALTER TABLE points_accounts ADD COLUMN annualPoints INT DEFAULT 0").catch(() => {});
+    await prisma.$executeRawUnsafe("ALTER TABLE points_accounts ADD COLUMN programmeYear INT DEFAULT 2026").catch(() => {});
+    await prisma.$executeRawUnsafe("ALTER TABLE points_accounts ADD COLUMN isGrandChampion BOOLEAN DEFAULT FALSE").catch(() => {});
+    await prisma.$executeRawUnsafe("ALTER TABLE points_accounts ADD COLUMN grandChampionRank INT NULL").catch(() => {});
+    await prisma.$executeRawUnsafe("ALTER TABLE points_accounts ADD COLUMN balance INT DEFAULT 0").catch(() => {});
+    await prisma.$executeRawUnsafe("ALTER TABLE points_accounts ADD COLUMN lifetimeEarned INT DEFAULT 0").catch(() => {});
+
+    // 3. Ensure wallets table exists and has all required columns
     await prisma.$executeRawUnsafe(`
       CREATE TABLE IF NOT EXISTS wallets (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -80,6 +89,14 @@ export async function ensureDatabaseSchema(): Promise<void> {
         CONSTRAINT fk_wallet_user FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `).catch(() => {});
+
+    await prisma.$executeRawUnsafe("ALTER TABLE wallets ADD COLUMN commissionBalance DOUBLE DEFAULT 0").catch(() => {});
+    await prisma.$executeRawUnsafe("ALTER TABLE wallets ADD COLUMN totalCommissionEarned DOUBLE DEFAULT 0").catch(() => {});
+    await prisma.$executeRawUnsafe("ALTER TABLE wallets ADD COLUMN totalWithdrawn DOUBLE DEFAULT 0").catch(() => {});
+    await prisma.$executeRawUnsafe("ALTER TABLE wallets ADD COLUMN pendingWithdrawal DOUBLE DEFAULT 0").catch(() => {});
+    await prisma.$executeRawUnsafe("ALTER TABLE wallets ADD COLUMN bankName VARCHAR(120) NULL").catch(() => {});
+    await prisma.$executeRawUnsafe("ALTER TABLE wallets ADD COLUMN accountNumber VARCHAR(30) NULL").catch(() => {});
+    await prisma.$executeRawUnsafe("ALTER TABLE wallets ADD COLUMN accountName VARCHAR(160) NULL").catch(() => {});
 
     // 4. Ensure referrals table exists
     await prisma.$executeRawUnsafe(`

@@ -40,6 +40,16 @@ CREATE TABLE IF NOT EXISTS `points_accounts` (
   CONSTRAINT `fk_points_user` FOREIGN KEY (`userId`) REFERENCES `users`(`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Ensure all columns exist on `points_accounts` if table already exists
+ALTER TABLE `points_accounts`
+  ADD COLUMN IF NOT EXISTS `lastDailyClaimAt` DATETIME NULL,
+  ADD COLUMN IF NOT EXISTS `annualPoints` INT DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `programmeYear` INT DEFAULT 2026,
+  ADD COLUMN IF NOT EXISTS `isGrandChampion` BOOLEAN DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS `grandChampionRank` INT NULL,
+  ADD COLUMN IF NOT EXISTS `balance` INT DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `lifetimeEarned` INT DEFAULT 0;
+
 -- 3. Create `wallets` table
 CREATE TABLE IF NOT EXISTS `wallets` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
@@ -54,6 +64,16 @@ CREATE TABLE IF NOT EXISTS `wallets` (
   `updatedAt` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT `fk_wallet_user` FOREIGN KEY (`userId`) REFERENCES `users`(`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Ensure all columns exist on `wallets` if table already exists
+ALTER TABLE `wallets`
+  ADD COLUMN IF NOT EXISTS `commissionBalance` DOUBLE DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `totalCommissionEarned` DOUBLE DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `totalWithdrawn` DOUBLE DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `pendingWithdrawal` DOUBLE DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `bankName` VARCHAR(120) NULL,
+  ADD COLUMN IF NOT EXISTS `accountNumber` VARCHAR(30) NULL,
+  ADD COLUMN IF NOT EXISTS `accountName` VARCHAR(160) NULL;
 
 -- 4. Create `referrals` table
 CREATE TABLE IF NOT EXISTS `referrals` (

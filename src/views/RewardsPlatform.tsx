@@ -255,15 +255,21 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
           {/* Daily Check-in CTA button */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
             <Button
-              disabled={demoMode || !pointsAccount.canClaimDailyLogin || claimDailyLogin.isPending}
-              onClick={() => claimDailyLogin.mutate(undefined)}
+              disabled={claimDailyLogin.isPending || (!demoMode && !pointsAccount.canClaimDailyLogin)}
+              onClick={() => {
+                if (demoMode) {
+                  window.dispatchEvent(new CustomEvent("open-auth-modal", { detail: { mode: "signup" } }));
+                  return;
+                }
+                claimDailyLogin.mutate(undefined);
+              }}
               className={`h-14 rounded-2xl px-6 text-sm font-bold shadow-xl transition-all ${
-                pointsAccount.canClaimDailyLogin
-                  ? "bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:brightness-110 text-white shadow-amber-500/30 ring-2 ring-amber-400/50 animate-pulse"
-                  : "bg-white/10 text-slate-300 border border-white/10"
+                demoMode || pointsAccount.canClaimDailyLogin
+                  ? "bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:brightness-110 text-white shadow-amber-500/30 ring-2 ring-amber-400/50 animate-pulse cursor-pointer"
+                  : "bg-white/10 text-slate-300 border border-white/10 cursor-not-allowed"
               }`}
             >
-              <Flame className={`mr-2 h-5 w-5 ${pointsAccount.canClaimDailyLogin ? "text-amber-200" : "text-slate-400"}`} />
+              <Flame className={`mr-2 h-5 w-5 ${demoMode || pointsAccount.canClaimDailyLogin ? "text-amber-200" : "text-slate-400"}`} />
               {demoMode
                 ? "Sign in to Claim Daily +5 Pts"
                 : claimDailyLogin.isPending

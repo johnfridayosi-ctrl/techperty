@@ -21,8 +21,6 @@ export async function getMemberHome() {
   const user = await getCurrentUser();
   if (!user) return null;
 
-  await awardDailyLogin(user.id);
-
   const [
     dbUser,
     profile,
@@ -511,8 +509,6 @@ export async function createOpportunityPledge(input: {
 export async function getRewardsForUser() {
   await ensureStarterContent();
   const user = await requireUser();
-
-  await awardDailyLogin(user.id);
 
   const [account, rewards, ledger, earnedSum] = await Promise.all([
     prisma.pointsAccount.findUnique({ where: { userId: user.id } }),

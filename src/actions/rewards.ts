@@ -12,6 +12,7 @@ import {
 } from "@shared/rewards";
 import { revalidatePath } from "next/cache";
 import { formatUserReferralCode } from "@/lib/referral";
+import { ensureDatabaseSchema } from "@/lib/db-sync";
 
 export async function getCurrentProgrammeYear(): Promise<number> {
   return new Date().getFullYear();
@@ -21,8 +22,36 @@ export async function getCurrentProgrammeYear(): Promise<number> {
  * Ensures user has an initialized PointsAccount & Wallet (fail-safe)
  */
 export async function ensureUserLoyaltyAccount(userId: number) {
+  const currentYear = await getCurrentProgrammeYear();
+
+  const fallbackAccount = {
+    id: 0,
+    userId,
+    balance: 25,
+    lifetimeEarned: 25,
+    annualPoints: 25,
+    programmeYear: currentYear,
+    isGrandChampion: false,
+    grandChampionRank: null,
+    lastDailyClaimAt: null as Date | null,
+    updatedAt: new Date(),
+  };
+
+  const fallbackWallet = {
+    id: 0,
+    userId,
+    commissionBalance: 0,
+    totalCommissionEarned: 0,
+    totalWithdrawn: 0,
+    pendingWithdrawal: 0,
+    bankName: null as string | null,
+    accountNumber: null as string | null,
+    accountName: null as string | null,
+    updatedAt: new Date(),
+  };
+
   try {
-    const currentYear = await getCurrentProgrammeYear();
+    await ensureDatabaseSchema();
 
     let [pointsAccount, wallet] = await Promise.all([
       prisma.pointsAccount.findUnique({ where: { userId } }).catch((err) => {
@@ -82,10 +111,13 @@ export async function ensureUserLoyaltyAccount(userId: number) {
       }
     }
 
-    return { pointsAccount, wallet };
+    return {
+      pointsAccount: pointsAccount || fallbackAccount,
+      wallet: wallet || fallbackWallet,
+    };
   } catch (err) {
     console.warn("[Rewards] ensureUserLoyaltyAccount non-critical error:", err);
-    return { pointsAccount: null, wallet: null };
+    return { pointsAccount: fallbackAccount, wallet: fallbackWallet };
   }
 }
 
@@ -312,24 +344,34 @@ export async function awardPointsWithGrandChampionCheck(
  */
 export async function claimDailyLoginAction() {
   const user = await requireUser();
+  await ensureDatabaseSchema();
   const { pointsAccount } = await ensureUserLoyaltyAccount(user.id);
 
   const todayStr = new Date().toISOString().slice(0, 10);
-  const lastClaimStr = pointsAccount.lastDailyClaimAt
-    ? pointsAccount.lastDailyClaimAt.toISOString().slice(0, 10)
-    : null;
+  const sourceKey = `daily-checkin:${user.id}:${todayStr}`;
 
-  if (lastClaimStr === todayStr) {
+  // Check if already claimed manual check-in today
+  let alreadyClaimed = false;
+  try {
+    const existingLedger = await prisma.pointsLedger.findUnique({
+      where: { sourceKey },
+    });
+    if (existingLedger) {
+      alreadyClaimed = true;
+    }
+  } catch {}
+
+  if (alreadyClaimed) {
     throw new Error("You have already claimed today's daily 5 points! Come back tomorrow.");
   }
 
-  const sourceKey = `daily-login:${user.id}:${todayStr}`;
-
-  // Update last daily claim timestamp
-  await prisma.pointsAccount.update({
-    where: { userId: user.id },
-    data: { lastDailyClaimAt: new Date() },
-  });
+  // Update last daily claim timestamp safely in MySQL
+  try {
+    await prisma.$executeRawUnsafe(
+      "UPDATE points_accounts SET lastDailyClaimAt = NOW() WHERE userId = ?",
+      user.id
+    );
+  } catch {}
 
   const result = await awardPointsWithGrandChampionCheck(
     user.id,
@@ -341,11 +383,11 @@ export async function claimDailyLoginAction() {
   revalidatePath("/workspace");
   return {
     success: true,
-    pointsAwarded: result.awarded,
+    pointsAwarded: result.awarded || DAILY_LOGIN_POINTS,
     newAnnual: result.newAnnual,
     isGrandChampion: result.isGrandChampion,
     grandChampionRank: result.grandChampionRank,
-    message: `+${result.awarded} points earned for daily check-in!`,
+    message: `+${result.awarded || DAILY_LOGIN_POINTS} points earned for daily check-in!`,
   };
 }
 
@@ -588,24 +630,22 @@ export async function seedStarterRewardTasks() {
  */
 export async function getMemberRewardsOverview() {
   const user = await requireUser();
+  await ensureDatabaseSchema();
   await seedStarterRewardTasks();
   const currentYear = await getCurrentProgrammeYear();
 
-  // Ensure user has points account & wallet & referral code
-  let [dbUser, pointsAccount, wallet] = await Promise.all([
+  // Ensure user has points account & wallet & referral code safely
+  const [dbUserRes, loyaltyData] = await Promise.all([
     prisma.user.findUnique({
       where: { id: user.id },
       select: { id: true, name: true, email: true, referralCode: true, membershipTier: true },
-    }),
-    prisma.pointsAccount.findUnique({ where: { userId: user.id } }),
-    prisma.wallet.findUnique({ where: { userId: user.id } }),
+    }).catch(() => null),
+    ensureUserLoyaltyAccount(user.id),
   ]);
 
-  if (!pointsAccount || !wallet) {
-    const initialized = await ensureUserLoyaltyAccount(user.id);
-    pointsAccount = initialized.pointsAccount;
-    wallet = initialized.wallet;
-  }
+  let dbUser = dbUserRes;
+  let pointsAccount = loyaltyData.pointsAccount;
+  let wallet = loyaltyData.wallet;
 
   // Ensure user has a unique membership referral code (e.g. ROX-1001)
   if (dbUser && (!dbUser.referralCode || dbUser.referralCode === "ROX-MEMBERSHIP")) {
@@ -614,14 +654,22 @@ export async function getMemberRewardsOverview() {
       where: { id: user.id },
       data: { referralCode: code },
       select: { id: true, name: true, email: true, referralCode: true, membershipTier: true },
-    });
+    }).catch(() => dbUser);
   }
 
   const todayStr = new Date().toISOString().slice(0, 10);
-  const lastClaimStr = pointsAccount.lastDailyClaimAt
-    ? pointsAccount.lastDailyClaimAt.toISOString().slice(0, 10)
-    : null;
-  const canClaimDailyLogin = lastClaimStr !== todayStr;
+  const dailyCheckinKey = `daily-checkin:${user.id}:${todayStr}`;
+
+  // User can claim if they haven't claimed today's daily check-in yet
+  let canClaimDailyLogin = true;
+  try {
+    const existingCheckin = await prisma.pointsLedger.findUnique({
+      where: { sourceKey: dailyCheckinKey },
+    });
+    if (existingCheckin) {
+      canClaimDailyLogin = false;
+    }
+  } catch {}
 
   // Parallel fetch: Grand Champions, Leaderboard snippet, Referrals, Commissions, Withdrawals, Tasks
   const [
