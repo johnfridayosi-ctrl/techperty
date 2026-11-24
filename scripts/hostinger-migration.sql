@@ -190,7 +190,7 @@ CREATE TABLE IF NOT EXISTS `user_task_submissions` (
 
 -- 11. Ensure Standard and Pro membership plan prices are updated
 UPDATE `membership_plans` SET `priceMonthly` = 1700, `priceAnnual` = 17000, `name` = 'Standard' WHERE `slug` = 'standard';
-UPDATE `membership_plans` SET `priceMonthly` = 3750, `priceAnnual` = 37500, `name` = 'Pro' WHERE `slug` IN ('pro', 'core');
+UPDATE `membership_plans` SET `priceMonthly` = 3750, `priceAnnual` = 37500, `name` = 'Pro' WHERE `slug` IN ('pro', 'core') OR `name` = 'Pro';
 
 SET FOREIGN_KEY_CHECKS = 1;
 

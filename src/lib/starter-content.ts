@@ -175,7 +175,7 @@ export async function ensureStarterContent() {
 
       // Ensure Pro plan pricing is always maintained at 3,750 monthly (37,500 annual)
       await prisma.membershipPlan.updateMany({
-        where: { slug: { in: ["pro", "core"] } },
+        where: { OR: [{ slug: { in: ["pro", "core"] } }, { name: "Pro" }] },
         data: {
           name: "Pro",
           priceMonthly: 3750,

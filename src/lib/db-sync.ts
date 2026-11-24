@@ -230,7 +230,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
       "UPDATE membership_plans SET priceMonthly = 1700, priceAnnual = 17000, name = 'Standard' WHERE slug = 'standard'"
     ).catch(() => {});
     await prisma.$executeRawUnsafe(
-      "UPDATE membership_plans SET priceMonthly = 3750, priceAnnual = 37500, name = 'Pro' WHERE slug IN ('pro', 'core')"
+      "UPDATE membership_plans SET priceMonthly = 3750, priceAnnual = 37500, name = 'Pro' WHERE slug IN ('pro', 'core') OR name = 'Pro'"
     ).catch(() => {});
   } catch (err) {
     console.warn("[DB] Schema auto-sync check caught notice:", err);

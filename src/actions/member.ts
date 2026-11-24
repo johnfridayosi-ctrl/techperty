@@ -715,7 +715,8 @@ export async function activateTestSubscription(planId: number, billingPeriod: "m
 }
 
 export async function initializePaystack(input: {
-  planId: number;
+  planId?: number;
+  planSlug?: string;
   billingPeriod: "monthly" | "annual";
   callbackUrl: string;
 }): Promise<{
@@ -743,16 +744,48 @@ export async function initializePaystack(input: {
       };
     }
 
-    let plan;
+    const requestedSlug = (input.planSlug || "").toLowerCase();
+    let plan = null;
+
     try {
-      plan = await prisma.membershipPlan.findUnique({
-        where: { id: input.planId },
-      });
+      // 1. Identify intent by requested slug first (prevents any plan ID collision)
+      if (requestedSlug === "pro" || requestedSlug === "core") {
+        plan = await prisma.membershipPlan.findFirst({
+          where: { slug: { in: ["pro", "core"] }, active: true },
+        });
+        if (!plan) {
+          plan = await prisma.membershipPlan.findFirst({
+            where: { slug: { in: ["pro", "core"] } },
+          });
+        }
+      } else if (requestedSlug === "standard") {
+        plan = await prisma.membershipPlan.findFirst({
+          where: { slug: "standard", active: true },
+        });
+        if (!plan) {
+          plan = await prisma.membershipPlan.findFirst({
+            where: { slug: "standard" },
+          });
+        }
+      }
+
+      // 2. If not found by slug, look up by planId
+      if (!plan && input.planId) {
+        plan = await prisma.membershipPlan.findUnique({
+          where: { id: input.planId },
+        });
+      }
+
+      // 3. Fallbacks if still not found
       if (!plan) {
-        if (input.planId === 1) {
-          plan = await prisma.membershipPlan.findFirst({ where: { slug: "standard", active: true } });
-        } else if (input.planId === 2) {
-          plan = await prisma.membershipPlan.findFirst({ where: { slug: { in: ["pro", "core"] }, active: true } });
+        if (input.planId === 3 || requestedSlug.includes("pro") || requestedSlug.includes("core")) {
+          plan = await prisma.membershipPlan.findFirst({
+            where: { slug: { in: ["pro", "core"] } },
+          });
+        } else {
+          plan = await prisma.membershipPlan.findFirst({
+            where: { slug: "standard" },
+          });
         }
       }
     } catch (dbErr: any) {
@@ -763,23 +796,85 @@ export async function initializePaystack(input: {
       };
     }
 
-    if (!plan || !plan.active) {
-      return {
-        success: false,
-        error: "The selected membership plan is currently unavailable.",
-      };
+    // Determine whether this checkout is for PRO or STANDARD
+    const finalSlug = (plan?.slug || requestedSlug || "").toLowerCase();
+    const isPro =
+      finalSlug === "pro" ||
+      finalSlug === "core" ||
+      requestedSlug === "pro" ||
+      requestedSlug === "core" ||
+      input.planId === 3;
+
+    if (!plan) {
+      // Create plan record in database if missing
+      try {
+        plan = await prisma.membershipPlan.create({
+          data: isPro
+            ? {
+                slug: "core",
+                name: "Pro",
+                subtitle: "The practical path from ideas to systems.",
+                priceMonthly: 3750,
+                priceAnnual: 37500,
+                entitlements: JSON.stringify([
+                  "Everything in Standard tier",
+                  "Core AI learning library & advanced classes",
+                  "Live workshops & mastermind sessions",
+                  "Business growth challenges",
+                  "Utility machine co-ownership opportunities",
+                  "Grand Champion podium & leaderboard eligibility",
+                ]),
+                accent: "blue",
+                featured: true,
+                active: true,
+                isStarter: true,
+              }
+            : {
+                slug: "standard",
+                name: "Standard",
+                subtitle: "A focused starting point for curious builders.",
+                priceMonthly: 1700,
+                priceAnnual: 17000,
+                entitlements: JSON.stringify([
+                  "Selected technology insights",
+                  "Community announcements",
+                  "Free starter classes",
+                  "Basic member profile",
+                  "Utility machine co-ownership opportunities",
+                  "1.80% monthly commission on direct referrals for 12 months",
+                ]),
+                accent: "emerald",
+                featured: false,
+                active: true,
+                isStarter: true,
+              },
+        });
+      } catch {
+        plan = {
+          id: isPro ? 3 : 2,
+          slug: isPro ? "core" : "standard",
+          name: isPro ? "Pro" : "Standard",
+          priceMonthly: isPro ? 3750 : 1700,
+          priceAnnual: isPro ? 37500 : 17000,
+          active: true,
+        } as any;
+      }
     }
 
-    // Safety lock: Guarantee exact pricing for Standard (1,700/mo) and Pro (3,750/mo)
-    const planSlug = (plan.slug || "").toLowerCase();
-    if (planSlug === "standard" || plan.id === 1) {
-      plan.priceMonthly = 1700;
-      plan.priceAnnual = 17000;
-    } else if (planSlug === "pro" || planSlug === "core" || plan.id === 2) {
+    // STRICT PRICING ENFORCEMENT:
+    // Pro is ALWAYS ₦3,750 monthly / ₦37,500 annual.
+    // Standard is ALWAYS ₦1,700 monthly / ₦17,000 annual.
+    if (isPro) {
+      plan.name = "Pro";
       plan.priceMonthly = 3750;
       plan.priceAnnual = 37500;
+    } else {
+      plan.name = "Standard";
+      plan.priceMonthly = 1700;
+      plan.priceAnnual = 17000;
     }
 
+    const planCost = input.billingPeriod === "annual" ? plan.priceAnnual : plan.priceMonthly;
     const reference = `rox_${user.id}_${plan.id}_${Date.now()}`;
     const secretKey = process.env.PAYSTACK_SECRET_KEY?.trim();
 
@@ -791,7 +886,7 @@ export async function initializePaystack(input: {
           planId: plan.id,
           billingPeriod: input.billingPeriod,
           reference,
-          amount: input.billingPeriod === "annual" ? plan.priceAnnual : plan.priceMonthly,
+          amount: planCost,
           authorization: {
             authorization_code: `AUTH_mock_${Date.now()}`,
             last4: "4081",
@@ -815,7 +910,7 @@ export async function initializePaystack(input: {
       };
     }
 
-    const planCost = input.billingPeriod === "annual" ? plan.priceAnnual : plan.priceMonthly;
+    const amountInKobo = Math.round(planCost * 100);
     const response = await fetch("https://api.paystack.co/transaction/initialize", {
       method: "POST",
       headers: {
@@ -824,13 +919,14 @@ export async function initializePaystack(input: {
       },
       body: JSON.stringify({
         email: user.email,
-        amount: Math.round(planCost * 100),
+        amount: amountInKobo,
         currency: "NGN",
         reference,
         callback_url: input.callbackUrl,
         metadata: {
           userId: user.id,
           planId: plan.id,
+          planSlug: isPro ? "pro" : "standard",
           billingPeriod: input.billingPeriod,
         },
       }),
@@ -1004,6 +1100,7 @@ export async function verifyPaystack(reference: string) {
     let targetUserId = Number(data.metadata?.userId);
     let targetPlanId = Number(data.metadata?.planId);
     let billingPeriod = (data.metadata?.billingPeriod || "monthly") as "monthly" | "annual";
+    const metaPlanSlug = (data.metadata?.planSlug || "").toLowerCase();
 
     // Fallback: If metadata lacks userId, look up customer by email
     if (!targetUserId || isNaN(targetUserId)) {
@@ -1016,19 +1113,29 @@ export async function verifyPaystack(reference: string) {
       }
     }
 
-    // Fallback: If metadata lacks planId, resolve plan by amount
-    if (!targetPlanId || isNaN(targetPlanId)) {
-      const amountNgn = data.amount ? data.amount / 100 : 0;
-      const matchedPlan = await prisma.membershipPlan.findFirst({
-        where: { priceMonthly: amountNgn },
+    // Resolve plan by slug / metadata / amount
+    if (metaPlanSlug === "pro" || metaPlanSlug === "core") {
+      const proPlan = await prisma.membershipPlan.findFirst({
+        where: { slug: { in: ["pro", "core"] } },
       });
-      if (matchedPlan) {
-        targetPlanId = matchedPlan.id;
-      } else {
-        const fallbackPlan = await prisma.membershipPlan.findFirst({
-          where: { slug: amountNgn >= 3000 ? "core" : "standard" },
+      if (proPlan) targetPlanId = proPlan.id;
+    } else if (metaPlanSlug === "standard") {
+      const standardPlan = await prisma.membershipPlan.findFirst({
+        where: { slug: "standard" },
+      });
+      if (standardPlan) targetPlanId = standardPlan.id;
+    } else if (!targetPlanId || isNaN(targetPlanId)) {
+      const amountNgn = data.amount ? data.amount / 100 : 0;
+      if (amountNgn >= 3000) {
+        const proPlan = await prisma.membershipPlan.findFirst({
+          where: { slug: { in: ["pro", "core"] } },
         });
-        if (fallbackPlan) targetPlanId = fallbackPlan.id;
+        if (proPlan) targetPlanId = proPlan.id;
+      } else {
+        const standardPlan = await prisma.membershipPlan.findFirst({
+          where: { slug: "standard" },
+        });
+        if (standardPlan) targetPlanId = standardPlan.id;
       }
     }
 

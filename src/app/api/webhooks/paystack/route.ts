@@ -32,10 +32,23 @@ export async function POST(req: NextRequest) {
       const authorization = data.authorization;
 
       // Check if this was a membership plan checkout
-      if (metadata.planId && metadata.userId) {
+      if (metadata.userId && (metadata.planId || metadata.planSlug)) {
         const userId = Number(metadata.userId);
-        const planId = Number(metadata.planId);
+        let planId = Number(metadata.planId);
         const billingPeriod = (metadata.billingPeriod || "monthly") as "monthly" | "annual";
+        const metaSlug = (metadata.planSlug || "").toLowerCase();
+
+        if (metaSlug === "pro" || metaSlug === "core") {
+          const proPlan = await prisma.membershipPlan.findFirst({
+            where: { slug: { in: ["pro", "core"] } },
+          });
+          if (proPlan) planId = proPlan.id;
+        } else if (metaSlug === "standard") {
+          const stdPlan = await prisma.membershipPlan.findFirst({
+            where: { slug: "standard" },
+          });
+          if (stdPlan) planId = stdPlan.id;
+        }
 
         await handleSuccessfulPlanPayment({
           userId,

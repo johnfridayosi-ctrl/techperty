@@ -270,7 +270,7 @@ export const trpc = {
       ),
     },
     initializePaystack: {
-      useMutation: createMutationHook(["member.home"], async (input: { planId: number; billingPeriod: "monthly" | "annual"; callbackUrl: string }) => {
+      useMutation: createMutationHook(["member.home"], async (input: { planId?: number; planSlug?: string; billingPeriod: "monthly" | "annual"; callbackUrl: string }) => {
         const res = await memberActions.initializePaystack(input);
         if (res && res.success === false) {
           if (res.needLogin) {

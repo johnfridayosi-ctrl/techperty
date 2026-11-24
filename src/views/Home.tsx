@@ -125,7 +125,7 @@ export function ensureAllPlans(rawPlans: any[] = []) {
         priceAnnual: 17000,
       }
     : {
-        id: 1,
+        id: 2,
         slug: "standard",
         name: "Standard",
         subtitle: "A focused starting point for curious builders.",
@@ -153,7 +153,7 @@ export function ensureAllPlans(rawPlans: any[] = []) {
         priceAnnual: 37500,
       }
     : {
-        id: 2,
+        id: 3,
         slug: "pro",
         name: "Pro",
         subtitle: "The practical path from ideas to systems.",
@@ -632,6 +632,7 @@ function Membership({ plans: rawPlans, demoMode, user }: { plans: any[]; demoMod
                       }
                       checkout.mutate({
                         planId: plan.id,
+                        planSlug: plan.slug,
                         billingPeriod: period,
                         callbackUrl: `${window.location.origin}/workspace`,
                       });

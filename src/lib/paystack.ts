@@ -151,12 +151,16 @@ export async function handleSuccessfulPlanPayment(input: {
 
   // Guarantee exact pricing rules for Standard and Pro
   const planSlug = (plan.slug || "").toLowerCase();
-  if (planSlug === "standard" || plan.id === 1) {
-    plan.priceMonthly = 1700;
-    plan.priceAnnual = 17000;
-  } else if (planSlug === "pro" || planSlug === "core" || plan.id === 2) {
+  const planName = (plan.name || "").toLowerCase();
+  const isPro = planSlug === "pro" || planSlug === "core" || planName.includes("pro");
+  if (isPro) {
+    plan.name = "Pro";
     plan.priceMonthly = 3750;
     plan.priceAnnual = 37500;
+  } else {
+    plan.name = "Standard";
+    plan.priceMonthly = 1700;
+    plan.priceAnnual = 17000;
   }
 
   const planCost =
@@ -223,7 +227,7 @@ export async function handleSuccessfulPlanPayment(input: {
 
   // 4. Update user membership tier & level according to plan
   // slug can be "standard", "core" (Pro), etc.
-  const tier = plan.slug === "core" ? "pro" : plan.slug;
+  const tier = isPro ? "pro" : plan.slug === "core" ? "pro" : plan.slug;
   await prisma.user.update({
     where: { id: userId },
     data: {
