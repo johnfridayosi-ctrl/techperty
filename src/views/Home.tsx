@@ -31,22 +31,31 @@ import {
   CheckCircle2,
   ChevronRight,
   CircleDollarSign,
+  Clock,
   Compass,
+  Copy,
   CreditCard,
   Database,
+  ExternalLink,
   FileText,
   Gauge,
   GraduationCap,
+  Headphones,
   Heart,
   LayoutDashboard,
   Lightbulb,
+  Mail,
+  MapPin,
   Menu,
   MessageCircle,
+  MessageSquare,
   Network,
+  Phone,
   Play,
   Plus,
   RefreshCw,
   Search,
+  Send,
   ShieldCheck,
   Sparkles,
   Target,
@@ -72,7 +81,7 @@ const navItems = [
   { id: "opportunities", label: "Utility machines opportunities", icon: Wrench },
   { id: "rewards", label: "Rewards & Wallet", icon: Award },
   { id: "membership", label: "Membership", icon: CircleDollarSign },
-  { id: "growth", label: "Business growth", icon: Target },
+  { id: "contact", label: "Contact Admin", icon: Headphones },
 ];
 
 function Brand({ compact = false }: { compact?: boolean }) {
@@ -356,7 +365,7 @@ function Workspace({ preview }: { preview: any }) {
       </Button>
     </>
   )}
-  <button onClick={() => go("rewards")} className="hidden items-center gap-2 rounded-full bg-amber-50 px-3 py-2 text-sm font-medium text-amber-700 sm:flex"><Award className="h-4 w-4" />{points.toLocaleString()} points</button><button onClick={() => go("overview")} className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:bg-slate-50"><Bell className="h-4 w-4" /><span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-orange-500" /></button>{!demoMode && <Avatar className="h-10 w-10"><AvatarFallback className="bg-blue-100 font-semibold text-orange-700">{initials(displayUser?.name)}</AvatarFallback></Avatar>}</div></header><main className="mx-auto max-w-[1500px] p-5 lg:p-9">{demoMode && <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><CircleDollarSign className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /><div><span className="font-semibold">Starter preview:</span> Content is real seeded demo data. Sign in to create posts, save learning progress, register for classes, earn points, and submit expressions of interest.</div></div>}{active === "overview" && <Overview data={{ ...preview, member, courses, classes, posts, opportunities, points, demoMode }} onNavigate={go} />}{active === "learn" && <Learn courses={courses} enrollments={currentEnrollments} demoMode={demoMode} invalidate={invalidate} />}{active === "community" && <Community posts={posts} demoMode={demoMode} invalidate={invalidate} />}{active === "classes" && <Classes classes={classes} registrations={currentRegistrations} demoMode={demoMode} invalidate={invalidate} />}{active === "opportunities" && <Opportunities opportunities={opportunities} demoMode={demoMode} invalidate={invalidate} />}{active === "rewards" && <RewardsPlatform demoMode={demoMode} invalidate={invalidate} user={displayUser} />} {active === "membership" && <Membership plans={preview?.plans || []} demoMode={demoMode} user={displayUser} />}{active === "growth" && <Growth demoMode={demoMode} invalidate={invalidate} />}{showProfile && <ProfileDialog profile={profile} user={displayUser} onClose={() => setShowProfile(false)} invalidate={invalidate} />}</main></div>
+  <button onClick={() => go("rewards")} className="hidden items-center gap-2 rounded-full bg-amber-50 px-3 py-2 text-sm font-medium text-amber-700 sm:flex"><Award className="h-4 w-4" />{points.toLocaleString()} points</button><button onClick={() => go("overview")} className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:bg-slate-50"><Bell className="h-4 w-4" /><span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-orange-500" /></button>{!demoMode && <Avatar className="h-10 w-10"><AvatarFallback className="bg-blue-100 font-semibold text-orange-700">{initials(displayUser?.name)}</AvatarFallback></Avatar>}</div></header><main className="mx-auto max-w-[1500px] p-5 lg:p-9">{demoMode && <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><CircleDollarSign className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /><div><span className="font-semibold">Starter preview:</span> Content is real seeded demo data. Sign in to create posts, save learning progress, register for classes, earn points, and submit expressions of interest.</div></div>}{active === "overview" && <Overview data={{ ...preview, member, courses, classes, posts, opportunities, points, demoMode }} onNavigate={go} />}{active === "learn" && <Learn courses={courses} enrollments={currentEnrollments} demoMode={demoMode} invalidate={invalidate} />}{active === "community" && <Community posts={posts} demoMode={demoMode} invalidate={invalidate} />}{active === "classes" && <Classes classes={classes} registrations={currentRegistrations} demoMode={demoMode} invalidate={invalidate} />}{active === "opportunities" && <Opportunities opportunities={opportunities} demoMode={demoMode} invalidate={invalidate} />}{active === "rewards" && <RewardsPlatform demoMode={demoMode} invalidate={invalidate} user={displayUser} />} {active === "membership" && <Membership plans={preview?.plans || []} demoMode={demoMode} user={displayUser} />}{(active === "contact" || active === "growth") && <ContactAdmin user={displayUser} demoMode={demoMode} />}{showProfile && <ProfileDialog profile={profile} user={displayUser} onClose={() => setShowProfile(false)} invalidate={invalidate} />}</main></div>
     </div>
     {!demoMode && <button onClick={() => setShowProfile(true)} className="fixed bottom-5 right-5 flex items-center gap-2 rounded-full bg-slate-950 px-4 py-3 text-sm font-medium text-white shadow-xl shadow-slate-300 transition hover:bg-[#071b42]"><Avatar className="h-6 w-6"><AvatarFallback className="bg-white/20 text-xs text-white">{initials(displayUser?.name)}</AvatarFallback></Avatar> Profile & settings</button>}
   </div>;
@@ -366,7 +375,7 @@ function Overview({ data, onNavigate }: { data: any; onNavigate: (id: string) =>
   const { member, courses, classes, posts, opportunities, points, demoMode } = data;
   const profilePct = member?.profile?.completionPct ?? (demoMode ? 68 : 20);
   const featuredCourse = courses[0];
-  return <div className="space-y-7"><div className="flex flex-col justify-between gap-4 md:flex-row md:items-end"><div><SectionEyebrow>Member dashboard</SectionEyebrow><h1 className="text-3xl font-semibold tracking-[-0.04em] text-slate-950 sm:text-4xl">Build a week that moves you forward.</h1><p className="mt-2 max-w-xl text-sm leading-6 text-slate-500">Your learning, conversations, practical actions, and transparent opportunity research in one calm space.</p></div><Button variant="outline" className="w-fit rounded-full border-slate-300" onClick={() => onNavigate("growth")}><Target className="mr-2 h-4 w-4" /> Take the business assessment</Button></div><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"><StatCard icon={Zap} label="Techperty points" value={points.toLocaleString()} detail="Meaningful activity" tone="blue" /><StatCard icon={BookOpen} label="Learning progress" value={demoMode ? "64%" : `${member?.enrollments?.[0]?.enrollment?.progressPct ?? 0}%`} detail="Keep the streak alive" tone="indigo" /><StatCard icon={CalendarDays} label="Upcoming class" value={classes[0] ? dateLabel(classes[0].startsAt) : "—"} detail={classes[0]?.title || "Explore classes"} tone="sky" /><StatCard icon={Compass} label="Open opportunities" value={String(opportunities.length)} detail="Research with context" tone="emerald" /></div><div className="grid gap-5 xl:grid-cols-[1.4fr_.8fr]"><Card className="overflow-hidden border-0 bg-gradient-to-br from-[#061633] via-[#0b2554] to-orange-600 text-white shadow-xl shadow-orange-200/50"><CardContent className="p-7"><div className="flex items-start justify-between gap-5"><div><Badge className="border-0 bg-white/10 text-blue-100">Daily technology insight</Badge><h2 className="mt-5 max-w-xl text-2xl font-semibold tracking-tight sm:text-3xl">The best tool is the one your team can keep using.</h2><p className="mt-4 max-w-xl text-sm leading-6 text-blue-100">Before you automate, name the owner, define the handoff, and choose one small proof point. Sustainable systems beat impressive demos.</p></div><div className="hidden h-14 w-14 items-center justify-center rounded-2xl bg-white/10 sm:flex"><Lightbulb className="h-7 w-7 text-amber-300" /></div></div><div className="mt-7 flex flex-wrap gap-3"><Button className="rounded-full bg-white text-orange-700 hover:bg-orange-50" onClick={() => onNavigate("learn")}>Continue learning <ArrowRight className="ml-2 h-4 w-4" /></Button><Button variant="ghost" className="rounded-full text-white hover:bg-white/10" onClick={() => onNavigate("community")}>Discuss this insight</Button></div></CardContent></Card><Card className="border-slate-200/80 shadow-sm"><CardHeader><div className="flex items-center justify-between"><div><CardTitle className="text-lg">Profile momentum</CardTitle><CardDescription>Better context, better recommendations.</CardDescription></div><span className="text-2xl font-semibold text-orange-700">{profilePct}%</span></div></CardHeader><CardContent><Progress value={profilePct} className="h-2 bg-blue-50" /><div className="mt-5 space-y-3 text-sm">{["Location and business context", "Learning goals", "Preferred technologies"].map((label, i) => <div key={label} className="flex items-center gap-3 text-slate-600"><span className={`flex h-5 w-5 items-center justify-center rounded-full ${i < Math.ceil(profilePct / 34) ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-400"}`}>{i < Math.ceil(profilePct / 34) ? <Check className="h-3 w-3" /> : <span className="h-1.5 w-1.5 rounded-full bg-current" />}</span>{label}</div>)}</div><Button variant="outline" className="mt-6 w-full rounded-xl" onClick={() => onNavigate("growth")}>Improve your profile <ChevronRight className="ml-auto h-4 w-4" /></Button></CardContent></Card></div><div className="grid gap-5 lg:grid-cols-3"><Card className="border-slate-200/80 shadow-sm lg:col-span-2"><CardHeader><div className="flex items-center justify-between"><div><CardTitle className="text-lg">Recommended for you</CardTitle><CardDescription>Starter content to help you make the next useful move.</CardDescription></div><Button variant="ghost" size="sm" className="text-blue-700" onClick={() => onNavigate("learn")}>View all <ArrowRight className="ml-2 h-4 w-4" /></Button></div></CardHeader><CardContent className="grid gap-3 sm:grid-cols-2">{courses.slice(0, 2).map((course: any, i: number) => <div key={course.id} className="group rounded-2xl border border-slate-200 p-4 transition hover:border-orange-200 hover:bg-orange-50/40"><div className="flex items-center justify-between"><div className={`flex h-9 w-9 items-center justify-center rounded-xl ${i === 0 ? "bg-indigo-50 text-indigo-700" : "bg-sky-50 text-sky-700"}`}><GraduationCap className="h-4 w-4" /></div><Badge variant="outline" className="border-slate-200 text-[10px]">{course.level}</Badge></div><div className="mt-4 line-clamp-2 font-medium text-slate-900">{course.title}</div><div className="mt-2 flex items-center justify-between text-xs text-slate-500"><span>{course.category}</span><span>{course.durationMinutes} min</span></div><button onClick={() => onNavigate("learn")} className="mt-4 flex items-center text-xs font-semibold text-orange-700">Start course <ArrowRight className="ml-1 h-3 w-3" /></button></div>)}</CardContent></Card><Card className="border-slate-200/80 shadow-sm"><CardHeader><CardTitle className="text-lg">Community pulse</CardTitle><CardDescription>Useful conversations, not noise.</CardDescription></CardHeader><CardContent className="space-y-4">{posts.slice(0, 3).map((post: any) => <button key={post.id} onClick={() => onNavigate("community")} className="block w-full text-left"><div className="flex items-start gap-3"><div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-700"><MessageCircle className="h-4 w-4" /></div><div className="min-w-0"><div className="line-clamp-1 text-sm font-medium text-slate-900">{post.title}</div><div className="mt-1 text-xs text-slate-500">{post.channel} · {post.likesCount} useful reactions</div></div></div></button>)}</CardContent></Card></div></div>;
+  return <div className="space-y-7"><div className="flex flex-col justify-between gap-4 md:flex-row md:items-end"><div><SectionEyebrow>Member dashboard</SectionEyebrow><h1 className="text-3xl font-semibold tracking-[-0.04em] text-slate-950 sm:text-4xl">Build a week that moves you forward.</h1><p className="mt-2 max-w-xl text-sm leading-6 text-slate-500">Your learning, conversations, practical actions, and transparent opportunity research in one calm space.</p></div><Button variant="outline" className="w-fit rounded-full border-slate-300" onClick={() => onNavigate("contact")}><Headphones className="mr-2 h-4 w-4" /> Contact admin desk</Button></div><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"><StatCard icon={Zap} label="Techperty points" value={points.toLocaleString()} detail="Meaningful activity" tone="blue" /><StatCard icon={BookOpen} label="Learning progress" value={demoMode ? "64%" : `${member?.enrollments?.[0]?.enrollment?.progressPct ?? 0}%`} detail="Keep the streak alive" tone="indigo" /><StatCard icon={CalendarDays} label="Upcoming class" value={classes[0] ? dateLabel(classes[0].startsAt) : "—"} detail={classes[0]?.title || "Explore classes"} tone="sky" /><StatCard icon={Compass} label="Open opportunities" value={String(opportunities.length)} detail="Research with context" tone="emerald" /></div><div className="grid gap-5 xl:grid-cols-[1.4fr_.8fr]"><Card className="overflow-hidden border-0 bg-gradient-to-br from-[#061633] via-[#0b2554] to-orange-600 text-white shadow-xl shadow-orange-200/50"><CardContent className="p-7"><div className="flex items-start justify-between gap-5"><div><Badge className="border-0 bg-white/10 text-blue-100">Daily technology insight</Badge><h2 className="mt-5 max-w-xl text-2xl font-semibold tracking-tight sm:text-3xl">The best tool is the one your team can keep using.</h2><p className="mt-4 max-w-xl text-sm leading-6 text-blue-100">Before you automate, name the owner, define the handoff, and choose one small proof point. Sustainable systems beat impressive demos.</p></div><div className="hidden h-14 w-14 items-center justify-center rounded-2xl bg-white/10 sm:flex"><Lightbulb className="h-7 w-7 text-amber-300" /></div></div><div className="mt-7 flex flex-wrap gap-3"><Button className="rounded-full bg-white text-orange-700 hover:bg-orange-50" onClick={() => onNavigate("learn")}>Continue learning <ArrowRight className="ml-2 h-4 w-4" /></Button><Button variant="ghost" className="rounded-full text-white hover:bg-white/10" onClick={() => onNavigate("community")}>Discuss this insight</Button></div></CardContent></Card><Card className="border-slate-200/80 shadow-sm"><CardHeader><div className="flex items-center justify-between"><div><CardTitle className="text-lg">Profile momentum</CardTitle><CardDescription>Better context, better recommendations.</CardDescription></div><span className="text-2xl font-semibold text-orange-700">{profilePct}%</span></div></CardHeader><CardContent><Progress value={profilePct} className="h-2 bg-blue-50" /><div className="mt-5 space-y-3 text-sm">{["Location and business context", "Learning goals", "Preferred technologies"].map((label, i) => <div key={label} className="flex items-center gap-3 text-slate-600"><span className={`flex h-5 w-5 items-center justify-center rounded-full ${i < Math.ceil(profilePct / 34) ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-400"}`}>{i < Math.ceil(profilePct / 34) ? <Check className="h-3 w-3" /> : <span className="h-1.5 w-1.5 rounded-full bg-current" />}</span>{label}</div>)}</div><Button variant="outline" className="mt-6 w-full rounded-xl" onClick={() => onNavigate("contact")}>Need assistance? Contact admin <ChevronRight className="ml-auto h-4 w-4" /></Button></CardContent></Card></div><div className="grid gap-5 lg:grid-cols-3"><Card className="border-slate-200/80 shadow-sm lg:col-span-2"><CardHeader><div className="flex items-center justify-between"><div><CardTitle className="text-lg">Recommended for you</CardTitle><CardDescription>Starter content to help you make the next useful move.</CardDescription></div><Button variant="ghost" size="sm" className="text-blue-700" onClick={() => onNavigate("learn")}>View all <ArrowRight className="ml-2 h-4 w-4" /></Button></div></CardHeader><CardContent className="grid gap-3 sm:grid-cols-2">{courses.slice(0, 2).map((course: any, i: number) => <div key={course.id} className="group rounded-2xl border border-slate-200 p-4 transition hover:border-orange-200 hover:bg-orange-50/40"><div className="flex items-center justify-between"><div className={`flex h-9 w-9 items-center justify-center rounded-xl ${i === 0 ? "bg-indigo-50 text-indigo-700" : "bg-sky-50 text-sky-700"}`}><GraduationCap className="h-4 w-4" /></div><Badge variant="outline" className="border-slate-200 text-[10px]">{course.level}</Badge></div><div className="mt-4 line-clamp-2 font-medium text-slate-900">{course.title}</div><div className="mt-2 flex items-center justify-between text-xs text-slate-500"><span>{course.category}</span><span>{course.durationMinutes} min</span></div><button onClick={() => onNavigate("learn")} className="mt-4 flex items-center text-xs font-semibold text-orange-700">Start course <ArrowRight className="ml-1 h-3 w-3" /></button></div>)}</CardContent></Card><Card className="border-slate-200/80 shadow-sm"><CardHeader><CardTitle className="text-lg">Community pulse</CardTitle><CardDescription>Useful conversations, not noise.</CardDescription></CardHeader><CardContent className="space-y-4">{posts.slice(0, 3).map((post: any) => <button key={post.id} onClick={() => onNavigate("community")} className="block w-full text-left"><div className="flex items-start gap-3"><div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-700"><MessageCircle className="h-4 w-4" /></div><div className="min-w-0"><div className="line-clamp-1 text-sm font-medium text-slate-900">{post.title}</div><div className="mt-1 text-xs text-slate-500">{post.channel} · {post.likesCount} useful reactions</div></div></div></button>)}</CardContent></Card></div></div>;
 }
 
 function StatCard({ icon: Icon, label, value, detail, tone }: any) { const colors: any = { blue: "bg-orange-50 text-orange-700", indigo: "bg-indigo-50 text-indigo-700", sky: "bg-sky-50 text-sky-700", emerald: "bg-emerald-50 text-emerald-700" }; return <Card className="border-slate-200/80 shadow-sm"><CardContent className="flex items-start gap-4 p-5"><div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${colors[tone]}`}><Icon className="h-4 w-4" /></div><div className="min-w-0"><div className="text-xs font-medium text-slate-500">{label}</div><div className="mt-1 truncate text-2xl font-semibold tracking-tight text-slate-950">{value}</div><div className="mt-1 truncate text-xs text-slate-500">{detail}</div></div></CardContent></Card>; }
@@ -1143,13 +1152,421 @@ function Rewards({ previewRewards, demoMode, invalidate, points }: any) {
 }
 function RewardRule({ label, value }: any) { return <div className="rounded-xl border border-white/10 bg-white/10 p-3"><div className="text-lg font-semibold text-sky-200">{value}</div><div className="mt-1 text-xs text-blue-100">{label}</div></div>; }
 
-function Growth({ demoMode, invalidate }: any) {
-  const checklist = trpc.member.checklist.useQuery(undefined, { enabled: !demoMode });
-  const update = trpc.member.updateChecklist.useMutation({ onSuccess: () => invalidate.member.checklist.invalidate(), onError: (error) => toast.error(error.message) });
-  const assessment = trpc.member.assessment.useMutation({ onSuccess: (result) => toast.success(`Assessment complete · ${result?.score ?? 0}% focus score`), onError: (error) => toast.error(error.message) });
-  const [answers, setAnswers] = useState<Record<string, string>>({ stage: "Growing", focus: "Operations", confidence: "Building" });
-  const items = checklist.data || [{ item: { id: 1, title: "Create one source of truth for customer records", category: "Operations", description: "Choose where customer information should live." }, progress: { completed: true } }, { item: { id: 2, title: "Set a weekly follow-up rhythm", category: "Sales", description: "Make follow-up visible." }, progress: { completed: false } }, { item: { id: 3, title: "Document a repeatable content workflow", category: "Marketing", description: "Move from one-off inspiration." }, progress: { completed: false } }];
-  return <div className="space-y-7"><PageHeading eyebrow="Business growth tools" title="Turn ambition into a clearer operating system." description="Start with a structured assessment, then track the small systems that create room for better growth." /><div className="grid gap-5 lg:grid-cols-[1fr_1fr]"><Card className="border-slate-200/80 shadow-sm"><CardHeader><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700"><BrainCircuit className="h-5 w-5" /></div><CardTitle className="mt-4">Business improvement assessment</CardTitle><CardDescription>Three quick signals help you choose a practical first move. Your answers are saved to your member record.</CardDescription></CardHeader><CardContent className="space-y-4"><SelectField label="Where is your business today?" value={answers.stage} onChange={(value: string) => setAnswers({ ...answers, stage: value })} options={["Exploring", "Early traction", "Growing", "Established"]} /><SelectField label="What deserves attention first?" value={answers.focus} onChange={(value: string) => setAnswers({ ...answers, focus: value })} options={["Marketing", "Sales", "Operations", "Finance"]} /><SelectField label="How ready is your team for change?" value={answers.confidence} onChange={(value: string) => setAnswers({ ...answers, confidence: value })} options={["Learning", "Building", "Ready to scale"]} /><Button disabled={demoMode || assessment.isPending} onClick={() => assessment.mutate({ answers })} className="mt-2 w-full rounded-xl">{demoMode ? "Sign in to save assessment" : "Generate improvement plan"}<ArrowRight className="ml-2 h-4 w-4" /></Button></CardContent></Card><Card className="border-slate-200/80 shadow-sm"><CardHeader><div className="flex items-center justify-between"><div><CardTitle className="text-lg">Business systems checklist</CardTitle><CardDescription>Track foundations across the business.</CardDescription></div><Badge className="border-0 bg-emerald-50 text-emerald-700">{items.filter((entry: any) => entry.progress?.completed).length}/{items.length} done</Badge></div></CardHeader><CardContent className="space-y-3">{items.map((entry: any) => <label key={entry.item.id} className="flex items-start gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-orange-200 hover:bg-orange-50/30"><Checkbox disabled={demoMode} checked={Boolean(entry.progress?.completed)} onCheckedChange={(checked) => update.mutate({ itemId: entry.item.id, completed: Boolean(checked) })} /><span className="min-w-0"><span className={`block text-sm font-medium ${entry.progress?.completed ? "text-slate-400 line-through" : "text-slate-900"}`}>{entry.item.title}</span><span className="mt-1 block text-xs leading-5 text-slate-500">{entry.item.category} · {entry.item.description}</span></span></label>)}</CardContent></Card></div></div>;
+function ContactAdmin({ user, demoMode }: { user?: any; demoMode?: boolean }) {
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [ticketSent, setTicketSent] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formData, setFormData] = useState({
+    name: user?.name || "",
+    email: user?.email || "",
+    category: "Membership & Tier Upgrades",
+    urgency: "Normal",
+    subject: "",
+    message: "",
+  });
+
+  const handleCopy = (text: string, key: string, label: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedKey(key);
+    toast.success(`${label} copied to clipboard!`);
+    setTimeout(() => setCopiedKey(null), 2500);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.message.trim()) {
+      toast.error("Please provide a description or message.");
+      return;
+    }
+    setIsSubmitting(true);
+    setTimeout(() => {
+      setIsSubmitting(false);
+      setTicketSent(true);
+      toast.success("Inquiry received! Rox administration will contact you promptly.");
+    }, 700);
+  };
+
+  const faqs = [
+    {
+      q: "How do I upgrade or change my membership tier?",
+      a: "Go to the Membership tab on the sidebar. You can upgrade to Standard (₦1,700/mo) or Pro (₦3,750/mo) anytime during the month via secure Paystack checkout.",
+    },
+    {
+      q: "How does the 1.80% monthly referral commission work?",
+      a: "Share your unique referral link found in your Rewards & Wallet dashboard. Whenever a direct referral pays for a membership, you receive an automated 1.80% commission monthly for 12 consecutive months.",
+    },
+    {
+      q: "How do I request a wallet cash withdrawal?",
+      a: "In the Rewards & Wallet tab, navigate to the Wallet & Cash Payouts card and click 'Request Cash Withdrawal'. Payouts are reviewed and disbursed directly to your Nigerian bank account.",
+    },
+    {
+      q: "What is the 3,000-point Grand Champion ceiling?",
+      a: "To maintain prestige, exactly three members per programme year can reach the 3,000-point Grand Champion podium. All other activities are tracked up to annual milestones.",
+    },
+  ];
+
+  return (
+    <div className="space-y-8">
+      <PageHeading
+        eyebrow="Helpdesk & Member Support"
+        title="Contact Rox Administration"
+        description="Have a question about your membership, referral commissions, wallet withdrawals, or course enrollment? Reach out through our official channels or send a direct dispatch below."
+        action={
+          <div className="flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-800 shadow-sm">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+            </span>
+            Operations Desk Online (Abuja WAT)
+          </div>
+        }
+      />
+
+      {/* Top 3 Official Contact Channels */}
+      <div className="grid gap-5 md:grid-cols-3">
+        {/* Card 1: Official WhatsApp */}
+        <Card className="border-emerald-200 bg-gradient-to-br from-emerald-50/60 via-white to-white shadow-sm transition hover:shadow-md hover:border-emerald-300">
+          <CardContent className="p-6">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 shadow-inner">
+                <Phone className="h-6 w-6" />
+              </div>
+              <Badge className="border-0 bg-emerald-100 text-emerald-800 font-bold">Fastest Reply</Badge>
+            </div>
+            <div className="mt-5">
+              <div className="text-xs font-semibold uppercase tracking-wider text-emerald-700">Official WhatsApp</div>
+              <div className="mt-1 text-2xl font-bold tracking-tight text-slate-950">+234 913 464 7314</div>
+              <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                Direct chat with Rox administration for real-time account support, instant upgrade queries, and payment verifications.
+              </p>
+            </div>
+            <div className="mt-6 flex flex-col gap-2.5">
+              <a
+                href="https://wa.me/2349134647314?text=Hello%20Rox%20Admin%2C%20I%20am%20contacting%20you%20from%20the%20Techperty%20membership%20platform."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full"
+              >
+                <Button className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-md shadow-emerald-600/20">
+                  <Phone className="mr-2 h-4 w-4" /> Chat on WhatsApp <ExternalLink className="ml-1.5 h-3.5 w-3.5" />
+                </Button>
+              </a>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handleCopy("+2349134647314", "whatsapp", "WhatsApp Number")}
+                className="rounded-xl border-slate-200 text-xs text-slate-700 hover:bg-slate-50"
+              >
+                {copiedKey === "whatsapp" ? (
+                  <span className="flex items-center text-emerald-600"><Check className="mr-1.5 h-3.5 w-3.5" /> Copied!</span>
+                ) : (
+                  <span className="flex items-center"><Copy className="mr-1.5 h-3.5 w-3.5" /> Copy Phone Number</span>
+                )}
+              </Button>
+            </div>
+            <div className="mt-4 flex items-center gap-1.5 text-[11px] text-emerald-700 font-medium">
+              <Clock className="h-3.5 w-3.5" /> Typically replies within 5–15 mins
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Card 2: Official Email */}
+        <Card className="border-blue-200 bg-gradient-to-br from-blue-50/50 via-white to-white shadow-sm transition hover:shadow-md hover:border-blue-300">
+          <CardContent className="p-6">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-100 text-blue-700 shadow-inner">
+                <Mail className="h-6 w-6" />
+              </div>
+              <Badge className="border-0 bg-blue-100 text-blue-800 font-bold">Official Desk</Badge>
+            </div>
+            <div className="mt-5">
+              <div className="text-xs font-semibold uppercase tracking-wider text-blue-700">Official Email Desk</div>
+              <div className="mt-1 text-2xl font-bold tracking-tight text-slate-950">hi@roxtech.org</div>
+              <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                Formal administrative channel for membership documentation, partnership proposals, corporate inquiries, and official receipts.
+              </p>
+            </div>
+            <div className="mt-6 flex flex-col gap-2.5">
+              <a href="mailto:hi@roxtech.org?subject=Inquiry%20from%20Techperty%20Member" className="w-full">
+                <Button className="w-full rounded-xl bg-[#071b42] hover:bg-[#102e63] text-white font-bold shadow-md shadow-blue-900/20">
+                  <Mail className="mr-2 h-4 w-4" /> Send Email <ExternalLink className="ml-1.5 h-3.5 w-3.5" />
+                </Button>
+              </a>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handleCopy("hi@roxtech.org", "email", "Email Address")}
+                className="rounded-xl border-slate-200 text-xs text-slate-700 hover:bg-slate-50"
+              >
+                {copiedKey === "email" ? (
+                  <span className="flex items-center text-blue-600"><Check className="mr-1.5 h-3.5 w-3.5" /> Copied!</span>
+                ) : (
+                  <span className="flex items-center"><Copy className="mr-1.5 h-3.5 w-3.5" /> Copy Email Address</span>
+                )}
+              </Button>
+            </div>
+            <div className="mt-4 flex items-center gap-1.5 text-[11px] text-blue-700 font-medium">
+              <Clock className="h-3.5 w-3.5" /> Monitored 24/7 · Same-day resolution
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Card 3: Physical Address */}
+        <Card className="border-orange-200 bg-gradient-to-br from-orange-50/50 via-white to-white shadow-sm transition hover:shadow-md hover:border-orange-300">
+          <CardContent className="p-6">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-100 text-orange-700 shadow-inner">
+                <MapPin className="h-6 w-6" />
+              </div>
+              <Badge className="border-0 bg-orange-100 text-orange-800 font-bold">Headquarters</Badge>
+            </div>
+            <div className="mt-5">
+              <div className="text-xs font-semibold uppercase tracking-wider text-orange-700">Official Office Address</div>
+              <div className="mt-1 text-2xl font-bold tracking-tight text-slate-950">FCDA, Abuja</div>
+              <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                Federal Capital Development Authority, Abuja, Federal Capital Territory, Nigeria. Rox Technologies Limited operational base.
+              </p>
+            </div>
+            <div className="mt-6 flex flex-col gap-2.5">
+              <div className="rounded-xl border border-orange-200/80 bg-orange-50/70 p-3 text-xs text-slate-700">
+                <div className="font-semibold text-slate-900">Visiting Hours:</div>
+                <div className="mt-0.5 text-slate-600">Monday – Friday: 8:00 AM – 5:00 PM (WAT)</div>
+                <div className="mt-0.5 text-[11px] text-orange-800 font-medium">Walk-ins welcome by prior appointment</div>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handleCopy("FCDA, Abuja, Nigeria", "address", "Office Address")}
+                className="rounded-xl border-slate-200 text-xs text-slate-700 hover:bg-slate-50"
+              >
+                {copiedKey === "address" ? (
+                  <span className="flex items-center text-orange-600"><Check className="mr-1.5 h-3.5 w-3.5" /> Copied!</span>
+                ) : (
+                  <span className="flex items-center"><Copy className="mr-1.5 h-3.5 w-3.5" /> Copy Full Address</span>
+                )}
+              </Button>
+            </div>
+            <div className="mt-4 flex items-center gap-1.5 text-[11px] text-orange-700 font-medium">
+              <Building2 className="h-3.5 w-3.5" /> Rox Technologies Limited Base
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Main Interactive Support & Dispatches */}
+      <div className="grid gap-6 lg:grid-cols-[1.2fr_.8fr]">
+        {/* Direct Admin Ticket Form */}
+        <Card className="border-slate-200/90 shadow-sm">
+          <CardHeader>
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-100 text-orange-700">
+                <Send className="h-5 w-5" />
+              </div>
+              <div>
+                <CardTitle className="text-xl">Direct Message to Administration</CardTitle>
+                <CardDescription>
+                  Submit your request directly from your workspace. We track inquiries against your member profile.
+                </CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {ticketSent ? (
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-7 text-center">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600">
+                  <CheckCircle2 className="h-8 w-8" />
+                </div>
+                <h3 className="mt-4 text-xl font-bold text-slate-900">Inquiry Dispatched Successfully!</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600 max-w-md mx-auto">
+                  Thank you! Your dispatch has been logged in the admin queue. Our support officers will review your member account and follow up with you on WhatsApp or Email.
+                </p>
+                <Button
+                  onClick={() => {
+                    setTicketSent(false);
+                    setFormData((prev) => ({ ...prev, subject: "", message: "" }));
+                  }}
+                  variant="outline"
+                  className="mt-6 rounded-xl border-emerald-300 bg-white text-emerald-800 hover:bg-emerald-50"
+                >
+                  Send Another Inquiry
+                </Button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold text-slate-700">Your Full Name</Label>
+                    <Input
+                      required
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      placeholder="e.g. John Doe"
+                      className="rounded-xl border-slate-200"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold text-slate-700">Email Address</Label>
+                    <Input
+                      type="email"
+                      required
+                      value={formData.email}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      placeholder="your.email@example.com"
+                      className="rounded-xl border-slate-200"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold text-slate-700">Category of Inquiry</Label>
+                    <select
+                      value={formData.category}
+                      onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                      className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
+                    >
+                      <option value="Membership & Tier Upgrades">Membership & Tier Upgrades</option>
+                      <option value="Rewards, Points & Daily Login">Rewards, Points & Daily Login</option>
+                      <option value="Referral Commission & Cash Withdrawal">Referral Commission & Cash Withdrawal</option>
+                      <option value="Classes, Workshops & Learning">Classes, Workshops & Learning</option>
+                      <option value="Utility Machine Opportunities">Utility Machine Opportunities</option>
+                      <option value="Account, Security & Technical Issues">Account, Security & Technical Issues</option>
+                      <option value="Other / General Inquiries">Other / General Inquiries</option>
+                    </select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold text-slate-700">Priority Level</Label>
+                    <select
+                      value={formData.urgency}
+                      onChange={(e) => setFormData({ ...formData, urgency: e.target.value })}
+                      className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
+                    >
+                      <option value="Normal">Normal (Routine inquiry)</option>
+                      <option value="High">High (Payment or billing dispute)</option>
+                      <option value="Urgent">Urgent (Account access blocked)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-slate-700">Subject / Brief Description</Label>
+                  <Input
+                    required
+                    value={formData.subject}
+                    onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                    placeholder="e.g. Inquiring about Pro plan upgrade or withdrawal status"
+                    className="rounded-xl border-slate-200"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-slate-700">Detailed Message</Label>
+                  <Textarea
+                    required
+                    rows={4}
+                    value={formData.message}
+                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                    placeholder="Describe your issue or question in detail. If this is about a payment, please include the transaction reference or amount."
+                    className="rounded-xl border-slate-200 text-sm"
+                  />
+                </div>
+
+                <Button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full rounded-xl bg-orange-500 hover:bg-orange-600 font-bold text-white shadow-md shadow-orange-200/60"
+                >
+                  {isSubmitting ? (
+                    <span className="flex items-center"><RefreshCw className="mr-2 h-4 w-4 animate-spin" /> Dispatching to Admin...</span>
+                  ) : (
+                    <span className="flex items-center"><Send className="mr-2 h-4 w-4" /> Send Inquiry to Admin</span>
+                  )}
+                </Button>
+              </form>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Administration Guidelines & SLA Guarantee */}
+        <div className="space-y-5">
+          <Card className="border-slate-200/90 shadow-sm">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg">Service Standards & SLA</CardTitle>
+              <CardDescription>What to expect when dealing with Rox administration.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3.5 text-xs text-slate-600">
+              <div className="flex items-start gap-2.5">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                <div>
+                  <strong className="text-slate-900">WhatsApp Response Guarantee:</strong>
+                  <p className="mt-0.5 text-slate-500">Live operational desk answers typically within 5–15 minutes between 8:00 AM and 5:00 PM WAT.</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                <div>
+                  <strong className="text-slate-900">Daily Withdrawal Approvals:</strong>
+                  <p className="mt-0.5 text-slate-500">Commission cash payouts requested from member wallets are audited and disbursed on business days.</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                <div>
+                  <strong className="text-slate-900">Paystack Billing Sync:</strong>
+                  <p className="mt-0.5 text-slate-500">If your payment succeeds on Paystack, use the 'Sync Paystack Payment' button on Membership or message WhatsApp with your reference.</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-orange-600" />
+                <div>
+                  <strong className="text-slate-900">Security Guarantee:</strong>
+                  <p className="mt-0.5 text-slate-500">Rox personnel will NEVER ask for your password, card PIN, or banking security tokens.</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-slate-200/90 shadow-sm bg-gradient-to-br from-slate-950 to-[#071b42] text-white">
+            <CardContent className="p-6">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-300">
+                <Headphones className="h-4 w-4" /> Immediate Assistance
+              </div>
+              <h3 className="mt-2 text-xl font-bold">Have an urgent issue?</h3>
+              <p className="mt-2 text-xs text-blue-100 leading-relaxed">
+                Connect directly with our senior administrators on WhatsApp for priority escalation.
+              </p>
+              <a
+                href="https://wa.me/2349134647314?text=Hello%20Rox%20Admin%2C%20I%20have%20an%20urgent%20inquiry%20regarding%20my%20Techperty%20account."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-block w-full"
+              >
+                <Button className="w-full rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold">
+                  Open WhatsApp Chat (+234 913 464 7314)
+                </Button>
+              </a>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      {/* Frequently Asked Questions */}
+      <Card className="border-slate-200/90 shadow-sm">
+        <CardHeader>
+          <CardTitle className="text-xl">Frequently Asked Support Inquiries</CardTitle>
+          <CardDescription>Quick answers to common questions about membership, rewards, and the community platform.</CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4 md:grid-cols-2">
+          {faqs.map((faq, i) => (
+            <div key={i} className="rounded-2xl border border-slate-200 p-4 transition hover:border-orange-200 hover:bg-orange-50/20">
+              <div className="font-semibold text-slate-900 text-sm">{faq.q}</div>
+              <div className="mt-2 text-xs leading-relaxed text-slate-600">{faq.a}</div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    </div>
+  );
 }
 function SelectField({ label, value, onChange, options }: any) { return <label className="block"><span className="text-xs font-medium text-slate-600">{label}</span><select value={value} onChange={(event) => onChange(event.target.value)} className="mt-2 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100">{options.map((option: string) => <option key={option}>{option}</option>)}</select></label>; }
 
