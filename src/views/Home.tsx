@@ -45,6 +45,7 @@ import {
   LayoutDashboard,
   Lightbulb,
   Lock,
+  LogOut,
   Mail,
   MapPin,
   Menu,
@@ -339,19 +340,33 @@ function Workspace({ preview }: { preview: any }) {
                   </Button>
                 </Link>
               )}
-              <button onClick={signOut} className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm text-slate-600 hover:bg-slate-50 transition">
-                <Avatar className="h-8 w-8">
-                  <AvatarFallback className="bg-blue-100 text-orange-700">{initials(displayUser?.name)}</AvatarFallback>
-                </Avatar>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <span className="truncate text-xs font-medium text-slate-900">{displayUser?.name || "Techperty member"}</span>
-                    <MembershipTierBadge tier={displayUser?.membershipTier} className="text-[10px] py-0 px-1.5 shrink-0" />
+              <div className="flex items-center justify-between rounded-xl p-1 text-left transition hover:bg-slate-50">
+                <button
+                  type="button"
+                  onClick={() => setShowProfile(true)}
+                  title="Profile & settings"
+                  className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+                >
+                  <Avatar className="h-8 w-8 shrink-0">
+                    <AvatarFallback className="bg-blue-100 font-semibold text-orange-700">{initials(displayUser?.name)}</AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <span className="truncate text-xs font-medium text-slate-900">{displayUser?.name || "Techperty member"}</span>
+                      <MembershipTierBadge tier={displayUser?.membershipTier} className="text-[10px] py-0 px-1.5 shrink-0" />
+                    </div>
+                    <div className="truncate text-[10px] text-slate-400">Profile & settings</div>
                   </div>
-                  <div className="truncate text-[10px] text-slate-400">{displayUser?.email}</div>
-                </div>
-                <X className="h-4 w-4 text-slate-400" />
-              </button>
+                </button>
+                <button
+                  type="button"
+                  onClick={signOut}
+                  title="Sign out"
+                  className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition"
+                >
+                  <LogOut className="h-4 w-4" />
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -368,9 +383,22 @@ function Workspace({ preview }: { preview: any }) {
       </Button>
     </>
   )}
-  <button onClick={() => go("rewards")} className="hidden items-center gap-2 rounded-full bg-amber-50 px-3 py-2 text-sm font-medium text-amber-700 sm:flex"><Award className="h-4 w-4" />{points.toLocaleString()} points</button><button onClick={() => go("overview")} className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:bg-slate-50"><Bell className="h-4 w-4" /><span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-orange-500" /></button>{!demoMode && <Avatar className="h-10 w-10"><AvatarFallback className="bg-blue-100 font-semibold text-orange-700">{initials(displayUser?.name)}</AvatarFallback></Avatar>}</div></header><main className="mx-auto max-w-[1500px] p-5 lg:p-9">{demoMode && <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><CircleDollarSign className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /><div><span className="font-semibold">Starter preview:</span> Content is real seeded demo data. Sign in to create posts, save learning progress, register for classes, earn points, and submit expressions of interest.</div></div>}{active === "overview" && <Overview data={{ ...preview, member, courses, classes, posts, opportunities, points, demoMode }} onNavigate={go} />}{active === "learn" && <Learn courses={courses} enrollments={currentEnrollments} demoMode={demoMode} invalidate={invalidate} />}{active === "community" && <Community posts={posts} demoMode={demoMode} invalidate={invalidate} />}{active === "classes" && <Classes classes={classes} registrations={currentRegistrations} demoMode={demoMode} invalidate={invalidate} />}{active === "opportunities" && (isPaidTier ? <Opportunities opportunities={opportunities} demoMode={demoMode} invalidate={invalidate} /> : <LockedOpportunitiesGate onUpgrade={() => go("membership")} />)}{active === "rewards" && <RewardsPlatform demoMode={demoMode} invalidate={invalidate} user={displayUser} />} {active === "membership" && <Membership plans={preview?.plans || []} demoMode={demoMode} user={displayUser} />}{(active === "contact" || active === "growth") && <ContactAdmin user={displayUser} demoMode={demoMode} />}{showProfile && <ProfileDialog profile={profile} user={displayUser} onClose={() => setShowProfile(false)} invalidate={invalidate} />}</main></div>
+  <button onClick={() => go("rewards")} className="hidden items-center gap-2 rounded-full bg-amber-50 px-3 py-2 text-sm font-medium text-amber-700 sm:flex"><Award className="h-4 w-4" />{points.toLocaleString()} points</button><button onClick={() => go("overview")} className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:bg-slate-50"><Bell className="h-4 w-4" /><span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-orange-500" /></button>{!demoMode && (
+    <button
+      type="button"
+      onClick={() => setShowProfile(true)}
+      title="Profile & settings"
+      aria-label="Profile & settings"
+      className="group flex items-center rounded-full p-0.5 transition hover:ring-2 hover:ring-orange-400 focus:outline-none"
+    >
+      <Avatar className="h-10 w-10 cursor-pointer shadow-sm transition-transform group-hover:scale-105">
+        <AvatarFallback className="bg-blue-100 font-semibold text-orange-700 transition-colors group-hover:bg-orange-100">
+          {initials(displayUser?.name)}
+        </AvatarFallback>
+      </Avatar>
+    </button>
+  )}</div></header><main className="mx-auto max-w-[1500px] p-5 lg:p-9">{demoMode && <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><CircleDollarSign className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /><div><span className="font-semibold">Starter preview:</span> Content is real seeded demo data. Sign in to create posts, save learning progress, register for classes, earn points, and submit expressions of interest.</div></div>}{active === "overview" && <Overview data={{ ...preview, member, courses, classes, posts, opportunities, points, demoMode }} onNavigate={go} />}{active === "learn" && <Learn courses={courses} enrollments={currentEnrollments} demoMode={demoMode} invalidate={invalidate} />}{active === "community" && <Community posts={posts} demoMode={demoMode} invalidate={invalidate} />}{active === "classes" && <Classes classes={classes} registrations={currentRegistrations} demoMode={demoMode} invalidate={invalidate} />}{active === "opportunities" && (isPaidTier ? <Opportunities opportunities={opportunities} demoMode={demoMode} invalidate={invalidate} /> : <LockedOpportunitiesGate onUpgrade={() => go("membership")} />)}{active === "rewards" && <RewardsPlatform demoMode={demoMode} invalidate={invalidate} user={displayUser} />} {active === "membership" && <Membership plans={preview?.plans || []} demoMode={demoMode} user={displayUser} />}{(active === "contact" || active === "growth") && <ContactAdmin user={displayUser} demoMode={demoMode} />}{showProfile && <ProfileDialog profile={profile} user={displayUser} onClose={() => setShowProfile(false)} invalidate={invalidate} />}</main></div>
     </div>
-    {!demoMode && <button onClick={() => setShowProfile(true)} className="fixed bottom-5 right-5 flex items-center gap-2 rounded-full bg-slate-950 px-4 py-3 text-sm font-medium text-white shadow-xl shadow-slate-300 transition hover:bg-[#071b42]"><Avatar className="h-6 w-6"><AvatarFallback className="bg-white/20 text-xs text-white">{initials(displayUser?.name)}</AvatarFallback></Avatar> Profile & settings</button>}
   </div>;
 }
 
