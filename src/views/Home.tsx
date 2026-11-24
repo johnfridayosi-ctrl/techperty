@@ -147,14 +147,16 @@ export function ensureAllPlans(rawPlans: any[] = []) {
         ...dbPro,
         name: "Pro",
         slug: "pro",
+        priceMonthly: 3750,
+        priceAnnual: 37500,
       }
     : {
         id: 2,
         slug: "pro",
         name: "Pro",
         subtitle: "The practical path from ideas to systems.",
-        priceMonthly: 4500,
-        priceAnnual: 45000,
+        priceMonthly: 3750,
+        priceAnnual: 37500,
         entitlements: JSON.stringify([
           "Everything in Standard tier",
           "Core AI learning library & advanced classes",
