@@ -163,6 +163,16 @@ export async function ensureStarterContent() {
         });
       }
 
+      // Ensure Standard plan pricing is always maintained at 1,700 monthly (17,000 annual)
+      await prisma.membershipPlan.updateMany({
+        where: { slug: "standard" },
+        data: {
+          name: "Standard",
+          priceMonthly: 1700,
+          priceAnnual: 17000,
+        },
+      });
+
       // Ensure Pro plan pricing is always maintained at 3,750 monthly (37,500 annual)
       await prisma.membershipPlan.updateMany({
         where: { slug: { in: ["pro", "core"] } },

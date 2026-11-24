@@ -224,6 +224,14 @@ export async function ensureDatabaseSchema(): Promise<void> {
         CONSTRAINT fk_sub_task FOREIGN KEY (taskId) REFERENCES reward_tasks(id) ON DELETE CASCADE
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `).catch(() => {});
+
+    // 11. Ensure Standard and Pro membership plan prices are updated in MySQL
+    await prisma.$executeRawUnsafe(
+      "UPDATE membership_plans SET priceMonthly = 1700, priceAnnual = 17000, name = 'Standard' WHERE slug = 'standard'"
+    ).catch(() => {});
+    await prisma.$executeRawUnsafe(
+      "UPDATE membership_plans SET priceMonthly = 3750, priceAnnual = 37500, name = 'Pro' WHERE slug IN ('pro', 'core')"
+    ).catch(() => {});
   } catch (err) {
     console.warn("[DB] Schema auto-sync check caught notice:", err);
   }

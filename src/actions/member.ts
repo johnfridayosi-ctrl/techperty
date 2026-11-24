@@ -770,6 +770,16 @@ export async function initializePaystack(input: {
       };
     }
 
+    // Safety lock: Guarantee exact pricing for Standard (1,700/mo) and Pro (3,750/mo)
+    const planSlug = (plan.slug || "").toLowerCase();
+    if (planSlug === "standard" || plan.id === 1) {
+      plan.priceMonthly = 1700;
+      plan.priceAnnual = 17000;
+    } else if (planSlug === "pro" || planSlug === "core" || plan.id === 2) {
+      plan.priceMonthly = 3750;
+      plan.priceAnnual = 37500;
+    }
+
     const reference = `rox_${user.id}_${plan.id}_${Date.now()}`;
     const secretKey = process.env.PAYSTACK_SECRET_KEY?.trim();
 

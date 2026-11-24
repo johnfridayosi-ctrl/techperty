@@ -188,6 +188,10 @@ CREATE TABLE IF NOT EXISTS `user_task_submissions` (
   CONSTRAINT `fk_sub_task` FOREIGN KEY (`taskId`) REFERENCES `reward_tasks`(`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 11. Ensure Standard and Pro membership plan prices are updated
+UPDATE `membership_plans` SET `priceMonthly` = 1700, `priceAnnual` = 17000, `name` = 'Standard' WHERE `slug` = 'standard';
+UPDATE `membership_plans` SET `priceMonthly` = 3750, `priceAnnual` = 37500, `name` = 'Pro' WHERE `slug` IN ('pro', 'core');
+
 SET FOREIGN_KEY_CHECKS = 1;
 
--- Finished! All tables and columns are now synchronized.
+-- Finished! All tables, columns, and membership tier prices are now synchronized.

@@ -121,6 +121,8 @@ export function ensureAllPlans(rawPlans: any[] = []) {
         ...dbStandard,
         name: "Standard",
         slug: "standard",
+        priceMonthly: 1700,
+        priceAnnual: 17000,
       }
     : {
         id: 1,

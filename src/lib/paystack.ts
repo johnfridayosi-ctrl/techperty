@@ -149,6 +149,16 @@ export async function handleSuccessfulPlanPayment(input: {
   });
   if (!plan) throw new Error("Plan not found");
 
+  // Guarantee exact pricing rules for Standard and Pro
+  const planSlug = (plan.slug || "").toLowerCase();
+  if (planSlug === "standard" || plan.id === 1) {
+    plan.priceMonthly = 1700;
+    plan.priceAnnual = 17000;
+  } else if (planSlug === "pro" || planSlug === "core" || plan.id === 2) {
+    plan.priceMonthly = 3750;
+    plan.priceAnnual = 37500;
+  }
+
   const planCost =
     input.amount || (billingPeriod === "annual" ? plan.priceAnnual : plan.priceMonthly);
 
