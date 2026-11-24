@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CharityDonationBox } from "@/components/CharityDonationBox";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { BUSINESS_QUESTIONS, rateBusiness, scoreBusinessAnswers } from "@shared/rewards";
@@ -1692,7 +1693,8 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
       )}
 
       {/* Bottom discreet charity option */}
-      <footer className="mt-14 pt-6 border-t border-slate-200/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+      <CharityDonationBox onOpenDonation={() => setShowDonationDialog(true)} className="mt-10" />
+      <footer className="mt-6 pt-6 border-t border-slate-200/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
         <div>Rox Technologies Community Giving Initiative</div>
         <button
           type="button"
