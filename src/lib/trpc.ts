@@ -8,6 +8,7 @@ import * as authActions from "@/actions/auth";
 import * as rewardActions from "@/actions/rewards";
 import * as adminRewardActions from "@/actions/admin-rewards";
 import * as announcementActions from "@/actions/announcements";
+import * as charityActions from "@/actions/charity";
 
 type QueryOptions<T> = {
   enabled?: boolean;
@@ -537,7 +538,29 @@ export const trpc = {
       ),
     },
   },
+  charity: {
+    stats: {
+      useQuery: createQueryHook("charity.stats", () => charityActions.getCharityStats()),
+    },
+    initialize: {
+      useMutation: createMutationHook(
+        ["charity.stats"],
+        (input: Parameters<typeof charityActions.initializeCharityDonation>[0]) =>
+          charityActions.initializeCharityDonation(input)
+      ),
+    },
+    donatePoints: {
+      useMutation: createMutationHook(
+        ["charity.stats", "member.home", "member.rewardsOverview"],
+        (input: Parameters<typeof charityActions.donatePointsToCharity>[0]) =>
+          charityActions.donatePointsToCharity(input)
+      ),
+    },
+  },
   useUtils: () => ({
+    charity: {
+      stats: { invalidate: () => notify("charity.stats") },
+    },
     announcements: {
       list: { invalidate: () => notify("announcements.list") },
     },

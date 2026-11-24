@@ -26,6 +26,7 @@ import {
   Calendar,
   DollarSign,
   Gift,
+  Heart,
   ChevronRight,
   Info,
 } from "lucide-react";
@@ -35,6 +36,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
+import { CharityDonationModal } from "@/components/CharityDonationModal";
 
 interface RewardsPlatformProps {
   demoMode?: boolean;
@@ -48,6 +50,7 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
   const [copiedCode, setCopiedCode] = useState(false);
   const [withdrawAmount, setWithdrawAmount] = useState<string>("");
   const [showWithdrawDialog, setShowWithdrawDialog] = useState(false);
+  const [showDonationDialog, setShowDonationDialog] = useState(false);
   const [proofDialogTask, setProofDialogTask] = useState<any | null>(null);
   const [proofText, setProofText] = useState("");
   const [proofUrl, setProofUrl] = useState("");
@@ -277,6 +280,14 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
                 : pointsAccount.canClaimDailyLogin
                 ? "Claim Daily +5 Points"
                 : "Daily Streak Active (+5 Claimed)"}
+            </Button>
+            <Button
+              type="button"
+              onClick={() => setShowDonationDialog(true)}
+              className="h-14 rounded-2xl px-6 text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-xl shadow-rose-600/30 ring-2 ring-rose-400/40 cursor-pointer flex items-center gap-2"
+            >
+              <Heart className="h-5 w-5 fill-current text-white animate-pulse" />
+              Donate to Charity
             </Button>
           </div>
         </div>
@@ -583,6 +594,37 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
                     X
                   </Button>
                 </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Charity Giving & Community Welfare Card */}
+          <div className="rounded-2xl border border-rose-200/90 bg-gradient-to-br from-white via-rose-50/40 to-orange-50/30 p-6 sm:p-7 shadow-sm">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div className="space-y-2 max-w-xl">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge className="border-0 bg-rose-600 text-white text-[11px] font-bold px-2.5 py-0.5">
+                    <Heart className="mr-1 h-3 w-3 fill-current" /> Rox Community Welfare & Giving
+                  </Badge>
+                  <span className="text-xs font-semibold text-rose-800 bg-rose-100/80 border border-rose-200 px-2.5 py-0.5 rounded-full">
+                    Donate Any Amount At All
+                  </span>
+                </div>
+                <h3 className="text-xl sm:text-2xl font-extrabold text-slate-950">
+                  Support Tech Education, Underprivileged Youth & Community Welfare
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  100% transparent giving. Empower young Nigerian creators with developer laptops, software training bootcamps, and local clean water solutions. You can donate any custom cash amount via Paystack or donate Techperty loyalty points directly.
+                </p>
+              </div>
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+                <Button
+                  type="button"
+                  onClick={() => setShowDonationDialog(true)}
+                  className="h-12 rounded-2xl bg-gradient-to-r from-rose-600 to-orange-500 hover:brightness-105 text-white font-bold text-sm shadow-lg shadow-rose-500/25 px-6 flex items-center gap-2"
+                >
+                  <Heart className="h-4 w-4 fill-current text-white animate-pulse" /> Donate to Charity
+                </Button>
               </div>
             </div>
           </div>
@@ -1687,6 +1729,14 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
           </Card>
         </div>
       )}
+
+      {/* Charity Donation Modal */}
+      <CharityDonationModal
+        isOpen={showDonationDialog}
+        onClose={() => setShowDonationDialog(false)}
+        user={user}
+        userPointsBalance={pointsAccount.balance}
+      />
     </div>
   );
 }
