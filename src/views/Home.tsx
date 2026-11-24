@@ -222,7 +222,7 @@ function Landing({ preview }: { preview: any }) {
           <div className="relative rounded-[30px] border border-white/80 bg-[#071b42] p-3 shadow-2xl shadow-blue-900/20">
             <div className="rounded-[22px] bg-gradient-to-br from-[#102e63] to-[#0a1e43] p-6 text-white sm:p-7">
               <div className="flex items-center justify-between"><div className="flex items-center gap-2 text-xs text-blue-100"><span className="h-2 w-2 rounded-full bg-emerald-400" /> Your Techperty workspace</div><Badge className="border-0 bg-white/10 text-blue-100">Starter preview</Badge></div>
-              <div className="mt-5"><div className="text-sm text-blue-100">Good morning, builder</div><div className="mt-1 text-3xl font-semibold tracking-tight">Make the next useful move.</div></div>
+              <div className="mt-5"><div className="text-sm text-blue-100">Greetings, builder</div><div className="mt-1 text-3xl font-semibold tracking-tight">Make the next useful move.</div></div>
               <div className="mt-7 grid grid-cols-3 gap-3"><MiniMetric value="2.4k" label="Techperty points" tone="sky" /><MiniMetric value="03" label="day streak" tone="indigo" /><MiniMetric value="68%" label="profile ready" tone="emerald" /></div>
               <div className="mt-7 rounded-2xl border border-white/10 bg-white/10 p-4"><div className="flex items-center justify-between"><div><div className="text-xs font-medium text-blue-100">Continue learning</div><div className="mt-1 font-medium">AI Tools Every Business Owner Should Know</div></div><div className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-400 text-[#071b42]"><ArrowRight className="h-4 w-4" /></div></div><div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full w-[64%] rounded-full bg-sky-300" /></div><div className="mt-2 flex justify-between text-xs text-blue-100"><span>Lesson 3 of 4</span><span>64%</span></div></div>
               <div className="mt-4 grid grid-cols-2 gap-3"><div className="rounded-2xl border border-white/10 bg-white/5 p-4"><Lightbulb className="h-4 w-4 text-amber-300" /><div className="mt-3 text-sm font-medium">Daily insight</div><div className="mt-1 text-xs leading-5 text-blue-100">Document the problem before choosing the tool.</div></div><div className="rounded-2xl border border-white/10 bg-white/5 p-4"><Users className="h-4 w-4 text-sky-300" /><div className="mt-3 text-sm font-medium">Community</div><div className="mt-1 text-xs leading-5 text-blue-100">12 useful conversations today.</div></div></div>
@@ -259,7 +259,7 @@ function Workspace({ preview }: { preview: any }) {
   const member = memberQuery.data;
   const displayUser: any = member?.user || user;
   const demoMode = !isAuthenticated;
-  const title = demoMode ? "Demo workspace" : `Good morning, ${(displayUser?.name || "builder").split(" ")[0]}`;
+  const title = demoMode ? "Demo workspace" : `Greetings, ${(displayUser?.name || "builder").split(" ")[0]}`;
   const profile = member?.profile;
   const points = member?.points?.balance ?? (demoMode ? 2400 : 0);
   const courses = preview?.courses || [];
@@ -343,7 +343,7 @@ function Workspace({ preview }: { preview: any }) {
         </div>
       </aside>
       {mobileOpen && <button aria-label="Close menu" onClick={() => setMobileOpen(false)} className="fixed inset-0 z-30 bg-slate-950/20 lg:hidden" />}
-      <div className="min-w-0 flex-1"><header className="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-slate-200/70 bg-white/85 px-5 backdrop-blur lg:px-9"><div className="flex items-center gap-3"><Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobileOpen(true)}><Menu className="h-5 w-5" /></Button><div><div className="text-sm text-slate-500">{demoMode ? "Starter preview · read-only" : "Techperty member workspace"}</div><div className="flex items-center gap-2"><div className="font-semibold tracking-tight text-slate-950">{title}</div>{!demoMode && <MembershipTierBadge tier={displayUser?.membershipTier} />}</div></div></div><div className="flex items-center gap-2">
+      <div className="min-w-0 flex-1"><header className="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-slate-200/70 bg-white/85 px-5 backdrop-blur lg:px-9"><div className="flex items-center gap-3"><Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobileOpen(true)}><Menu className="h-5 w-5" /></Button><div>{demoMode && <div className="text-sm text-slate-500">Starter preview · read-only</div>}<div className="flex items-center gap-2"><div className="font-semibold tracking-tight text-slate-950">{title}</div>{!demoMode && <MembershipTierBadge tier={displayUser?.membershipTier} />}</div></div></div><div className="flex items-center gap-2">
   {demoMode && (
     <>
       <Button variant="ghost" size="sm" className="hidden text-xs text-slate-700 sm:inline-flex" onClick={() => startLogin()}>
