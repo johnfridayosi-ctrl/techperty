@@ -27,7 +27,7 @@ import { toast } from "sonner";
 const PRESET_AMOUNTS = [500, 1000, 2500, 5000, 10000, 25000, 50000];
 
 const CAUSES = [
-  { id: "general", label: "General Rox Charity Impact Fund", desc: "Supports all active community welfare & technology initiatives" },
+  { id: "general", label: "General Techperty Charity Impact Fund", desc: "Supports all active community welfare & technology initiatives" },
   { id: "scholarships", label: "Youth Tech & Coding Scholarships", desc: "Funding tech training and coding bootcamps for underprivileged youth" },
   { id: "hardware", label: "Laptops & Hardware for Developers", desc: "Equipping talented young developers with working laptops and tools" },
   { id: "infrastructure", label: "Clean Water & Community Solar Solutions", desc: "Powering community tech hubs and local utility machines" },
@@ -166,7 +166,7 @@ export function CharityDonationModal({
         <div className="relative overflow-hidden rounded-t-3xl bg-gradient-to-br from-rose-600 via-rose-500 to-orange-500 p-6 text-white sm:p-8">
           <div className="flex items-center gap-2 text-rose-100 text-xs font-semibold uppercase tracking-wider">
             <Heart className="h-4 w-4 fill-current text-white animate-pulse" />
-            Rox Tech Community Giving
+            Techperty Community Giving
           </div>
           <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight">
             Donate to Charity
