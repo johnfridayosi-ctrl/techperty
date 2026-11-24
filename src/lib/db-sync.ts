@@ -36,6 +36,11 @@ export async function ensureDatabaseSchema(): Promise<void> {
       "ALTER TABLE users ADD COLUMN paystackSubscriptionCode VARCHAR(255) NULL"
     ).catch(() => {});
 
+    // Ensure all existing users have unique referral codes based on membership number (ROX-1001, etc.)
+    await prisma.$executeRawUnsafe(
+      "UPDATE users SET referralCode = CONCAT('ROX-', (1000 + id)) WHERE referralCode IS NULL OR referralCode = '' OR referralCode = 'ROX-MEMBERSHIP'"
+    ).catch(() => {});
+
     // Add unique index on referralCode if possible
     await prisma.$executeRawUnsafe(
       "ALTER TABLE users ADD UNIQUE INDEX uq_users_referralCode (referralCode)"

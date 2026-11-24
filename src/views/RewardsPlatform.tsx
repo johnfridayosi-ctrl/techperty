@@ -162,9 +162,13 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
   const withdrawals = data?.withdrawals || [];
   const pointsHistory = data?.pointsHistory || [];
 
-  // Referral Info & Codes
-  const userReferralCode = user?.referralCode || data?.referralInfo?.referralCode || "ROX-MEMBERSHIP";
-  const activeReferralCode = data?.referralInfo?.referralCode || userReferralCode;
+  // Referral Info & Codes - unique membership code based on account ID
+  const membershipCode = user?.id ? `ROX-${1000 + Number(user.id)}` : "ROX-MEMBER";
+  const activeReferralCode = (data?.referralInfo?.referralCode && data?.referralInfo?.referralCode !== "ROX-MEMBERSHIP")
+    ? data.referralInfo.referralCode
+    : (user?.referralCode && user.referralCode !== "ROX-MEMBERSHIP")
+    ? user.referralCode
+    : membershipCode;
 
   // Referral URL
   const origin = typeof window !== "undefined" ? window.location.origin : "https://techperty.roxtechnologies.com";

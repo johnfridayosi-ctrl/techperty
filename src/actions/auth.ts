@@ -10,6 +10,7 @@ import { awardPointsWithGrandChampionCheck, ensureUserLoyaltyAccount } from "./r
 import { REFERRAL_BONUS_POINTS } from "@shared/rewards";
 import { revalidatePath } from "next/cache";
 import { ensureDatabaseSchema } from "@/lib/db-sync";
+import { formatUserReferralCode, findReferrerByCode, ensureUserReferralCode } from "@/lib/referral";
 
 export type AuthActionResult = {
   success: boolean;
@@ -80,7 +81,7 @@ export async function signUpAction(input: {
         // User exists without a password (e.g. created during payment or guest checkout)
         const hashedPassword = hashPassword(input.password);
         const openId = existing.openId || `usr_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-        const referralCode = `ROX-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+        const referralCode = formatUserReferralCode(existing.id);
 
         const user = await prisma.user.update({
           where: { id: existing.id },
@@ -101,7 +102,7 @@ export async function signUpAction(input: {
         });
 
         await prisma.$executeRawUnsafe(
-          "UPDATE users SET referralCode = ? WHERE id = ? AND (referralCode IS NULL OR referralCode = '')",
+          "UPDATE users SET referralCode = ? WHERE id = ? AND (referralCode IS NULL OR referralCode = '' OR referralCode = 'ROX-MEMBERSHIP')",
           referralCode,
           user.id
         ).catch(() => {});
@@ -182,13 +183,7 @@ export async function signUpAction(input: {
     const rawRef = input.referredByCode?.trim().toUpperCase();
     if (rawRef) {
       try {
-        const refRows = await prisma.$queryRawUnsafe<any[]>(
-          "SELECT id FROM users WHERE referralCode = ? LIMIT 1",
-          rawRef
-        );
-        if (refRows && refRows[0]?.id) {
-          referrer = { id: refRows[0].id };
-        }
+        referrer = await findReferrerByCode(rawRef);
       } catch (refErr) {
         console.warn("[Auth] Referrer lookup warning:", refErr);
       }
@@ -196,7 +191,6 @@ export async function signUpAction(input: {
 
     const hashedPassword = hashPassword(input.password);
     const openId = `usr_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-    const referralCode = `ROX-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
 
     const user = await prisma.user.create({
       data: {
@@ -215,6 +209,9 @@ export async function signUpAction(input: {
         role: true,
       },
     });
+
+    // Unique deterministic membership referral code (e.g. ROX-1001)
+    const referralCode = formatUserReferralCode(user.id);
 
     await prisma.$executeRawUnsafe(
       "UPDATE users SET referralCode = ? WHERE id = ?",
@@ -429,25 +426,17 @@ export async function loginAction(input: {
       data: updates,
     });
 
-    // Safely query or populate referralCode without crashing if column doesn't exist
+    // Safely query or populate unique membership referralCode
     let referralCode: string | null = null;
     try {
       const refRows = await prisma.$queryRawUnsafe<any[]>(
         "SELECT referralCode FROM users WHERE id = ? LIMIT 1",
         user.id
       );
-      if (refRows && refRows[0]?.referralCode) {
-        referralCode = refRows[0].referralCode;
-      } else {
-        referralCode = `ROX-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
-        await prisma.$executeRawUnsafe(
-          "UPDATE users SET referralCode = ? WHERE id = ?",
-          referralCode,
-          user.id
-        ).catch(() => {});
-      }
+      const existingRef = refRows && refRows[0]?.referralCode;
+      referralCode = await ensureUserReferralCode(user.id, existingRef);
     } catch (refErr) {
-      // Column doesn't exist yet, ignore
+      referralCode = formatUserReferralCode(user.id);
     }
 
     // Ensure loyalty points account and wallet exist safely

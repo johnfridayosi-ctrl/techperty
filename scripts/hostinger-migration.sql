@@ -15,6 +15,15 @@ ALTER TABLE `users`
   ADD COLUMN IF NOT EXISTS `paystackCustomerCode` VARCHAR(255) NULL,
   ADD COLUMN IF NOT EXISTS `paystackSubscriptionCode` VARCHAR(255) NULL;
 
+-- Automatically assign unique membership referral codes (ROX-1001, ROX-1002, etc.) to all accounts
+UPDATE `users` 
+SET `referralCode` = CONCAT('ROX-', (1000 + `id`)) 
+WHERE `referralCode` IS NULL OR `referralCode` = '' OR `referralCode` = 'ROX-MEMBERSHIP';
+
+-- Add unique index on referralCode
+ALTER TABLE `users` 
+  ADD UNIQUE INDEX IF NOT EXISTS `uq_users_referralCode` (`referralCode`);
+
 -- 2. Create `points_accounts` table
 CREATE TABLE IF NOT EXISTS `points_accounts` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,

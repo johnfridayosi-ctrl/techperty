@@ -11,6 +11,7 @@ import {
   REFERRAL_BONUS_POINTS,
 } from "@shared/rewards";
 import { revalidatePath } from "next/cache";
+import { formatUserReferralCode } from "@/lib/referral";
 
 export async function getCurrentProgrammeYear(): Promise<number> {
   return new Date().getFullYear();
@@ -606,9 +607,9 @@ export async function getMemberRewardsOverview() {
     wallet = initialized.wallet;
   }
 
-  // Ensure user has a referral code
-  if (dbUser && !dbUser.referralCode) {
-    const code = `ROX-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+  // Ensure user has a unique membership referral code (e.g. ROX-1001)
+  if (dbUser && (!dbUser.referralCode || dbUser.referralCode === "ROX-MEMBERSHIP")) {
+    const code = formatUserReferralCode(user.id);
     dbUser = await prisma.user.update({
       where: { id: user.id },
       data: { referralCode: code },

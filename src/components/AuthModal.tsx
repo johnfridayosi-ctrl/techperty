@@ -254,7 +254,7 @@ export function AuthModal() {
               </div>
               <Input
                 type="text"
-                placeholder="e.g. ROX-ABC123"
+                placeholder="e.g. ROX-1001 or Member #"
                 value={referralCode}
                 onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
                 className="rounded-xl border-slate-200 uppercase font-mono text-xs"

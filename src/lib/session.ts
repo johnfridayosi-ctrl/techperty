@@ -9,6 +9,7 @@ export type SessionUser = {
   email: string | null;
   role: string;
   membershipTier?: string;
+  referralCode?: string;
   createdAt: Date;
   updatedAt: Date;
   lastSignedIn: Date;
@@ -51,15 +52,19 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
 
     if (!user) return null;
 
-    // Safely query membershipTier without crashing if column is missing
+    // Safely query membershipTier & referralCode without crashing if column is missing
     let membershipTier = "free";
+    let referralCode = `ROX-${1000 + user.id}`;
     try {
-      const tierRows = await prisma.$queryRawUnsafe<any[]>(
-        "SELECT membershipTier FROM users WHERE id = ? LIMIT 1",
+      const extraRows = await prisma.$queryRawUnsafe<any[]>(
+        "SELECT membershipTier, referralCode FROM users WHERE id = ? LIMIT 1",
         user.id
       );
-      if (tierRows && tierRows[0]?.membershipTier) {
-        membershipTier = tierRows[0].membershipTier;
+      if (extraRows && extraRows[0]) {
+        if (extraRows[0].membershipTier) membershipTier = extraRows[0].membershipTier;
+        if (extraRows[0].referralCode && extraRows[0].referralCode !== "ROX-MEMBERSHIP") {
+          referralCode = extraRows[0].referralCode;
+        }
       }
     } catch (e) {}
 
@@ -70,6 +75,7 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
       email: user.email,
       role: user.role,
       membershipTier,
+      referralCode,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
       lastSignedIn: user.lastSignedIn,
