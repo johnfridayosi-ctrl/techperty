@@ -361,8 +361,8 @@ function AdminHub() {
               Admin: {user.name || user.email}
             </Badge>
             <Link href="/workspace">
-              <Button variant="outline" className="rounded-full">
-                Member workspace
+              <Button variant="outline" className="rounded-full border-orange-200 bg-orange-50/50 text-orange-700 hover:bg-orange-100/70 font-semibold shadow-xs transition-all hover:scale-[1.02]">
+                <LayoutDashboard className="mr-1.5 h-3.5 w-3.5 text-orange-600" /> Member Dashboard
               </Button>
             </Link>
           </div>
@@ -404,8 +404,8 @@ function AdminHub() {
             <ShieldCheck className="mr-1 h-3.5 w-3.5" /> Admin: {user.name || user.email}
           </Badge>
           <Link href="/workspace">
-            <Button variant="outline" className="rounded-full">
-              Member workspace
+            <Button variant="outline" className="rounded-full border-orange-200 bg-orange-50/50 text-orange-700 hover:bg-orange-100/70 font-semibold shadow-xs transition-all hover:scale-[1.02]">
+              <LayoutDashboard className="mr-1.5 h-3.5 w-3.5 text-orange-600" /> Member Dashboard
             </Button>
           </Link>
           <Button
