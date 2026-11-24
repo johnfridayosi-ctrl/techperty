@@ -36,7 +36,6 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
-import { CharityDonationModal } from "@/components/CharityDonationModal";
 
 interface RewardsPlatformProps {
   demoMode?: boolean;
@@ -50,7 +49,6 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
   const [copiedCode, setCopiedCode] = useState(false);
   const [withdrawAmount, setWithdrawAmount] = useState<string>("");
   const [showWithdrawDialog, setShowWithdrawDialog] = useState(false);
-  const [showDonationDialog, setShowDonationDialog] = useState(false);
   const [proofDialogTask, setProofDialogTask] = useState<any | null>(null);
   const [proofText, setProofText] = useState("");
   const [proofUrl, setProofUrl] = useState("");
@@ -1690,14 +1688,6 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
           </Card>
         </div>
       )}
-
-      {/* Charity Donation Modal */}
-      <CharityDonationModal
-        isOpen={showDonationDialog}
-        onClose={() => setShowDonationDialog(false)}
-        user={user}
-        userPointsBalance={pointsAccount.balance}
-      />
     </div>
   );
 }
