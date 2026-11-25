@@ -225,7 +225,23 @@ export async function ensureDatabaseSchema(): Promise<void> {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `).catch(() => {});
 
-    // 11. Ensure Standard and Pro membership plan prices are updated in MySQL
+    // 11. Ensure business_assessments table exists
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS business_assessments (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        userId INT NOT NULL,
+        answers TEXT NOT NULL,
+        result TEXT NOT NULL,
+        score INT DEFAULT 0,
+        rating VARCHAR(80) DEFAULT 'Needs validation',
+        pointsAwarded INT DEFAULT 0,
+        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_assess_user (userId),
+        CONSTRAINT fk_assess_user FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `).catch(() => {});
+
+    // 12. Ensure Standard and Pro membership plan prices are updated in MySQL
     await prisma.$executeRawUnsafe(
       "UPDATE membership_plans SET priceMonthly = 1700, priceAnnual = 17000, name = 'Standard' WHERE slug = 'standard'"
     ).catch(() => {});

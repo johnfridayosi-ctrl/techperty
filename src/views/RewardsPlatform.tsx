@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { playDailyClaimSound } from "@/lib/sounds";
@@ -30,6 +30,7 @@ import {
   Heart,
   ChevronRight,
   Info,
+  Loader2,
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -67,6 +68,7 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
     Object.fromEntries(BUSINESS_QUESTIONS.map((q) => [q.id, ""]))
   );
   const [assessmentResult, setAssessmentResult] = useState<any>(null);
+  const [unansweredIds, setUnansweredIds] = useState<string[]>([]);
 
   // Queries
   const rewardsQuery = trpc.member.rewardsOverview.useQuery(undefined, {
@@ -123,14 +125,42 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
   const assessment = trpc.member.assessment.useMutation({
     onSuccess: (res) => {
       setAssessmentResult(res);
-      toast.success(`Business rated: ${res?.rating} · ${res?.pointsAwarded ?? 0} points awarded!`);
+      if (res?.alreadyClaimed || res?.pointsAwarded === 0) {
+        toast.success(`Business diagnostic saved! Rating: ${res?.rating} (${res?.score}/${res?.maxScore} pts). Points were previously claimed.`);
+      } else {
+        toast.success(`Business diagnostic submitted! Rating: ${res?.rating} · +${res?.pointsAwarded ?? 0} points awarded!`);
+      }
       utils.member.rewardsOverview.invalidate();
       if (invalidate?.member?.home) invalidate.member.home.invalidate();
+      setTimeout(() => {
+        document.getElementById("diagnostic-result-card")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 150);
     },
-    onError: (err) => toast.error(err.message),
+    onError: (err) => {
+      toast.error(err.message || "Failed to submit assessment. Please check your answers and try again.");
+    },
   });
 
   const data = rewardsQuery.data;
+
+  // Load previously completed business diagnostic if available
+  useEffect(() => {
+    if (data?.latestAssessment && !assessmentResult) {
+      try {
+        const savedAnswers = JSON.parse(data.latestAssessment.answers);
+        if (savedAnswers && typeof savedAnswers === "object") {
+          setAnswers((prev) => ({ ...prev, ...savedAnswers }));
+        }
+      } catch {}
+      setAssessmentResult({
+        score: data.latestAssessment.score,
+        rating: data.latestAssessment.rating,
+        result: data.latestAssessment.result,
+        pointsAwarded: data.latestAssessment.pointsAwarded,
+        maxScore: BUSINESS_QUESTIONS.length * 25,
+      });
+    }
+  }, [data?.latestAssessment]);
   const programmeYear = data?.programmeYear || 2026;
   const pointsAccount = data?.pointsAccount || {
     balance: user?.points || 0,
@@ -222,6 +252,75 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
   const handleSaveBank = (e: React.FormEvent) => {
     e.preventDefault();
     saveBankDetails.mutate(bankForm);
+  };
+
+  const handleAnswerChange = (questionId: string, val: string) => {
+    setAnswers((prev) => ({ ...prev, [questionId]: val }));
+    if (val.trim()) {
+      setUnansweredIds((prev) => prev.filter((id) => id !== questionId));
+    }
+  };
+
+  const handleSubmitAssessment = () => {
+    const missing = BUSINESS_QUESTIONS.filter((q) => !answers[q.id]?.trim());
+
+    if (demoMode) {
+      if (missing.length > 0) {
+        setUnansweredIds(missing.map((q) => q.id));
+        const firstMissing = missing[0];
+        const idx = BUSINESS_QUESTIONS.findIndex((q) => q.id === firstMissing.id);
+        toast.error(`Please answer Question ${idx + 1}: "${firstMissing.label}" to complete your assessment.`);
+        const el = document.getElementById(`diagnostic-q-${firstMissing.id}`);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          const inputEl = el.querySelector("textarea, select") as HTMLElement;
+          inputEl?.focus();
+        }
+        return;
+      }
+      // Demo evaluation
+      const score = scoreBusinessAnswers(answers);
+      const rating = rateBusiness(score);
+      const res = {
+        score,
+        rating,
+        pointsAwarded: score,
+        maxScore: BUSINESS_QUESTIONS.length * 25,
+        result:
+          rating === "Exceptional readiness"
+            ? "Your idea has strong evidence, a defined customer, and a credible path to action. Protect the basics and run the next test."
+            : rating === "Strong potential"
+            ? "Your business shows useful clarity. Strengthen the weakest answer with one customer conversation or measurable test."
+            : rating === "Promising idea"
+            ? "There is a workable starting point. Focus on validating the problem, customer, and payment path before scaling."
+            : "Your next win is validation: speak to a specific customer, test the problem, and write down what you learn.",
+      };
+      setAssessmentResult(res);
+      setUnansweredIds([]);
+      toast.success(`Assessment evaluated: ${rating} (${score}/250 pts)! Sign in to claim your points.`);
+      window.dispatchEvent(new CustomEvent("open-auth-modal", { detail: { mode: "signin" } }));
+      setTimeout(() => {
+        document.getElementById("diagnostic-result-card")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 150);
+      return;
+    }
+
+    if (missing.length > 0) {
+      setUnansweredIds(missing.map((q) => q.id));
+      const firstMissing = missing[0];
+      const idx = BUSINESS_QUESTIONS.findIndex((q) => q.id === firstMissing.id);
+      toast.error(`Please answer Question ${idx + 1}: "${firstMissing.label}" before submitting.`);
+      const el = document.getElementById(`diagnostic-q-${firstMissing.id}`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        const inputEl = el.querySelector("textarea, select") as HTMLElement;
+        inputEl?.focus();
+      }
+      return;
+    }
+
+    setUnansweredIds([]);
+    assessment.mutate({ answers });
   };
 
   const answeredQuestions = BUSINESS_QUESTIONS.filter((q) => Boolean(answers[q.id]?.trim())).length;
@@ -597,7 +696,7 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
                 <CardHeader>
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                      <div className="text-xs font-bold uppercase tracking-wider text-orange-600">
+                      <div className="text-xs font-bold uppercase tracking-wider text-purple-700">
                         Diagnostic Assessment (+50 Pts)
                       </div>
                       <CardTitle className="mt-1 text-2xl font-bold">
@@ -607,104 +706,163 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
                         Answer 10 diagnostic questions to rate your venture readiness and claim up to 50 loyalty points.
                       </CardDescription>
                     </div>
-                    <Badge variant="outline" className="border-orange-200 text-orange-700 font-semibold">
+                    <Badge variant="outline" className={`font-semibold ${answeredQuestions === BUSINESS_QUESTIONS.length ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-purple-300 text-purple-700'}`}>
                       {answeredQuestions} / {BUSINESS_QUESTIONS.length} Answered
                     </Badge>
                   </div>
                   <Progress
                     value={(answeredQuestions / BUSINESS_QUESTIONS.length) * 100}
-                    className="mt-4 h-2 bg-orange-100"
+                    className="mt-4 h-2 bg-purple-100"
                   />
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  {BUSINESS_QUESTIONS.map((question, idx) => (
-                    <div
-                      key={question.id}
-                      className="rounded-xl border border-slate-200 p-4 transition hover:border-orange-300"
-                    >
-                      <div className="flex items-start justify-between gap-4">
-                        <div>
-                          <span className="text-[11px] font-bold uppercase text-orange-600">
-                            Question {idx + 1}
-                          </span>
-                          <h4 className="text-sm font-semibold text-slate-900 mt-0.5">
-                            {question.label}
-                          </h4>
-                          <p className="text-xs text-slate-500 mt-0.5">{question.helper}</p>
+                  {BUSINESS_QUESTIONS.map((question, idx) => {
+                    const isUnanswered = unansweredIds.includes(question.id);
+                    const isFilled = Boolean(answers[question.id]?.trim());
+                    return (
+                      <div
+                        key={question.id}
+                        id={`diagnostic-q-${question.id}`}
+                        className={`rounded-xl border p-4 transition duration-200 ${
+                          isUnanswered
+                            ? "border-rose-400 bg-rose-50/40 ring-2 ring-rose-400/40 shadow-sm"
+                            : isFilled
+                            ? "border-purple-200/90 bg-purple-50/20 hover:border-purple-300"
+                            : "border-slate-200 hover:border-purple-300"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-4">
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="text-[11px] font-bold uppercase text-purple-700">
+                                Question {idx + 1}
+                              </span>
+                              {isUnanswered && (
+                                <span className="inline-flex items-center gap-1 rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-700">
+                                  <AlertCircle className="h-3 w-3" /> Answer required
+                                </span>
+                              )}
+                              {isFilled && (
+                                <span className="inline-flex items-center gap-1 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                                  <Check className="h-3 w-3" /> Answered
+                                </span>
+                              )}
+                            </div>
+                            <h4 className="text-sm font-semibold text-slate-900 mt-1">
+                              {question.label}
+                            </h4>
+                            <p className="text-xs text-slate-500 mt-0.5">{question.helper}</p>
+                          </div>
+                          <Badge variant="outline" className="text-xs shrink-0 border-purple-200 text-purple-800">
+                            Max 25 pts
+                          </Badge>
                         </div>
-                        <Badge variant="outline" className="text-xs shrink-0">
-                          Max 25 pts
-                        </Badge>
+
+                        {question.type === "textarea" ? (
+                          <Textarea
+                            value={answers[question.id] || ""}
+                            onChange={(e) => handleAnswerChange(question.id, e.target.value)}
+                            placeholder={question.placeholder}
+                            className={`mt-3 min-h-20 rounded-xl text-sm transition ${
+                              isUnanswered
+                                ? "border-rose-400 focus-visible:ring-rose-400 bg-white"
+                                : "border-slate-200 focus-visible:border-purple-500 focus-visible:ring-purple-200"
+                            }`}
+                          />
+                        ) : (
+                          <select
+                            value={answers[question.id] || ""}
+                            onChange={(e) => handleAnswerChange(question.id, e.target.value)}
+                            className={`mt-3 h-10 w-full rounded-xl border bg-white px-3 text-sm text-slate-800 outline-none transition ${
+                              isUnanswered
+                                ? "border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-200"
+                                : "border-slate-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-200"
+                            }`}
+                          >
+                            <option value="">Select the most accurate response...</option>
+                            {question.options.map((opt) => (
+                              <option key={opt.value} value={opt.value}>
+                                {opt.label} · ({opt.points}/25)
+                              </option>
+                            ))}
+                          </select>
+                        )}
                       </div>
+                    );
+                  })}
 
-                      {question.type === "textarea" ? (
-                        <Textarea
-                          value={answers[question.id] || ""}
-                          onChange={(e) =>
-                            setAnswers((prev) => ({ ...prev, [question.id]: e.target.value }))
-                          }
-                          placeholder={question.placeholder}
-                          className="mt-3 min-h-20 rounded-xl border-slate-200 text-sm"
-                        />
+                  <div className="space-y-2 pt-2">
+                    <Button
+                      type="button"
+                      disabled={assessment.isPending}
+                      onClick={handleSubmitAssessment}
+                      className="w-full h-12 rounded-xl bg-gradient-to-r from-purple-700 via-indigo-600 to-purple-800 text-white font-bold hover:brightness-110 shadow-md shadow-purple-600/20 cursor-pointer text-base transition duration-150"
+                    >
+                      {assessment.isPending ? (
+                        <span className="flex items-center justify-center gap-2">
+                          <Loader2 className="h-5 w-5 animate-spin" /> Evaluating answers & claiming points...
+                        </span>
                       ) : (
-                        <select
-                          value={answers[question.id] || ""}
-                          onChange={(e) =>
-                            setAnswers((prev) => ({ ...prev, [question.id]: e.target.value }))
-                          }
-                          className="mt-3 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none focus:border-orange-400"
-                        >
-                          <option value="">Select the most accurate response...</option>
-                          {question.options.map((opt) => (
-                            <option key={opt.value} value={opt.value}>
-                              {opt.label} · ({opt.points}/25)
-                            </option>
-                          ))}
-                        </select>
+                        <span className="flex items-center justify-center gap-2">
+                          Submit Business Diagnostic & Claim Points
+                          <ArrowRight className="ml-2 h-4 w-4" />
+                        </span>
                       )}
-                    </div>
-                  ))}
-
-                  <Button
-                    disabled={
-                      demoMode ||
-                      assessment.isPending ||
-                      answeredQuestions < BUSINESS_QUESTIONS.length
-                    }
-                    onClick={() => assessment.mutate({ answers })}
-                    className="w-full h-12 rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 text-white font-bold hover:brightness-110 shadow-md shadow-orange-500/20"
-                  >
-                    {demoMode
-                      ? "Sign in to submit assessment"
-                      : assessment.isPending
-                      ? "Evaluating answers..."
-                      : "Submit Business Diagnostic & Claim Points"}
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
+                    </Button>
+                    {answeredQuestions < BUSINESS_QUESTIONS.length && (
+                      <p className="text-center text-xs text-slate-500">
+                        {answeredQuestions} of {BUSINESS_QUESTIONS.length} questions completed · Click button to check and submit
+                      </p>
+                    )}
+                  </div>
 
                   {assessmentResult && (
-                    <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5">
-                      <div className="flex items-center justify-between">
+                    <div
+                      id="diagnostic-result-card"
+                      className="rounded-2xl border border-emerald-300 bg-gradient-to-br from-emerald-50 via-teal-50 to-white p-6 shadow-sm"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-4">
                         <div>
-                          <div className="text-xs font-bold uppercase text-emerald-700">
-                            Assessment Score
+                          <div className="flex items-center gap-2">
+                            <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+                            <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                              Diagnostic Assessment Result
+                            </span>
                           </div>
-                          <div className="text-lg font-bold text-emerald-950">
+                          <div className="mt-1 text-2xl font-bold text-slate-900">
                             {assessmentResult.rating}
                           </div>
                         </div>
-                        <div className="rounded-xl bg-white px-3 py-1.5 text-right shadow-sm border border-emerald-200">
-                          <span className="text-xl font-bold text-emerald-700">
+                        <div className="rounded-xl bg-white px-4 py-2 text-right shadow-sm border border-emerald-200">
+                          <span className="text-2xl font-black text-emerald-700">
                             {assessmentResult.score} / {assessmentResult.maxScore}
                           </span>
-                          <div className="text-[10px] text-emerald-600">
-                            +{assessmentResult.pointsAwarded} pts awarded
+                          <div className="text-xs font-semibold text-emerald-600">
+                            {assessmentResult.pointsAwarded > 0
+                              ? `+${assessmentResult.pointsAwarded} pts awarded to wallet`
+                              : "Points credited to wallet"}
                           </div>
                         </div>
                       </div>
-                      <p className="mt-2 text-xs leading-relaxed text-emerald-900">
+                      <p className="mt-4 text-sm leading-relaxed text-slate-700 bg-white/80 rounded-xl p-4 border border-emerald-100">
                         {assessmentResult.result}
                       </p>
+                      {demoMode && (
+                        <div className="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 rounded-xl bg-amber-50 border border-amber-200 p-4">
+                          <div className="text-xs text-amber-900 font-medium">
+                            Sign in or register your Rox account to claim these points into your live wallet balance!
+                          </div>
+                          <Button
+                            type="button"
+                            onClick={() =>
+                              window.dispatchEvent(new CustomEvent("open-auth-modal", { detail: { mode: "signin" } }))
+                            }
+                            className="shrink-0 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs h-9 px-4"
+                          >
+                            Sign In to Claim Points
+                          </Button>
+                        </div>
+                      )}
                     </div>
                   )}
                 </CardContent>

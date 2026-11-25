@@ -682,6 +682,7 @@ export async function getMemberRewardsOverview() {
     userSubmissions,
     pointsHistory,
     totalReferralsCount,
+    latestAssessment,
   ] = await Promise.all([
     prisma.grandChampion.findMany({
       where: { programmeYear: currentYear },
@@ -735,6 +736,10 @@ export async function getMemberRewardsOverview() {
     }),
     prisma.referral.count({
       where: { referrerId: user.id },
+    }),
+    prisma.businessAssessment.findFirst({
+      where: { userId: user.id },
+      orderBy: { createdAt: "desc" },
     }),
   ]);
 
@@ -819,6 +824,7 @@ export async function getMemberRewardsOverview() {
     })),
     withdrawals,
     pointsHistory,
+    latestAssessment,
   };
 }
 

@@ -264,8 +264,10 @@ export const trpc = {
       ),
     },
     assessment: {
-      useMutation: createMutationHook(["member.home", "member.rewards"], (input: { answers: Record<string, string> }) =>
-        memberActions.completeAssessment(input.answers)
+      useMutation: createMutationHook(
+        ["member.home", "member.rewards", "member.rewardsOverview"],
+        (input: { answers: Record<string, string> }) =>
+          memberActions.completeAssessment(input.answers)
       ),
     },
     activateTestSubscription: {

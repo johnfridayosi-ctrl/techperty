@@ -632,12 +632,20 @@ export async function completeAssessment(answers: BusinessAnswers) {
   );
   const score = scoreBusinessAnswers(normalizedAnswers);
   const rating = rateBusiness(score);
+
+  // Check if user already claimed questionnaire points previously
+  const existingLedger = await prisma.pointsLedger.findUnique({
+    where: { sourceKey: `business-assessment:${user.id}:v1` },
+  }).catch(() => null);
+
   const pointsAwarded = await awardPointsCapped(
     user.id,
     score,
     "Business readiness questionnaire",
     `business-assessment:${user.id}:v1`
   );
+
+  const alreadyClaimed = Boolean(existingLedger && pointsAwarded === 0);
 
   const result =
     rating === "Exceptional readiness"
@@ -659,12 +667,37 @@ export async function completeAssessment(answers: BusinessAnswers) {
     },
   });
 
+  // Sync completion with milestone task "Complete Business Readiness Assessment"
+  try {
+    const task = await prisma.rewardTask.findFirst({
+      where: { title: "Complete Business Readiness Assessment" },
+    });
+    if (task) {
+      const existingSubmission = await prisma.userTaskSubmission.findFirst({
+        where: { userId: user.id, taskId: task.id },
+      });
+      if (!existingSubmission) {
+        await prisma.userTaskSubmission.create({
+          data: {
+            userId: user.id,
+            taskId: task.id,
+            status: "approved",
+            pointsAwarded: pointsAwarded > 0 ? pointsAwarded : 50,
+          },
+        });
+      }
+    }
+  } catch (err) {
+    console.warn("[Assessment] Task completion sync notice:", err);
+  }
+
   revalidatePath("/workspace");
   return {
     score,
     rating,
     result,
     pointsAwarded,
+    alreadyClaimed,
     maxScore: BUSINESS_QUESTIONS.length * 25,
     rewardCap: REWARD_CAP,
   };
