@@ -87,7 +87,6 @@ const initials = (value?: string | null) => (value || "R").split(" ").map((part)
 const channels = ["All discussions", "AI & Automation", "Business Growth", "New Technology Discoveries", "Techperty Announcements"];
 const navItems = [
   { id: "overview", label: "Member Dashboard", icon: LayoutDashboard },
-  { id: "cards", label: "Physical Membership Card", icon: CreditCard },
   { id: "notifications", label: "Notifications & Updates", icon: Bell },
   { id: "learn", label: "Learning Academy", icon: BookOpen },
   { id: "community", label: "Community Forum", icon: MessageCircle },
