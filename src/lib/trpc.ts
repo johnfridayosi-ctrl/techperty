@@ -9,6 +9,7 @@ import * as rewardActions from "@/actions/rewards";
 import * as adminRewardActions from "@/actions/admin-rewards";
 import * as announcementActions from "@/actions/announcements";
 import * as charityActions from "@/actions/charity";
+import * as advertActions from "@/actions/adverts";
 
 type QueryOptions<T> = {
   enabled?: boolean;
@@ -557,7 +558,61 @@ export const trpc = {
       ),
     },
   },
+  adverts: {
+    list: {
+      useQuery: createQueryHook("adverts.list", () => advertActions.getActiveAdverts()),
+    },
+    adminList: {
+      useQuery: createQueryHook("adverts.adminList", () => advertActions.getAllAdvertsAdmin()),
+    },
+    create: {
+      useMutation: createMutationHook(
+        ["adverts.list", "adverts.adminList"],
+        (input: Parameters<typeof advertActions.createAdvert>[0]) =>
+          advertActions.createAdvert(input)
+      ),
+    },
+    update: {
+      useMutation: createMutationHook(
+        ["adverts.list", "adverts.adminList"],
+        (input: Parameters<typeof advertActions.updateAdvert>[0]) =>
+          advertActions.updateAdvert(input)
+      ),
+    },
+    delete: {
+      useMutation: createMutationHook(
+        ["adverts.list", "adverts.adminList"],
+        (input: Parameters<typeof advertActions.deleteAdvert>[0]) =>
+          advertActions.deleteAdvert(input)
+      ),
+    },
+    toggle: {
+      useMutation: createMutationHook(
+        ["adverts.list", "adverts.adminList"],
+        (input: Parameters<typeof advertActions.toggleAdvertStatus>[0]) =>
+          advertActions.toggleAdvertStatus(input)
+      ),
+    },
+    click: {
+      useMutation: createMutationHook(
+        [],
+        (input: Parameters<typeof advertActions.recordAdvertClick>[0]) =>
+          advertActions.recordAdvertClick(input)
+      ),
+    },
+    impression: {
+      useMutation: createMutationHook(
+        [],
+        (input: Parameters<typeof advertActions.recordAdvertImpression>[0]) =>
+          advertActions.recordAdvertImpression(input)
+      ),
+    },
+  },
   useUtils: () => ({
+    adverts: {
+      list: { invalidate: () => notify("adverts.list") },
+      adminList: { invalidate: () => notify("adverts.adminList") },
+    },
     charity: {
       stats: { invalidate: () => notify("charity.stats") },
     },

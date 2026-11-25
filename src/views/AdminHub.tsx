@@ -45,10 +45,12 @@ import CommunityManagement from "./CommunityManagement";
 import ClassManagement from "./ClassManagement";
 import AdminRewardsManagement from "./AdminRewardsManagement";
 import AdminAnnouncements from "./AdminAnnouncements";
+import AdminAdvertManagement from "./AdminAdvertManagement";
 
 const tabs = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "announcements", label: "Announcements & Broadcasts", icon: Megaphone },
+  { id: "adverts", label: "Advert Board (Max 21)", icon: Sparkles },
   { id: "courses", label: "Courses", icon: BookOpen },
   { id: "classes", label: "Classes & events", icon: CalendarDays },
   { id: "machines", label: "Machine opportunities", icon: Wrench },
@@ -693,6 +695,8 @@ function AdminHub() {
 
           {tab === "announcements" && <AdminAnnouncements />}
 
+          {tab === "adverts" && <AdminAdvertManagement />}
+
           {tab === "community" && <CommunityManagement threads={data?.community ?? []} />}
 
           {tab === "rewards" && <AdminRewardsManagement />}
@@ -1130,6 +1134,11 @@ function Overview({ data, setTab }: { data: any; setTab: (tab: Tab) => void }) {
       label: "Broadcast announcements",
       value: "Broadcast",
       tab: "announcements" as Tab,
+    },
+    {
+      label: "Advert Board (21)",
+      value: "21 Slots",
+      tab: "adverts" as Tab,
     },
     {
       label: "Published courses",
