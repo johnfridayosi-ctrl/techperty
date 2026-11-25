@@ -1,0 +1,494 @@
+"use client";
+
+import { useState } from "react";
+import { trpc } from "@/lib/trpc";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import {
+  CreditCard,
+  MapPin,
+  Phone,
+  Truck,
+  ShieldCheck,
+  Sparkles,
+  CheckCircle2,
+  X,
+  Wifi,
+  QrCode,
+  Loader2,
+  AlertCircle,
+  Package,
+} from "lucide-react";
+import { toast } from "sonner";
+import { CARD_PRICE_NAIRA } from "@/actions/card-orders";
+
+export const NIGERIAN_STATES = [
+  "Lagos",
+  "FCT - Abuja",
+  "Rivers",
+  "Oyo",
+  "Ogun",
+  "Kano",
+  "Delta",
+  "Enugu",
+  "Anambra",
+  "Abia",
+  "Adamawa",
+  "Akwa Ibom",
+  "Bauchi",
+  "Bayelsa",
+  "Benue",
+  "Borno",
+  "Cross River",
+  "Ebonyi",
+  "Edo",
+  "Ekiti",
+  "Gombe",
+  "Imo",
+  "Jigawa",
+  "Kaduna",
+  "Katsina",
+  "Kebbi",
+  "Kogi",
+  "Kwara",
+  "Nasarawa",
+  "Niger",
+  "Ondo",
+  "Osun",
+  "Plateau",
+  "Sokoto",
+  "Taraba",
+  "Yobe",
+  "Zamfara",
+];
+
+interface MembershipCardOrderModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  user?: any;
+  onSuccess?: () => void;
+}
+
+export function MembershipCardOrderModal({
+  isOpen,
+  onClose,
+  user,
+  onSuccess,
+}: MembershipCardOrderModalProps) {
+  const [recipientName, setRecipientName] = useState(user?.name || "");
+  const [recipientPhone, setRecipientPhone] = useState("");
+  const [deliveryAddress, setDeliveryAddress] = useState("");
+  const [city, setCity] = useState("");
+  const [state, setState] = useState("Lagos");
+  const [landmark, setLandmark] = useState("");
+  const [notes, setNotes] = useState("");
+  const [isSuccessModal, setIsSuccessModal] = useState(false);
+  const [createdOrderRef, setCreatedOrderRef] = useState<string | null>(null);
+
+  const utils = trpc.useUtils();
+
+  const initOrderMutation = trpc.cardOrders.initialize.useMutation({
+    onSuccess: (data) => {
+      if (!data.success) {
+        toast.error(data.error || "Failed to place order.");
+        return;
+      }
+
+      utils.cardOrders.myOrders.invalidate();
+      utils.cardOrders.adminOrders.invalidate();
+
+      if (data.mock) {
+        toast.success(`🎉 Physical Membership Card order confirmed! (₦${CARD_PRICE_NAIRA.toLocaleString()})`);
+        setCreatedOrderRef(data.reference || "confirmed");
+        setIsSuccessModal(true);
+        if (onSuccess) onSuccess();
+      } else if (data.authorization_url) {
+        toast.loading("Redirecting to Paystack secure checkout...");
+        window.location.assign(data.authorization_url);
+      }
+    },
+    onError: (err) => {
+      toast.error(err.message || "An error occurred while creating order.");
+    },
+  });
+
+  if (!isOpen) return null;
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!recipientName.trim()) {
+      toast.error("Please enter recipient's full name.");
+      return;
+    }
+    if (!recipientPhone.trim() || recipientPhone.length < 9) {
+      toast.error("Please enter a valid phone number for courier delivery.");
+      return;
+    }
+    if (!deliveryAddress.trim()) {
+      toast.error("Please enter the delivery street address.");
+      return;
+    }
+    if (!city.trim()) {
+      toast.error("Please enter city or town.");
+      return;
+    }
+
+    const callbackUrl = typeof window !== "undefined" ? window.location.href : "/workspace";
+
+    initOrderMutation.mutate({
+      recipientName: recipientName.trim(),
+      recipientPhone: recipientPhone.trim(),
+      deliveryAddress: deliveryAddress.trim(),
+      city: city.trim(),
+      state,
+      landmark: landmark.trim() || undefined,
+      notes: notes.trim() || undefined,
+      callbackUrl,
+    });
+  };
+
+  const memberTier = (user?.membershipTier || "standard").toUpperCase();
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="relative w-full max-w-2xl max-h-[92vh] flex flex-col rounded-3xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
+        {/* Modal Header */}
+        <div className="relative overflow-hidden bg-gradient-to-r from-slate-950 via-slate-900 to-orange-950 px-6 py-5 text-white">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30">
+                <CreditCard className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-xl font-bold tracking-tight text-white">
+                    Order Physical Membership Card
+                  </h2>
+                  <Badge className="bg-orange-500/20 text-orange-300 border-orange-500/40 text-[10px]">
+                    NFC Enabled
+                  </Badge>
+                </div>
+                <p className="text-xs text-slate-300 mt-0.5">
+                  High-durability smart card · Delivered to your doorstep across Nigeria
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-full p-2 text-slate-400 hover:bg-white/10 hover:text-white transition"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+
+        {isSuccessModal ? (
+          /* Order Confirmation View */
+          <div className="p-8 text-center space-y-6 overflow-y-auto">
+            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 ring-8 ring-emerald-50/50">
+              <CheckCircle2 className="h-10 w-10" />
+            </div>
+            <div>
+              <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 mb-2 font-semibold">
+                Order Confirmed · ₦{CARD_PRICE_NAIRA.toLocaleString()} Paid
+              </Badge>
+              <h3 className="text-2xl font-bold text-slate-950">
+                Your Physical Card is In Production!
+              </h3>
+              <p className="mt-2 text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
+                Thank you! Your official Techperty Membership Card order has been recorded. Our
+                card personalization lab is engraving your chip and card, after which it will be
+                dispatched via courier.
+              </p>
+            </div>
+
+            <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-5 text-left text-sm space-y-3 max-w-md mx-auto">
+              <div className="flex justify-between items-center text-xs text-slate-500 pb-2 border-b border-slate-200">
+                <span>Recipient:</span>
+                <span className="font-semibold text-slate-900">{recipientName}</span>
+              </div>
+              <div className="flex justify-between items-center text-xs text-slate-500 pb-2 border-b border-slate-200">
+                <span>Courier Phone:</span>
+                <span className="font-semibold text-slate-900">{recipientPhone}</span>
+              </div>
+              <div className="flex justify-between items-start text-xs text-slate-500 pb-2 border-b border-slate-200">
+                <span>Delivery Address:</span>
+                <span className="font-semibold text-slate-900 text-right max-w-[240px]">
+                  {deliveryAddress}, {city}, {state}
+                </span>
+              </div>
+              <div className="flex justify-between items-center text-xs text-slate-500">
+                <span>Dispatch Status:</span>
+                <span className="inline-flex items-center gap-1 font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
+                  <Package className="h-3 w-3" /> Processing / Engraving
+                </span>
+              </div>
+            </div>
+
+            <Button
+              onClick={() => {
+                setIsSuccessModal(false);
+                onClose();
+              }}
+              className="w-full max-w-md mx-auto rounded-full bg-gradient-to-r from-orange-500 to-amber-500 text-white font-medium hover:from-orange-600 hover:to-amber-600 shadow-md shadow-orange-500/20"
+            >
+              Back to Member Dashboard
+            </Button>
+          </div>
+        ) : (
+          /* Order Form View */
+          <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
+            {/* Live Interactive Card Mockup */}
+            <div className="relative mx-auto w-full max-w-md rounded-2xl p-5 bg-gradient-to-br from-slate-950 via-[#0d1e3d] to-slate-900 text-white shadow-xl shadow-slate-950/20 border border-white/10 overflow-hidden">
+              {/* Card Background Accents */}
+              <div className="pointer-events-none absolute -right-12 -bottom-12 h-44 w-44 rounded-full bg-orange-500/20 blur-2xl" />
+              <div className="pointer-events-none absolute -left-8 -top-8 h-32 w-32 rounded-full bg-blue-500/20 blur-xl" />
+
+              <div className="relative z-10 flex flex-col justify-between h-[180px]">
+                {/* Card Top Row */}
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="h-7 w-7 rounded-lg bg-white/10 p-1 flex items-center justify-center border border-white/20">
+                      <img
+                        src="/techperty-logo.png"
+                        alt="Techperty"
+                        className="h-full w-full object-contain"
+                      />
+                    </div>
+                    <div>
+                      <span className="text-xs font-bold tracking-widest uppercase text-white">
+                        TECHPERTY
+                      </span>
+                      <span className="block text-[8px] text-orange-400 font-medium tracking-wider">
+                        COMMUNITY CARD
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Wifi className="h-4 w-4 text-white/70 rotate-90" />
+                    <Badge className="bg-orange-500/30 text-orange-300 border-orange-400/40 text-[9px] uppercase font-bold tracking-wider">
+                      {memberTier}
+                    </Badge>
+                  </div>
+                </div>
+
+                {/* EMV Chip and NFC indicator */}
+                <div className="flex items-center gap-3 my-auto">
+                  <div className="h-8 w-11 rounded bg-gradient-to-tr from-amber-400 via-yellow-200 to-amber-500 border border-amber-300/60 shadow-inner flex items-center justify-center opacity-90">
+                    <div className="grid grid-cols-2 gap-1 w-7 h-5 opacity-40 border border-amber-800/40 rounded-sm" />
+                  </div>
+                  <span className="text-[10px] font-mono tracking-widest text-slate-400">
+                    NFC · EMV SMART CARD
+                  </span>
+                </div>
+
+                {/* Card Bottom Row */}
+                <div className="flex items-end justify-between">
+                  <div>
+                    <div className="text-[9px] uppercase tracking-wider text-slate-400">
+                      CARDHOLDER NAME
+                    </div>
+                    <div className="text-sm font-semibold tracking-wide text-white uppercase truncate max-w-[230px]">
+                      {recipientName.trim() || user?.name || "YOUR NAME HERE"}
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-[9px] uppercase tracking-wider text-slate-400">
+                      DELIVERY ZONE
+                    </div>
+                    <div className="text-xs font-semibold text-orange-400">{state}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Price Banner */}
+            <div className="flex items-center justify-between rounded-2xl bg-gradient-to-r from-orange-50 via-amber-50 to-orange-100/70 p-4 border border-orange-200/80">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500 text-white shadow-sm">
+                  <Truck className="h-5 w-5" />
+                </div>
+                <div>
+                  <div className="text-xs font-medium text-slate-600">Total All-Inclusive Price</div>
+                  <div className="text-xl font-bold text-slate-900 tracking-tight">
+                    ₦{CARD_PRICE_NAIRA.toLocaleString()}{" "}
+                    <span className="text-xs font-normal text-slate-600">Naira</span>
+                  </div>
+                </div>
+              </div>
+              <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300 text-xs px-3 py-1 font-medium">
+                <CheckCircle2 className="mr-1 h-3.5 w-3.5" /> Physical Courier Included
+              </Badge>
+            </div>
+
+            {/* Delivery Details Form */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700">
+                <MapPin className="h-3.5 w-3.5 text-orange-600" />
+                <span>Physical Delivery Destination</span>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Cardholder / Recipient Name *
+                  </label>
+                  <Input
+                    required
+                    value={recipientName}
+                    onChange={(e) => setRecipientName(e.target.value)}
+                    placeholder="e.g. Adebayo Ogunlesi"
+                    className="rounded-xl border-slate-300"
+                  />
+                  <span className="text-[10px] text-slate-500 mt-0.5 block">
+                    This exact name will be engraved on the card face.
+                  </span>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Courier Contact Phone *
+                  </label>
+                  <Input
+                    required
+                    type="tel"
+                    value={recipientPhone}
+                    onChange={(e) => setRecipientPhone(e.target.value)}
+                    placeholder="e.g. 0803 123 4567"
+                    className="rounded-xl border-slate-300"
+                  />
+                  <span className="text-[10px] text-slate-500 mt-0.5 block">
+                    The dispatch rider will call this number on arrival.
+                  </span>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Street Address (Home or Office) *
+                </label>
+                <Input
+                  required
+                  value={deliveryAddress}
+                  onChange={(e) => setDeliveryAddress(e.target.value)}
+                  placeholder="e.g. Plot 24, Admiralty Way, Lekki Phase 1"
+                  className="rounded-xl border-slate-300"
+                />
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    City / Town / Area *
+                  </label>
+                  <Input
+                    required
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    placeholder="e.g. Lekki, Ikeja, Garki, Port Harcourt"
+                    className="rounded-xl border-slate-300"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">State *</label>
+                  <select
+                    value={state}
+                    onChange={(e) => setState(e.target.value)}
+                    className="w-full h-10 px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 text-slate-900"
+                  >
+                    {NIGERIAN_STATES.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Nearest Landmark / Direction Note (Optional)
+                </label>
+                <Input
+                  value={landmark}
+                  onChange={(e) => setLandmark(e.target.value)}
+                  placeholder="e.g. Opposite Total Filling Station / Beside Mega Plaza"
+                  className="rounded-xl border-slate-300"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Special Delivery Instructions (Optional)
+                </label>
+                <Textarea
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="e.g. Please leave with building security desk if unreachable."
+                  rows={2}
+                  className="rounded-xl border-slate-300 text-xs"
+                />
+              </div>
+            </div>
+
+            {/* Price breakdown and security info */}
+            <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-1.5 text-xs text-slate-600">
+              <div className="flex justify-between font-medium">
+                <span>NFC Smart Card Production & Engraving</span>
+                <span>₦1,500</span>
+              </div>
+              <div className="flex justify-between font-medium">
+                <span>Nationwide Express Courier Dispatch</span>
+                <span>₦580</span>
+              </div>
+              <div className="flex justify-between font-bold text-slate-900 pt-1.5 border-t border-slate-200 text-sm">
+                <span>Total Amount Due</span>
+                <span className="text-orange-600">₦{CARD_PRICE_NAIRA.toLocaleString()}</span>
+              </div>
+              <div className="flex items-center gap-1.5 text-[11px] text-slate-500 pt-1">
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                <span>
+                  Processed securely via Paystack. Includes trackable door-to-door delivery.
+                </span>
+              </div>
+            </div>
+
+            {/* Submit Button */}
+            <div className="flex items-center gap-3 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onClose}
+                className="flex-1 rounded-full border-slate-300"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={initOrderMutation.isPending}
+                className="flex-[2] rounded-full bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 text-white font-bold hover:from-orange-600 hover:to-amber-600 shadow-md shadow-orange-500/20 text-sm py-5"
+              >
+                {initOrderMutation.isPending ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Connecting to Paystack...
+                  </>
+                ) : (
+                  <>
+                    <CreditCard className="mr-2 h-4 w-4" />
+                    Pay ₦{CARD_PRICE_NAIRA.toLocaleString()} & Order Card
+                  </>
+                )}
+              </Button>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}

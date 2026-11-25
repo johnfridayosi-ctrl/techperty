@@ -17,6 +17,7 @@ import {
   CalendarDays,
   CheckCircle2,
   CircleDollarSign,
+  CreditCard,
   ExternalLink,
   FileText,
   Image as ImageIcon,
@@ -46,11 +47,13 @@ import ClassManagement from "./ClassManagement";
 import AdminRewardsManagement from "./AdminRewardsManagement";
 import AdminAnnouncements from "./AdminAnnouncements";
 import AdminAdvertManagement from "./AdminAdvertManagement";
+import { AdminCardOrdersManagement } from "./AdminCardOrdersManagement";
 
 const tabs = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "announcements", label: "Announcements & Broadcasts", icon: Megaphone },
   { id: "adverts", label: "Advert Board (Max 21)", icon: Sparkles },
+  { id: "card-orders", label: "Card Orders (₦2,080)", icon: CreditCard },
   { id: "courses", label: "Courses", icon: BookOpen },
   { id: "classes", label: "Classes & events", icon: CalendarDays },
   { id: "machines", label: "Machine opportunities", icon: Wrench },
@@ -696,6 +699,8 @@ function AdminHub() {
           {tab === "announcements" && <AdminAnnouncements />}
 
           {tab === "adverts" && <AdminAdvertManagement />}
+
+          {tab === "card-orders" && <AdminCardOrdersManagement />}
 
           {tab === "community" && <CommunityManagement threads={data?.community ?? []} />}
 

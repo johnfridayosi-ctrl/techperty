@@ -10,6 +10,7 @@ import * as adminRewardActions from "@/actions/admin-rewards";
 import * as announcementActions from "@/actions/announcements";
 import * as charityActions from "@/actions/charity";
 import * as advertActions from "@/actions/adverts";
+import * as cardOrderActions from "@/actions/card-orders";
 
 type QueryOptions<T> = {
   enabled?: boolean;
@@ -608,7 +609,45 @@ export const trpc = {
       ),
     },
   },
+  cardOrders: {
+    myOrders: {
+      useQuery: createQueryHook("cardOrders.myOrders", () => cardOrderActions.getMemberCardOrders()),
+    },
+    adminOrders: {
+      useQuery: createQueryHook("cardOrders.adminOrders", () => cardOrderActions.getAllCardOrdersAdmin()),
+    },
+    initialize: {
+      useMutation: createMutationHook(
+        ["cardOrders.myOrders", "cardOrders.adminOrders"],
+        (input: Parameters<typeof cardOrderActions.initializeCardOrder>[0]) =>
+          cardOrderActions.initializeCardOrder(input)
+      ),
+    },
+    verifyPayment: {
+      useMutation: createMutationHook(
+        ["cardOrders.myOrders", "cardOrders.adminOrders"],
+        (reference: string) => cardOrderActions.verifyCardOrderPayment(reference)
+      ),
+    },
+    updateStatus: {
+      useMutation: createMutationHook(
+        ["cardOrders.myOrders", "cardOrders.adminOrders"],
+        (input: Parameters<typeof cardOrderActions.updateCardOrderStatusAdmin>[0]) =>
+          cardOrderActions.updateCardOrderStatusAdmin(input)
+      ),
+    },
+    deleteOrder: {
+      useMutation: createMutationHook(
+        ["cardOrders.myOrders", "cardOrders.adminOrders"],
+        (orderId: string) => cardOrderActions.deleteCardOrderAdmin(orderId)
+      ),
+    },
+  },
   useUtils: () => ({
+    cardOrders: {
+      myOrders: { invalidate: () => notify("cardOrders.myOrders") },
+      adminOrders: { invalidate: () => notify("cardOrders.adminOrders") },
+    },
     adverts: {
       list: { invalidate: () => notify("adverts.list") },
       adminList: { invalidate: () => notify("adverts.adminList") },
