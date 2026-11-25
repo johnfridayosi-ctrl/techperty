@@ -83,13 +83,13 @@ const channels = ["All discussions", "AI & Automation", "Business Growth", "New 
 const navItems = [
   { id: "overview", label: "Member Dashboard", icon: LayoutDashboard },
   { id: "notifications", label: "Notifications & Updates", icon: Bell },
-  { id: "learn", label: "Learn", icon: BookOpen },
-  { id: "community", label: "Community", icon: MessageCircle },
-  { id: "classes", label: "Classes", icon: CalendarDays },
+  { id: "learn", label: "Learning Academy", icon: BookOpen },
+  { id: "community", label: "Community Forum", icon: MessageCircle },
+  { id: "classes", label: "Classes & Events", icon: CalendarDays },
   { id: "opportunities", label: "Utility machines opportunities", icon: Wrench },
   { id: "rewards", label: "Rewards & Wallet", icon: Award },
   { id: "membership", label: "Membership & Billing", icon: CircleDollarSign },
-  { id: "contact", label: "Contact Admin", icon: Headphones },
+  { id: "contact", label: "Helpdesk & Member Support", icon: Headphones },
 ];
 
 function Brand({ compact = false }: { compact?: boolean }) {
@@ -440,7 +440,7 @@ function Overview({ data, onNavigate, onOpenDonation }: { data: any; onNavigate:
   const featuredCourse = courses[0];
   const utils = trpc.useUtils();
   const rewardsQuery = trpc.member.rewardsOverview.useQuery(undefined, { enabled: !demoMode });
-  const canClaimDaily = !demoMode && Boolean(rewardsQuery.data?.canClaimDailyLogin);
+  const canClaimDaily = !demoMode && Boolean(rewardsQuery.data?.pointsAccount?.canClaimDailyLogin);
 
   const claimDaily = trpc.member.claimDailyLogin.useMutation({
     onSuccess: (res) => {
@@ -1058,7 +1058,26 @@ function Learn({ courses, enrollments, demoMode, invalidate }: any) {
   return (
     <div className="space-y-7">
       <PageHeading
-        eyebrow="Learning academy"
+        eyebrow={
+          <button
+            type="button"
+            className="group mb-3 inline-flex items-center gap-2.5 rounded-full border border-orange-200/90 bg-gradient-to-r from-orange-50 via-white to-amber-50/70 px-4 py-1.5 text-xs font-semibold text-slate-800 shadow-xs transition-all duration-200 hover:border-orange-300 hover:bg-orange-100/60 hover:text-orange-950 hover:shadow-md hover:shadow-orange-500/10 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+          >
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xs group-hover:scale-110 transition-transform">
+              <GraduationCap className="h-3 w-3" />
+            </span>
+            <span className="font-bold tracking-tight text-slate-900 group-hover:text-orange-700 transition-colors">
+              Learning Academy
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/80 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
+              </span>
+              Active
+            </span>
+          </button>
+        }
         title="Learn the skills that make your work lighter."
         description="Short, practical courses and live classes for AI, emerging technology, and business growth. Click any course to watch the embedded YouTube video immediately."
         action={
@@ -1080,8 +1099,8 @@ function Learn({ courses, enrollments, demoMode, invalidate }: any) {
             key={item}
             onClick={() => setCategory(item)}
             className={`whitespace-nowrap rounded-full px-4 py-2 text-sm transition ${category === item
-                ? "bg-[#071b42] text-white"
-                : "border border-slate-200 bg-white text-slate-600 hover:border-orange-200 hover:text-orange-600"
+              ? "bg-[#071b42] text-white"
+              : "border border-slate-200 bg-white text-slate-600 hover:border-orange-200 hover:text-orange-600"
               }`}
           >
             {item}
@@ -1097,8 +1116,8 @@ function Learn({ courses, enrollments, demoMode, invalidate }: any) {
             <Card
               key={course.id}
               className={`group overflow-hidden border transition shadow-sm hover:shadow-xl ${isCourseActive
-                  ? "border-orange-300 ring-2 ring-orange-200 shadow-md"
-                  : "border-slate-200/80"
+                ? "border-orange-300 ring-2 ring-orange-200 shadow-md"
+                : "border-slate-200/80"
                 }`}
             >
               <CourseVideo
@@ -1173,7 +1192,29 @@ function Community({ posts, demoMode, invalidate }: any) {
   const submitReply = () => { if (selectedThreadId && reply.trim()) replyToThread.mutate({ postId: selectedThreadId, body: reply.trim(), parentCommentId: replyTarget?.id, quotedText: replyTarget?.text }); };
   const chooseReplyTarget = (item: any) => setReplyTarget({ id: item.reply.id, author: item.author?.name || item.author?.email || "Techperty member", text: item.reply.body });
   return <div className="space-y-7">
-    <PageHeading eyebrow="Community forum" title="Build in public, thoughtfully." description="A focused discussion board for useful questions, practical discoveries, and honest operator conversations." action={<Button onClick={() => setShowComposer(!showComposer)} className="rounded-full"><Plus className="mr-2 h-4 w-4" /> New conversation</Button>} />
+    <PageHeading
+      eyebrow={
+        <button
+          type="button"
+          className="group mb-3 inline-flex items-center gap-2.5 rounded-full border border-orange-200/90 bg-gradient-to-r from-orange-50 via-white to-amber-50/70 px-4 py-1.5 text-xs font-semibold text-slate-800 shadow-xs transition-all duration-200 hover:border-orange-300 hover:bg-orange-100/60 hover:text-orange-950 hover:shadow-md hover:shadow-orange-500/10 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+        >
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xs group-hover:scale-110 transition-transform">
+            <MessageCircle className="h-3 w-3" />
+          </span>
+          <span className="font-bold tracking-tight text-slate-900 group-hover:text-orange-700 transition-colors">
+            Community Forum
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/80 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
+            </span>
+            Live
+          </span>
+        </button>
+      }
+      title="Build in public, thoughtfully."
+      description="A focused discussion board for useful questions, practical discoveries, and honest operator conversations." action={<Button onClick={() => setShowComposer(!showComposer)} className="rounded-full"><Plus className="mr-2 h-4 w-4" /> New conversation</Button>} />
     <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex gap-2 overflow-x-auto pb-1">{channels.map((item) => <button key={item} onClick={() => setChannel(item)} className={`whitespace-nowrap rounded-full px-4 py-2 text-sm transition ${channel === item ? "bg-[#071b42] text-white" : "border border-slate-200 bg-white text-slate-600 hover:border-orange-200"}`}>{item}</button>)}</div><div className="flex items-center gap-2 text-sm"><span className="text-slate-500">Sort</span><button onClick={() => setSort("latest")} className={`rounded-full px-3 py-1.5 ${sort === "latest" ? "bg-orange-50 font-semibold text-orange-700" : "text-slate-500"}`}>Latest</button><button onClick={() => setSort("popular")} className={`rounded-full px-3 py-1.5 ${sort === "popular" ? "bg-orange-50 font-semibold text-orange-700" : "text-slate-500"}`}>Popular</button></div></div>
     {showComposer && <Card className="border-orange-200 bg-orange-50/40"><CardHeader><CardTitle className="text-lg">Start a conversation</CardTitle><CardDescription>Members earn 5 Techperty Points for each new conversation they start. Use @mentions after you sign in to bring another member into the discussion.</CardDescription></CardHeader><CardContent className="space-y-3"><Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Give your conversation a clear title" className="bg-white" /><Textarea value={body} onChange={(e) => setBody(e.target.value)} placeholder="What would be useful for the community to know?" className="min-h-28 bg-white" /><div className="flex gap-2"><Button disabled={demoMode || create.isPending || title.trim().length < 4 || body.trim().length < 10} onClick={submitPost}>{demoMode ? "Sign in to post" : "Start conversation"}</Button><Button variant="ghost" onClick={() => setShowComposer(false)}>Cancel</Button></div></CardContent></Card>}
     {selectedThreadId !== null && <Card className="border-blue-200 bg-white shadow-sm"><CardContent className="p-5 sm:p-7">{threadQuery.isLoading ? <div className="text-sm text-slate-500">Loading conversation…</div> : selected ? <><div className="flex flex-wrap items-start justify-between gap-4"><div><button onClick={() => { setSelectedThreadId(null); setReplyTarget(null); }} className="mb-4 flex items-center gap-1 text-sm font-medium text-orange-700 hover:text-orange-800"><ChevronRight className="h-4 w-4 rotate-180" /> Back to conversations</button><div className="flex flex-wrap items-center gap-2"><Badge variant="outline">{selected.channel}</Badge>{selected.isPinned && <Badge className="border-0 bg-amber-50 text-amber-700">Pinned</Badge>}{selected.isLocked && <Badge className="border-0 bg-slate-100 text-slate-700">Locked</Badge>}</div><h2 className="mt-3 text-2xl font-semibold tracking-tight text-slate-950">{selected.title}</h2><div className="mt-2 text-xs text-slate-500">Started by {selected.isOfficial ? "Techperty" : selectedAuthor?.name || selectedAuthor?.email || "Techperty member"} · {new Date(selected.createdAt).toLocaleString()} · {selected.viewCount} views</div></div></div><div className="mt-6 rounded-2xl bg-slate-50 p-5 text-sm leading-7 text-slate-700"><MentionText text={selected.body} /></div><div className="mt-6 space-y-4"><div className="flex items-center gap-2 text-sm font-semibold"><MessageCircle className="h-4 w-4 text-orange-600" /> {threadQuery.data?.replies?.length ?? 0} replies</div>{(threadQuery.data?.replies ?? []).map((item: any, index: number) => <div key={item.reply.id} className={`flex gap-3 border-t border-slate-100 pt-4 ${item.reply.parentCommentId ? "ml-6 border-l-2 border-orange-100 pl-4" : ""}`}><Avatar className="h-9 w-9"><AvatarFallback className="bg-blue-100 text-orange-700">{initials(item.author?.name)}</AvatarFallback></Avatar><div className="min-w-0 flex-1"><div className="text-sm font-semibold text-slate-900">{item.author?.name || item.author?.email || "Techperty member"}<span className="ml-2 text-xs font-normal text-slate-400">Reply {index + 1} · {new Date(item.reply.createdAt).toLocaleString()}</span></div>{item.reply.quotedText && <div className="mt-2 rounded-lg border-l-2 border-orange-300 bg-orange-50/70 px-3 py-2 text-xs italic text-orange-900">“{item.reply.quotedText}”</div>}<p className="mt-1 text-sm leading-6 text-slate-600"><MentionText text={item.reply.body} /></p><button type="button" onClick={() => chooseReplyTarget(item)} className="mt-2 text-xs font-semibold text-orange-700 hover:text-orange-800">Reply to this text</button></div></div>)}{demoMode ? <Button onClick={() => startLogin()} variant="outline" className="rounded-xl">Join the Techperty to reply</Button> : selected.isLocked ? <div className="rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-500">This conversation is locked by an administrator.</div> : <MentionComposer value={reply} onChange={setReply} placeholder="Reply to the conversation or use @ to mention a member…" disabled={replyToThread.isPending} isPending={replyToThread.isPending} onSubmit={submitReply} submitLabel="Reply to conversation" quote={replyTarget} onClearQuote={() => setReplyTarget(null)} />}</div></> : <div className="text-sm text-slate-500">This conversation is no longer available.</div>}</CardContent></Card>}
@@ -1186,7 +1227,7 @@ function Norm({ icon: Icon, text }: any) { return <div className="flex items-sta
 function Classes({ classes, registrations, demoMode, invalidate }: any) {
   const register = trpc.member.registerClass.useMutation({ onSuccess: () => { toast.success("You're registered for the class"); invalidate.member.home.invalidate(); }, onError: (error) => toast.error(error.message) });
   const registeredIds = new Set((registrations || []).map((item: any) => item.class?.id));
-  return <div className="space-y-7"><PageHeading eyebrow="Classes & events" title="Learn with a room full of people." description="Practical sessions, office hours, and working clinics designed around real questions." action={<Badge className="border-0 bg-orange-50 text-orange-700">UTC dates · local display</Badge>} /><div className="grid gap-5 lg:grid-cols-2">{classes.map((item: any, index: number) => <Card key={item.id} className="border-slate-200/80 shadow-sm"><CardContent className="p-6"><div className="flex items-start justify-between gap-4"><div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${index === 0 ? "bg-orange-50 text-orange-700" : "bg-indigo-50 text-indigo-700"}`}><CalendarDays className="h-5 w-5" /></div><Badge variant="outline" className="border-slate-200">{item.format}</Badge></div><div className="mt-6 text-sm font-semibold text-orange-700">{dateLabel(item.startsAt)} · {new Date(item.startsAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</div><h3 className="mt-2 text-xl font-semibold tracking-tight">{item.title}</h3><p className="mt-3 text-sm leading-6 text-slate-600">{item.description}</p><div className="mt-5 grid grid-cols-2 gap-3 text-xs text-slate-500"><div><div className="font-medium text-slate-800">Instructor</div><div className="mt-1">{item.instructor}</div></div><div><div className="font-medium text-slate-800">Eligibility</div><div className="mt-1">{item.eligibility}</div></div></div><div className="mt-5 flex flex-wrap gap-2">{item.calendarEventUrl && <a href={item.calendarEventUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-800 hover:bg-blue-100"><CalendarDays className="h-3.5 w-3.5" /> Add to Google Calendar</a>}{item.pdfUrl && <a href={item.pdfUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-orange-200 bg-orange-50 px-3 py-2 text-xs font-semibold text-orange-800 hover:bg-orange-100"><FileText className="h-3.5 w-3.5" /> Class PDF</a>}</div>{registeredIds.has(item.id) ? <Button className="mt-4 w-full rounded-xl bg-emerald-600 hover:bg-emerald-700"><Check className="mr-2 h-4 w-4" /> Registered</Button> : <Button disabled={demoMode || register.isPending} onClick={() => register.mutate({ classId: item.id })} className="mt-4 w-full rounded-xl">{demoMode ? "Sign in to register" : "Register for this class"}<ArrowRight className="ml-2 h-4 w-4" /></Button>}</CardContent></Card>)}</div></div>;
+  return <div className="space-y-7"><PageHeading eyebrow={<button type="button" className="group mb-3 inline-flex items-center gap-2.5 rounded-full border border-orange-200/90 bg-gradient-to-r from-orange-50 via-white to-amber-50/70 px-4 py-1.5 text-xs font-semibold text-slate-800 shadow-xs transition-all duration-200 hover:border-orange-300 hover:bg-orange-100/60 hover:text-orange-950 hover:shadow-md hover:shadow-orange-500/10 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xs group-hover:scale-110 transition-transform"><CalendarDays className="h-3 w-3" /></span><span className="font-bold tracking-tight text-slate-900 group-hover:text-orange-700 transition-colors">Classes & Events</span><span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/80 px-2 py-0.5 text-[10px] font-semibold text-emerald-800"><span className="relative flex h-1.5 w-1.5"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" /><span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" /></span>Scheduled</span></button>} title="Learn with a room full of people." description="Practical sessions, office hours, and working clinics designed around real questions." action={<Badge className="border-0 bg-orange-50 text-orange-700">UTC dates · local display</Badge>} /><div className="grid gap-5 lg:grid-cols-2">{classes.map((item: any, index: number) => <Card key={item.id} className="border-slate-200/80 shadow-sm"><CardContent className="p-6"><div className="flex items-start justify-between gap-4"><div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${index === 0 ? "bg-orange-50 text-orange-700" : "bg-indigo-50 text-indigo-700"}`}><CalendarDays className="h-5 w-5" /></div><Badge variant="outline" className="border-slate-200">{item.format}</Badge></div><div className="mt-6 text-sm font-semibold text-orange-700">{dateLabel(item.startsAt)} · {new Date(item.startsAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</div><h3 className="mt-2 text-xl font-semibold tracking-tight">{item.title}</h3><p className="mt-3 text-sm leading-6 text-slate-600">{item.description}</p><div className="mt-5 grid grid-cols-2 gap-3 text-xs text-slate-500"><div><div className="font-medium text-slate-800">Instructor</div><div className="mt-1">{item.instructor}</div></div><div><div className="font-medium text-slate-800">Eligibility</div><div className="mt-1">{item.eligibility}</div></div></div><div className="mt-5 flex flex-wrap gap-2">{item.calendarEventUrl && <a href={item.calendarEventUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-800 hover:bg-blue-100"><CalendarDays className="h-3.5 w-3.5" /> Add to Google Calendar</a>}{item.pdfUrl && <a href={item.pdfUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-orange-200 bg-orange-50 px-3 py-2 text-xs font-semibold text-orange-800 hover:bg-orange-100"><FileText className="h-3.5 w-3.5" /> Class PDF</a>}</div>{registeredIds.has(item.id) ? <Button className="mt-4 w-full rounded-xl bg-emerald-600 hover:bg-emerald-700"><Check className="mr-2 h-4 w-4" /> Registered</Button> : <Button disabled={demoMode || register.isPending} onClick={() => register.mutate({ classId: item.id })} className="mt-4 w-full rounded-xl">{demoMode ? "Sign in to register" : "Register for this class"}<ArrowRight className="ml-2 h-4 w-4" /></Button>}</CardContent></Card>)}</div></div>;
 }
 function LockedOpportunitiesGate({ onUpgrade }: { onUpgrade: () => void }) {
   return (
@@ -1370,7 +1411,26 @@ function ContactAdmin({ user, demoMode }: { user?: any; demoMode?: boolean }) {
   return (
     <div className="space-y-8">
       <PageHeading
-        eyebrow="Helpdesk & Member Support"
+        eyebrow={
+          <button
+            type="button"
+            className="group mb-3 inline-flex items-center gap-2.5 rounded-full border border-orange-200/90 bg-gradient-to-r from-orange-50 via-white to-amber-50/70 px-4 py-1.5 text-xs font-semibold text-slate-800 shadow-xs transition-all duration-200 hover:border-orange-300 hover:bg-orange-100/60 hover:text-orange-950 hover:shadow-md hover:shadow-orange-500/10 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+          >
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xs group-hover:scale-110 transition-transform">
+              <Headphones className="h-3 w-3" />
+            </span>
+            <span className="font-bold tracking-tight text-slate-900 group-hover:text-orange-700 transition-colors">
+              Helpdesk & Member Support
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/80 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
+              </span>
+              Online
+            </span>
+          </button>
+        }
         title="Contact Rox Administration"
         description="Have a question about your membership, referral commissions, wallet withdrawals, or course enrollment? Reach out through our official channels or send a direct dispatch below."
         action={
