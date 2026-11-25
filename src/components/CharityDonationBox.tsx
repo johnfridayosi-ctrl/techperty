@@ -26,7 +26,7 @@ export function CharityDonationBox({
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-bold text-slate-900 tracking-tight">
-                Support Techperty Community Charity
+                Support Roxtech Community Charity
               </span>
               <Badge className="border-0 bg-rose-100/90 text-rose-800 text-[10px] font-semibold py-0 px-2">
                 100% Transparent Impact
