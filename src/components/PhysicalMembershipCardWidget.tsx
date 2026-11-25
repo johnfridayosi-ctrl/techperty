@@ -19,6 +19,7 @@ import {
   ExternalLink,
   ShieldCheck,
   ChevronRight,
+  Building2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { MembershipCardOrderModal } from "./MembershipCardOrderModal";
@@ -64,8 +65,11 @@ export function PhysicalMembershipCardWidget({
               <Badge className="bg-gradient-to-r from-orange-500 to-amber-500 text-white border-0 text-xs px-3 py-1 font-semibold shadow-xs">
                 <Sparkles className="mr-1.5 h-3.5 w-3.5" /> Official Hardware
               </Badge>
+              <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-500/40 text-xs">
+                Free Office Pick-Up
+              </Badge>
               <Badge className="bg-white/10 text-slate-200 border-white/20 text-xs">
-                Physical Doorstep Delivery
+                Physical Delivery Can Be Arranged
               </Badge>
               {hasOrdered && latestOrder && (
                 <Badge
@@ -78,9 +82,9 @@ export function PhysicalMembershipCardWidget({
                   }`}
                 >
                   {latestOrder.deliveryStatus === "delivered"
-                    ? "✓ Delivered"
+                    ? "✓ Delivered / Picked Up"
                     : latestOrder.deliveryStatus === "in_transit"
-                    ? "🚚 In Transit"
+                    ? "🚚 In Transit / Dispatched"
                     : "📦 In Production"}
                 </Badge>
               )}
@@ -88,12 +92,12 @@ export function PhysicalMembershipCardWidget({
 
             <div>
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-                Techperty NFC Membership Card
+                Physical Smart Membership Card
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-slate-300 max-w-xl">
-                Get your physical, laser-engraved NFC smart card delivered directly to your doorstep.
-                Tap to check in at partner co-working spaces, flash-access mastermind events, and
-                carry proof of your builder status everywhere you go.
+                Get your physical smart membership card. Tap to check in at partner co-working spaces,
+                flash-access mastermind events, and carry proof of your builder status everywhere you go.
+                Free office pick up, physical delivery can be arranged.
               </p>
             </div>
 
@@ -106,12 +110,12 @@ export function PhysicalMembershipCardWidget({
                     <span>Contactless NFC Chip</span>
                   </div>
                   <div className="flex items-center gap-2 rounded-xl bg-white/5 border border-white/10 p-2.5">
-                    <Truck className="h-4 w-4 text-emerald-400 shrink-0" />
-                    <span>Nationwide Delivery</span>
+                    <Building2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                    <span>Free Office Pick-Up</span>
                   </div>
                   <div className="flex items-center gap-2 rounded-xl bg-white/5 border border-white/10 p-2.5 col-span-2 sm:col-span-1">
-                    <ShieldCheck className="h-4 w-4 text-amber-400 shrink-0" />
-                    <span>Lifetime Durability</span>
+                    <Truck className="h-4 w-4 text-amber-400 shrink-0" />
+                    <span>Delivery Arranged</span>
                   </div>
                 </div>
 
@@ -121,7 +125,7 @@ export function PhysicalMembershipCardWidget({
                       ₦{CARD_PRICE_NAIRA.toLocaleString()}
                     </span>
                     <span className="text-xs text-orange-300 font-medium">
-                      (Card + Nationwide Courier)
+                      (Free office pick up · Physical delivery can be arranged)
                     </span>
                   </div>
 
@@ -129,7 +133,7 @@ export function PhysicalMembershipCardWidget({
                     onClick={() => setIsOrderModalOpen(true)}
                     className="h-12 rounded-full bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 px-7 font-bold text-white shadow-lg shadow-orange-500/25 hover:from-orange-600 hover:to-amber-600 cursor-pointer text-sm"
                   >
-                    <CreditCard className="mr-2 h-4 w-4" /> Order Physical Card Now{" "}
+                    <CreditCard className="mr-2 h-4 w-4" /> Order Physical Smart Card{" "}
                     <ArrowRight className="ml-1.5 h-4 w-4" />
                   </Button>
                 </div>
@@ -186,7 +190,7 @@ export function PhysicalMembershipCardWidget({
                           : "text-slate-300"
                       }`}
                     >
-                      Card Engraving
+                      Production & Prep
                     </span>
                   </div>
 
@@ -215,7 +219,7 @@ export function PhysicalMembershipCardWidget({
                           : "text-slate-400"
                       }`}
                     >
-                      Doorstep Delivery
+                      Pick-Up / Delivery
                     </span>
                   </div>
                 </div>
@@ -225,15 +229,20 @@ export function PhysicalMembershipCardWidget({
                   <div className="flex items-start gap-2 text-slate-300">
                     <MapPin className="h-3.5 w-3.5 text-orange-400 mt-0.5 shrink-0" />
                     <span>
-                      <strong className="text-white">Delivering To:</strong> {latestOrder.recipientName} ·{" "}
-                      {latestOrder.deliveryAddress}, {latestOrder.city}, {latestOrder.state} ({latestOrder.recipientPhone})
+                      <strong className="text-white">
+                        {latestOrder.fulfillmentMethod === "office_pickup"
+                          ? "Pick-Up Location / Recipient:"
+                          : "Delivery Address:"}
+                      </strong>{" "}
+                      {latestOrder.recipientName} · {latestOrder.deliveryAddress}, {latestOrder.city},{" "}
+                      {latestOrder.state} ({latestOrder.recipientPhone})
                     </span>
                   </div>
 
                   {latestOrder.trackingNumber && (
                     <div className="flex items-center justify-between bg-white/5 px-2.5 py-1.5 rounded-lg">
                       <span className="text-slate-400">
-                        {latestOrder.courierPartner || "Courier"} Tracking:{" "}
+                        {latestOrder.courierPartner || "Reference"} Tracking:{" "}
                         <strong className="text-white font-mono">{latestOrder.trackingNumber}</strong>
                       </span>
                       <button
@@ -250,8 +259,8 @@ export function PhysicalMembershipCardWidget({
                 <div className="flex items-center justify-between pt-1">
                   <span className="text-xs text-slate-400">
                     {latestOrder.deliveryStatus === "delivered"
-                      ? "Card has been delivered to your address."
-                      : "Estimated dispatch: 2 - 4 business days"}
+                      ? "Card has been collected / delivered."
+                      : "Free office pick up; physical delivery can be arranged."}
                   </span>
                   <Button
                     size="sm"
@@ -288,7 +297,7 @@ export function PhysicalMembershipCardWidget({
                         TECHPERTY
                       </span>
                       <span className="block text-[8px] font-semibold text-orange-400 tracking-wider">
-                        OFFICIAL MEMBER
+                        SMART MEMBERSHIP CARD
                       </span>
                     </div>
                   </div>
@@ -316,7 +325,7 @@ export function PhysicalMembershipCardWidget({
                 <div className="flex items-end justify-between">
                   <div className="min-w-0 pr-2">
                     <div className="text-[8px] tracking-wider uppercase text-slate-400">
-                      OFFICIAL CARDHOLDER
+                      PHYSICAL SMART CARD
                     </div>
                     <div className="text-sm font-bold tracking-wide text-white uppercase truncate">
                       {latestOrder?.recipientName || displayName}
@@ -336,7 +345,7 @@ export function PhysicalMembershipCardWidget({
 
             <div className="mt-3 flex items-center justify-center gap-2 text-center text-xs text-slate-400">
               <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>Nationwide dispatch via tracked courier service</span>
+              <span>Free office pick up · Physical delivery can be arranged</span>
             </div>
           </div>
         </div>

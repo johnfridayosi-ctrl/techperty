@@ -20,9 +20,10 @@ import {
   Loader2,
   AlertCircle,
   Package,
+  Building2,
 } from "lucide-react";
 import { toast } from "sonner";
-import { CARD_PRICE_NAIRA } from "@/types/card-orders";
+import { CARD_PRICE_NAIRA, type CardFulfillmentMethod } from "@/types/card-orders";
 
 export const NIGERIAN_STATES = [
   "Lagos",
@@ -79,6 +80,7 @@ export function MembershipCardOrderModal({
 }: MembershipCardOrderModalProps) {
   const [recipientName, setRecipientName] = useState(user?.name || "");
   const [recipientPhone, setRecipientPhone] = useState("");
+  const [fulfillmentMethod, setFulfillmentMethod] = useState<CardFulfillmentMethod>("office_pickup");
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [city, setCity] = useState("");
   const [state, setState] = useState("Lagos");
@@ -100,7 +102,7 @@ export function MembershipCardOrderModal({
       utils.cardOrders.adminOrders.invalidate();
 
       if (data.mock) {
-        toast.success(`🎉 Physical Membership Card order confirmed! (₦${CARD_PRICE_NAIRA.toLocaleString()})`);
+        toast.success(`🎉 Physical smart membership card order confirmed! (₦${CARD_PRICE_NAIRA.toLocaleString()})`);
         setCreatedOrderRef(data.reference || "confirmed");
         setIsSuccessModal(true);
         if (onSuccess) onSuccess();
@@ -124,11 +126,11 @@ export function MembershipCardOrderModal({
       return;
     }
     if (!recipientPhone.trim() || recipientPhone.length < 9) {
-      toast.error("Please enter a valid phone number for courier delivery.");
+      toast.error("Please enter a valid phone number for contact.");
       return;
     }
     if (!deliveryAddress.trim()) {
-      toast.error("Please enter the delivery street address.");
+      toast.error("Please enter your physical address or pick-up desk.");
       return;
     }
     if (!city.trim()) {
@@ -141,6 +143,7 @@ export function MembershipCardOrderModal({
     initOrderMutation.mutate({
       recipientName: recipientName.trim(),
       recipientPhone: recipientPhone.trim(),
+      fulfillmentMethod,
       deliveryAddress: deliveryAddress.trim(),
       city: city.trim(),
       state,
@@ -165,14 +168,14 @@ export function MembershipCardOrderModal({
               <div>
                 <div className="flex items-center gap-2">
                   <h2 className="text-xl font-bold tracking-tight text-white">
-                    Order Physical Membership Card
+                    Order Physical Smart Membership Card
                   </h2>
                   <Badge className="bg-orange-500/20 text-orange-300 border-orange-500/40 text-[10px]">
                     NFC Enabled
                   </Badge>
                 </div>
                 <p className="text-xs text-slate-300 mt-0.5">
-                  High-durability smart card · Delivered to your doorstep across Nigeria
+                  Physical smart membership card · Free office pick up, physical delivery can be arranged
                 </p>
               </div>
             </div>
@@ -197,12 +200,10 @@ export function MembershipCardOrderModal({
                 Order Confirmed · ₦{CARD_PRICE_NAIRA.toLocaleString()} Paid
               </Badge>
               <h3 className="text-2xl font-bold text-slate-950">
-                Your Physical Card is In Production!
+                Your Physical Smart Membership Card is In Production!
               </h3>
               <p className="mt-2 text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
-                Thank you! Your official Techperty Membership Card order has been recorded. Our
-                card personalization lab is engraving your chip and card, after which it will be
-                dispatched via courier.
+                Thank you! Your official physical smart membership card order has been recorded. It is being prepared and will be available for free office pick up or arranged physical delivery.
               </p>
             </div>
 
@@ -212,19 +213,27 @@ export function MembershipCardOrderModal({
                 <span className="font-semibold text-slate-900">{recipientName}</span>
               </div>
               <div className="flex justify-between items-center text-xs text-slate-500 pb-2 border-b border-slate-200">
-                <span>Courier Phone:</span>
+                <span>Contact Phone:</span>
                 <span className="font-semibold text-slate-900">{recipientPhone}</span>
               </div>
+              <div className="flex justify-between items-center text-xs text-slate-500 pb-2 border-b border-slate-200">
+                <span>Fulfillment Method:</span>
+                <span className="font-semibold text-orange-600">
+                  {fulfillmentMethod === "office_pickup"
+                    ? "Free Office Pick-Up"
+                    : "Physical Delivery (Arranged)"}
+                </span>
+              </div>
               <div className="flex justify-between items-start text-xs text-slate-500 pb-2 border-b border-slate-200">
-                <span>Delivery Address:</span>
+                <span>Address / Location:</span>
                 <span className="font-semibold text-slate-900 text-right max-w-[240px]">
                   {deliveryAddress}, {city}, {state}
                 </span>
               </div>
               <div className="flex justify-between items-center text-xs text-slate-500">
-                <span>Dispatch Status:</span>
+                <span>Status:</span>
                 <span className="inline-flex items-center gap-1 font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
-                  <Package className="h-3 w-3" /> Processing / Engraving
+                  <Package className="h-3 w-3" /> Processing / In Production
                 </span>
               </div>
             </div>
@@ -264,7 +273,7 @@ export function MembershipCardOrderModal({
                         TECHPERTY
                       </span>
                       <span className="block text-[8px] text-orange-400 font-medium tracking-wider">
-                        COMMUNITY CARD
+                        SMART MEMBERSHIP CARD
                       </span>
                     </div>
                   </div>
@@ -298,9 +307,11 @@ export function MembershipCardOrderModal({
                   </div>
                   <div className="text-right">
                     <div className="text-[9px] uppercase tracking-wider text-slate-400">
-                      DELIVERY ZONE
+                      FULFILLMENT
                     </div>
-                    <div className="text-xs font-semibold text-orange-400">{state}</div>
+                    <div className="text-xs font-semibold text-orange-400">
+                      {fulfillmentMethod === "office_pickup" ? "Office Pick-Up" : "Delivery"}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -310,10 +321,10 @@ export function MembershipCardOrderModal({
             <div className="flex items-center justify-between rounded-2xl bg-gradient-to-r from-orange-50 via-amber-50 to-orange-100/70 p-4 border border-orange-200/80">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500 text-white shadow-sm">
-                  <Truck className="h-5 w-5" />
+                  <CreditCard className="h-5 w-5" />
                 </div>
                 <div>
-                  <div className="text-xs font-medium text-slate-600">Total All-Inclusive Price</div>
+                  <div className="text-xs font-medium text-slate-600">Physical Smart Membership Card</div>
                   <div className="text-xl font-bold text-slate-900 tracking-tight">
                     ₦{CARD_PRICE_NAIRA.toLocaleString()}{" "}
                     <span className="text-xs font-normal text-slate-600">Naira</span>
@@ -321,15 +332,89 @@ export function MembershipCardOrderModal({
                 </div>
               </div>
               <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300 text-xs px-3 py-1 font-medium">
-                <CheckCircle2 className="mr-1 h-3.5 w-3.5" /> Physical Courier Included
+                <CheckCircle2 className="mr-1 h-3.5 w-3.5" /> Free Office Pick Up
               </Badge>
             </div>
 
-            {/* Delivery Details Form */}
+            {/* Fulfillment Choice: Free Office Pick Up vs Physical Delivery */}
+            <div className="space-y-2">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                Fulfillment Preference *
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setFulfillmentMethod("office_pickup")}
+                  className={`flex items-start gap-3 p-3.5 rounded-2xl border text-left transition ${
+                    fulfillmentMethod === "office_pickup"
+                      ? "border-orange-500 bg-orange-50/60 ring-2 ring-orange-500/20"
+                      : "border-slate-200 bg-slate-50/50 hover:bg-slate-100/60"
+                  }`}
+                >
+                  <div
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
+                      fulfillmentMethod === "office_pickup"
+                        ? "bg-orange-500 text-white"
+                        : "bg-slate-200 text-slate-600"
+                    }`}
+                  >
+                    <Building2 className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-bold text-slate-900">Free Office Pick Up</span>
+                      <Badge className="bg-emerald-100 text-emerald-800 border-0 text-[10px] py-0 px-1.5 font-bold">
+                        Free
+                      </Badge>
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
+                      Collect at our Techperty Community Hub desk once produced.
+                    </p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setFulfillmentMethod("delivery")}
+                  className={`flex items-start gap-3 p-3.5 rounded-2xl border text-left transition ${
+                    fulfillmentMethod === "delivery"
+                      ? "border-orange-500 bg-orange-50/60 ring-2 ring-orange-500/20"
+                      : "border-slate-200 bg-slate-50/50 hover:bg-slate-100/60"
+                  }`}
+                >
+                  <div
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
+                      fulfillmentMethod === "delivery"
+                        ? "bg-orange-500 text-white"
+                        : "bg-slate-200 text-slate-600"
+                    }`}
+                  >
+                    <Truck className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-bold text-slate-900">Physical Delivery</span>
+                      <Badge className="bg-blue-100 text-blue-800 border-0 text-[10px] py-0 px-1.5 font-bold">
+                        Arranged
+                      </Badge>
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
+                      Physical delivery can be arranged to your physical address across Nigeria.
+                    </p>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            {/* Recipient & Contact Details */}
             <div className="space-y-4">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700">
                 <MapPin className="h-3.5 w-3.5 text-orange-600" />
-                <span>Physical Delivery Destination</span>
+                <span>
+                  {fulfillmentMethod === "office_pickup"
+                    ? "Cardholder Information & Hub Location"
+                    : "Physical Delivery Destination"}
+                </span>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
@@ -345,13 +430,13 @@ export function MembershipCardOrderModal({
                     className="rounded-xl border-slate-300"
                   />
                   <span className="text-[10px] text-slate-500 mt-0.5 block">
-                    This exact name will be engraved on the card face.
+                    This exact name will appear on your physical smart membership card.
                   </span>
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Courier Contact Phone *
+                    Contact Phone Number *
                   </label>
                   <Input
                     required
@@ -362,20 +447,26 @@ export function MembershipCardOrderModal({
                     className="rounded-xl border-slate-300"
                   />
                   <span className="text-[10px] text-slate-500 mt-0.5 block">
-                    The dispatch rider will call this number on arrival.
+                    For notifications and pick-up/courier coordination.
                   </span>
                 </div>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Street Address (Home or Office) *
+                  {fulfillmentMethod === "office_pickup"
+                    ? "Preferred Pick-Up Hub Desk / Your Physical Address *"
+                    : "Street Address (Home or Office) *"}
                 </label>
                 <Input
                   required
                   value={deliveryAddress}
                   onChange={(e) => setDeliveryAddress(e.target.value)}
-                  placeholder="e.g. Plot 24, Admiralty Way, Lekki Phase 1"
+                  placeholder={
+                    fulfillmentMethod === "office_pickup"
+                      ? "e.g. Techperty Hub Victoria Island / Lagos Desk or your home address"
+                      : "e.g. Plot 24, Admiralty Way, Lekki Phase 1"
+                  }
                   className="rounded-xl border-slate-300"
                 />
               </div>
@@ -412,24 +503,24 @@ export function MembershipCardOrderModal({
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Nearest Landmark / Direction Note (Optional)
+                  Nearest Landmark / Hub Note (Optional)
                 </label>
                 <Input
                   value={landmark}
                   onChange={(e) => setLandmark(e.target.value)}
-                  placeholder="e.g. Opposite Total Filling Station / Beside Mega Plaza"
+                  placeholder="e.g. Beside Mega Plaza / Near Central Mosque"
                   className="rounded-xl border-slate-300"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Special Delivery Instructions (Optional)
+                  Special Notes / Delivery Arrangement Details (Optional)
                 </label>
                 <Textarea
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="e.g. Please leave with building security desk if unreachable."
+                  placeholder="e.g. Physical delivery can be arranged; call me when ready or notify via WhatsApp."
                   rows={2}
                   className="rounded-xl border-slate-300 text-xs"
                 />
@@ -439,12 +530,16 @@ export function MembershipCardOrderModal({
             {/* Price breakdown and security info */}
             <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-1.5 text-xs text-slate-600">
               <div className="flex justify-between font-medium">
-                <span>NFC Smart Card Production & Engraving</span>
-                <span>₦1,500</span>
+                <span>Physical Smart Membership Card</span>
+                <span>₦{CARD_PRICE_NAIRA.toLocaleString()}</span>
               </div>
-              <div className="flex justify-between font-medium">
-                <span>Nationwide Express Courier Dispatch</span>
-                <span>₦580</span>
+              <div className="flex justify-between font-medium text-emerald-700">
+                <span>Office Pick-Up</span>
+                <span>Free</span>
+              </div>
+              <div className="flex justify-between font-medium text-blue-700">
+                <span>Physical Delivery</span>
+                <span>Can be arranged</span>
               </div>
               <div className="flex justify-between font-bold text-slate-900 pt-1.5 border-t border-slate-200 text-sm">
                 <span>Total Amount Due</span>
@@ -453,7 +548,7 @@ export function MembershipCardOrderModal({
               <div className="flex items-center gap-1.5 text-[11px] text-slate-500 pt-1">
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
                 <span>
-                  Processed securely via Paystack. Includes trackable door-to-door delivery.
+                  Processed securely via Paystack. Free office pick up; physical delivery can be arranged.
                 </span>
               </div>
             </div>

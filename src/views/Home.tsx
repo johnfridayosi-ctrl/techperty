@@ -261,16 +261,16 @@ function Landing({ preview }: { preview: any }) {
       <section id="paths" className="mx-auto max-w-7xl px-5 py-20 lg:px-8"><div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><SectionEyebrow>Built for momentum</SectionEyebrow><h2 className="max-w-2xl text-4xl font-semibold tracking-[-0.04em] text-slate-950">Everything you need to make progress that compounds.</h2></div><Link href="/workspace"><Button variant="outline" className="w-fit rounded-full border-slate-300">See the workspace <ArrowRight className="ml-2 h-4 w-4" /></Button></Link></div><div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4"><FeatureCard icon={BrainCircuit} title="Learn practical AI" body="Short courses, live classes, and a learning assistant that keeps the next step grounded." tone="blue" /><FeatureCard icon={MessageCircle} title="Build in public" body="Ask better questions, share useful discoveries, and find people working through similar problems." tone="indigo" /><FeatureCard icon={Wrench} title="Improve the system" body="Assess your business, track the basics, and turn scattered work into a clearer operating rhythm." tone="sky" /><FeatureCard icon={Compass} title="Explore transparently" body="Follow utility machines opportunity research with clear assumptions, risks, and approval-based workflows." tone="emerald" /></div></section>
       <section id="membership" className="bg-gradient-to-br from-[#071b42] via-[#173b7a] to-[#e75c10] py-20 text-white"><div className="mx-auto max-w-7xl px-5 lg:px-8"><div className="max-w-2xl"><SectionEyebrow>Membership, your way</SectionEyebrow><h2 className="text-4xl font-semibold tracking-[-0.04em]">Start where you are. Grow when it is useful.</h2><p className="mt-4 leading-7 text-blue-100">Plans are configurable by Rox Technologies. Members can pay securely through hosted Paystack checkout.</p></div><div className="mt-10 grid gap-4 md:grid-cols-3">{ensureAllPlans(preview?.plans || []).map((plan: any) => { const isPro = (plan.slug || "").toLowerCase() === "pro" || (plan.slug || "").toLowerCase() === "core"; const isStandard = (plan.slug || "").toLowerCase() === "standard"; return <div key={plan.id} className={`rounded-2xl border p-5 ${isPro ? "border-amber-400/50 bg-slate-950/80 ring-1 ring-amber-400/30" : isStandard ? "border-emerald-400 bg-white/10 ring-2 ring-emerald-400/30" : "border-white/10 bg-white/5"}`}><div className="flex items-start justify-between gap-2"><div><div className="flex items-center gap-2 font-semibold"><span>{plan.name}</span><MembershipTierBadge tier={plan.slug} /></div><div className="mt-1 text-sm text-blue-100">{plan.subtitle}</div></div>{isStandard ? <Badge className="border-0 bg-emerald-500 text-white font-bold">Recommended</Badge> : isPro ? <Badge className="border-0 bg-amber-400/20 text-amber-300 font-bold">VIP</Badge> : null}</div><div className="mt-6 text-2xl font-semibold">{formatNgn(plan.priceMonthly)}{plan.priceMonthly > 0 && <span className="text-sm font-normal text-blue-100"> / mo</span>}</div><ul className="mt-5 space-y-3 text-sm text-blue-50">{JSON.parse(plan.entitlements || "[]").slice(0, 5).map((item: string) => <li key={item} className="flex gap-2"><Check className={`mt-0.5 h-4 w-4 shrink-0 ${isPro ? "text-amber-400" : isStandard ? "text-emerald-400" : "text-sky-300"}`} />{item}</li>)}</ul><Link href="/workspace"><Button className={`mt-7 w-full rounded-full font-bold ${isPro ? "bg-amber-400 hover:bg-amber-500 text-slate-950" : isStandard ? "bg-emerald-600 hover:bg-emerald-700 text-white" : "border border-white/15 bg-white/10 text-white hover:bg-white/20"}`}>Preview plan</Button></Link></div>; })}</div></div></section>
       
-      {/* Official Physical NFC Membership Card Showcase */}
+      {/* Official Physical Smart Membership Card Showcase */}
       <section className="mx-auto max-w-7xl px-5 py-16 lg:px-8">
         <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <SectionEyebrow>Official Hardware · Delivered to Doorstep</SectionEyebrow>
+            <SectionEyebrow>Official Hardware · Free Office Pick-Up or Arranged Delivery</SectionEyebrow>
             <h2 className="text-3xl font-semibold tracking-[-0.04em] text-slate-950 sm:text-4xl">
-              Order Your Physical Membership Card (₦2,080)
+              Order Your Physical Smart Membership Card (₦2,080)
             </h2>
             <p className="mt-2 text-sm text-slate-600 max-w-xl">
-              Equipped with contactless NFC smart chip and EMV verification. Laser-engraved with your member name and delivered directly to your physical address across Nigeria.
+              Physical smart membership card equipped with contactless NFC chip and EMV verification. Free office pick up, physical delivery can be arranged.
             </p>
           </div>
           <Link href="/workspace">
@@ -528,10 +528,10 @@ function MembershipCardsView({
         </button>
 
         <h1 className="text-3xl font-semibold tracking-[-0.04em] text-slate-950 sm:text-4xl">
-          Order your official physical smart card.
+          Order your official physical smart membership card.
         </h1>
         <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500">
-          Laser-engraved contactless NFC card delivered to your physical address across Nigeria for ₦2,080.
+          Physical smart membership card with NFC tap access for ₦2,080. Free office pick up, physical delivery can be arranged.
         </p>
       </div>
 
@@ -557,9 +557,9 @@ function MembershipCardsView({
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
               <Truck className="h-5 w-5" />
             </div>
-            <h4 className="font-bold text-slate-900 text-sm">Nationwide Physical Delivery</h4>
+            <h4 className="font-bold text-slate-900 text-sm">Office Pick-Up & Delivery</h4>
             <p className="text-xs text-slate-500 leading-relaxed">
-              Dispatched via GIG Logistics and partner couriers directly to your physical address in any of the 36 states or FCT Abuja.
+              Free office pick up at our community hub desk. Physical delivery can also be arranged directly to your physical address across Nigeria.
             </p>
           </CardContent>
         </Card>
@@ -571,7 +571,7 @@ function MembershipCardsView({
             </div>
             <h4 className="font-bold text-slate-900 text-sm">₦2,080 All-Inclusive</h4>
             <p className="text-xs text-slate-500 leading-relaxed">
-              No hidden fees. Includes smart card manufacturing, custom name laser engraving, packaging, and courier dispatch.
+              No hidden fees. Includes physical smart membership card production and custom name personalization. Free office pick up, physical delivery can be arranged.
             </p>
           </CardContent>
         </Card>

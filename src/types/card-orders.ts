@@ -3,6 +3,7 @@ export const CARD_PRICE_KOBO = 2080 * 100; // 208,000 kobo
 
 export type CardDeliveryStatus = "processing" | "in_transit" | "delivered";
 export type CardPaymentStatus = "paid" | "pending" | "failed";
+export type CardFulfillmentMethod = "office_pickup" | "delivery";
 
 export interface MembershipCardOrder {
   id: string;
@@ -11,6 +12,7 @@ export interface MembershipCardOrder {
   userName?: string;
   recipientName: string;
   recipientPhone: string;
+  fulfillmentMethod?: CardFulfillmentMethod;
   deliveryAddress: string;
   city: string;
   state: string;
@@ -37,6 +39,7 @@ export const SEED_CARD_ORDERS: MembershipCardOrder[] = [
     userName: "Chukwudi Okafor",
     recipientName: "Chukwudi Okafor",
     recipientPhone: "+234 803 456 7890",
+    fulfillmentMethod: "delivery",
     deliveryAddress: "Plot 14 Admiralty Way, Lekki Phase 1",
     city: "Lekki",
     state: "Lagos",
@@ -60,19 +63,20 @@ export const SEED_CARD_ORDERS: MembershipCardOrder[] = [
     userName: "Aminat Bello",
     recipientName: "Aminat Bello",
     recipientPhone: "+234 812 998 1234",
-    deliveryAddress: "Suite 4B, Silverbird Galleria, Central Business District",
-    city: "Abuja",
-    state: "FCT - Abuja",
-    landmark: "Near Federal Ministry of Finance",
+    fulfillmentMethod: "office_pickup",
+    deliveryAddress: "Techperty Innovation Desk, Victoria Island",
+    city: "Lagos",
+    state: "Lagos",
+    landmark: "Near Silverbird Galleria",
     memberTier: "standard",
     amount: CARD_PRICE_NAIRA,
     reference: "card_ref_seed_102",
     paymentStatus: "paid",
     deliveryStatus: "delivered",
-    courierPartner: "DHL Express",
-    trackingNumber: "DHL-ABJ-441209",
-    estimatedDelivery: "Delivered",
-    notes: "Leave with front desk security.",
+    courierPartner: "Office Collection Hub",
+    trackingNumber: "PICKUP-VI-0042",
+    estimatedDelivery: "Ready for Office Pick-Up",
+    notes: "Leave with front desk security for pick-up.",
     createdAt: new Date(Date.now() - 1000 * 60 * 60 * 96).toISOString(),
     updatedAt: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(),
   },

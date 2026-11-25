@@ -153,7 +153,7 @@ export function AdminCardOrdersManagement() {
             </h2>
           </div>
           <p className="mt-1 text-sm text-slate-500">
-            Physical smart NFC cards priced at ₦2,080 each. Manage personalization, dispatch, and doorstep tracking.
+            Physical smart membership cards priced at ₦2,080 each. Free office pick up, physical delivery can be arranged.
           </p>
         </div>
 
@@ -208,7 +208,7 @@ export function AdminCardOrdersManagement() {
               <div className="text-2xl font-bold text-amber-600 mt-1">
                 {stats.processingCount}
               </div>
-              <div className="text-[11px] text-amber-700 mt-0.5">Engraving & packaging</div>
+              <div className="text-[11px] text-amber-700 mt-0.5">Production & preparation</div>
             </div>
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
               <Package className="h-5 w-5" />
@@ -316,6 +316,17 @@ export function AdminCardOrdersManagement() {
                       >
                         {order.paymentStatus === "paid" ? "✓ Paid ₦2,080" : "Pending Payment"}
                       </Badge>
+                      <Badge
+                        className={`text-[10px] font-semibold ${
+                          order.fulfillmentMethod === "delivery"
+                            ? "bg-blue-50 text-blue-700 border-blue-200"
+                            : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                        }`}
+                      >
+                        {order.fulfillmentMethod === "delivery"
+                          ? "🚚 Physical Delivery"
+                          : "🏢 Free Office Pick-Up"}
+                      </Badge>
                       <span className="text-xs text-slate-400">
                         Placed {new Date(order.createdAt).toLocaleString()}
                       </span>
@@ -332,10 +343,10 @@ export function AdminCardOrdersManagement() {
                         }`}
                       >
                         {isDelivered
-                          ? "✓ Delivered"
+                          ? "✓ Delivered / Picked Up"
                           : isInTransit
-                          ? "🚚 In Transit with Courier"
-                          : "📦 Processing / Engraving"}
+                          ? "🚚 In Transit / Dispatched"
+                          : "📦 Processing / In Production"}
                       </Badge>
 
                       <Button

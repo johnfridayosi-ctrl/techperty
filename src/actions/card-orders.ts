@@ -9,6 +9,7 @@ import {
   CARD_PRICE_NAIRA,
   CARD_PRICE_KOBO,
   CardDeliveryStatus,
+  CardFulfillmentMethod,
   CardPaymentStatus,
   MembershipCardOrder,
   SEED_CARD_ORDERS,
@@ -118,6 +119,7 @@ export async function getAllCardOrdersAdmin(): Promise<{
 export async function initializeCardOrder(input: {
   recipientName: string;
   recipientPhone: string;
+  fulfillmentMethod?: CardFulfillmentMethod;
   deliveryAddress: string;
   city: string;
   state: string;
@@ -160,6 +162,7 @@ export async function initializeCardOrder(input: {
       userName: user?.name || input.recipientName.trim(),
       recipientName: input.recipientName.trim(),
       recipientPhone: input.recipientPhone.trim(),
+      fulfillmentMethod: input.fulfillmentMethod || "office_pickup",
       deliveryAddress: input.deliveryAddress.trim(),
       city: input.city.trim(),
       state: input.state.trim(),
@@ -170,7 +173,7 @@ export async function initializeCardOrder(input: {
       paymentStatus: secretKey ? "pending" : "paid",
       deliveryStatus: "processing",
       courierPartner: "GIG Logistics / Partner Courier",
-      estimatedDelivery: "3 - 5 business days",
+      estimatedDelivery: "2 - 4 business days",
       notes: input.notes?.trim() || undefined,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -187,8 +190,8 @@ export async function initializeCardOrder(input: {
           await prisma.notification.create({
             data: {
               userId: user.id,
-              title: "📦 Physical Membership Card Ordered!",
-              body: `Your official Techperty membership card order (${newOrder.id}) has been received! Our courier team will dispatch it to ${newOrder.deliveryAddress}, ${newOrder.city}, ${newOrder.state}.`,
+              title: "📦 Physical Smart Membership Card Ordered!",
+              body: `Your official physical smart membership card order (${newOrder.id}) has been received! Free office pick up is available, or physical delivery can be arranged to ${newOrder.deliveryAddress}, ${newOrder.city}, ${newOrder.state}.`,
             },
           });
         } catch (e) {
@@ -310,8 +313,8 @@ export async function verifyCardOrderPayment(reference: string): Promise<{
         await prisma.notification.create({
           data: {
             userId: order.userId,
-            title: "🎉 Payment Confirmed: Physical Card In Production",
-            body: `Your payment of ₦${CARD_PRICE_NAIRA.toLocaleString()} for the Official Techperty Membership Card was confirmed. It is currently being engraved and prepared for dispatch.`,
+            title: "🎉 Payment Confirmed: Physical Smart Membership Card",
+            body: `Your payment of ₦${CARD_PRICE_NAIRA.toLocaleString()} for the physical smart membership card was confirmed. It is currently being prepared for free office pick up or arranged physical delivery.`,
           },
         });
       } catch (e) {
@@ -363,17 +366,17 @@ export async function updateCardOrderStatusAdmin(input: {
       try {
         let statusMsg = "";
         if (input.deliveryStatus === "in_transit") {
-          statusMsg = `🚚 Your Physical Membership Card has been dispatched via ${order.courierPartner || "Courier"}! Tracking Code: ${order.trackingNumber || "Assigned on arrival"}. Delivering to ${order.deliveryAddress}, ${order.city}.`;
+          statusMsg = `🚚 Your physical smart membership card is on the way / dispatched via ${order.courierPartner || "Courier"}! Tracking Code: ${order.trackingNumber || "Assigned on arrival"}. ${order.fulfillmentMethod === "office_pickup" ? "Ready for free office pick up." : `Delivering to ${order.deliveryAddress}, ${order.city}.`}`;
         } else if (input.deliveryStatus === "delivered") {
-          statusMsg = `✅ Your Official Techperty Membership Card has been marked as DELIVERED to ${order.deliveryAddress}. Welcome to physical cardholder privileges!`;
+          statusMsg = `✅ Your physical smart membership card has been received! Free office pick up completed or delivered to ${order.deliveryAddress}. Welcome to physical cardholder privileges!`;
         } else {
-          statusMsg = `📦 Your Membership Card order is currently in processing.`;
+          statusMsg = `📦 Your physical smart membership card order is in production & preparation. Free office pick up, physical delivery can be arranged.`;
         }
 
         await prisma.notification.create({
           data: {
             userId: order.userId,
-            title: `Membership Card: ${input.deliveryStatus.toUpperCase().replace("_", " ")}`,
+            title: `Smart Card: ${input.deliveryStatus.toUpperCase().replace("_", " ")}`,
             body: statusMsg,
           },
         });
