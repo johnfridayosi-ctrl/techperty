@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
+import { playDailyClaimSound } from "@/lib/sounds";
 import { BUSINESS_QUESTIONS, rateBusiness, scoreBusinessAnswers } from "@shared/rewards";
 import {
   Award,
@@ -80,6 +81,7 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
   // Mutations
   const claimDailyLogin = trpc.member.claimDailyLogin.useMutation({
     onSuccess: (data) => {
+      playDailyClaimSound();
       toast.success(data.message || `+${data.pointsAwarded} points awarded!`);
       utils.member.rewardsOverview.invalidate();
       if (invalidate?.member?.home) invalidate.member.home.invalidate();
