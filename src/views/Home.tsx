@@ -88,7 +88,7 @@ const navItems = [
   { id: "classes", label: "Classes", icon: CalendarDays },
   { id: "opportunities", label: "Utility machines opportunities", icon: Wrench },
   { id: "rewards", label: "Rewards & Wallet", icon: Award },
-  { id: "membership", label: "Membership", icon: CircleDollarSign },
+  { id: "membership", label: "Membership & Billing", icon: CircleDollarSign },
   { id: "contact", label: "Contact Admin", icon: Headphones },
 ];
 
@@ -135,59 +135,59 @@ export function ensureAllPlans(rawPlans: any[] = []) {
 
   const standardPlan = dbStandard
     ? {
-        ...dbStandard,
-        name: "Standard",
-        slug: "standard",
-        priceMonthly: 1700,
-        priceAnnual: 17000,
-      }
+      ...dbStandard,
+      name: "Standard",
+      slug: "standard",
+      priceMonthly: 1700,
+      priceAnnual: 17000,
+    }
     : {
-        id: 2,
-        slug: "standard",
-        name: "Standard",
-        subtitle: "A focused starting point for curious builders.",
-        priceMonthly: 1700,
-        priceAnnual: 17000,
-        entitlements: JSON.stringify([
-          "Selected technology insights",
-          "Community announcements",
-          "Free starter classes",
-          "Basic member profile",
-          "Utility machine co-ownership opportunities",
-          "1.80% monthly commission on direct referrals for 12 months",
-        ]),
-        accent: "emerald",
-        featured: true,
-        active: true,
-      };
+      id: 2,
+      slug: "standard",
+      name: "Standard",
+      subtitle: "A focused starting point for curious builders.",
+      priceMonthly: 1700,
+      priceAnnual: 17000,
+      entitlements: JSON.stringify([
+        "Selected technology insights",
+        "Community announcements",
+        "Free starter classes",
+        "Basic member profile",
+        "Utility machine co-ownership opportunities",
+        "1.80% monthly commission on direct referrals for 12 months",
+      ]),
+      accent: "emerald",
+      featured: true,
+      active: true,
+    };
 
   const proPlan = dbPro
     ? {
-        ...dbPro,
-        name: "Pro",
-        slug: "pro",
-        priceMonthly: 3750,
-        priceAnnual: 37500,
-      }
+      ...dbPro,
+      name: "Pro",
+      slug: "pro",
+      priceMonthly: 3750,
+      priceAnnual: 37500,
+    }
     : {
-        id: 3,
-        slug: "pro",
-        name: "Pro",
-        subtitle: "The practical path from ideas to systems.",
-        priceMonthly: 3750,
-        priceAnnual: 37500,
-        entitlements: JSON.stringify([
-          "Everything in Standard tier",
-          "Core AI learning library & advanced classes",
-          "Live workshops & mastermind sessions",
-          "Business growth challenges",
-          "Utility machine co-ownership opportunities",
-          "Grand Champion podium & leaderboard eligibility",
-        ]),
-        accent: "regal-black",
-        featured: false,
-        active: true,
-      };
+      id: 3,
+      slug: "pro",
+      name: "Pro",
+      subtitle: "The practical path from ideas to systems.",
+      priceMonthly: 3750,
+      priceAnnual: 37500,
+      entitlements: JSON.stringify([
+        "Everything in Standard tier",
+        "Core AI learning library & advanced classes",
+        "Live workshops & mastermind sessions",
+        "Business growth challenges",
+        "Utility machine co-ownership opportunities",
+        "Grand Champion podium & leaderboard eligibility",
+      ]),
+      accent: "regal-black",
+      featured: false,
+      active: true,
+    };
 
   return [freePlan, standardPlan, proPlan];
 }
@@ -251,7 +251,7 @@ function Landing({ preview }: { preview: any }) {
           <div className="absolute -bottom-6 -left-5 hidden rounded-2xl border border-blue-100 bg-white p-4 shadow-xl shadow-blue-900/10 sm:block"><div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"><CheckCircle2 className="h-5 w-5" /></div><div><div className="text-xs text-slate-500">Next milestone</div><div className="text-sm font-semibold text-slate-900">Earn your First Step badge</div></div></div></div>
         </div>
       </section>
-      <section id="how-it-works" className="border-y border-slate-200/70 bg-white/70"><div className="mx-auto max-w-7xl px-5 py-16 lg:px-8"><SectionEyebrow>The Techperty rhythm</SectionEyebrow><div className="grid gap-8 md:grid-cols-4">{[{n:"01",t:"Observe",d:"See your work and your market more clearly."},{n:"02",t:"Research",d:"Find the signal and test what is actually useful."},{n:"03",t:"Build",d:"Turn one insight into a practical system or habit."},{n:"04",t:"Sell",d:"Create more value for customers with less friction."}].map((item) => <div key={item.n} className="group"><div className="text-xs font-semibold text-blue-500">{item.n}</div><div className="mt-5 text-2xl font-semibold tracking-tight text-slate-950 transition group-hover:text-orange-600">{item.t}</div><p className="mt-2 max-w-[220px] text-sm leading-6 text-slate-500">{item.d}</p></div>)}</div></div></section>
+      <section id="how-it-works" className="border-y border-slate-200/70 bg-white/70"><div className="mx-auto max-w-7xl px-5 py-16 lg:px-8"><SectionEyebrow>The Techperty rhythm</SectionEyebrow><div className="grid gap-8 md:grid-cols-4">{[{ n: "01", t: "Observe", d: "See your work and your market more clearly." }, { n: "02", t: "Research", d: "Find the signal and test what is actually useful." }, { n: "03", t: "Build", d: "Turn one insight into a practical system or habit." }, { n: "04", t: "Sell", d: "Create more value for customers with less friction." }].map((item) => <div key={item.n} className="group"><div className="text-xs font-semibold text-blue-500">{item.n}</div><div className="mt-5 text-2xl font-semibold tracking-tight text-slate-950 transition group-hover:text-orange-600">{item.t}</div><p className="mt-2 max-w-[220px] text-sm leading-6 text-slate-500">{item.d}</p></div>)}</div></div></section>
       <section id="paths" className="mx-auto max-w-7xl px-5 py-20 lg:px-8"><div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><SectionEyebrow>Built for momentum</SectionEyebrow><h2 className="max-w-2xl text-4xl font-semibold tracking-[-0.04em] text-slate-950">Everything you need to make progress that compounds.</h2></div><Link href="/workspace"><Button variant="outline" className="w-fit rounded-full border-slate-300">See the workspace <ArrowRight className="ml-2 h-4 w-4" /></Button></Link></div><div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4"><FeatureCard icon={BrainCircuit} title="Learn practical AI" body="Short courses, live classes, and a learning assistant that keeps the next step grounded." tone="blue" /><FeatureCard icon={MessageCircle} title="Build in public" body="Ask better questions, share useful discoveries, and find people working through similar problems." tone="indigo" /><FeatureCard icon={Wrench} title="Improve the system" body="Assess your business, track the basics, and turn scattered work into a clearer operating rhythm." tone="sky" /><FeatureCard icon={Compass} title="Explore transparently" body="Follow utility machines opportunity research with clear assumptions, risks, and approval-based workflows." tone="emerald" /></div></section>
       <section id="membership" className="bg-gradient-to-br from-[#071b42] via-[#173b7a] to-[#e75c10] py-20 text-white"><div className="mx-auto max-w-7xl px-5 lg:px-8"><div className="max-w-2xl"><SectionEyebrow>Membership, your way</SectionEyebrow><h2 className="text-4xl font-semibold tracking-[-0.04em]">Start where you are. Grow when it is useful.</h2><p className="mt-4 leading-7 text-blue-100">Plans are configurable by Rox Technologies. Members can pay securely through hosted Paystack checkout.</p></div><div className="mt-10 grid gap-4 md:grid-cols-3">{ensureAllPlans(preview?.plans || []).map((plan: any) => { const isPro = (plan.slug || "").toLowerCase() === "pro" || (plan.slug || "").toLowerCase() === "core"; const isStandard = (plan.slug || "").toLowerCase() === "standard"; return <div key={plan.id} className={`rounded-2xl border p-5 ${isPro ? "border-amber-400/50 bg-slate-950/80 ring-1 ring-amber-400/30" : isStandard ? "border-emerald-400 bg-white/10 ring-2 ring-emerald-400/30" : "border-white/10 bg-white/5"}`}><div className="flex items-start justify-between gap-2"><div><div className="flex items-center gap-2 font-semibold"><span>{plan.name}</span><MembershipTierBadge tier={plan.slug} /></div><div className="mt-1 text-sm text-blue-100">{plan.subtitle}</div></div>{isStandard ? <Badge className="border-0 bg-emerald-500 text-white font-bold">Recommended</Badge> : isPro ? <Badge className="border-0 bg-amber-400/20 text-amber-300 font-bold">VIP</Badge> : null}</div><div className="mt-6 text-2xl font-semibold">{formatNgn(plan.priceMonthly)}{plan.priceMonthly > 0 && <span className="text-sm font-normal text-blue-100"> / mo</span>}</div><ul className="mt-5 space-y-3 text-sm text-blue-50">{JSON.parse(plan.entitlements || "[]").slice(0, 5).map((item: string) => <li key={item} className="flex gap-2"><Check className={`mt-0.5 h-4 w-4 shrink-0 ${isPro ? "text-amber-400" : isStandard ? "text-emerald-400" : "text-sky-300"}`} />{item}</li>)}</ul><Link href="/workspace"><Button className={`mt-7 w-full rounded-full font-bold ${isPro ? "bg-amber-400 hover:bg-amber-500 text-slate-950" : isStandard ? "bg-emerald-600 hover:bg-emerald-700 text-white" : "border border-white/15 bg-white/10 text-white hover:bg-white/20"}`}>Preview plan</Button></Link></div>; })}</div></div></section>
       <section className="mx-auto max-w-7xl px-5 py-20 lg:px-8"><div className="rounded-[30px] bg-gradient-to-br from-[#2563eb] via-[#7c3aed] to-[#f97316] px-7 py-10 text-white shadow-2xl shadow-orange-200 sm:px-12 sm:py-14"><div className="grid items-center gap-8 lg:grid-cols-[1fr_auto]"><div><div className="text-sm font-medium text-blue-100">Your next useful move is waiting.</div><h2 className="mt-3 max-w-2xl text-4xl font-semibold tracking-[-0.04em]">Build with more clarity, community, and courage.</h2></div><Button size="lg" className="h-12 rounded-full bg-white px-7 text-orange-700 hover:bg-orange-50 font-medium" onClick={() => startSignUp()}>Join the Techperty <ArrowRight className="ml-2 h-4 w-4" /></Button></div></div></section>
@@ -404,31 +404,31 @@ function Workspace({ preview }: { preview: any }) {
       </aside>
       {mobileOpen && <button aria-label="Close menu" onClick={() => setMobileOpen(false)} className="fixed inset-0 z-30 bg-slate-950/20 lg:hidden" />}
       <div className="min-w-0 flex-1"><header className="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-slate-200/70 bg-white/85 px-5 backdrop-blur lg:px-9"><div className="flex items-center gap-3"><Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobileOpen(true)}><Menu className="h-5 w-5" /></Button><div>{demoMode && <div className="text-sm text-slate-500">Starter preview · read-only</div>}<div className="flex items-center gap-2"><div className="font-semibold tracking-tight text-slate-950">{title}</div>{!demoMode && <MembershipTierBadge tier={displayUser?.membershipTier} />}</div></div></div><div className="flex items-center gap-2">
-  {demoMode && (
-    <>
-      <Button variant="ghost" size="sm" className="hidden text-xs text-slate-700 sm:inline-flex" onClick={() => startLogin()}>
-        Sign in
-      </Button>
-      <Button size="sm" className="hidden sm:inline-flex rounded-full px-3.5 text-xs bg-orange-500 hover:bg-orange-600 text-white font-medium" onClick={() => startSignUp()}>
-        Sign up
-      </Button>
-    </>
-  )}
-  <button onClick={() => go("rewards")} className="hidden items-center gap-2 rounded-full bg-amber-50 px-3 py-2 text-sm font-medium text-amber-700 sm:flex"><Award className="h-4 w-4" />{points.toLocaleString()} points</button><button type="button" onClick={() => go("notifications")} title="Notifications & Announcements" aria-label="Notifications" className={`relative flex h-10 w-10 items-center justify-center rounded-full border transition ${active === "notifications" ? "border-orange-500 bg-orange-50 text-orange-700 ring-2 ring-orange-200" : "border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900"}`}><Bell className="h-4 w-4" /><span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-orange-500" /></button>{!demoMode && (
-    <button
-      type="button"
-      onClick={() => setShowProfile(true)}
-      title="Profile & settings"
-      aria-label="Profile & settings"
-      className="group flex items-center rounded-full p-0.5 transition hover:ring-2 hover:ring-orange-400 focus:outline-none"
-    >
-      <Avatar className="h-10 w-10 cursor-pointer shadow-sm transition-transform group-hover:scale-105">
-        <AvatarFallback className="bg-blue-100 font-semibold text-orange-700 transition-colors group-hover:bg-orange-100">
-          {initials(displayUser?.name)}
-        </AvatarFallback>
-      </Avatar>
-    </button>
-  )}</div></header><main className="mx-auto max-w-[1500px] p-5 lg:p-9">{demoMode && <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><CircleDollarSign className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /><div><span className="font-semibold">Starter preview:</span> Content is real seeded demo data. Sign in to create posts, save learning progress, register for classes, earn points, and submit expressions of interest.</div></div>}{active === "overview" && <Overview data={{ ...preview, member, courses, classes, posts, opportunities, points, demoMode }} onNavigate={go} onOpenDonation={() => setShowDonation(true)} />}{active === "notifications" && <NotificationsPage user={displayUser} demoMode={demoMode} onNavigate={go} />}{active === "learn" && <Learn courses={courses} enrollments={currentEnrollments} demoMode={demoMode} invalidate={invalidate} />}{active === "community" && <Community posts={posts} demoMode={demoMode} invalidate={invalidate} />}{active === "classes" && <Classes classes={classes} registrations={currentRegistrations} demoMode={demoMode} invalidate={invalidate} />}{active === "opportunities" && (isPaidTier ? <Opportunities opportunities={opportunities} demoMode={demoMode} invalidate={invalidate} /> : <LockedOpportunitiesGate onUpgrade={() => go("membership")} />)}{active === "rewards" && <RewardsPlatform demoMode={demoMode} invalidate={invalidate} user={displayUser} />} {active === "membership" && <Membership plans={preview?.plans || []} demoMode={demoMode} user={displayUser} />}{(active === "contact" || active === "growth") && <ContactAdmin user={displayUser} demoMode={demoMode} />}{showProfile && <ProfileDialog profile={profile} user={displayUser} onClose={() => setShowProfile(false)} invalidate={invalidate} />}{!hideDonation && <CharityDonationBox onOpenDonation={() => setShowDonation(true)} className="mt-10" />}<footer className="mt-6 pt-6 border-t border-slate-200/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400"><div>© 2026 Rox Technologies Limited · Learn · Build · Connect</div>{!hideDonation && <button type="button" onClick={() => setShowDonation(true)} className="flex items-center gap-1.5 text-slate-400 hover:text-rose-600 transition cursor-pointer"><Heart className="h-3.5 w-3.5 text-rose-500 fill-current" />Donate to charity</button>}</footer></main></div>
+        {demoMode && (
+          <>
+            <Button variant="ghost" size="sm" className="hidden text-xs text-slate-700 sm:inline-flex" onClick={() => startLogin()}>
+              Sign in
+            </Button>
+            <Button size="sm" className="hidden sm:inline-flex rounded-full px-3.5 text-xs bg-orange-500 hover:bg-orange-600 text-white font-medium" onClick={() => startSignUp()}>
+              Sign up
+            </Button>
+          </>
+        )}
+        <button onClick={() => go("rewards")} className="hidden items-center gap-2 rounded-full bg-amber-50 px-3 py-2 text-sm font-medium text-amber-700 sm:flex"><Award className="h-4 w-4" />{points.toLocaleString()} points</button><button type="button" onClick={() => go("notifications")} title="Notifications & Announcements" aria-label="Notifications" className={`relative flex h-10 w-10 items-center justify-center rounded-full border transition ${active === "notifications" ? "border-orange-500 bg-orange-50 text-orange-700 ring-2 ring-orange-200" : "border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900"}`}><Bell className="h-4 w-4" /><span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-orange-500" /></button>{!demoMode && (
+          <button
+            type="button"
+            onClick={() => setShowProfile(true)}
+            title="Profile & settings"
+            aria-label="Profile & settings"
+            className="group flex items-center rounded-full p-0.5 transition hover:ring-2 hover:ring-orange-400 focus:outline-none"
+          >
+            <Avatar className="h-10 w-10 cursor-pointer shadow-sm transition-transform group-hover:scale-105">
+              <AvatarFallback className="bg-blue-100 font-semibold text-orange-700 transition-colors group-hover:bg-orange-100">
+                {initials(displayUser?.name)}
+              </AvatarFallback>
+            </Avatar>
+          </button>
+        )}</div></header><main className="mx-auto max-w-[1500px] p-5 lg:p-9">{demoMode && <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><CircleDollarSign className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /><div><span className="font-semibold">Starter preview:</span> Content is real seeded demo data. Sign in to create posts, save learning progress, register for classes, earn points, and submit expressions of interest.</div></div>}{active === "overview" && <Overview data={{ ...preview, member, courses, classes, posts, opportunities, points, demoMode }} onNavigate={go} onOpenDonation={() => setShowDonation(true)} />}{active === "notifications" && <NotificationsPage user={displayUser} demoMode={demoMode} onNavigate={go} />}{active === "learn" && <Learn courses={courses} enrollments={currentEnrollments} demoMode={demoMode} invalidate={invalidate} />}{active === "community" && <Community posts={posts} demoMode={demoMode} invalidate={invalidate} />}{active === "classes" && <Classes classes={classes} registrations={currentRegistrations} demoMode={demoMode} invalidate={invalidate} />}{active === "opportunities" && (isPaidTier ? <Opportunities opportunities={opportunities} demoMode={demoMode} invalidate={invalidate} /> : <LockedOpportunitiesGate onUpgrade={() => go("membership")} />)}{active === "rewards" && <RewardsPlatform demoMode={demoMode} invalidate={invalidate} user={displayUser} />} {active === "membership" && <Membership plans={preview?.plans || []} demoMode={demoMode} user={displayUser} />}{(active === "contact" || active === "growth") && <ContactAdmin user={displayUser} demoMode={demoMode} />}{showProfile && <ProfileDialog profile={profile} user={displayUser} onClose={() => setShowProfile(false)} invalidate={invalidate} />}{!hideDonation && <CharityDonationBox onOpenDonation={() => setShowDonation(true)} className="mt-10" />}<footer className="mt-6 pt-6 border-t border-slate-200/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400"><div>© 2026 Rox Technologies Limited · Learn · Build · Connect</div>{!hideDonation && <button type="button" onClick={() => setShowDonation(true)} className="flex items-center gap-1.5 text-slate-400 hover:text-rose-600 transition cursor-pointer"><Heart className="h-3.5 w-3.5 text-rose-500 fill-current" />Donate to charity</button>}</footer></main></div>
     </div>
     <CharityDonationModal isOpen={showDonation} onClose={() => setShowDonation(false)} user={displayUser} userPointsBalance={points} />
   </div>;
@@ -440,7 +440,7 @@ function Overview({ data, onNavigate, onOpenDonation }: { data: any; onNavigate:
   const featuredCourse = courses[0];
   const utils = trpc.useUtils();
   const rewardsQuery = trpc.member.rewardsOverview.useQuery(undefined, { enabled: !demoMode });
-  const canClaimDaily = !demoMode && Boolean(rewardsQuery.data?.pointsAccount?.canClaimDailyLogin);
+  const canClaimDaily = !demoMode && Boolean(rewardsQuery.data?.canClaimDailyLogin);
 
   const claimDaily = trpc.member.claimDailyLogin.useMutation({
     onSuccess: (res) => {
@@ -505,7 +505,26 @@ function Membership({ plans: rawPlans, demoMode, user }: { plans: any[]; demoMod
   return (
     <div className="space-y-8">
       <PageHeading
-        eyebrow="Membership & Billing"
+        eyebrow={
+          <button
+            type="button"
+            className="group mb-3 inline-flex items-center gap-2.5 rounded-full border border-orange-200/90 bg-gradient-to-r from-orange-50 via-white to-amber-50/70 px-4 py-1.5 text-xs font-semibold text-slate-800 shadow-xs transition-all duration-200 hover:border-orange-300 hover:bg-orange-100/60 hover:text-orange-950 hover:shadow-md hover:shadow-orange-500/10 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+          >
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xs group-hover:scale-110 transition-transform">
+              <CircleDollarSign className="h-3 w-3" />
+            </span>
+            <span className="font-bold tracking-tight text-slate-900 group-hover:text-orange-700 transition-colors">
+              Membership & Billing
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/80 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
+              </span>
+              Active
+            </span>
+          </button>
+        }
         title="Choose the access layer that fits your next move."
         description="Start free or use secure Paystack checkout. Active plans auto-renew using saved cards which you can manage or unsave anytime below."
         action={
@@ -738,10 +757,10 @@ function Membership({ plans: rawPlans, demoMode, user }: { plans: any[]; demoMod
                       <strong>
                         {currentSub?.renewsAt
                           ? new Date(currentSub.renewsAt).toLocaleDateString("en-NG", {
-                              month: "short",
-                              day: "numeric",
-                              year: "numeric",
-                            })
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                          })
                           : "next billing cycle"}
                       </strong>
                       .{isStandard && " You can upgrade to Pro at anytime!"}
@@ -1060,11 +1079,10 @@ function Learn({ courses, enrollments, demoMode, invalidate }: any) {
           <button
             key={item}
             onClick={() => setCategory(item)}
-            className={`whitespace-nowrap rounded-full px-4 py-2 text-sm transition ${
-              category === item
+            className={`whitespace-nowrap rounded-full px-4 py-2 text-sm transition ${category === item
                 ? "bg-[#071b42] text-white"
                 : "border border-slate-200 bg-white text-slate-600 hover:border-orange-200 hover:text-orange-600"
-            }`}
+              }`}
           >
             {item}
           </button>
@@ -1078,11 +1096,10 @@ function Learn({ courses, enrollments, demoMode, invalidate }: any) {
           return (
             <Card
               key={course.id}
-              className={`group overflow-hidden border transition shadow-sm hover:shadow-xl ${
-                isCourseActive
+              className={`group overflow-hidden border transition shadow-sm hover:shadow-xl ${isCourseActive
                   ? "border-orange-300 ring-2 ring-orange-200 shadow-md"
                   : "border-slate-200/80"
-              }`}
+                }`}
             >
               <CourseVideo
                 course={course}
@@ -1722,7 +1739,7 @@ function ProfileDialog({ profile, user, onClose, invalidate }: any) {
   return <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/30 p-4 sm:items-center"><Card className="max-h-[92vh] w-full max-w-2xl overflow-auto border-slate-200 shadow-2xl"><CardHeader><div className="flex items-start justify-between"><div><SectionEyebrow>Onboarding & profile</SectionEyebrow><CardTitle className="text-2xl">Tell Rox what you are building.</CardTitle><CardDescription>Use your context to improve recommendations. You can update these details anytime.</CardDescription></div><Button variant="ghost" size="icon" onClick={onClose}><X className="h-4 w-4" /></Button></div></CardHeader><CardContent className="space-y-4"><div className="grid gap-4 sm:grid-cols-2"><Field label="Full name" value={form.fullName} onChange={(value: string) => set("fullName", value)} /><Field label="Location" value={form.location} onChange={(value: string) => set("location", value)} placeholder="Lagos, Nigeria" /></div><Field label="Business or professional interests" value={form.interests} onChange={(value: string) => set("interests", value)} placeholder="e.g. AI, operations, marketing" /><SelectField label="Current business stage" value={form.businessStage} onChange={(value: string) => set("businessStage", value)} options={["Exploring", "Early traction", "Growing", "Established", "Professional / career"]} /><Field label="What do you want to learn?" value={form.learningGoals} onChange={(value: string) => set("learningGoals", value)} placeholder="e.g. automation, new technology research" /><Field label="What challenge would you like to solve?" value={form.businessChallenges} onChange={(value: string) => set("businessChallenges", value)} placeholder="e.g. consistent follow-up" /><Field label="Preferred technologies" value={form.preferredTechnologies} onChange={(value: string) => set("preferredTechnologies", value)} placeholder="e.g. no-code, AI assistants, analytics" /><label className="flex items-start gap-3 rounded-xl border border-slate-200 p-4"><Checkbox checked={form.coOwnershipInterest} onCheckedChange={(checked) => set("coOwnershipInterest", Boolean(checked))} /><span className="text-sm text-slate-700"><span className="font-medium">I want to learn about utility machines opportunity research.</span><span className="mt-1 block text-xs leading-5 text-slate-500">This is an interest preference only. It does not create an investment or ownership claim.</span></span></label><Button disabled={save.isPending} onClick={() => save.mutate(form)} className="w-full rounded-xl">Save profile <Check className="ml-2 h-4 w-4" /></Button></CardContent></Card></div>;
 }
 function Field({ label, value, onChange, placeholder }: any) { return <label className="block"><span className="text-xs font-medium text-slate-600">{label}</span><Input value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} className="mt-2 rounded-xl border-slate-200" /></label>; }
-function PageHeading({ eyebrow, title, description, action }: any) { return <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end"><div><SectionEyebrow>{eyebrow}</SectionEyebrow><h1 className="text-3xl font-semibold tracking-[-0.04em] text-slate-950 sm:text-4xl">{title}</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">{description}</p></div>{action}</div>; }
+function PageHeading({ eyebrow, title, description, action }: any) { return <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end"><div>{typeof eyebrow === "string" ? <SectionEyebrow>{eyebrow}</SectionEyebrow> : eyebrow}<h1 className="text-3xl font-semibold tracking-[-0.04em] text-slate-950 sm:text-4xl">{title}</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">{description}</p></div>{action}</div>; }
 
 function AdminDashboard() {
   const { user } = useAuth();
