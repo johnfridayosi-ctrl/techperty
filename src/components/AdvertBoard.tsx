@@ -145,15 +145,25 @@ export function AdvertBoard({ mode = "dashboard", className = "" }: AdvertBoardP
         >
           {/* Header Bar */}
           <div className="flex items-center justify-between gap-2 border-b border-slate-200/60 pb-3">
-            <div className="flex items-center gap-2">
-              <span className="flex h-2 w-2 relative">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-orange-500" />
+            <button
+              type="button"
+              onClick={() => setShowAllModal(true)}
+              className="group inline-flex items-center gap-2 rounded-full border border-orange-200/90 bg-gradient-to-r from-orange-50 via-white to-amber-50/70 px-3 py-1 text-xs font-bold text-slate-800 shadow-xs transition-all duration-200 hover:border-orange-300 hover:bg-orange-100/60 hover:text-orange-950 hover:shadow-md hover:shadow-orange-500/10 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+            >
+              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xs group-hover:scale-110 transition-transform">
+                <Megaphone className="h-2.5 w-2.5" />
               </span>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-800">
-                Community Ad Board
+              <span className="font-bold tracking-tight text-slate-900 group-hover:text-orange-700 transition-colors uppercase">
+                ADVERT BOARD
               </span>
-            </div>
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/80 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-800">
+                <span className="relative flex h-1.5 w-1.5">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
+                </span>
+                Active
+              </span>
+            </button>
             <div className="flex items-center gap-1.5 text-xs text-slate-400">
               <span className="text-[10px] font-medium text-slate-500">
                 {currentIndex + 1}/{total}
@@ -259,19 +269,29 @@ export function AdvertBoard({ mode = "dashboard", className = "" }: AdvertBoardP
         {/* Top Control Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/70 pb-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-100 text-orange-700 shadow-xs">
-              <Megaphone className="h-4 w-4" />
-            </div>
             <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-900">
-                  Community Advert Board
-                </span>
-                <Badge className="border-0 bg-orange-100 text-orange-800 text-[10px] font-bold py-0 px-2">
-                  {total} Active Opportunities
-                </Badge>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAllModal(true)}
+                  className="group inline-flex items-center gap-2.5 rounded-full border border-orange-200/90 bg-gradient-to-r from-orange-50 via-white to-amber-50/70 px-4 py-1.5 text-xs font-semibold text-slate-800 shadow-xs transition-all duration-200 hover:border-orange-300 hover:bg-orange-100/60 hover:text-orange-950 hover:shadow-md hover:shadow-orange-500/10 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+                >
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xs group-hover:scale-110 transition-transform">
+                    <Megaphone className="h-3 w-3" />
+                  </span>
+                  <span className="font-bold tracking-tight text-slate-900 group-hover:text-orange-700 transition-colors uppercase">
+                    ADVERT BOARD
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/80 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+                    <span className="relative flex h-1.5 w-1.5">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                      <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
+                    </span>
+                    {total} Active
+                  </span>
+                </button>
               </div>
-              <p className="text-[11px] text-slate-500">
+              <p className="mt-1 text-[11px] text-slate-500">
                 Official ecosystem deals, partner perks & utility opportunities (Capacity: up to 21)
               </p>
             </div>
@@ -439,8 +459,8 @@ function AllAdvertsModal({
               <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-orange-100 text-orange-700">
                 <Megaphone className="h-4 w-4" />
               </div>
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-950">
-                Community Advert & Partner Board
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-950 uppercase">
+                ADVERT BOARD
               </h2>
             </div>
             <p className="mt-1 text-xs sm:text-sm text-slate-500">

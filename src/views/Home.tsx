@@ -56,6 +56,7 @@ import {
   Mail,
   MapPin,
   Menu,
+  Megaphone,
   MessageCircle,
   MessageSquare,
   Network,
@@ -281,13 +282,29 @@ function Landing({ preview }: { preview: any }) {
         <PhysicalMembershipCardWidget user={null} demoMode={true} />
       </section>
 
-      {/* Community Advert Board on Landing */}
+      {/* Advert Board on Landing */}
       <section className="mx-auto max-w-7xl px-5 py-12 lg:px-8 border-t border-slate-200/60">
         <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <SectionEyebrow>Ecosystem Opportunities</SectionEyebrow>
-            <h2 className="text-3xl font-semibold tracking-[-0.04em] text-slate-950">
-              Community Advert Board
+            <div className="mb-3">
+              <span className="inline-flex items-center gap-2.5 rounded-full border border-orange-200/90 bg-gradient-to-r from-orange-50 via-white to-amber-50/70 px-4 py-1.5 text-xs font-semibold text-slate-800 shadow-xs">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xs">
+                  <Megaphone className="h-3 w-3" />
+                </span>
+                <span className="font-bold tracking-tight text-slate-900 uppercase">
+                  ADVERT BOARD
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/80 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+                  <span className="relative flex h-1.5 w-1.5">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
+                  </span>
+                  Active
+                </span>
+              </span>
+            </div>
+            <h2 className="text-3xl font-semibold tracking-[-0.04em] text-slate-950 sm:text-4xl">
+              Verified Partner Opportunities & Ecosystem Perks
             </h2>
             <p className="mt-1 text-sm text-slate-600">
               Verified sponsor perks, founder grants, and developer opportunities managed by the community desk.
