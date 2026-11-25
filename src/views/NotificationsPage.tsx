@@ -259,7 +259,7 @@ export function NotificationsPage({
           </div>
           <Button
             onClick={() => onNavigate("contact")}
-            className="rounded-full bg-orange-500 text-xs font-semibold text-white hover:bg-orange-600 shrink-0 shadow-md shadow-orange-500/20"
+            className="rounded-full bg-gradient-to-r from-purple-600 to-violet-600 text-xs font-semibold text-white hover:from-purple-700 hover:to-violet-700 shrink-0 shadow-md shadow-purple-500/20"
           >
             Contact Admin Desk
           </Button>

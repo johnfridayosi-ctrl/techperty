@@ -153,12 +153,12 @@ function AdminAuthScreen({
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#f7faff] p-5">
-      <Card className="w-full max-w-lg border-slate-200 shadow-2xl">
+    <div className="flex min-h-screen items-center justify-center bg-[#faf5ff] p-5">
+      <Card className="w-full max-w-lg border-purple-200 shadow-2xl">
         <CardHeader className="space-y-3">
           <div className="flex items-center justify-between">
             <Brand />
-            <Badge className="border-0 bg-orange-100 text-orange-800">
+            <Badge className="border-0 bg-purple-100 text-purple-800">
               <ShieldCheck className="mr-1 h-3.5 w-3.5" /> Admin Portal
             </Badge>
           </div>
@@ -223,7 +223,7 @@ function AdminAuthScreen({
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="w-full rounded-xl bg-orange-500 font-medium text-white shadow-lg shadow-orange-200 hover:bg-orange-600"
+              className="w-full rounded-xl bg-gradient-to-r from-purple-600 to-violet-600 font-medium text-white shadow-lg shadow-purple-200 hover:from-purple-700 hover:to-violet-700"
             >
               {isSubmitting ? (
                 <span className="flex items-center gap-2">
@@ -336,8 +336,8 @@ function AdminHub() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f7faff]">
-        <Loader2 className="h-6 w-6 animate-spin text-orange-600" />
+      <div className="flex min-h-screen items-center justify-center bg-[#faf5ff]">
+        <Loader2 className="h-6 w-6 animate-spin text-purple-600" />
       </div>
     );
   }
@@ -358,16 +358,16 @@ function AdminHub() {
 
   if (selectedMachine !== null) {
     return (
-      <div className="min-h-screen bg-[#f7faff] text-slate-900">
-        <header className="flex min-h-20 flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 py-4 lg:px-10">
+      <div className="min-h-screen bg-[#faf5ff] text-slate-900">
+        <header className="flex min-h-20 flex-wrap items-center justify-between gap-4 border-b border-purple-100 bg-white px-5 py-4 lg:px-10">
           <Brand />
           <div className="flex items-center gap-3">
-            <Badge className="border-0 bg-orange-50 text-orange-700">
+            <Badge className="border-0 bg-purple-100 text-purple-800">
               Admin: {user.name || user.email}
             </Badge>
             <Link href="/workspace">
-              <Button variant="outline" className="rounded-full border-orange-200 bg-orange-50/50 text-orange-700 hover:bg-orange-100/70 font-semibold shadow-xs transition-all hover:scale-[1.02]">
-                <LayoutDashboard className="mr-1.5 h-3.5 w-3.5 text-orange-600" /> Member Dashboard
+              <Button variant="outline" className="rounded-full border-purple-200 bg-purple-50/50 text-purple-700 hover:bg-purple-100/70 font-semibold shadow-xs transition-all hover:scale-[1.02]">
+                <LayoutDashboard className="mr-1.5 h-3.5 w-3.5 text-purple-600" /> Member Dashboard
               </Button>
             </Link>
           </div>
@@ -401,16 +401,16 @@ function AdminHub() {
     });
 
   return (
-    <div className="min-h-screen bg-[#f7faff] text-slate-900">
-      <header className="flex min-h-20 flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 py-4 lg:px-10">
+    <div className="min-h-screen bg-[#faf5ff] text-slate-900">
+      <header className="flex min-h-20 flex-wrap items-center justify-between gap-4 border-b border-purple-100 bg-white px-5 py-4 lg:px-10">
         <Brand />
         <div className="flex items-center gap-3">
-          <Badge className="border-0 bg-orange-50 text-orange-700 font-medium">
+          <Badge className="border-0 bg-purple-100 text-purple-800 font-medium">
             <ShieldCheck className="mr-1 h-3.5 w-3.5" /> Admin: {user.name || user.email}
           </Badge>
           <Link href="/workspace">
-            <Button variant="outline" className="rounded-full border-orange-200 bg-orange-50/50 text-orange-700 hover:bg-orange-100/70 font-semibold shadow-xs transition-all hover:scale-[1.02]">
-              <LayoutDashboard className="mr-1.5 h-3.5 w-3.5 text-orange-600" /> Member Dashboard
+            <Button variant="outline" className="rounded-full border-purple-200 bg-purple-50/50 text-purple-700 hover:bg-purple-100/70 font-semibold shadow-xs transition-all hover:scale-[1.02]">
+              <LayoutDashboard className="mr-1.5 h-3.5 w-3.5 text-purple-600" /> Member Dashboard
             </Button>
           </Link>
           <Button

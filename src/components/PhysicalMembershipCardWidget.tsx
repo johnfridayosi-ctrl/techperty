@@ -53,22 +53,22 @@ export function PhysicalMembershipCardWidget({
 
   return (
     <>
-      <div className="relative overflow-hidden rounded-3xl border border-orange-200/90 bg-gradient-to-br from-slate-950 via-[#0a1936] to-slate-900 text-white shadow-xl shadow-orange-950/10 p-6 sm:p-7">
+      <div className="relative overflow-hidden rounded-3xl border border-purple-200/80 bg-gradient-to-br from-[#120726] via-[#1f0d42] to-[#2d125e] text-white shadow-xl shadow-purple-950/20 p-6 sm:p-7">
         {/* Background glow effects */}
-        <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-orange-500/20 blur-3xl" />
-        <div className="pointer-events-none absolute -left-20 -bottom-20 h-64 w-64 rounded-full bg-blue-500/15 blur-3xl" />
+        <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-purple-500/25 blur-3xl" />
+        <div className="pointer-events-none absolute -left-20 -bottom-20 h-64 w-64 rounded-full bg-violet-500/20 blur-3xl" />
 
         <div className="relative z-10 grid gap-7 lg:grid-cols-[1.1fr_.9fr] items-center">
           {/* Left Column: Details & Ordering / Tracking */}
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge className="bg-gradient-to-r from-orange-500 to-amber-500 text-white border-0 text-xs px-3 py-1 font-semibold shadow-xs">
+              <Badge className="bg-gradient-to-r from-purple-500 to-violet-500 text-white border-0 text-xs px-3 py-1 font-semibold shadow-xs">
                 <Sparkles className="mr-1.5 h-3.5 w-3.5" /> Official Hardware
               </Badge>
               <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-500/40 text-xs">
                 Free Office Pick-Up
               </Badge>
-              <Badge className="bg-white/10 text-slate-200 border-white/20 text-xs">
+              <Badge className="bg-white/10 text-purple-200 border-white/20 text-xs">
                 Physical Delivery Can Be Arranged
               </Badge>
               {hasOrdered && latestOrder && (
@@ -124,14 +124,14 @@ export function PhysicalMembershipCardWidget({
                     <span className="text-3xl font-extrabold text-white tracking-tight">
                       ₦{CARD_PRICE_NAIRA.toLocaleString()}
                     </span>
-                    <span className="text-xs text-orange-300 font-medium">
+                    <span className="text-xs text-purple-300 font-medium">
                       (Free office pick up · Physical delivery can be arranged)
                     </span>
                   </div>
 
                   <Button
                     onClick={() => setIsOrderModalOpen(true)}
-                    className="h-12 rounded-full bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 px-7 font-bold text-white shadow-lg shadow-orange-500/25 hover:from-orange-600 hover:to-amber-600 cursor-pointer text-sm"
+                    className="h-12 rounded-full bg-gradient-to-r from-purple-600 via-violet-600 to-purple-700 px-7 font-bold text-white shadow-lg shadow-purple-500/25 hover:from-purple-700 hover:to-violet-700 cursor-pointer text-sm"
                   >
                     <CreditCard className="mr-2 h-4 w-4" /> Order Physical Smart Card{" "}
                     <ArrowRight className="ml-1.5 h-4 w-4" />
@@ -277,7 +277,7 @@ export function PhysicalMembershipCardWidget({
 
           {/* Right Column: Visual Realistic Physical Card Preview */}
           <div className="relative mx-auto w-full max-w-sm">
-            <div className="group relative rounded-2xl bg-gradient-to-tr from-slate-950 via-[#071735] to-[#14284d] p-5 text-white shadow-2xl border border-white/20 transition-all duration-300 hover:scale-[1.02] hover:shadow-orange-500/20">
+            <div className="group relative rounded-2xl bg-gradient-to-tr from-[#120726] via-[#210c49] to-[#381673] p-5 text-white shadow-2xl border border-purple-300/30 transition-all duration-300 hover:scale-[1.02] hover:shadow-purple-500/25">
               {/* Metallic Card Sheen */}
               <div className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-tr from-white/0 via-white/5 to-white/10 opacity-70" />
 
@@ -296,7 +296,7 @@ export function PhysicalMembershipCardWidget({
                       <span className="block text-xs font-black tracking-widest uppercase text-white">
                         TECHPERTY
                       </span>
-                      <span className="block text-[8px] font-semibold text-orange-400 tracking-wider">
+                      <span className="block text-[8px] font-semibold text-purple-300 tracking-wider">
                         SMART MEMBERSHIP CARD
                       </span>
                     </div>
@@ -304,7 +304,7 @@ export function PhysicalMembershipCardWidget({
 
                   <div className="flex items-center gap-2">
                     <Wifi className="h-4 w-4 text-white/80 rotate-90" />
-                    <Badge className="bg-orange-500 text-white border-0 text-[10px] font-bold tracking-wider uppercase">
+                    <Badge className="bg-purple-600 text-white border-0 text-[10px] font-bold tracking-wider uppercase">
                       {memberTier}
                     </Badge>
                   </div>

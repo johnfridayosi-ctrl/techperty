@@ -265,7 +265,7 @@ export function AuthModal() {
           <Button
             type="submit"
             disabled={isPending}
-            className="w-full rounded-xl bg-orange-500 font-medium text-white shadow-lg shadow-orange-200 hover:bg-orange-600"
+            className="w-full rounded-xl bg-gradient-to-r from-purple-600 to-violet-600 font-medium text-white shadow-lg shadow-purple-200 hover:from-purple-700 hover:to-violet-700"
           >
             {isPending ? (
               <span className="flex items-center gap-2">

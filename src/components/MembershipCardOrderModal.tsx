@@ -159,10 +159,10 @@ export function MembershipCardOrderModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="relative w-full max-w-2xl max-h-[92vh] flex flex-col rounded-3xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
         {/* Modal Header */}
-        <div className="relative overflow-hidden bg-gradient-to-r from-slate-950 via-slate-900 to-orange-950 px-6 py-5 text-white">
+        <div className="relative overflow-hidden bg-gradient-to-r from-[#14062a] via-[#240b4c] to-[#4c1d95] px-6 py-5 text-white">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-500/30">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-tr from-purple-600 to-violet-600 text-white shadow-lg shadow-purple-500/30">
                 <CreditCard className="h-5 w-5" />
               </div>
               <div>
@@ -170,11 +170,11 @@ export function MembershipCardOrderModal({
                   <h2 className="text-xl font-bold tracking-tight text-white">
                     Order Physical Smart Membership Card
                   </h2>
-                  <Badge className="bg-orange-500/20 text-orange-300 border-orange-500/40 text-[10px]">
+                  <Badge className="bg-purple-500/20 text-purple-200 border-purple-500/40 text-[10px]">
                     NFC Enabled
                   </Badge>
                 </div>
-                <p className="text-xs text-slate-300 mt-0.5">
+                <p className="text-xs text-purple-200 mt-0.5">
                   Physical smart membership card · Free office pick up, physical delivery can be arranged
                 </p>
               </div>
@@ -243,7 +243,7 @@ export function MembershipCardOrderModal({
                 setIsSuccessModal(false);
                 onClose();
               }}
-              className="w-full max-w-md mx-auto rounded-full bg-gradient-to-r from-orange-500 to-amber-500 text-white font-medium hover:from-orange-600 hover:to-amber-600 shadow-md shadow-orange-500/20"
+              className="w-full max-w-md mx-auto rounded-full bg-gradient-to-r from-purple-600 to-violet-600 text-white font-medium hover:from-purple-700 hover:to-violet-700 shadow-md shadow-purple-500/20"
             >
               Back to Member Dashboard
             </Button>
@@ -252,10 +252,10 @@ export function MembershipCardOrderModal({
           /* Order Form View */
           <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
             {/* Live Interactive Card Mockup */}
-            <div className="relative mx-auto w-full max-w-md rounded-2xl p-5 bg-gradient-to-br from-slate-950 via-[#0d1e3d] to-slate-900 text-white shadow-xl shadow-slate-950/20 border border-white/10 overflow-hidden">
+            <div className="relative mx-auto w-full max-w-md rounded-2xl p-5 bg-gradient-to-br from-[#14062a] via-[#240b4c] to-[#3b1778] text-white shadow-xl shadow-purple-950/20 border border-purple-200/30 overflow-hidden">
               {/* Card Background Accents */}
-              <div className="pointer-events-none absolute -right-12 -bottom-12 h-44 w-44 rounded-full bg-orange-500/20 blur-2xl" />
-              <div className="pointer-events-none absolute -left-8 -top-8 h-32 w-32 rounded-full bg-blue-500/20 blur-xl" />
+              <div className="pointer-events-none absolute -right-12 -bottom-12 h-44 w-44 rounded-full bg-purple-500/20 blur-2xl" />
+              <div className="pointer-events-none absolute -left-8 -top-8 h-32 w-32 rounded-full bg-violet-500/20 blur-xl" />
 
               <div className="relative z-10 flex flex-col justify-between h-[180px]">
                 {/* Card Top Row */}
@@ -272,14 +272,14 @@ export function MembershipCardOrderModal({
                       <span className="text-xs font-bold tracking-widest uppercase text-white">
                         TECHPERTY
                       </span>
-                      <span className="block text-[8px] text-orange-400 font-medium tracking-wider">
+                      <span className="block text-[8px] text-purple-300 font-medium tracking-wider">
                         SMART MEMBERSHIP CARD
                       </span>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <Wifi className="h-4 w-4 text-white/70 rotate-90" />
-                    <Badge className="bg-orange-500/30 text-orange-300 border-orange-400/40 text-[9px] uppercase font-bold tracking-wider">
+                    <Badge className="bg-purple-500/30 text-purple-200 border-purple-400/40 text-[9px] uppercase font-bold tracking-wider">
                       {memberTier}
                     </Badge>
                   </div>
@@ -318,9 +318,9 @@ export function MembershipCardOrderModal({
             </div>
 
             {/* Price Banner */}
-            <div className="flex items-center justify-between rounded-2xl bg-gradient-to-r from-orange-50 via-amber-50 to-orange-100/70 p-4 border border-orange-200/80">
+            <div className="flex items-center justify-between rounded-2xl bg-gradient-to-r from-purple-50 via-violet-50 to-purple-100/70 p-4 border border-purple-200/80">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500 text-white shadow-sm">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-600 text-white shadow-sm">
                   <CreditCard className="h-5 w-5" />
                 </div>
                 <div>
@@ -347,14 +347,14 @@ export function MembershipCardOrderModal({
                   onClick={() => setFulfillmentMethod("office_pickup")}
                   className={`flex items-start gap-3 p-3.5 rounded-2xl border text-left transition ${
                     fulfillmentMethod === "office_pickup"
-                      ? "border-orange-500 bg-orange-50/60 ring-2 ring-orange-500/20"
-                      : "border-slate-200 bg-slate-50/50 hover:bg-slate-100/60"
+                      ? "border-purple-600 bg-purple-50/70 ring-2 ring-purple-500/20"
+                      : "border-slate-200 bg-slate-50/50 hover:bg-purple-50/30"
                   }`}
                 >
                   <div
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
                       fulfillmentMethod === "office_pickup"
-                        ? "bg-orange-500 text-white"
+                        ? "bg-purple-600 text-white"
                         : "bg-slate-200 text-slate-600"
                     }`}
                   >
@@ -378,14 +378,14 @@ export function MembershipCardOrderModal({
                   onClick={() => setFulfillmentMethod("delivery")}
                   className={`flex items-start gap-3 p-3.5 rounded-2xl border text-left transition ${
                     fulfillmentMethod === "delivery"
-                      ? "border-orange-500 bg-orange-50/60 ring-2 ring-orange-500/20"
-                      : "border-slate-200 bg-slate-50/50 hover:bg-slate-100/60"
+                      ? "border-purple-600 bg-purple-50/70 ring-2 ring-purple-500/20"
+                      : "border-slate-200 bg-slate-50/50 hover:bg-purple-50/30"
                   }`}
                 >
                   <div
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
                       fulfillmentMethod === "delivery"
-                        ? "bg-orange-500 text-white"
+                        ? "bg-purple-600 text-white"
                         : "bg-slate-200 text-slate-600"
                     }`}
                   >
@@ -394,7 +394,7 @@ export function MembershipCardOrderModal({
                   <div>
                     <div className="flex items-center gap-1.5">
                       <span className="text-xs font-bold text-slate-900">Physical Delivery</span>
-                      <Badge className="bg-blue-100 text-blue-800 border-0 text-[10px] py-0 px-1.5 font-bold">
+                      <Badge className="bg-purple-100 text-purple-800 border-0 text-[10px] py-0 px-1.5 font-bold">
                         Arranged
                       </Badge>
                     </div>
@@ -543,7 +543,7 @@ export function MembershipCardOrderModal({
               </div>
               <div className="flex justify-between font-bold text-slate-900 pt-1.5 border-t border-slate-200 text-sm">
                 <span>Total Amount Due</span>
-                <span className="text-orange-600">₦{CARD_PRICE_NAIRA.toLocaleString()}</span>
+                <span className="text-purple-700">₦{CARD_PRICE_NAIRA.toLocaleString()}</span>
               </div>
               <div className="flex items-center gap-1.5 text-[11px] text-slate-500 pt-1">
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
@@ -559,14 +559,14 @@ export function MembershipCardOrderModal({
                 type="button"
                 variant="outline"
                 onClick={onClose}
-                className="flex-1 rounded-full border-slate-300"
+                className="flex-1 rounded-full border-slate-300 hover:bg-purple-50 hover:text-purple-700"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={initOrderMutation.isPending}
-                className="flex-[2] rounded-full bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 text-white font-bold hover:from-orange-600 hover:to-amber-600 shadow-md shadow-orange-500/20 text-sm py-5"
+                className="flex-[2] rounded-full bg-gradient-to-r from-purple-600 via-violet-600 to-purple-700 text-white font-bold hover:from-purple-700 hover:to-violet-700 shadow-md shadow-purple-500/20 text-sm py-5"
               >
                 {initOrderMutation.isPending ? (
                   <>

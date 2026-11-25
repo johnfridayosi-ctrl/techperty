@@ -23,7 +23,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="min-h-screen bg-background text-foreground antialiased selection:bg-orange-100 selection:text-orange-900">
+      <body className="min-h-screen bg-background text-foreground antialiased selection:bg-purple-200 selection:text-purple-900">
         <ThemeProvider defaultTheme="light">
           <TooltipProvider>
             <Toaster />

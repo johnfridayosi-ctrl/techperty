@@ -100,15 +100,15 @@ export async function sendWelcomeEmail(user: { name?: string | null; email: stri
       <head>
         <meta charset="utf-8">
         <style>
-          body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #fffaf5; margin: 0; padding: 24px; color: #0f172a; }
-          .container { max-width: 580px; margin: 0 auto; background: #ffffff; border-radius: 20px; border: 1px solid #fed7aa; padding: 36px; box-shadow: 0 10px 25px rgba(249, 115, 22, 0.05); }
+          body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #faf5ff; margin: 0; padding: 24px; color: #1e1338; }
+          .container { max-width: 580px; margin: 0 auto; background: #ffffff; border-radius: 20px; border: 1px solid #e9d5ff; padding: 36px; box-shadow: 0 10px 25px rgba(124, 58, 237, 0.05); }
           .header { display: flex; align-items: center; margin-bottom: 24px; }
-          .logo { background-color: #071b42; color: #ffffff; width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-weight: bold; font-size: 20px; }
-          .brand-text { margin-left: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #071b42; font-size: 16px; }
-          h1 { font-size: 24px; font-weight: 700; color: #071b42; margin-top: 20px; margin-bottom: 12px; }
+          .logo { background-color: #6b21a8; color: #ffffff; width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-weight: bold; font-size: 20px; }
+          .brand-text { margin-left: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #6b21a8; font-size: 16px; }
+          h1 { font-size: 24px; font-weight: 700; color: #4c1d95; margin-top: 20px; margin-bottom: 12px; }
           p { font-size: 15px; line-height: 1.6; color: #475569; margin: 12px 0; }
-          .button { display: inline-block; background-color: #f97316; color: #ffffff !important; padding: 14px 28px; border-radius: 9999px; font-weight: 600; text-decoration: none; margin: 20px 0; }
-          .card { background-color: #fff7ed; border-radius: 14px; padding: 16px; border: 1px solid #ffedd5; margin: 20px 0; }
+          .button { display: inline-block; background-color: #7c3aed; color: #ffffff !important; padding: 14px 28px; border-radius: 9999px; font-weight: 600; text-decoration: none; margin: 20px 0; }
+          .card { background-color: #faf5ff; border-radius: 14px; padding: 16px; border: 1px solid #f3e8ff; margin: 20px 0; }
           .footer { margin-top: 32px; font-size: 12px; color: #94a3b8; border-top: 1px solid #f1f5f9; padding-top: 16px; }
         </style>
       </head>

@@ -580,11 +580,11 @@ export async function sendInvoiceEmail(options: {
       <head>
         <meta charset="utf-8">
         <style>
-          body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #fffaf5; margin: 0; padding: 24px; color: #0f172a; }
-          .container { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 24px; border: 1px solid #fed7aa; padding: 36px; box-shadow: 0 10px 25px rgba(249, 115, 22, 0.05); }
-          .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f1f5f9; padding-bottom: 20px; margin-bottom: 24px; }
-          .logo-badge { background-color: #071b42; color: #ffffff; font-weight: bold; border-radius: 12px; padding: 8px 14px; display: inline-block; font-size: 16px; letter-spacing: 0.05em; }
-          .invoice-tag { font-size: 13px; font-weight: 600; color: #ea580c; background: #fff7ed; padding: 6px 12px; border-radius: 9999px; }
+          body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #faf5ff; margin: 0; padding: 24px; color: #1e1338; }
+          .container { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 24px; border: 1px solid #e9d5ff; padding: 36px; box-shadow: 0 10px 25px rgba(124, 58, 237, 0.05); }
+          .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f3e8ff; padding-bottom: 20px; margin-bottom: 24px; }
+          .logo-badge { background-color: #6b21a8; color: #ffffff; font-weight: bold; border-radius: 12px; padding: 8px 14px; display: inline-block; font-size: 16px; letter-spacing: 0.05em; }
+          .invoice-tag { font-size: 13px; font-weight: 600; color: #7c3aed; background: #faf5ff; padding: 6px 12px; border-radius: 9999px; }
           .title { font-size: 20px; font-weight: 700; color: #071b42; margin-bottom: 6px; }
           .meta-table { width: 100%; margin: 20px 0; border-collapse: collapse; }
           .meta-table td { padding: 8px 0; font-size: 14px; }

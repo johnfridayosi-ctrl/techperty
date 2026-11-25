@@ -268,7 +268,7 @@ export default function AdminAnnouncements() {
               <Button
                 type="submit"
                 disabled={createMutation.isPending}
-                className="w-full rounded-full bg-orange-500 font-semibold text-white hover:bg-orange-600 shadow-md shadow-orange-200"
+                className="w-full rounded-full bg-gradient-to-r from-purple-600 to-violet-600 font-semibold text-white hover:from-purple-700 hover:to-violet-700 shadow-md shadow-purple-200"
               >
                 {createMutation.isPending ? (
                   <>

@@ -513,7 +513,7 @@ export function AdminCardOrdersManagement() {
                       onClick={() => setEditStatus(st.id)}
                       className={`h-10 text-xs font-bold rounded-xl border transition ${
                         editStatus === st.id
-                          ? "bg-orange-600 text-white border-orange-600 shadow-sm"
+                          ? "bg-purple-600 text-white border-purple-600 shadow-sm"
                           : "border-slate-200 text-slate-700 hover:bg-slate-50"
                       }`}
                     >
@@ -591,7 +591,7 @@ export function AdminCardOrdersManagement() {
                 <Button
                   type="submit"
                   disabled={updateStatusMutation.isPending}
-                  className="flex-1 rounded-full bg-orange-600 hover:bg-orange-700 text-white font-medium"
+                  className="flex-1 rounded-full bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white font-medium"
                 >
                   {updateStatusMutation.isPending ? (
                     <>

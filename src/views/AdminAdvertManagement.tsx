@@ -207,8 +207,8 @@ export default function AdminAdvertManagement() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <span className="flex h-2 w-2 rounded-full bg-orange-500 animate-pulse" />
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-orange-600">
+            <span className="flex h-2 w-2 rounded-full bg-purple-600 animate-pulse" />
+            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-purple-700">
               Marketing & Ecosystem
             </span>
           </div>
@@ -223,7 +223,7 @@ export default function AdminAdvertManagement() {
         <Button
           onClick={openCreateDialog}
           disabled={isFull}
-          className="rounded-full bg-orange-600 hover:bg-orange-700 text-white font-bold shadow-md shadow-orange-500/20"
+          className="rounded-full bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white font-bold shadow-md shadow-purple-500/20"
         >
           <Plus className="mr-2 h-4 w-4" />
           Create Advert ({totalCount}/{MAX_ADVERTS})

@@ -148,12 +148,12 @@ export function AdvertBoard({ mode = "dashboard", className = "" }: AdvertBoardP
             <button
               type="button"
               onClick={() => setShowAllModal(true)}
-              className="group inline-flex items-center gap-2 rounded-full border border-orange-200/90 bg-gradient-to-r from-orange-50 via-white to-amber-50/70 px-3 py-1 text-xs font-bold text-slate-800 shadow-xs transition-all duration-200 hover:border-orange-300 hover:bg-orange-100/60 hover:text-orange-950 hover:shadow-md hover:shadow-orange-500/10 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+              className="group inline-flex items-center gap-2 rounded-full border border-purple-200/90 bg-gradient-to-r from-purple-50 via-white to-violet-50/70 px-3 py-1 text-xs font-bold text-slate-800 shadow-xs transition-all duration-200 hover:border-purple-300 hover:bg-purple-100/60 hover:text-purple-950 hover:shadow-md hover:shadow-purple-500/10 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
             >
-              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xs group-hover:scale-110 transition-transform">
+              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-gradient-to-br from-purple-600 to-violet-600 text-white shadow-xs group-hover:scale-110 transition-transform">
                 <Megaphone className="h-2.5 w-2.5" />
               </span>
-              <span className="font-bold tracking-tight text-slate-900 group-hover:text-orange-700 transition-colors uppercase">
+              <span className="font-bold tracking-tight text-slate-900 group-hover:text-purple-700 transition-colors uppercase">
                 ADVERT BOARD
               </span>
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/80 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-800">
@@ -274,12 +274,12 @@ export function AdvertBoard({ mode = "dashboard", className = "" }: AdvertBoardP
                 <button
                   type="button"
                   onClick={() => setShowAllModal(true)}
-                  className="group inline-flex items-center gap-2.5 rounded-full border border-orange-200/90 bg-gradient-to-r from-orange-50 via-white to-amber-50/70 px-4 py-1.5 text-xs font-semibold text-slate-800 shadow-xs transition-all duration-200 hover:border-orange-300 hover:bg-orange-100/60 hover:text-orange-950 hover:shadow-md hover:shadow-orange-500/10 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+                  className="group inline-flex items-center gap-2.5 rounded-full border border-purple-200/90 bg-gradient-to-r from-purple-50 via-white to-violet-50/70 px-4 py-1.5 text-xs font-semibold text-slate-800 shadow-xs transition-all duration-200 hover:border-purple-300 hover:bg-purple-100/60 hover:text-purple-950 hover:shadow-md hover:shadow-purple-500/10 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
                 >
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xs group-hover:scale-110 transition-transform">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-purple-600 to-violet-600 text-white shadow-xs group-hover:scale-110 transition-transform">
                     <Megaphone className="h-3 w-3" />
                   </span>
-                  <span className="font-bold tracking-tight text-slate-900 group-hover:text-orange-700 transition-colors uppercase">
+                  <span className="font-bold tracking-tight text-slate-900 group-hover:text-purple-700 transition-colors uppercase">
                     ADVERT BOARD
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/80 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
@@ -302,9 +302,9 @@ export function AdvertBoard({ mode = "dashboard", className = "" }: AdvertBoardP
               variant="outline"
               size="sm"
               onClick={() => setShowAllModal(true)}
-              className="h-8 rounded-full border-slate-200 bg-white text-xs font-semibold hover:border-orange-300 hover:text-orange-700"
+              className="h-8 rounded-full border-purple-200 bg-white text-xs font-semibold hover:border-purple-300 hover:text-purple-700 hover:bg-purple-50"
             >
-              <Sparkles className="mr-1.5 h-3.5 w-3.5 text-orange-600" />
+              <Sparkles className="mr-1.5 h-3.5 w-3.5 text-purple-600" />
               View all ({total})
             </Button>
 
@@ -313,7 +313,7 @@ export function AdvertBoard({ mode = "dashboard", className = "" }: AdvertBoardP
                 type="button"
                 onClick={handlePrev}
                 aria-label="Previous adverts"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-orange-50 hover:text-orange-700 hover:border-orange-300 transition shadow-xs"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-purple-200 bg-white text-slate-600 hover:bg-purple-50 hover:text-purple-700 hover:border-purple-300 transition shadow-xs"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -321,7 +321,7 @@ export function AdvertBoard({ mode = "dashboard", className = "" }: AdvertBoardP
                 type="button"
                 onClick={handleNext}
                 aria-label="Next adverts"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-orange-50 hover:text-orange-700 hover:border-orange-300 transition shadow-xs"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-purple-200 bg-white text-slate-600 hover:bg-purple-50 hover:text-purple-700 hover:border-purple-300 transition shadow-xs"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
