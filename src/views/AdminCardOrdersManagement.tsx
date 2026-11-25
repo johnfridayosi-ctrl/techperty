@@ -32,7 +32,7 @@ import {
   CARD_PRICE_NAIRA,
   type CardDeliveryStatus,
   type MembershipCardOrder,
-} from "@/actions/card-orders";
+} from "@/types/card-orders";
 
 const COURIER_PRESETS = [
   "GIG Logistics",

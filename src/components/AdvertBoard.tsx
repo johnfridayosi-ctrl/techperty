@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { trpc } from "@/lib/trpc";
-import { Advert } from "@/actions/adverts";
+import { Advert, INITIAL_ADVERTS } from "@/types/adverts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -91,7 +91,10 @@ const ACCENT_STYLES: Record<
 export function AdvertBoard({ mode = "dashboard", className = "" }: AdvertBoardProps) {
   const advertsQuery = trpc.adverts.list.useQuery();
   const clickMutation = trpc.adverts.click.useMutation();
-  const adverts = advertsQuery.data || [];
+
+  // Robust fallback: if loading, empty, or error, seamlessly display INITIAL_ADVERTS
+  const adverts =
+    advertsQuery.data && advertsQuery.data.length > 0 ? advertsQuery.data : INITIAL_ADVERTS;
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showAllModal, setShowAllModal] = useState(false);
@@ -113,19 +116,6 @@ export function AdvertBoard({ mode = "dashboard", className = "" }: AdvertBoardP
   const handleAdvertClick = (advert: Advert) => {
     clickMutation.mutate({ id: advert.id });
   };
-
-  if (advertsQuery.isLoading) {
-    return (
-      <div className={`rounded-2xl border border-slate-200 bg-white p-6 text-center text-xs text-slate-400 ${className}`}>
-        <Sparkles className="mx-auto mb-2 h-5 w-5 animate-spin text-orange-400" />
-        Loading community advert board...
-      </div>
-    );
-  }
-
-  if (total === 0) {
-    return null; // Don't render empty board
-  }
 
   // Categories for the modal
   const allCategories = ["All", ...Array.from(new Set(adverts.map((a) => a.category)))];

@@ -69,7 +69,9 @@ import {
   Sparkles,
   Target,
   Trash2,
+  Truck,
   Users,
+  Wifi,
   Wrench,
   X,
   Zap,
@@ -84,6 +86,7 @@ const initials = (value?: string | null) => (value || "R").split(" ").map((part)
 const channels = ["All discussions", "AI & Automation", "Business Growth", "New Technology Discoveries", "Techperty Announcements"];
 const navItems = [
   { id: "overview", label: "Member Dashboard", icon: LayoutDashboard },
+  { id: "cards", label: "Physical Membership Card", icon: CreditCard },
   { id: "notifications", label: "Notifications & Updates", icon: Bell },
   { id: "learn", label: "Learning Academy", icon: BookOpen },
   { id: "community", label: "Community Forum", icon: MessageCircle },
@@ -256,6 +259,43 @@ function Landing({ preview }: { preview: any }) {
       <section id="how-it-works" className="border-y border-slate-200/70 bg-white/70"><div className="mx-auto max-w-7xl px-5 py-16 lg:px-8"><SectionEyebrow>The Techperty rhythm</SectionEyebrow><div className="grid gap-8 md:grid-cols-4">{[{ n: "01", t: "Observe", d: "See your work and your market more clearly." }, { n: "02", t: "Research", d: "Find the signal and test what is actually useful." }, { n: "03", t: "Build", d: "Turn one insight into a practical system or habit." }, { n: "04", t: "Sell", d: "Create more value for customers with less friction." }].map((item) => <div key={item.n} className="group"><div className="text-xs font-semibold text-blue-500">{item.n}</div><div className="mt-5 text-2xl font-semibold tracking-tight text-slate-950 transition group-hover:text-orange-600">{item.t}</div><p className="mt-2 max-w-[220px] text-sm leading-6 text-slate-500">{item.d}</p></div>)}</div></div></section>
       <section id="paths" className="mx-auto max-w-7xl px-5 py-20 lg:px-8"><div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><SectionEyebrow>Built for momentum</SectionEyebrow><h2 className="max-w-2xl text-4xl font-semibold tracking-[-0.04em] text-slate-950">Everything you need to make progress that compounds.</h2></div><Link href="/workspace"><Button variant="outline" className="w-fit rounded-full border-slate-300">See the workspace <ArrowRight className="ml-2 h-4 w-4" /></Button></Link></div><div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4"><FeatureCard icon={BrainCircuit} title="Learn practical AI" body="Short courses, live classes, and a learning assistant that keeps the next step grounded." tone="blue" /><FeatureCard icon={MessageCircle} title="Build in public" body="Ask better questions, share useful discoveries, and find people working through similar problems." tone="indigo" /><FeatureCard icon={Wrench} title="Improve the system" body="Assess your business, track the basics, and turn scattered work into a clearer operating rhythm." tone="sky" /><FeatureCard icon={Compass} title="Explore transparently" body="Follow utility machines opportunity research with clear assumptions, risks, and approval-based workflows." tone="emerald" /></div></section>
       <section id="membership" className="bg-gradient-to-br from-[#071b42] via-[#173b7a] to-[#e75c10] py-20 text-white"><div className="mx-auto max-w-7xl px-5 lg:px-8"><div className="max-w-2xl"><SectionEyebrow>Membership, your way</SectionEyebrow><h2 className="text-4xl font-semibold tracking-[-0.04em]">Start where you are. Grow when it is useful.</h2><p className="mt-4 leading-7 text-blue-100">Plans are configurable by Rox Technologies. Members can pay securely through hosted Paystack checkout.</p></div><div className="mt-10 grid gap-4 md:grid-cols-3">{ensureAllPlans(preview?.plans || []).map((plan: any) => { const isPro = (plan.slug || "").toLowerCase() === "pro" || (plan.slug || "").toLowerCase() === "core"; const isStandard = (plan.slug || "").toLowerCase() === "standard"; return <div key={plan.id} className={`rounded-2xl border p-5 ${isPro ? "border-amber-400/50 bg-slate-950/80 ring-1 ring-amber-400/30" : isStandard ? "border-emerald-400 bg-white/10 ring-2 ring-emerald-400/30" : "border-white/10 bg-white/5"}`}><div className="flex items-start justify-between gap-2"><div><div className="flex items-center gap-2 font-semibold"><span>{plan.name}</span><MembershipTierBadge tier={plan.slug} /></div><div className="mt-1 text-sm text-blue-100">{plan.subtitle}</div></div>{isStandard ? <Badge className="border-0 bg-emerald-500 text-white font-bold">Recommended</Badge> : isPro ? <Badge className="border-0 bg-amber-400/20 text-amber-300 font-bold">VIP</Badge> : null}</div><div className="mt-6 text-2xl font-semibold">{formatNgn(plan.priceMonthly)}{plan.priceMonthly > 0 && <span className="text-sm font-normal text-blue-100"> / mo</span>}</div><ul className="mt-5 space-y-3 text-sm text-blue-50">{JSON.parse(plan.entitlements || "[]").slice(0, 5).map((item: string) => <li key={item} className="flex gap-2"><Check className={`mt-0.5 h-4 w-4 shrink-0 ${isPro ? "text-amber-400" : isStandard ? "text-emerald-400" : "text-sky-300"}`} />{item}</li>)}</ul><Link href="/workspace"><Button className={`mt-7 w-full rounded-full font-bold ${isPro ? "bg-amber-400 hover:bg-amber-500 text-slate-950" : isStandard ? "bg-emerald-600 hover:bg-emerald-700 text-white" : "border border-white/15 bg-white/10 text-white hover:bg-white/20"}`}>Preview plan</Button></Link></div>; })}</div></div></section>
+      
+      {/* Official Physical NFC Membership Card Showcase */}
+      <section className="mx-auto max-w-7xl px-5 py-16 lg:px-8">
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <SectionEyebrow>Official Hardware · Delivered to Doorstep</SectionEyebrow>
+            <h2 className="text-3xl font-semibold tracking-[-0.04em] text-slate-950 sm:text-4xl">
+              Order Your Physical Membership Card (₦2,080)
+            </h2>
+            <p className="mt-2 text-sm text-slate-600 max-w-xl">
+              Equipped with contactless NFC smart chip and EMV verification. Laser-engraved with your member name and delivered directly to your physical address across Nigeria.
+            </p>
+          </div>
+          <Link href="/workspace">
+            <Button className="rounded-full bg-orange-600 hover:bg-orange-700 text-white font-semibold">
+              <CreditCard className="mr-2 h-4 w-4" /> Go to Workspace to Order
+            </Button>
+          </Link>
+        </div>
+        <PhysicalMembershipCardWidget user={null} demoMode={true} />
+      </section>
+
+      {/* Community Advert Board on Landing */}
+      <section className="mx-auto max-w-7xl px-5 py-12 lg:px-8 border-t border-slate-200/60">
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <SectionEyebrow>Ecosystem Opportunities</SectionEyebrow>
+            <h2 className="text-3xl font-semibold tracking-[-0.04em] text-slate-950">
+              Community Advert Board
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Verified sponsor perks, founder grants, and developer opportunities managed by the community desk.
+            </p>
+          </div>
+        </div>
+        <AdvertBoard mode="dashboard" />
+      </section>
       <section className="mx-auto max-w-7xl px-5 py-20 lg:px-8"><div className="rounded-[30px] bg-gradient-to-br from-[#2563eb] via-[#7c3aed] to-[#f97316] px-7 py-10 text-white shadow-2xl shadow-orange-200 sm:px-12 sm:py-14"><div className="grid items-center gap-8 lg:grid-cols-[1fr_auto]"><div><div className="text-sm font-medium text-blue-100">Your next useful move is waiting.</div><h2 className="mt-3 max-w-2xl text-4xl font-semibold tracking-[-0.04em]">Build with more clarity, community, and courage.</h2></div><Button size="lg" className="h-12 rounded-full bg-white px-7 text-orange-700 hover:bg-orange-50 font-medium" onClick={() => startSignUp()}>Join the Techperty <ArrowRight className="ml-2 h-4 w-4" /></Button></div></div></section>
     </main>
     <div className="relative z-10 mx-auto max-w-7xl px-5 pt-4 pb-8 lg:px-8">
@@ -430,10 +470,102 @@ function Workspace({ preview }: { preview: any }) {
               </AvatarFallback>
             </Avatar>
           </button>
-        )}</div></header><main className="mx-auto max-w-[1500px] p-5 lg:p-9">{demoMode && <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><CircleDollarSign className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /><div><span className="font-semibold">Starter preview:</span> Content is real seeded demo data. Sign in to create posts, save learning progress, register for classes, earn points, and submit expressions of interest.</div></div>}{active === "overview" && <Overview data={{ ...preview, member, courses, classes, posts, opportunities, points, demoMode, user: displayUser }} onNavigate={go} onOpenDonation={() => setShowDonation(true)} />}{active === "notifications" && <NotificationsPage user={displayUser} demoMode={demoMode} onNavigate={go} />}{active === "learn" && <Learn courses={courses} enrollments={currentEnrollments} demoMode={demoMode} invalidate={invalidate} />}{active === "community" && <Community posts={posts} demoMode={demoMode} invalidate={invalidate} />}{active === "classes" && <Classes classes={classes} registrations={currentRegistrations} demoMode={demoMode} invalidate={invalidate} />}{active === "opportunities" && (isPaidTier ? <Opportunities opportunities={opportunities} demoMode={demoMode} invalidate={invalidate} /> : <LockedOpportunitiesGate onUpgrade={() => go("membership")} />)}{active === "rewards" && <RewardsPlatform demoMode={demoMode} invalidate={invalidate} user={displayUser} />} {active === "membership" && <Membership plans={preview?.plans || []} demoMode={demoMode} user={displayUser} />}{(active === "contact" || active === "growth") && <ContactAdmin user={displayUser} demoMode={demoMode} />}{showProfile && <ProfileDialog profile={profile} user={displayUser} onClose={() => setShowProfile(false)} invalidate={invalidate} />}{!hideDonation && <CharityDonationBox onOpenDonation={() => setShowDonation(true)} className="mt-10" />}<footer className="mt-6 pt-6 border-t border-slate-200/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400"><div>© 2026 Rox Technologies Limited · Learn · Build · Connect</div>{!hideDonation && <button type="button" onClick={() => setShowDonation(true)} className="flex items-center gap-1.5 text-slate-400 hover:text-rose-600 transition cursor-pointer"><Heart className="h-3.5 w-3.5 text-rose-500 fill-current" />Donate to charity</button>}</footer></main></div>
+        )}</div></header><main className="mx-auto max-w-[1500px] p-5 lg:p-9">{demoMode && <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><CircleDollarSign className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /><div><span className="font-semibold">Starter preview:</span> Content is real seeded demo data. Sign in to create posts, save learning progress, register for classes, earn points, and submit expressions of interest.</div></div>}{active === "overview" && <Overview data={{ ...preview, member, courses, classes, posts, opportunities, points, demoMode, user: displayUser }} onNavigate={go} onOpenDonation={() => setShowDonation(true)} />}
+{active === "cards" && <MembershipCardsView user={displayUser} demoMode={demoMode} onNavigate={go} />}
+{active === "notifications" && <NotificationsPage user={displayUser} demoMode={demoMode} onNavigate={go} />}{active === "learn" && <Learn courses={courses} enrollments={currentEnrollments} demoMode={demoMode} invalidate={invalidate} />}{active === "community" && <Community posts={posts} demoMode={demoMode} invalidate={invalidate} />}{active === "classes" && <Classes classes={classes} registrations={currentRegistrations} demoMode={demoMode} invalidate={invalidate} />}{active === "opportunities" && (isPaidTier ? <Opportunities opportunities={opportunities} demoMode={demoMode} invalidate={invalidate} /> : <LockedOpportunitiesGate onUpgrade={() => go("membership")} />)}{active === "rewards" && <RewardsPlatform demoMode={demoMode} invalidate={invalidate} user={displayUser} />} {active === "membership" && <Membership plans={preview?.plans || []} demoMode={demoMode} user={displayUser} />}{(active === "contact" || active === "growth") && <ContactAdmin user={displayUser} demoMode={demoMode} />}{showProfile && <ProfileDialog profile={profile} user={displayUser} onClose={() => setShowProfile(false)} invalidate={invalidate} />}{!hideDonation && <CharityDonationBox onOpenDonation={() => setShowDonation(true)} className="mt-10" />}<footer className="mt-6 pt-6 border-t border-slate-200/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400"><div>© 2026 Rox Technologies Limited · Learn · Build · Connect</div>{!hideDonation && <button type="button" onClick={() => setShowDonation(true)} className="flex items-center gap-1.5 text-slate-400 hover:text-rose-600 transition cursor-pointer"><Heart className="h-3.5 w-3.5 text-rose-500 fill-current" />Donate to charity</button>}</footer></main></div>
     </div>
     <CharityDonationModal isOpen={showDonation} onClose={() => setShowDonation(false)} user={displayUser} userPointsBalance={points} />
   </div>;
+}
+
+function MembershipCardsView({
+  user,
+  demoMode,
+  onNavigate,
+}: {
+  user: any;
+  demoMode: boolean;
+  onNavigate: (id: string) => void;
+}) {
+  return (
+    <div className="space-y-8">
+      <div>
+        <button
+          type="button"
+          onClick={() => onNavigate("cards")}
+          className="group mb-3 inline-flex items-center gap-2.5 rounded-full border border-orange-200/90 bg-gradient-to-r from-orange-50 via-white to-amber-50/70 px-4 py-1.5 text-xs font-semibold text-slate-800 shadow-xs transition-all duration-200 hover:border-orange-300 hover:bg-orange-100/60 hover:text-orange-950 hover:shadow-md hover:shadow-orange-500/10 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+        >
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xs group-hover:scale-110 transition-transform">
+            <CreditCard className="h-3 w-3" />
+          </span>
+          <span className="font-bold tracking-tight text-slate-900 group-hover:text-orange-700 transition-colors">
+            Physical Membership Card
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/80 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
+            </span>
+            Active ₦2,080
+          </span>
+        </button>
+
+        <h1 className="text-3xl font-semibold tracking-[-0.04em] text-slate-950 sm:text-4xl">
+          Order your official physical smart card.
+        </h1>
+        <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500">
+          Laser-engraved contactless NFC card delivered to your physical address across Nigeria for ₦2,080.
+        </p>
+      </div>
+
+      {/* Main interactive physical card widget & tracking */}
+      <PhysicalMembershipCardWidget user={user} demoMode={demoMode} />
+
+      {/* Card Specifications & Perks Grid */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Card className="border-slate-200/80 shadow-sm">
+          <CardContent className="p-5 space-y-2">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-orange-700">
+              <Wifi className="h-5 w-5 rotate-90" />
+            </div>
+            <h4 className="font-bold text-slate-900 text-sm">Contactless NFC Technology</h4>
+            <p className="text-xs text-slate-500 leading-relaxed">
+              Equipped with high-frequency NFC chip for instant tap verification at Techperty hubs, masterminds, and tech mixers.
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-slate-200/80 shadow-sm">
+          <CardContent className="p-5 space-y-2">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+              <Truck className="h-5 w-5" />
+            </div>
+            <h4 className="font-bold text-slate-900 text-sm">Nationwide Physical Delivery</h4>
+            <p className="text-xs text-slate-500 leading-relaxed">
+              Dispatched via GIG Logistics and partner couriers directly to your physical address in any of the 36 states or FCT Abuja.
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-slate-200/80 shadow-sm">
+          <CardContent className="p-5 space-y-2">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700">
+              <ShieldCheck className="h-5 w-5" />
+            </div>
+            <h4 className="font-bold text-slate-900 text-sm">₦2,080 All-Inclusive</h4>
+            <p className="text-xs text-slate-500 leading-relaxed">
+              No hidden fees. Includes smart card manufacturing, custom name laser engraving, packaging, and courier dispatch.
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Advert Board on the Cards page too */}
+      <div className="pt-2">
+        <AdvertBoard mode="dashboard" />
+      </div>
+    </div>
+  );
 }
 
 function Overview({ data, onNavigate, onOpenDonation }: { data: any; onNavigate: (id: string) => void; onOpenDonation?: () => void }) {

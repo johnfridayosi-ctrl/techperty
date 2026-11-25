@@ -22,7 +22,7 @@ import {
   Package,
 } from "lucide-react";
 import { toast } from "sonner";
-import { CARD_PRICE_NAIRA } from "@/actions/card-orders";
+import { CARD_PRICE_NAIRA } from "@/types/card-orders";
 
 export const NIGERIAN_STATES = [
   "Lagos",

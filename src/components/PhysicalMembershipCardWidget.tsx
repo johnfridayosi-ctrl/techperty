@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { MembershipCardOrderModal } from "./MembershipCardOrderModal";
-import { CARD_PRICE_NAIRA, type MembershipCardOrder } from "@/actions/card-orders";
+import { CARD_PRICE_NAIRA, type MembershipCardOrder } from "@/types/card-orders";
 
 interface PhysicalMembershipCardWidgetProps {
   user?: any;
