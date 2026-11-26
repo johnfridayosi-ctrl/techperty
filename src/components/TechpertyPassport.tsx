@@ -400,11 +400,11 @@ export function TechpertyPassport({
                   <DialogTitle className="text-xl font-bold tracking-tight text-slate-950 flex items-center gap-2">
                     Techperty Identity Passport
                     <span className="rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-semibold text-purple-800">
-                      Digital Credential
+                      Smart Card Feature
                     </span>
                   </DialogTitle>
                   <DialogDescription className="text-xs text-slate-500">
-                    Your official portable member identity, verified achievements, and community passport.
+                    Your official portable member identity, verified achievements, and digital passport included with your Smart Membership Card.
                   </DialogDescription>
                 </div>
               </div>

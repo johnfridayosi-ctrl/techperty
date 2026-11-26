@@ -32,7 +32,7 @@ interface PersonalWelcomeCentreProps {
   points: number;
   demoMode: boolean;
   onNavigate: (tab: string) => void;
-  onOpenPassport: () => void;
+  onOpenPassport?: () => void;
   onOpenDonation?: () => void;
   canClaimDaily?: boolean;
   onClaimDaily?: () => void;
@@ -161,29 +161,35 @@ export function PersonalWelcomeCentre({
           </div>
         </div>
 
-        {/* Right side: Passport Action Card & Quick CTAs */}
-        <div className="flex flex-col sm:flex-row lg:flex-col gap-3 min-w-[240px] shrink-0">
-          {/* Techperty Digital Passport Action Button */}
+        {/* Right side: Smart Card & Passport Action Card & Quick CTAs */}
+        <div className="flex flex-col sm:flex-row lg:flex-col gap-3 min-w-[250px] shrink-0">
+          {/* Official Smart Membership Card & Digital Passport */}
           <button
             type="button"
-            onClick={onOpenPassport}
-            className="group relative flex items-center justify-between gap-4 rounded-2xl border border-purple-200 bg-gradient-to-br from-purple-900 via-purple-950 to-indigo-950 p-4 text-left text-white shadow-md shadow-purple-900/15 transition-all hover:scale-[1.01] hover:shadow-lg hover:border-purple-300 cursor-pointer"
+            onClick={() => onNavigate("cards")}
+            className="group relative flex items-center justify-between gap-3.5 rounded-2xl border border-purple-200/90 bg-gradient-to-br from-[#1b0a38] via-[#240d4c] to-[#36136e] p-4 text-left text-white shadow-md shadow-purple-950/20 transition-all hover:scale-[1.01] hover:shadow-lg hover:border-purple-300 cursor-pointer"
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-800/60 border border-purple-500/30 text-purple-200 group-hover:scale-105 transition-transform">
-                <IdCard className="h-6 w-6 text-purple-200" />
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-800/60 border border-purple-400/30 text-purple-200 group-hover:scale-105 transition-transform shadow-xs">
+                <CreditCard className="h-5 w-5 text-purple-200" />
               </div>
               <div>
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-purple-300">
-                  Digital Pass
+                <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-purple-300">
+                  <span>Smart Member Card</span>
+                  <span className="rounded-full bg-cyan-400/20 text-cyan-200 border border-cyan-400/30 px-1.5 py-0.2 text-[9px] font-mono">
+                    ₦2,080
+                  </span>
                 </div>
                 <div className="text-sm font-bold text-white flex items-center gap-1.5">
-                  Techperty Passport
+                  Card & Digital Passport
                   <ChevronRight className="h-4 w-4 text-purple-400 group-hover:translate-x-0.5 transition-transform" />
+                </div>
+                <div className="text-[11px] text-purple-200/80">
+                  NFC Hardware · Passport Included
                 </div>
               </div>
             </div>
-            <QrCode className="h-6 w-6 text-purple-300/80" />
+            <QrCode className="h-5 w-5 text-cyan-300/80 shrink-0" />
           </button>
 
           {/* Quick Action Button Group */}

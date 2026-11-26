@@ -20,21 +20,34 @@ import {
   ShieldCheck,
   ChevronRight,
   Building2,
+  IdCard,
 } from "lucide-react";
 import { toast } from "sonner";
 import { MembershipCardOrderModal } from "./MembershipCardOrderModal";
+import { TechpertyPassport } from "./TechpertyPassport";
 import { CARD_PRICE_NAIRA, type MembershipCardOrder } from "@/types/card-orders";
 
 interface PhysicalMembershipCardWidgetProps {
   user?: any;
   demoMode?: boolean;
+  onOpenPassport?: () => void;
 }
 
 export function PhysicalMembershipCardWidget({
   user,
   demoMode = false,
+  onOpenPassport,
 }: PhysicalMembershipCardWidgetProps) {
   const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
+  const [isPassportModalOpen, setIsPassportModalOpen] = useState(false);
+
+  const handleOpenPassport = () => {
+    if (onOpenPassport) {
+      onOpenPassport();
+    } else {
+      setIsPassportModalOpen(true);
+    }
+  };
   const myOrdersQuery = trpc.cardOrders.myOrders.useQuery(undefined, {
     enabled: true,
   });
@@ -64,6 +77,9 @@ export function PhysicalMembershipCardWidget({
             <div className="flex flex-wrap items-center gap-2">
               <Badge className="bg-gradient-to-r from-purple-500 to-violet-500 text-white border-0 text-xs px-3 py-1 font-semibold shadow-xs">
                 <Sparkles className="mr-1.5 h-3.5 w-3.5" /> Official Hardware
+              </Badge>
+              <Badge className="bg-cyan-500/20 text-cyan-200 border-cyan-500/40 text-xs">
+                <IdCard className="mr-1.5 h-3.5 w-3.5" /> Digital Passport Included
               </Badge>
               <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-500/40 text-xs">
                 Free Office Pick-Up
@@ -95,8 +111,7 @@ export function PhysicalMembershipCardWidget({
                 Physical Smart Membership Card
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-slate-300 max-w-xl">
-                Get your physical smart membership card. Tap to check in at partner co-working spaces,
-                flash-access mastermind events, and carry proof of your builder status everywhere you go.
+                Get your physical smart membership card with NFC tap access. Tap to check in at partner co-working spaces, flash-access mastermind events, and carry your builder identity everywhere. Every card includes your official portable <strong>Digital Identity Passport</strong> with QR verification.
                 Free office pick up, physical delivery can be arranged.
               </p>
             </div>
@@ -104,38 +119,54 @@ export function PhysicalMembershipCardWidget({
             {!hasOrdered ? (
               /* Not yet ordered state */
               <div className="space-y-4 pt-1">
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs text-slate-200">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs text-slate-200">
                   <div className="flex items-center gap-2 rounded-xl bg-white/5 border border-white/10 p-2.5">
                     <Wifi className="h-4 w-4 text-orange-400 shrink-0 rotate-90" />
-                    <span>Contactless NFC Chip</span>
+                    <span>NFC Tap Chip</span>
+                  </div>
+                  <div className="flex items-center gap-2 rounded-xl bg-cyan-500/10 border border-cyan-500/30 p-2.5 text-cyan-200">
+                    <IdCard className="h-4 w-4 text-cyan-400 shrink-0" />
+                    <span>Passport Included</span>
                   </div>
                   <div className="flex items-center gap-2 rounded-xl bg-white/5 border border-white/10 p-2.5">
                     <Building2 className="h-4 w-4 text-emerald-400 shrink-0" />
-                    <span>Free Office Pick-Up</span>
+                    <span>Office Pick-Up</span>
                   </div>
-                  <div className="flex items-center gap-2 rounded-xl bg-white/5 border border-white/10 p-2.5 col-span-2 sm:col-span-1">
+                  <div className="flex items-center gap-2 rounded-xl bg-white/5 border border-white/10 p-2.5">
                     <Truck className="h-4 w-4 text-amber-400 shrink-0" />
                     <span>Delivery Arranged</span>
                   </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row sm:items-center gap-4 pt-2">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-2">
                   <div className="flex items-baseline gap-2">
                     <span className="text-3xl font-extrabold text-white tracking-tight">
                       ₦{CARD_PRICE_NAIRA.toLocaleString()}
                     </span>
                     <span className="text-xs text-purple-300 font-medium">
-                      (Free office pick up · Physical delivery can be arranged)
+                      (Free office pick up · Delivery arranged)
                     </span>
                   </div>
 
-                  <Button
-                    onClick={() => setIsOrderModalOpen(true)}
-                    className="h-12 rounded-full bg-gradient-to-r from-purple-600 via-violet-600 to-purple-700 px-7 font-bold text-white shadow-lg shadow-purple-500/25 hover:from-purple-700 hover:to-violet-700 cursor-pointer text-sm"
-                  >
-                    <CreditCard className="mr-2 h-4 w-4" /> Order Physical Smart Card{" "}
-                    <ArrowRight className="ml-1.5 h-4 w-4" />
-                  </Button>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <Button
+                      onClick={() => setIsOrderModalOpen(true)}
+                      className="h-11 rounded-full bg-gradient-to-r from-purple-600 via-violet-600 to-purple-700 px-6 font-bold text-white shadow-lg shadow-purple-500/25 hover:from-purple-700 hover:to-violet-700 cursor-pointer text-xs sm:text-sm"
+                    >
+                      <CreditCard className="mr-2 h-4 w-4" /> Order Smart Card{" "}
+                      <ArrowRight className="ml-1.5 h-4 w-4" />
+                    </Button>
+
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={handleOpenPassport}
+                      className="h-11 rounded-full border-cyan-400/40 bg-cyan-500/10 px-5 font-semibold text-cyan-200 hover:bg-cyan-500/20 hover:text-white cursor-pointer text-xs sm:text-sm"
+                    >
+                      <IdCard className="mr-2 h-4 w-4 text-cyan-300" />
+                      View Included Passport
+                    </Button>
+                  </div>
                 </div>
               </div>
             ) : (
@@ -222,6 +253,35 @@ export function PhysicalMembershipCardWidget({
                       Pick-Up / Delivery
                     </span>
                   </div>
+                </div>
+
+                {/* Linked Digital Identity Passport Box */}
+                <div className="rounded-xl bg-purple-950/70 border border-purple-400/30 p-3.5 flex items-center justify-between gap-3 shadow-inner">
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-purple-800/80 text-cyan-300">
+                      <IdCard className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold text-white flex items-center gap-1.5">
+                        Verified Digital Identity Passport
+                        <Badge className="bg-emerald-500/20 text-emerald-300 text-[10px] px-1.5 py-0 border-0">
+                          Active Feature
+                        </Badge>
+                      </div>
+                      <p className="text-[11px] text-purple-200/80">
+                        Included with your paid smart card. Tap physical card or present your digital QR pass.
+                      </p>
+                    </div>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    type="button"
+                    onClick={handleOpenPassport}
+                    className="shrink-0 rounded-full border-cyan-400/40 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/20 hover:text-white text-xs h-8 cursor-pointer"
+                  >
+                    View Passport
+                  </Button>
                 </div>
 
                 {/* Delivery Address & Tracking info */}
@@ -343,6 +403,16 @@ export function PhysicalMembershipCardWidget({
               </div>
             </div>
 
+            <button
+              type="button"
+              onClick={handleOpenPassport}
+              className="mt-3 w-full flex items-center justify-center gap-2 rounded-xl bg-purple-900/40 hover:bg-purple-800/60 border border-purple-400/30 py-2.5 px-3 text-xs font-semibold text-purple-200 hover:text-white transition shadow-sm cursor-pointer"
+            >
+              <IdCard className="h-4 w-4 text-cyan-400" />
+              <span>View Included Digital Identity Passport</span>
+              <ChevronRight className="h-3.5 w-3.5 opacity-70" />
+            </button>
+
             <div className="mt-3 flex items-center justify-center gap-2 text-center text-xs text-slate-400">
               <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
               <span>Free office pick up · Physical delivery can be arranged</span>
@@ -351,7 +421,7 @@ export function PhysicalMembershipCardWidget({
         </div>
       </div>
 
-      {/* Modal */}
+      {/* Modal for Ordering */}
       <MembershipCardOrderModal
         isOpen={isOrderModalOpen}
         onClose={() => setIsOrderModalOpen(false)}
@@ -360,6 +430,16 @@ export function PhysicalMembershipCardWidget({
           myOrdersQuery.refetch();
         }}
       />
+
+      {/* Self-contained Passport Modal if not controlled by parent */}
+      {!onOpenPassport && (
+        <TechpertyPassport
+          isOpen={isPassportModalOpen}
+          onClose={() => setIsPassportModalOpen(false)}
+          user={user}
+          demoMode={demoMode}
+        />
+      )}
     </>
   );
 }

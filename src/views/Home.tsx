@@ -99,7 +99,7 @@ const initials = (value?: string | null) => (value || "R").split(" ").map((part)
 const channels = ["All discussions", "AI & Automation", "Business Growth", "New Technology Discoveries", "Techperty Announcements"];
 const navItems = [
   { id: "overview", label: "Member Dashboard", icon: LayoutDashboard },
-  { id: "passport", label: "Techperty Passport", icon: IdCard },
+  { id: "cards", label: "Smart Membership Card", icon: CreditCard },
   { id: "opportunities", label: "Opportunity Radar", icon: Compass },
   { id: "missions", label: "Daily Mission Control", icon: Target },
   { id: "partners", label: "Partner Access Network", icon: Building2 },
@@ -411,6 +411,7 @@ function Workspace({ preview }: { preview: any }) {
 
   const go = (id: string) => {
     if (id === "passport") {
+      setActive("cards");
       setShowPassport(true);
       setMobileOpen(false);
       return;
@@ -487,15 +488,6 @@ function Workspace({ preview }: { preview: any }) {
           </>
         )}
         <button onClick={() => go("rewards")} className="hidden items-center gap-2 rounded-full bg-amber-50 px-3 py-2 text-sm font-medium text-amber-700 sm:flex"><Award className="h-4 w-4" />{points.toLocaleString()} points</button>
-        <button
-          type="button"
-          onClick={() => setShowPassport(true)}
-          title="Techperty Identity Passport"
-          className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-purple-200 bg-purple-50/70 px-3 py-2 text-xs font-semibold text-purple-900 transition hover:bg-purple-100 hover:border-purple-300"
-        >
-          <IdCard className="h-4 w-4 text-purple-600" />
-          <span>Passport</span>
-        </button>
         <button type="button" onClick={() => go("notifications")} title="Notifications & Announcements" aria-label="Notifications" className={`relative flex h-10 w-10 items-center justify-center rounded-full border transition ${active === "notifications" ? "border-purple-500 bg-purple-50 text-purple-700 ring-2 ring-purple-200" : "border-purple-200 text-slate-500 hover:bg-purple-50 hover:text-purple-900"}`}><Bell className="h-4 w-4" /><span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-purple-500" /></button>{!demoMode && (
           <button
             type="button"
@@ -511,7 +503,7 @@ function Workspace({ preview }: { preview: any }) {
             </Avatar>
           </button>
         )}</div></header><main className="mx-auto max-w-[1500px] p-5 lg:p-9 pb-24 lg:pb-9">{demoMode && <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><CircleDollarSign className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /><div><span className="font-semibold">Starter preview:</span> Content is real seeded demo data. Sign in to create posts, save learning progress, register for classes, earn points, and submit expressions of interest.</div></div>}{active === "overview" && <Overview data={{ ...preview, member, courses, classes, posts, opportunities, points, demoMode, user: displayUser }} onNavigate={go} onOpenDonation={() => setShowDonation(true)} onOpenPassport={() => setShowPassport(true)} />}
-{active === "cards" && <MembershipCardsView user={displayUser} demoMode={demoMode} onNavigate={go} />}
+{active === "cards" && <MembershipCardsView user={displayUser} demoMode={demoMode} onNavigate={go} onOpenPassport={() => setShowPassport(true)} />}
 {active === "notifications" && <NotificationsPage user={displayUser} demoMode={demoMode} onNavigate={go} />}{active === "learn" && <Learn courses={courses} enrollments={currentEnrollments} demoMode={demoMode} invalidate={invalidate} />}{active === "community" && <Community posts={posts} demoMode={demoMode} invalidate={invalidate} onNavigate={go} />}{active === "classes" && <Classes classes={classes} registrations={currentRegistrations} demoMode={demoMode} invalidate={invalidate} />}{active === "opportunities" && <OpportunityRadar opportunities={opportunities} demoMode={demoMode} invalidate={invalidate} />}
 {active === "partners" && <PartnerAccessNetwork user={displayUser} demoMode={demoMode} />}
 {active === "missions" && <DailyMissionControl user={displayUser} points={points} demoMode={demoMode} onNavigate={go} invalidate={invalidate} />}
@@ -544,10 +536,12 @@ function MembershipCardsView({
   user,
   demoMode,
   onNavigate,
+  onOpenPassport,
 }: {
   user: any;
   demoMode: boolean;
   onNavigate: (id: string) => void;
+  onOpenPassport?: () => void;
 }) {
   return (
     <div className="space-y-8">
@@ -561,7 +555,7 @@ function MembershipCardsView({
             <CreditCard className="h-3 w-3" />
           </span>
           <span className="font-bold tracking-tight text-slate-900 group-hover:text-orange-700 transition-colors">
-            Physical Membership Card
+            Physical Smart Membership Card & Passport
           </span>
           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/80 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
             <span className="relative flex h-1.5 w-1.5">
@@ -573,18 +567,18 @@ function MembershipCardsView({
         </button>
 
         <h1 className="text-3xl font-semibold tracking-[-0.04em] text-slate-950 sm:text-4xl">
-          Order your official physical smart membership card.
+          Official Physical Smart Membership Card
         </h1>
-        <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500">
-          Physical smart membership card with NFC tap access for ₦2,080. Free office pick up, physical delivery can be arranged.
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
+          Order your physical smart membership card with contactless NFC tap access for ₦2,080. Includes verified portable Techperty Identity Passport privileges with scannable QR verification code. Free office pick up, physical delivery can be arranged.
         </p>
       </div>
 
       {/* Main interactive physical card widget & tracking */}
-      <PhysicalMembershipCardWidget user={user} demoMode={demoMode} />
+      <PhysicalMembershipCardWidget user={user} demoMode={demoMode} onOpenPassport={onOpenPassport} />
 
       {/* Card Specifications & Perks Grid */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="border-slate-200/80 shadow-sm">
           <CardContent className="p-5 space-y-2">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-orange-700">
@@ -594,6 +588,30 @@ function MembershipCardsView({
             <p className="text-xs text-slate-500 leading-relaxed">
               Equipped with high-frequency NFC chip for instant tap verification at Techperty hubs, masterminds, and tech mixers.
             </p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-purple-200/90 shadow-sm bg-purple-50/30">
+          <CardContent className="p-5 space-y-2">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-100 text-purple-700">
+              <IdCard className="h-5 w-5" />
+            </div>
+            <div className="flex items-center justify-between">
+              <h4 className="font-bold text-slate-900 text-sm">Identity Passport Included</h4>
+              <Badge className="bg-purple-100 text-purple-700 border-0 text-[10px]">Included</Badge>
+            </div>
+            <p className="text-xs text-slate-500 leading-relaxed">
+              Every card includes your portable digital passport with scannable QR verification, achievement badges, and offline pass download.
+            </p>
+            {onOpenPassport && (
+              <button
+                type="button"
+                onClick={onOpenPassport}
+                className="pt-1 text-xs font-semibold text-purple-700 hover:text-purple-900 inline-flex items-center gap-1 cursor-pointer"
+              >
+                Preview Passport <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            )}
           </CardContent>
         </Card>
 

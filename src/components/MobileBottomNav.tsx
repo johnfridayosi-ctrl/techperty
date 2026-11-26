@@ -1,11 +1,11 @@
 "use client";
 
-import { Award, Compass, IdCard, LayoutDashboard, MessageCircle, Wrench } from "lucide-react";
+import { Award, Compass, LayoutDashboard, MessageCircle, Target } from "lucide-react";
 
 interface MobileBottomNavProps {
   activeTab: string;
   onSelectTab: (tabId: string) => void;
-  onOpenPassport: () => void;
+  onOpenPassport?: () => void;
   unreadCount?: number;
 }
 
@@ -29,6 +29,12 @@ export function MobileBottomNav({
       action: () => onSelectTab("opportunities"),
     },
     {
+      id: "missions",
+      label: "Missions",
+      icon: Target,
+      action: () => onSelectTab("missions"),
+    },
+    {
       id: "community",
       label: "Community",
       icon: MessageCircle,
@@ -39,12 +45,6 @@ export function MobileBottomNav({
       label: "Rewards",
       icon: Award,
       action: () => onSelectTab("rewards"),
-    },
-    {
-      id: "passport",
-      label: "Passport",
-      icon: IdCard,
-      action: onOpenPassport,
     },
   ];
 
