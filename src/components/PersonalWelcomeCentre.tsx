@@ -4,7 +4,6 @@ import { useMemo } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { MembershipTierBadge } from "@/components/MembershipTierBadge";
 import { FancyLiveDailyStreakButton } from "@/components/DailyStreakWidget";
 import { RoxIdBadge } from "@/components/RoxIdBadge";
 import {
@@ -67,24 +66,6 @@ export function PersonalWelcomeCentre({
     return "ROX-1001";
   }, [user?.id]);
 
-  const firstName = (user?.name || "Builder").split(" ")[0];
-  const tier = (user?.membershipTier || "free").toLowerCase();
-
-  // Time-of-day greeting
-  const greeting = useMemo(() => {
-    const hour = new Date().getHours();
-    if (hour < 12) return "Good morning";
-    if (hour < 17) return "Good afternoon";
-    return "Good evening";
-  }, []);
-
-  const initials = (user?.name || "R")
-    .split(" ")
-    .map((part: string) => part[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-
   return (
     <div className="relative overflow-hidden rounded-3xl border border-purple-200/80 bg-white p-6 sm:p-8 shadow-sm transition-all duration-200 hover:shadow-md hover:border-purple-300">
       {/* Subtle decorative purple/cyan ambient mesh */}
@@ -98,9 +79,6 @@ export function PersonalWelcomeCentre({
           <div className="flex flex-wrap items-center gap-2.5">
             {/* Unique Rox Number ID Badge */}
             <RoxIdBadge membershipId={membershipId} variant="compact" />
-
-            {/* Tier Badge */}
-            <MembershipTierBadge tier={tier} className="text-xs py-0.5 px-3" />
 
             {/* Active Platform Status */}
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/80 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">
@@ -118,15 +96,9 @@ export function PersonalWelcomeCentre({
             )}
           </div>
 
-          {/* Main Headline & Greeting */}
+          {/* Main Headline */}
           <div>
-            <div className="text-sm font-medium text-purple-700/90 flex items-center gap-2">
-              <span>{greeting}, {firstName} 👋</span>
-              <span className="inline-block h-1 w-1 rounded-full bg-purple-300" />
-              <span className="text-slate-500 text-xs">Ecosystem Overview</span>
-            </div>
-
-            <h1 className="mt-1 text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-950 leading-[1.18]">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-950 leading-[1.18]">
               "Your next opportunity could be one comment away."
             </h1>
 
