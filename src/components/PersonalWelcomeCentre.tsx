@@ -5,6 +5,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MembershipTierBadge } from "@/components/MembershipTierBadge";
+import { FancyLiveDailyStreakButton } from "@/components/DailyStreakWidget";
 import {
   Award,
   Bell,
@@ -38,6 +39,8 @@ interface PersonalWelcomeCentreProps {
   onClaimDaily?: () => void;
   isClaimingDaily?: boolean;
   unreadNotificationsCount?: number;
+  currentStreak?: number;
+  weekTracker?: any[];
 }
 
 export function PersonalWelcomeCentre({
@@ -51,6 +54,8 @@ export function PersonalWelcomeCentre({
   onClaimDaily,
   isClaimingDaily = false,
   unreadNotificationsCount = 2,
+  currentStreak = 3,
+  weekTracker,
 }: PersonalWelcomeCentreProps) {
   // Format membership ID e.g. ROX-1001 or ROX-MEMBER
   const membershipId = useMemo(() => {
@@ -142,14 +147,17 @@ export function PersonalWelcomeCentre({
               <Award className="h-4 w-4 text-purple-600" />
               <span>{points.toLocaleString()} points</span>
             </button>
-            <button
-              type="button"
-              onClick={() => onNavigate("missions")}
-              className="flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-1.5 font-medium transition hover:border-amber-300 hover:bg-amber-50 hover:text-amber-950 cursor-pointer"
-            >
-              <Flame className="h-4 w-4 text-amber-500" />
-              <span>{demoMode ? "3-day streak" : "Active participation"}</span>
-            </button>
+            {/* Fancy Live-Daily Streak Pill */}
+            <FancyLiveDailyStreakButton
+              variant="pill"
+              currentStreak={currentStreak}
+              canClaimDaily={canClaimDaily}
+              onClaimDaily={onClaimDaily}
+              isClaimingDaily={isClaimingDaily}
+              weekTracker={weekTracker}
+              demoMode={demoMode}
+              onNavigate={onNavigate}
+            />
             <button
               type="button"
               onClick={() => onNavigate("opportunities")}

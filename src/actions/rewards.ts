@@ -759,6 +759,78 @@ export async function getMemberRewardsOverview() {
       .map((s) => s.taskId)
   );
 
+  // Fetch user's daily check-in history to calculate live consecutive streak
+  const checkins = await prisma.pointsLedger.findMany({
+    where: {
+      userId: user.id,
+      sourceKey: { startsWith: `daily-checkin:${user.id}:` },
+    },
+    orderBy: { createdAt: "desc" },
+    take: 60,
+  });
+
+  const checkinDateSet = new Set(
+    checkins.map((c) => c.sourceKey.split(":")[2])
+  );
+
+  const now = new Date();
+  const formatYmd = (d: Date) => d.toISOString().slice(0, 10);
+  const todayDateStr = formatYmd(now);
+
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yesterdayStr = formatYmd(yesterday);
+
+  let currentStreak = 0;
+  const claimedToday = checkinDateSet.has(todayDateStr);
+
+  let checkDate: Date | null = new Date(now);
+  if (!claimedToday) {
+    if (checkinDateSet.has(yesterdayStr)) {
+      checkDate = yesterday;
+    } else {
+      checkDate = null;
+    }
+  }
+
+  if (checkDate) {
+    const iterDate = new Date(checkDate);
+    while (true) {
+      const ymd = formatYmd(iterDate);
+      if (checkinDateSet.has(ymd)) {
+        currentStreak++;
+        iterDate.setDate(iterDate.getDate() - 1);
+      } else {
+        break;
+      }
+    }
+  }
+
+  // Week history (Monday - Sunday of the current week)
+  const currentDayOfWeek = now.getDay();
+  const distFromMon = (currentDayOfWeek + 6) % 7;
+  const mondayDate = new Date(now);
+  mondayDate.setDate(now.getDate() - distFromMon);
+
+  const daysOfWeek = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const weekTracker = daysOfWeek.map((dayName, idx) => {
+    const d = new Date(mondayDate);
+    d.setDate(mondayDate.getDate() + idx);
+    const ymd = formatYmd(d);
+    const isToday = ymd === todayDateStr;
+    const isPast = d < now && !isToday;
+    const isClaimed = checkinDateSet.has(ymd);
+    return {
+      day: dayName,
+      date: ymd,
+      dayNumber: d.getDate(),
+      isToday,
+      isClaimed,
+      isPast,
+      points: idx === 6 ? 10 : 5,
+    };
+  });
+
   return {
     programmeYear: currentYear,
     pointsAccount: {
@@ -770,6 +842,14 @@ export async function getMemberRewardsOverview() {
       grandChampionRank: pointsAccount.grandChampionRank,
       canClaimDailyLogin,
       currentRank,
+      currentStreak,
+    },
+    streakInfo: {
+      currentStreak,
+      claimedToday,
+      totalCheckins: checkins.length,
+      weekTracker,
+      canClaimDailyLogin,
     },
     wallet: {
       commissionBalance: wallet.commissionBalance,
