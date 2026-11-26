@@ -166,7 +166,7 @@ export function PersonalWelcomeCentre({
           {/* Official Smart Membership Card & Digital Passport */}
           <button
             type="button"
-            onClick={() => onNavigate("cards")}
+            onClick={() => onNavigate("membership")}
             className="group relative flex items-center justify-between gap-3.5 rounded-2xl border border-purple-200/90 bg-gradient-to-br from-[#1b0a38] via-[#240d4c] to-[#36136e] p-4 text-left text-white shadow-md shadow-purple-950/20 transition-all hover:scale-[1.01] hover:shadow-lg hover:border-purple-300 cursor-pointer"
           >
             <div className="flex items-center gap-3">
@@ -185,7 +185,7 @@ export function PersonalWelcomeCentre({
                   <ChevronRight className="h-4 w-4 text-purple-400 group-hover:translate-x-0.5 transition-transform" />
                 </div>
                 <div className="text-[11px] text-purple-200/80">
-                  NFC Hardware · Passport Included
+                  In Membership & Billing · NFC + Pass
                 </div>
               </div>
             </div>

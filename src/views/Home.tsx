@@ -99,7 +99,6 @@ const initials = (value?: string | null) => (value || "R").split(" ").map((part)
 const channels = ["All discussions", "AI & Automation", "Business Growth", "New Technology Discoveries", "Techperty Announcements"];
 const navItems = [
   { id: "overview", label: "Member Dashboard", icon: LayoutDashboard },
-  { id: "cards", label: "Smart Membership Card", icon: CreditCard },
   { id: "opportunities", label: "Opportunity Radar", icon: Compass },
   { id: "missions", label: "Daily Mission Control", icon: Target },
   { id: "partners", label: "Partner Access Network", icon: Building2 },
@@ -410,9 +409,9 @@ function Workspace({ preview }: { preview: any }) {
   }, []);
 
   const go = (id: string) => {
-    if (id === "passport") {
-      setActive("cards");
-      setShowPassport(true);
+    if (id === "cards" || id === "passport") {
+      setActive("membership");
+      if (id === "passport") setShowPassport(true);
       setMobileOpen(false);
       return;
     }
@@ -503,12 +502,12 @@ function Workspace({ preview }: { preview: any }) {
             </Avatar>
           </button>
         )}</div></header><main className="mx-auto max-w-[1500px] p-5 lg:p-9 pb-24 lg:pb-9">{demoMode && <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><CircleDollarSign className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /><div><span className="font-semibold">Starter preview:</span> Content is real seeded demo data. Sign in to create posts, save learning progress, register for classes, earn points, and submit expressions of interest.</div></div>}{active === "overview" && <Overview data={{ ...preview, member, courses, classes, posts, opportunities, points, demoMode, user: displayUser }} onNavigate={go} onOpenDonation={() => setShowDonation(true)} onOpenPassport={() => setShowPassport(true)} />}
-{active === "cards" && <MembershipCardsView user={displayUser} demoMode={demoMode} onNavigate={go} onOpenPassport={() => setShowPassport(true)} />}
+{(active === "membership" || active === "cards") && <Membership plans={preview?.plans || []} demoMode={demoMode} user={displayUser} onOpenPassport={() => setShowPassport(true)} />}
 {active === "notifications" && <NotificationsPage user={displayUser} demoMode={demoMode} onNavigate={go} />}{active === "learn" && <Learn courses={courses} enrollments={currentEnrollments} demoMode={demoMode} invalidate={invalidate} />}{active === "community" && <Community posts={posts} demoMode={demoMode} invalidate={invalidate} onNavigate={go} />}{active === "classes" && <Classes classes={classes} registrations={currentRegistrations} demoMode={demoMode} invalidate={invalidate} />}{active === "opportunities" && <OpportunityRadar opportunities={opportunities} demoMode={demoMode} invalidate={invalidate} />}
 {active === "partners" && <PartnerAccessNetwork user={displayUser} demoMode={demoMode} />}
 {active === "missions" && <DailyMissionControl user={displayUser} points={points} demoMode={demoMode} onNavigate={go} invalidate={invalidate} />}
 {active === "collaborators" && <FindCollaboratorBoard user={displayUser} demoMode={demoMode} onOpenPassportModal={() => setShowPassport(true)} />}
-{active === "directory" && <MemberDirectory currentUser={displayUser} demoMode={demoMode} onViewPassport={() => setShowPassport(true)} />}{active === "rewards" && <RewardsPlatform demoMode={demoMode} invalidate={invalidate} user={displayUser} />} {active === "membership" && <Membership plans={preview?.plans || []} demoMode={demoMode} user={displayUser} />}{(active === "contact" || active === "growth") && <ContactAdmin user={displayUser} demoMode={demoMode} />}{showProfile && <ProfileDialog profile={profile} user={displayUser} onClose={() => setShowProfile(false)} invalidate={invalidate} />}{!hideDonation && <CharityDonationBox onOpenDonation={() => setShowDonation(true)} className="mt-10" />}<footer className="mt-6 pt-6 border-t border-slate-200/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400"><div>© 2026 Rox Technologies Limited · Learn · Build · Connect</div>{!hideDonation && <button type="button" onClick={() => setShowDonation(true)} className="flex items-center gap-1.5 text-slate-400 hover:text-rose-600 transition cursor-pointer"><Heart className="h-3.5 w-3.5 text-rose-500 fill-current" />Donate to charity</button>}</footer></main></div>
+{active === "directory" && <MemberDirectory currentUser={displayUser} demoMode={demoMode} onViewPassport={() => setShowPassport(true)} />}{active === "rewards" && <RewardsPlatform demoMode={demoMode} invalidate={invalidate} user={displayUser} />}{(active === "contact" || active === "growth") && <ContactAdmin user={displayUser} demoMode={demoMode} />}{showProfile && <ProfileDialog profile={profile} user={displayUser} onClose={() => setShowProfile(false)} invalidate={invalidate} />}{!hideDonation && <CharityDonationBox onOpenDonation={() => setShowDonation(true)} className="mt-10" />}<footer className="mt-6 pt-6 border-t border-slate-200/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400"><div>© 2026 Rox Technologies Limited · Learn · Build · Connect</div>{!hideDonation && <button type="button" onClick={() => setShowDonation(true)} className="flex items-center gap-1.5 text-slate-400 hover:text-rose-600 transition cursor-pointer"><Heart className="h-3.5 w-3.5 text-rose-500 fill-current" />Donate to charity</button>}</footer></main></div>
       <MobileBottomNav
         activeTab={active}
         onSelectTab={go}
@@ -530,122 +529,6 @@ function Workspace({ preview }: { preview: any }) {
     </div>
     <CharityDonationModal isOpen={showDonation} onClose={() => setShowDonation(false)} user={displayUser} userPointsBalance={points} />
   </div>;
-}
-
-function MembershipCardsView({
-  user,
-  demoMode,
-  onNavigate,
-  onOpenPassport,
-}: {
-  user: any;
-  demoMode: boolean;
-  onNavigate: (id: string) => void;
-  onOpenPassport?: () => void;
-}) {
-  return (
-    <div className="space-y-8">
-      <div>
-        <button
-          type="button"
-          onClick={() => onNavigate("cards")}
-          className="group mb-3 inline-flex items-center gap-2.5 rounded-full border border-orange-200/90 bg-gradient-to-r from-orange-50 via-white to-amber-50/70 px-4 py-1.5 text-xs font-semibold text-slate-800 shadow-xs transition-all duration-200 hover:border-orange-300 hover:bg-orange-100/60 hover:text-orange-950 hover:shadow-md hover:shadow-orange-500/10 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
-        >
-          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xs group-hover:scale-110 transition-transform">
-            <CreditCard className="h-3 w-3" />
-          </span>
-          <span className="font-bold tracking-tight text-slate-900 group-hover:text-orange-700 transition-colors">
-            Physical Smart Membership Card & Passport
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/80 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
-            </span>
-            Active ₦2,080
-          </span>
-        </button>
-
-        <h1 className="text-3xl font-semibold tracking-[-0.04em] text-slate-950 sm:text-4xl">
-          Official Physical Smart Membership Card
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
-          Order your physical smart membership card with contactless NFC tap access for ₦2,080. Includes verified portable Techperty Identity Passport privileges with scannable QR verification code. Free office pick up, physical delivery can be arranged.
-        </p>
-      </div>
-
-      {/* Main interactive physical card widget & tracking */}
-      <PhysicalMembershipCardWidget user={user} demoMode={demoMode} onOpenPassport={onOpenPassport} />
-
-      {/* Card Specifications & Perks Grid */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="border-slate-200/80 shadow-sm">
-          <CardContent className="p-5 space-y-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-orange-700">
-              <Wifi className="h-5 w-5 rotate-90" />
-            </div>
-            <h4 className="font-bold text-slate-900 text-sm">Contactless NFC Technology</h4>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Equipped with high-frequency NFC chip for instant tap verification at Techperty hubs, masterminds, and tech mixers.
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="border-purple-200/90 shadow-sm bg-purple-50/30">
-          <CardContent className="p-5 space-y-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-100 text-purple-700">
-              <IdCard className="h-5 w-5" />
-            </div>
-            <div className="flex items-center justify-between">
-              <h4 className="font-bold text-slate-900 text-sm">Identity Passport Included</h4>
-              <Badge className="bg-purple-100 text-purple-700 border-0 text-[10px]">Included</Badge>
-            </div>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Every card includes your portable digital passport with scannable QR verification, achievement badges, and offline pass download.
-            </p>
-            {onOpenPassport && (
-              <button
-                type="button"
-                onClick={onOpenPassport}
-                className="pt-1 text-xs font-semibold text-purple-700 hover:text-purple-900 inline-flex items-center gap-1 cursor-pointer"
-              >
-                Preview Passport <ChevronRight className="h-3.5 w-3.5" />
-              </button>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card className="border-slate-200/80 shadow-sm">
-          <CardContent className="p-5 space-y-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
-              <Truck className="h-5 w-5" />
-            </div>
-            <h4 className="font-bold text-slate-900 text-sm">Office Pick-Up & Delivery</h4>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Free office pick up at our community hub desk. Physical delivery can also be arranged directly to your physical address across Nigeria.
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="border-slate-200/80 shadow-sm">
-          <CardContent className="p-5 space-y-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700">
-              <ShieldCheck className="h-5 w-5" />
-            </div>
-            <h4 className="font-bold text-slate-900 text-sm">₦2,080 All-Inclusive</h4>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              No hidden fees. Includes physical smart membership card production and custom name personalization. Free office pick up, physical delivery can be arranged.
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Advert Board on the Cards page too */}
-      <div className="pt-2">
-        <AdvertBoard mode="dashboard" />
-      </div>
-    </div>
-  );
 }
 
 function Overview({
@@ -810,7 +693,17 @@ function StatCard({ icon: Icon, label, value, detail, tone, onClick }: any) {
   );
 }
 
-function Membership({ plans: rawPlans, demoMode, user }: { plans: any[]; demoMode: boolean; user?: any }) {
+function Membership({
+  plans: rawPlans,
+  demoMode,
+  user,
+  onOpenPassport,
+}: {
+  plans: any[];
+  demoMode: boolean;
+  user?: any;
+  onOpenPassport?: () => void;
+}) {
   const [period, setPeriod] = useState<"monthly" | "annual">("monthly");
   const billingQuery = trpc.member.billingDetails.useQuery(undefined, { enabled: !demoMode });
   const utils = trpc.useUtils();
@@ -881,9 +774,18 @@ function Membership({ plans: rawPlans, demoMode, user }: { plans: any[]; demoMod
         title="Choose the access layer that fits your next move."
         description="Start free or use secure Paystack checkout. Active plans auto-renew using saved cards which you can manage or unsave anytime below."
         action={
-          <Badge className="border-0 bg-emerald-50 text-emerald-700">
-            <CheckCircle2 className="mr-1 h-3.5 w-3.5" /> Paystack Tokenized & Secure
-          </Badge>
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href="#smart-membership-card"
+              className="inline-flex items-center gap-1.5 rounded-full border border-purple-200/90 bg-purple-50/80 px-3.5 py-1.5 text-xs font-semibold text-purple-900 shadow-xs hover:bg-purple-100 hover:border-purple-300 transition cursor-pointer"
+            >
+              <CreditCard className="h-3.5 w-3.5 text-purple-600" />
+              <span>Smart Membership Card (₦2,080)</span>
+            </a>
+            <Badge className="border-0 bg-emerald-50 text-emerald-700 py-1.5">
+              <CheckCircle2 className="mr-1 h-3.5 w-3.5" /> Paystack Tokenized & Secure
+            </Badge>
+          </div>
         }
       />
 
@@ -1133,8 +1035,92 @@ function Membership({ plans: rawPlans, demoMode, user }: { plans: any[]; demoMod
         </div>
       </div>
 
-      {/* Official Physical NFC Membership Card */}
-      <PhysicalMembershipCardWidget user={user} demoMode={demoMode} />
+      {/* Official Physical Smart Membership Card & Digital Passport */}
+      <div id="smart-membership-card" className="space-y-4 pt-6 border-t border-purple-100/80">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-purple-200/90 bg-gradient-to-r from-purple-50 via-white to-violet-50/70 px-3.5 py-1 text-xs font-semibold text-purple-900 shadow-xs">
+              <CreditCard className="h-3.5 w-3.5 text-purple-600" />
+              <span>Hardware & Digital Credential</span>
+              <span className="rounded-full bg-cyan-100 px-2 py-0.2 text-[10px] font-bold text-cyan-900">
+                ₦2,080
+              </span>
+            </div>
+            <h3 className="mt-2 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+              Official Physical Smart Membership Card
+            </h3>
+            <p className="mt-1 max-w-2xl text-xs sm:text-sm text-slate-500">
+              Physical smart membership card with contactless NFC tap access for ₦2,080. Includes verified portable Techperty Identity Passport privileges with scannable QR verification code. Free office pick up, physical delivery can be arranged.
+            </p>
+          </div>
+        </div>
+
+        {/* Main interactive physical card widget & order tracking */}
+        <PhysicalMembershipCardWidget user={user} demoMode={demoMode} onOpenPassport={onOpenPassport} />
+
+        {/* Card Specifications & Perks Grid */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Card className="border-slate-200/80 shadow-sm">
+            <CardContent className="p-4 sm:p-5 space-y-2">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-orange-700">
+                <Wifi className="h-5 w-5 rotate-90" />
+              </div>
+              <h4 className="font-bold text-slate-900 text-sm">Contactless NFC Technology</h4>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                Equipped with high-frequency NFC chip for instant tap verification at Techperty hubs, masterminds, and tech mixers.
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="border-purple-200/90 shadow-sm bg-purple-50/30">
+            <CardContent className="p-4 sm:p-5 space-y-2">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-100 text-purple-700">
+                <IdCard className="h-5 w-5" />
+              </div>
+              <div className="flex items-center justify-between">
+                <h4 className="font-bold text-slate-900 text-sm">Digital Passport Included</h4>
+                <Badge className="bg-purple-100 text-purple-700 border-0 text-[10px]">Included</Badge>
+              </div>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                Every card includes your portable digital passport with scannable QR verification, achievement badges, and offline pass download.
+              </p>
+              {onOpenPassport && (
+                <button
+                  type="button"
+                  onClick={onOpenPassport}
+                  className="pt-1 text-xs font-semibold text-purple-700 hover:text-purple-900 inline-flex items-center gap-1 cursor-pointer"
+                >
+                  Preview Passport <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="border-slate-200/80 shadow-sm">
+            <CardContent className="p-4 sm:p-5 space-y-2">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                <Truck className="h-5 w-5" />
+              </div>
+              <h4 className="font-bold text-slate-900 text-sm">Office Pick-Up & Delivery</h4>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                Free office pick up at our community hub desk. Physical delivery can also be arranged directly to your physical address across Nigeria.
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="border-slate-200/80 shadow-sm">
+            <CardContent className="p-4 sm:p-5 space-y-2">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700">
+                <ShieldCheck className="h-5 w-5" />
+              </div>
+              <h4 className="font-bold text-slate-900 text-sm">₦2,080 All-Inclusive</h4>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                No hidden fees. Includes physical smart membership card production and custom name personalization. Free office pick up, physical delivery can be arranged.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
 
       {/* Saved Payment Cards & Invoices */}
       {!demoMode && (
