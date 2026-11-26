@@ -139,6 +139,7 @@ export const navGroups: NavGroup[] = [
     badgeColor: "bg-emerald-50 text-emerald-700 border border-emerald-200",
     sublinks: [
       { id: "opportunities", label: "Opportunity Radar", icon: Compass, badge: "Radar", badgeColor: "bg-emerald-50 text-emerald-700" },
+      { id: "machines", label: "Machine Opportunities", icon: Wrench, badge: "Standard & Pro", badgeColor: "bg-amber-100 text-amber-900 border border-amber-300" },
       { id: "partners", label: "Partner Perks", icon: Building2, badge: "Perks", badgeColor: "bg-purple-100 text-purple-800" },
       { id: "missions", label: "Daily Missions", icon: Target, badge: "Daily", badgeColor: "bg-amber-100 text-amber-900" },
     ],
@@ -436,7 +437,7 @@ function Workspace({ preview }: { preview: any }) {
   const title = demoMode ? "Demo workspace" : `Greetings, ${(displayUser?.name || "builder").split(" ")[0]}`;
   const userTier = (displayUser?.membershipTier || "").toLowerCase();
   const isPaidTier = !demoMode && (userTier === "standard" || userTier === "pro" || userTier === "core" || displayUser?.role === "admin");
-  const hideDonation = ["opportunities", "contact", "growth", "rewards", "membership", "partners", "missions", "collaborators", "directory"].includes(active);
+  const hideDonation = ["opportunities", "machines", "contact", "growth", "rewards", "membership", "partners", "missions", "collaborators", "directory"].includes(active);
   const profile = member?.profile;
   const points = member?.points?.balance ?? (demoMode ? 2400 : 0);
   const courses = preview?.courses || [];
@@ -646,10 +647,13 @@ function Workspace({ preview }: { preview: any }) {
                             <span className="truncate flex-1">{sub.label}</span>
                             {sub.badge && (
                               <span
-                                className={`shrink-0 rounded-full px-1.5 py-0.2 text-[9px] font-bold ${
+                                className={`shrink-0 inline-flex items-center gap-1 rounded-full px-1.5 py-0.2 text-[9px] font-bold ${
                                   sub.badgeColor || "bg-purple-100 text-purple-800"
                                 }`}
                               >
+                                {sub.id === "machines" && !isPaidTier && (
+                                  <Lock className="h-2.5 w-2.5 text-amber-700" />
+                                )}
                                 {sub.badge}
                               </span>
                             )}
@@ -759,7 +763,7 @@ function Workspace({ preview }: { preview: any }) {
           </button>
         )}</div></header><main className="mx-auto max-w-[1500px] p-5 lg:p-9 pb-24 lg:pb-9">{demoMode && <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><CircleDollarSign className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /><div><span className="font-semibold">Starter preview:</span> Content is real seeded demo data. Sign in to create posts, save learning progress, register for classes, earn points, and submit expressions of interest.</div></div>}{active === "overview" && <Overview data={{ ...preview, member, courses, classes, posts, opportunities, points, demoMode, user: displayUser }} onNavigate={go} onOpenDonation={() => setShowDonation(true)} onOpenPassport={() => setShowPassport(true)} />}
 {(active === "membership" || active === "cards") && <Membership plans={preview?.plans || []} demoMode={demoMode} user={displayUser} onOpenPassport={() => setShowPassport(true)} />}
-{active === "notifications" && <NotificationsPage user={displayUser} demoMode={demoMode} onNavigate={go} />}{active === "learn" && <Learn courses={courses} enrollments={currentEnrollments} demoMode={demoMode} invalidate={invalidate} />}{active === "community" && <Community posts={posts} demoMode={demoMode} invalidate={invalidate} onNavigate={go} />}{active === "classes" && <Classes classes={classes} registrations={currentRegistrations} demoMode={demoMode} invalidate={invalidate} />}{active === "opportunities" && <OpportunityRadar opportunities={opportunities} demoMode={demoMode} invalidate={invalidate} />}
+{active === "notifications" && <NotificationsPage user={displayUser} demoMode={demoMode} onNavigate={go} />}{active === "learn" && <Learn courses={courses} enrollments={currentEnrollments} demoMode={demoMode} invalidate={invalidate} />}{active === "community" && <Community posts={posts} demoMode={demoMode} invalidate={invalidate} onNavigate={go} />}{active === "classes" && <Classes classes={classes} registrations={currentRegistrations} demoMode={demoMode} invalidate={invalidate} />}{active === "opportunities" && <OpportunityRadar opportunities={opportunities} demoMode={demoMode} invalidate={invalidate} />}{active === "machines" && (isPaidTier ? <Opportunities opportunities={opportunities} demoMode={demoMode} invalidate={invalidate} /> : <LockedOpportunitiesGate onUpgrade={() => go("membership")} />)}
 {active === "partners" && <PartnerAccessNetwork user={displayUser} demoMode={demoMode} />}
 {active === "missions" && <DailyMissionControl user={displayUser} points={points} demoMode={demoMode} onNavigate={go} invalidate={invalidate} />}
 {active === "collaborators" && <FindCollaboratorBoard user={displayUser} demoMode={demoMode} onOpenPassportModal={() => setShowPassport(true)} />}
