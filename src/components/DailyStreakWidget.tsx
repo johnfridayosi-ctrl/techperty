@@ -167,29 +167,26 @@ export function FancyLiveDailyStreakButton({
       <button
         type="button"
         onClick={() => setIsModalOpen(true)}
-        className={`group relative inline-flex items-center gap-2 rounded-2xl border px-3.5 py-2 text-xs font-semibold shadow-xs transition-all duration-200 hover:scale-[1.02] cursor-pointer ${
+        className={`group relative inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold shadow-xs transition-all duration-200 hover:scale-[1.02] cursor-pointer ${
           canClaimDaily
             ? "border-amber-300 bg-gradient-to-r from-amber-50 via-orange-50/70 to-amber-50 text-amber-950 hover:border-amber-400 hover:shadow-md hover:shadow-amber-500/10"
-            : "border-slate-200/90 bg-white text-slate-800 hover:border-purple-300 hover:bg-purple-50/50"
+            : "border-slate-200/90 bg-slate-50/60 text-slate-800 hover:border-purple-300 hover:bg-purple-50/50"
         } ${className}`}
       >
-        <div className="flex h-7 w-7 items-center justify-center rounded-xl bg-gradient-to-tr from-amber-500 to-orange-500 text-white shadow-xs group-hover:scale-105 transition-transform">
-          <Flame className="h-4 w-4 fill-current" />
+        <div className="flex h-5 w-5 items-center justify-center rounded-lg bg-gradient-to-tr from-amber-500 to-orange-500 text-white shadow-xs group-hover:scale-105 transition-transform">
+          <Flame className="h-3 w-3 fill-current" />
         </div>
-        <div className="text-left">
-          <div className="flex items-center gap-1.5">
-            <span className="font-bold text-slate-950">
-              {currentStreak} Day Live Streak
+        <div className="flex items-center gap-1.5">
+          <span className="font-medium text-slate-900">
+            {currentStreak} Day Live Streak
+          </span>
+          {canClaimDaily && (
+            <span className="inline-flex items-center rounded-full bg-gradient-to-r from-amber-500 to-orange-500 px-1.5 py-0.2 text-[9px] font-bold text-white shadow-xs animate-pulse">
+              +5
             </span>
-            {canClaimDaily && (
-              <span className="h-2 w-2 rounded-full bg-amber-500 animate-ping" />
-            )}
-          </div>
-          <div className="text-[10px] text-slate-500">
-            {canClaimDaily ? "🔥 Click to claim today's +5 pts" : "✓ Kept alive for today"}
-          </div>
+          )}
         </div>
-        <ChevronRight className="h-4 w-4 text-slate-400 group-hover:translate-x-0.5 transition-transform ml-1" />
+        <ChevronRight className="h-3.5 w-3.5 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
       </button>
 
       <DailyStreakModal
