@@ -11,6 +11,7 @@ import {
   Calendar,
   CheckCircle2,
   ChevronRight,
+  Compass,
   CreditCard,
   ExternalLink,
   Flame,
@@ -132,19 +133,31 @@ export function PersonalWelcomeCentre({
           </div>
 
           {/* Member Highlight Stats Bar */}
-          <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-slate-600">
-            <div className="flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-1.5 font-medium">
+          <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-slate-600">
+            <button
+              type="button"
+              onClick={() => onNavigate("rewards")}
+              className="flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-1.5 font-medium transition hover:border-purple-300 hover:bg-purple-50 hover:text-purple-900 cursor-pointer"
+            >
               <Award className="h-4 w-4 text-purple-600" />
               <span>{points.toLocaleString()} points</span>
-            </div>
-            <div className="flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-1.5 font-medium">
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate("missions")}
+              className="flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-1.5 font-medium transition hover:border-amber-300 hover:bg-amber-50 hover:text-amber-950 cursor-pointer"
+            >
               <Flame className="h-4 w-4 text-amber-500" />
               <span>{demoMode ? "3-day streak" : "Active participation"}</span>
-            </div>
-            <div className="flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-1.5 font-medium">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-              <span>Identity Passport Ready</span>
-            </div>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate("opportunities")}
+              className="flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-1.5 font-medium transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-950 cursor-pointer"
+            >
+              <Compass className="h-4 w-4 text-emerald-600" />
+              <span>Radar: 5+ Opportunities</span>
+            </button>
           </div>
         </div>
 
