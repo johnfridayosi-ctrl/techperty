@@ -47,6 +47,7 @@ import {
   CalendarDays,
   Check,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
   CircleDollarSign,
   Clock,
@@ -99,29 +100,98 @@ const dateLabel = (value: string | Date) => new Date(value).toLocaleDateString("
 const initials = (value?: string | null) => (value || "R").split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase();
 
 const channels = ["All discussions", "AI & Automation", "Business Growth", "New Technology Discoveries", "Techperty Announcements"];
-const navItems = [
-  { id: "overview", label: "Member Dashboard", icon: LayoutDashboard },
-  { id: "opportunities", label: "Opportunity Radar", icon: Compass },
-  { id: "missions", label: "Daily Mission Control", icon: Target },
-  { id: "partners", label: "Partner Access Network", icon: Building2 },
-  { id: "collaborators", label: "Find a Collaborator", icon: Handshake },
-  { id: "directory", label: "Member Directory", icon: Users },
-  { id: "community", label: "Community Forum", icon: MessageCircle },
-  { id: "learn", label: "Learning Academy", icon: BookOpen },
-  { id: "classes", label: "Classes & Events", icon: CalendarDays },
-  { id: "rewards", label: "Rewards & Wallet", icon: Award },
-  { id: "membership", label: "Membership & Billing", icon: CircleDollarSign },
-  { id: "notifications", label: "Notifications & Updates", icon: Bell },
-  { id: "contact", label: "Helpdesk & Member Support", icon: Headphones },
+
+export interface NavSubItem {
+  id: string;
+  label: string;
+  icon: any;
+  badge?: string;
+  badgeColor?: string;
+}
+
+export interface NavGroup {
+  id: string;
+  label: string;
+  icon: any;
+  defaultId: string;
+  badge?: string;
+  badgeColor?: string;
+  sublinks: NavSubItem[];
+}
+
+export const navGroups: NavGroup[] = [
+  {
+    id: "dashboard",
+    label: "Dashboard",
+    icon: LayoutDashboard,
+    defaultId: "overview",
+    sublinks: [
+      { id: "overview", label: "Member HQ", icon: LayoutDashboard },
+      { id: "notifications", label: "Notifications & Updates", icon: Bell, badge: "Live", badgeColor: "bg-purple-100 text-purple-800" },
+    ],
+  },
+  {
+    id: "opportunities",
+    label: "Opportunities",
+    icon: Compass,
+    defaultId: "opportunities",
+    badge: "Radar",
+    badgeColor: "bg-emerald-50 text-emerald-700 border border-emerald-200",
+    sublinks: [
+      { id: "opportunities", label: "Opportunity Radar", icon: Compass, badge: "Radar", badgeColor: "bg-emerald-50 text-emerald-700" },
+      { id: "partners", label: "Partner Perks", icon: Building2, badge: "Perks", badgeColor: "bg-purple-100 text-purple-800" },
+      { id: "missions", label: "Daily Missions", icon: Target, badge: "Daily", badgeColor: "bg-amber-100 text-amber-900" },
+    ],
+  },
+  {
+    id: "community",
+    label: "Community",
+    icon: Users,
+    defaultId: "community",
+    sublinks: [
+      { id: "community", label: "Community Forum", icon: MessageCircle },
+      { id: "directory", label: "Member Directory", icon: Users },
+      { id: "collaborators", label: "Find Collaborator", icon: Handshake },
+    ],
+  },
+  {
+    id: "academy",
+    label: "Learning Academy",
+    icon: BookOpen,
+    defaultId: "learn",
+    sublinks: [
+      { id: "learn", label: "Learning Courses", icon: BookOpen },
+      { id: "classes", label: "Classes & Events", icon: CalendarDays },
+    ],
+  },
+  {
+    id: "membership",
+    label: "Membership & Wallet",
+    icon: CircleDollarSign,
+    defaultId: "membership",
+    sublinks: [
+      { id: "membership", label: "Membership & Smart Card", icon: CircleDollarSign },
+      { id: "rewards", label: "Rewards & Wallet", icon: Award },
+      { id: "contact", label: "Helpdesk & Support", icon: Headphones },
+    ],
+  },
 ];
 
-function Brand({ compact = false }: { compact?: boolean }) {
-  return <div className="flex items-center gap-3">
-    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1 shadow-md shadow-purple-500/10 border border-slate-200/80 overflow-hidden">
-      <img src="/techperty-logo.png" alt="Techperty logo" className="h-full w-full object-contain" />
+const navItems = navGroups.flatMap((g) => g.sublinks);
+
+function Brand({ compact = false, className = "" }: { compact?: boolean; className?: string }) {
+  return (
+    <div className={`flex items-center gap-3 ${className}`}>
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-sm shadow-purple-500/10 border border-purple-100 overflow-hidden">
+        <img src="/techperty-logo.png" alt="Techperty logo" className="h-full w-full object-contain" />
+      </div>
+      {!compact && (
+        <span className="font-extrabold text-base tracking-wider uppercase text-slate-950 leading-none">
+          Techperty
+        </span>
+      )}
     </div>
-    {!compact && <div className="font-semibold uppercase tracking-[0.08em] text-slate-950">Techperty</div>}
-  </div>;
+  );
 }
 
 function SectionEyebrow({ children }: { children: React.ReactNode }) {
@@ -426,6 +496,40 @@ function Workspace({ preview }: { preview: any }) {
     }
   }, []);
 
+  // Collapsible Nav Groups State (Max 5 top-level items)
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
+    const parent = navGroups.find((g) => g.sublinks.some((s) => s.id === "overview"));
+    return { [parent?.id || "dashboard"]: true };
+  });
+
+  // Keep active group expanded when tab changes
+  useEffect(() => {
+    const parent = navGroups.find((g) => g.sublinks.some((s) => s.id === active));
+    if (parent) {
+      setOpenGroups((prev) => ({ ...prev, [parent.id]: true }));
+    }
+  }, [active]);
+
+  const toggleGroup = (groupId: string) => {
+    setOpenGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
+  };
+
+  const handleGroupClick = (group: NavGroup) => {
+    if (!openGroups[group.id]) {
+      setOpenGroups((prev) => ({ ...prev, [group.id]: true }));
+      go(group.defaultId);
+    } else {
+      const isChildActive = group.sublinks.some((s) => s.id === active);
+      if (!isChildActive) {
+        go(group.defaultId);
+      } else {
+        toggleGroup(group.id);
+      }
+    }
+  };
+
+  const currentTabLabel = navGroups.flatMap((g) => g.sublinks).find((s) => s.id === active)?.label || "Dashboard";
+
   const go = (id: string) => {
     if (id === "cards" || id === "passport") {
       setActive("membership");
@@ -439,9 +543,143 @@ function Workspace({ preview }: { preview: any }) {
   const signOut = async () => { await logout(); setLocation("/"); };
   return <div className="min-h-screen bg-[#faf5ff] text-slate-900">
     <div className="flex min-h-screen">
-      <aside className={`fixed inset-y-0 left-0 z-40 flex w-[270px] flex-col border-r border-purple-100 bg-white transition-transform lg:static lg:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}>
-        <div className="flex h-20 items-center border-b border-purple-50 px-5"><Brand /></div>
-        <div className="flex-1 px-3 py-5"><div className="px-3 pb-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-purple-400">Workspace</div><nav className="space-y-1">{navItems.map((item) => { const Icon = item.icon; return <button key={item.id} onClick={() => go(item.id)} className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-xs transition ${active === item.id ? "bg-purple-100/90 font-bold text-purple-900" : "text-slate-600 hover:bg-purple-50/60 hover:text-purple-900"}`}><Icon className="h-4 w-4" />{item.label}{item.id === "opportunities" && <span className="ml-auto rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-bold text-emerald-700">Radar</span>}{item.id === "partners" && <span className="ml-auto rounded-full bg-purple-100 px-2 py-0.5 text-[9px] font-bold text-purple-800">Perks</span>}{item.id === "missions" && <span className="ml-auto rounded-full bg-amber-100 px-2 py-0.5 text-[9px] font-bold text-amber-900">Daily</span>}</button>; })}</nav><div className="mt-8 rounded-2xl bg-gradient-to-br from-[#1a083b] via-[#2f1064] to-[#7c3aed] p-4 text-white shadow-md shadow-purple-950/20"><div className="flex items-center gap-2 text-xs text-purple-200"><Sparkles className="h-3.5 w-3.5" /> Your next move</div><div className="mt-3 text-sm font-medium leading-5">Complete your profile to unlock better recommendations.</div><Progress value={profile?.completionPct ?? (demoMode ? 68 : 20)} className="mt-4 h-1.5 bg-white/20" /><div className="mt-2 text-[11px] text-purple-200">{profile?.completionPct ?? (demoMode ? 68 : 20)}% complete</div></div></div>
+      <aside className={`fixed inset-y-0 left-0 z-40 flex w-[275px] flex-col border-r border-purple-100 bg-white transition-transform lg:static lg:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}>
+        {/* Sidebar Header with Brand and Mobile Close Button */}
+        <div className="flex h-20 items-center justify-between border-b border-purple-50 px-5">
+          <Brand />
+          <Button
+            variant="ghost"
+            size="icon"
+            className="lg:hidden text-slate-400 hover:text-purple-700 hover:bg-purple-50 -mr-2"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Close menu"
+          >
+            <X className="h-5 w-5" />
+          </Button>
+        </div>
+
+        {/* Collapsible 5-Group Navigation Tray */}
+        <div className="flex-1 overflow-y-auto px-3 py-4">
+          <nav className="space-y-1.5">
+            {navGroups.map((group) => {
+              const GroupIcon = group.icon;
+              const isGroupOpen = Boolean(openGroups[group.id]);
+              const isChildActive = group.sublinks.some((s) => s.id === active);
+
+              return (
+                <div key={group.id} className="rounded-2xl transition-all">
+                  {/* Top-Level Group Button (5 Max) */}
+                  <div
+                    className={`group/parent flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold transition cursor-pointer select-none ${
+                      isChildActive
+                        ? "bg-purple-50/90 text-purple-950 font-bold border border-purple-200/70 shadow-2xs"
+                        : "text-slate-700 hover:bg-purple-50/50 hover:text-purple-900"
+                    }`}
+                    onClick={() => handleGroupClick(group)}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors ${
+                          isChildActive
+                            ? "bg-purple-600 text-white shadow-xs"
+                            : "bg-slate-100 text-slate-500 group-hover/parent:bg-purple-100 group-hover/parent:text-purple-700"
+                        }`}
+                      >
+                        <GroupIcon className="h-4 w-4" />
+                      </div>
+                      <span className="truncate">{group.label}</span>
+                    </div>
+
+                    <div className="flex items-center gap-1 shrink-0 ml-1">
+                      {group.badge && (
+                        <span
+                          className={`rounded-full px-1.5 py-0.2 text-[9px] font-bold ${
+                            group.badgeColor || "bg-purple-100 text-purple-800"
+                          }`}
+                        >
+                          {group.badge}
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleGroup(group.id);
+                        }}
+                        className="rounded-md p-1 text-slate-400 hover:bg-purple-100/70 hover:text-purple-800 transition cursor-pointer"
+                        aria-label={`Toggle ${group.label}`}
+                      >
+                        {isGroupOpen ? (
+                          <ChevronDown className="h-3.5 w-3.5" />
+                        ) : (
+                          <ChevronRight className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Sublinks Accordion Content */}
+                  {isGroupOpen && (
+                    <div className="relative mt-1 ml-4 pl-3.5 border-l-2 border-purple-100/90 space-y-1 py-1">
+                      {group.sublinks.map((sub) => {
+                        const SubIcon = sub.icon;
+                        const isSubActive = active === sub.id;
+
+                        return (
+                          <button
+                            key={sub.id}
+                            type="button"
+                            onClick={() => go(sub.id)}
+                            className={`group/sub flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs transition cursor-pointer ${
+                              isSubActive
+                                ? "bg-purple-100/90 font-bold text-purple-950 -ml-[15px] pl-[13px] border-l-2 border-purple-600 rounded-l-none shadow-2xs"
+                                : "text-slate-600 hover:bg-purple-50/70 hover:text-purple-900"
+                            }`}
+                          >
+                            <SubIcon
+                              className={`h-3.5 w-3.5 shrink-0 ${
+                                isSubActive
+                                  ? "text-purple-700"
+                                  : "text-slate-400 group-hover/sub:text-purple-600"
+                              }`}
+                            />
+                            <span className="truncate flex-1">{sub.label}</span>
+                            {sub.badge && (
+                              <span
+                                className={`shrink-0 rounded-full px-1.5 py-0.2 text-[9px] font-bold ${
+                                  sub.badgeColor || "bg-purple-100 text-purple-800"
+                                }`}
+                              >
+                                {sub.badge}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </nav>
+
+          {/* "Your next move" progress card */}
+          <div className="mt-6 rounded-2xl bg-gradient-to-br from-[#1a083b] via-[#2f1064] to-[#7c3aed] p-4 text-white shadow-md shadow-purple-950/20">
+            <div className="flex items-center gap-2 text-xs text-purple-200">
+              <Sparkles className="h-3.5 w-3.5" /> Your next move
+            </div>
+            <div className="mt-2.5 text-xs font-medium leading-relaxed text-purple-100">
+              Complete your profile to unlock verified partner recommendations.
+            </div>
+            <Progress
+              value={profile?.completionPct ?? (demoMode ? 68 : 20)}
+              className="mt-3 h-1.5 bg-white/20"
+            />
+            <div className="mt-1.5 text-[10px] text-purple-200 font-medium">
+              {profile?.completionPct ?? (demoMode ? 68 : 20)}% complete
+            </div>
+          </div>
+        </div>
         <div className="border-t border-purple-50 p-3">
           {demoMode ? (
             <div className="space-y-2">
@@ -493,7 +731,7 @@ function Workspace({ preview }: { preview: any }) {
         </div>
       </aside>
       {mobileOpen && <button aria-label="Close menu" onClick={() => setMobileOpen(false)} className="fixed inset-0 z-30 bg-slate-950/20 lg:hidden" />}
-      <div className="min-w-0 flex-1"><header className="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-purple-100/80 bg-white/85 px-5 backdrop-blur lg:px-9"><div className="flex items-center gap-3"><Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobileOpen(true)}><Menu className="h-5 w-5" /></Button><div>{demoMode && <div className="text-sm text-slate-500">Starter preview · read-only</div>}<div className="flex items-center gap-2"><div className="font-semibold tracking-tight text-slate-950">{title}</div>{!demoMode && <MembershipTierBadge tier={displayUser?.membershipTier} />}</div></div></div><div className="flex items-center gap-2">
+      <div className="min-w-0 flex-1"><header className="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-purple-100/80 bg-white/85 px-4 sm:px-5 backdrop-blur lg:px-9"><div className="flex items-center gap-2.5 sm:gap-3 min-w-0"><Button variant="ghost" size="icon" className="lg:hidden shrink-0 text-slate-700 hover:text-purple-700 hover:bg-purple-50 -ml-1" onClick={() => setMobileOpen(true)} aria-label="Open menu"><Menu className="h-5 w-5" /></Button><div className="flex items-center gap-2 lg:hidden min-w-0"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-2xs border border-purple-100 overflow-hidden"><img src="/techperty-logo.png" alt="Techperty logo" className="h-full w-full object-contain" /></div><div className="flex flex-col min-w-0"><span className="font-extrabold text-xs sm:text-sm tracking-wider uppercase text-slate-950 leading-none">Techperty</span><span className="text-[10px] text-purple-700 font-semibold truncate mt-0.5 max-w-[125px] sm:max-w-none">{currentTabLabel}</span></div></div><div className="hidden lg:block">{demoMode && <div className="text-sm text-slate-500">Starter preview · read-only</div>}<div className="flex items-center gap-2"><div className="font-semibold tracking-tight text-slate-950">{title}</div>{!demoMode && <MembershipTierBadge tier={displayUser?.membershipTier} />}</div></div></div><div className="flex items-center gap-2">
         {demoMode && (
           <>
             <Button variant="ghost" size="sm" className="hidden text-xs text-slate-700 sm:inline-flex hover:text-purple-700 hover:bg-purple-50" onClick={() => startLogin()}>
