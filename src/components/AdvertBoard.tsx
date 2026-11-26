@@ -154,7 +154,7 @@ export function AdvertBoard({ mode = "dashboard", className = "" }: AdvertBoardP
                 <Megaphone className="h-2.5 w-2.5" />
               </span>
               <span className="font-bold tracking-tight text-slate-900 group-hover:text-purple-700 transition-colors uppercase">
-                ADVERT BOARD
+                TOOLS UPDATE
               </span>
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/80 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-800">
                 <span className="relative flex h-1.5 w-1.5">
@@ -280,7 +280,7 @@ export function AdvertBoard({ mode = "dashboard", className = "" }: AdvertBoardP
                     <Megaphone className="h-3 w-3" />
                   </span>
                   <span className="font-bold tracking-tight text-slate-900 group-hover:text-purple-700 transition-colors uppercase">
-                    ADVERT BOARD
+                    TOOLS UPDATE
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/80 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
                     <span className="relative flex h-1.5 w-1.5">
@@ -460,7 +460,7 @@ function AllAdvertsModal({
                 <Megaphone className="h-4 w-4" />
               </div>
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-950 uppercase">
-                ADVERT BOARD
+                TOOLS UPDATE
               </h2>
             </div>
             <p className="mt-1 text-xs sm:text-sm text-slate-500">

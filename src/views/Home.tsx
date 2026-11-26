@@ -292,7 +292,7 @@ function Landing({ preview }: { preview: any }) {
                   <Megaphone className="h-3 w-3" />
                 </span>
                 <span className="font-bold tracking-tight text-slate-900 uppercase">
-                  ADVERT BOARD
+                  TOOLS UPDATE
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/80 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
                   <span className="relative flex h-1.5 w-1.5">
