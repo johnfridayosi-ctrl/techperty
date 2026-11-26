@@ -546,7 +546,7 @@ function Workspace({ preview }: { preview: any }) {
       <aside className={`fixed inset-y-0 left-0 z-40 flex w-[275px] flex-col border-r border-purple-100 bg-white transition-transform lg:static lg:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}>
         {/* Sidebar Header with Brand and Mobile Close Button */}
         <div className="flex h-20 items-center justify-between border-b border-purple-50 px-5">
-          <Brand />
+          <Brand compact />
           <Button
             variant="ghost"
             size="icon"
@@ -731,7 +731,7 @@ function Workspace({ preview }: { preview: any }) {
         </div>
       </aside>
       {mobileOpen && <button aria-label="Close menu" onClick={() => setMobileOpen(false)} className="fixed inset-0 z-30 bg-slate-950/20 lg:hidden" />}
-      <div className="min-w-0 flex-1"><header className="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-purple-100/80 bg-white/85 px-4 sm:px-5 backdrop-blur lg:px-9"><div className="flex items-center gap-2.5 sm:gap-3 min-w-0"><Button variant="ghost" size="icon" className="lg:hidden shrink-0 text-slate-700 hover:text-purple-700 hover:bg-purple-50 -ml-1" onClick={() => setMobileOpen(true)} aria-label="Open menu"><Menu className="h-5 w-5" /></Button><div className="flex items-center gap-2 lg:hidden min-w-0"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-2xs border border-purple-100 overflow-hidden"><img src="/techperty-logo.png" alt="Techperty logo" className="h-full w-full object-contain" /></div><div className="flex flex-col min-w-0"><span className="font-extrabold text-xs sm:text-sm tracking-wider uppercase text-slate-950 leading-none">Techperty</span><span className="text-[10px] text-purple-700 font-semibold truncate mt-0.5 max-w-[125px] sm:max-w-none">{currentTabLabel}</span></div></div><div className="hidden lg:block">{demoMode && <div className="text-sm text-slate-500">Starter preview · read-only</div>}<div className="flex items-center gap-2"><div className="font-semibold tracking-tight text-slate-950">{title}</div>{!demoMode && <MembershipTierBadge tier={displayUser?.membershipTier} />}</div></div></div><div className="flex items-center gap-2">
+      <div className="min-w-0 flex-1"><header className="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-purple-100/80 bg-white/85 px-4 sm:px-5 backdrop-blur lg:px-9"><div className="flex items-center gap-2.5 sm:gap-3 min-w-0"><Button variant="ghost" size="icon" className="lg:hidden shrink-0 text-slate-700 hover:text-purple-700 hover:bg-purple-50 -ml-1" onClick={() => setMobileOpen(true)} aria-label="Open menu"><Menu className="h-5 w-5" /></Button><div className="flex items-center gap-2.5 lg:hidden min-w-0"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-2xs border border-purple-100 overflow-hidden"><img src="/techperty-logo.png" alt="Techperty logo" className="h-full w-full object-contain" /></div><div className="flex flex-col min-w-0"><span className="font-bold text-xs sm:text-sm text-slate-950 truncate leading-none">{currentTabLabel}</span></div></div><div className="hidden lg:block">{demoMode && <div className="text-sm text-slate-500">Starter preview · read-only</div>}<div className="flex items-center gap-2"><div className="font-semibold tracking-tight text-slate-950">{title}</div>{!demoMode && <MembershipTierBadge tier={displayUser?.membershipTier} />}</div></div></div><div className="flex items-center gap-2">
         {demoMode && (
           <>
             <Button variant="ghost" size="sm" className="hidden text-xs text-slate-700 sm:inline-flex hover:text-purple-700 hover:bg-purple-50" onClick={() => startLogin()}>
@@ -844,7 +844,7 @@ function Overview({
         onNavigate={onNavigate}
       />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard icon={Zap} label="Techperty points" value={points.toLocaleString()} detail="Meaningful activity" tone="blue" onClick={() => onNavigate("rewards")} />
+        <StatCard icon={Zap} label="Reward points" value={points.toLocaleString()} detail="Meaningful activity" tone="blue" onClick={() => onNavigate("rewards")} />
         <StatCard icon={BookOpen} label="Learning progress" value={demoMode ? "64%" : `${member?.enrollments?.[0]?.enrollment?.progressPct ?? 0}%`} detail="Keep the streak alive" tone="indigo" onClick={() => onNavigate("learn")} />
         <StatCard icon={CalendarDays} label="Upcoming class" value={classes[0] ? dateLabel(classes[0].startsAt) : "—"} detail={classes[0]?.title || "Explore classes"} tone="sky" onClick={() => onNavigate("classes")} />
         <StatCard icon={Compass} label="Opportunity Radar" value="5+ Active" detail="Grants, jobs & utility co-ownership" tone="emerald" onClick={() => onNavigate("opportunities")} />
