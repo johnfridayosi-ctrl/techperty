@@ -10,6 +10,9 @@ import { CharityDonationBox } from "@/components/CharityDonationBox";
 import { AdvertBoard } from "@/components/AdvertBoard";
 import { PhysicalMembershipCardWidget } from "@/components/PhysicalMembershipCardWidget";
 import { CommunityNewsSection } from "@/components/CommunityNewsSection";
+import { PersonalWelcomeCentre } from "@/components/PersonalWelcomeCentre";
+import { TechpertyPassport } from "@/components/TechpertyPassport";
+import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { playDailyClaimSound } from "@/lib/sounds";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -50,6 +53,7 @@ import {
   GraduationCap,
   Headphones,
   Heart,
+  IdCard,
   LayoutDashboard,
   Lightbulb,
   Lock,
@@ -88,6 +92,7 @@ const initials = (value?: string | null) => (value || "R").split(" ").map((part)
 const channels = ["All discussions", "AI & Automation", "Business Growth", "New Technology Discoveries", "Techperty Announcements"];
 const navItems = [
   { id: "overview", label: "Member Dashboard", icon: LayoutDashboard },
+  { id: "passport", label: "Techperty Passport", icon: IdCard },
   { id: "notifications", label: "Notifications & Updates", icon: Bell },
   { id: "learn", label: "Learning Academy", icon: BookOpen },
   { id: "community", label: "Community Forum", icon: MessageCircle },
@@ -341,6 +346,7 @@ function Workspace({ preview }: { preview: any }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const [showDonation, setShowDonation] = useState(false);
+  const [showPassport, setShowPassport] = useState(false);
   const memberQuery = trpc.member.home.useQuery(undefined, { enabled: isAuthenticated });
   const member = memberQuery.data;
   const displayUser: any = member?.user || user;
@@ -376,8 +382,12 @@ function Workspace({ preview }: { preview: any }) {
   const hasVerifiedRef = useRef(false);
 
   useEffect(() => {
-    if (typeof window === "undefined" || hasVerifiedRef.current) return;
+    if (typeof window === "undefined") return;
     const searchParams = new URLSearchParams(window.location.search);
+    if (searchParams.get("passport") || searchParams.get("verify")) {
+      setShowPassport(true);
+    }
+    if (hasVerifiedRef.current) return;
     const ref = searchParams.get("reference") || searchParams.get("trxref");
     if (ref) {
       hasVerifiedRef.current = true;
@@ -388,7 +398,15 @@ function Workspace({ preview }: { preview: any }) {
     }
   }, []);
 
-  const go = (id: string) => { setActive(id); setMobileOpen(false); };
+  const go = (id: string) => {
+    if (id === "passport") {
+      setShowPassport(true);
+      setMobileOpen(false);
+      return;
+    }
+    setActive(id);
+    setMobileOpen(false);
+  };
   const signOut = async () => { await logout(); setLocation("/"); };
   return <div className="min-h-screen bg-[#faf5ff] text-slate-900">
     <div className="flex min-h-screen">
@@ -457,7 +475,17 @@ function Workspace({ preview }: { preview: any }) {
             </Button>
           </>
         )}
-        <button onClick={() => go("rewards")} className="hidden items-center gap-2 rounded-full bg-amber-50 px-3 py-2 text-sm font-medium text-amber-700 sm:flex"><Award className="h-4 w-4" />{points.toLocaleString()} points</button><button type="button" onClick={() => go("notifications")} title="Notifications & Announcements" aria-label="Notifications" className={`relative flex h-10 w-10 items-center justify-center rounded-full border transition ${active === "notifications" ? "border-purple-500 bg-purple-50 text-purple-700 ring-2 ring-purple-200" : "border-purple-200 text-slate-500 hover:bg-purple-50 hover:text-purple-900"}`}><Bell className="h-4 w-4" /><span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-purple-500" /></button>{!demoMode && (
+        <button onClick={() => go("rewards")} className="hidden items-center gap-2 rounded-full bg-amber-50 px-3 py-2 text-sm font-medium text-amber-700 sm:flex"><Award className="h-4 w-4" />{points.toLocaleString()} points</button>
+        <button
+          type="button"
+          onClick={() => setShowPassport(true)}
+          title="Techperty Identity Passport"
+          className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-purple-200 bg-purple-50/70 px-3 py-2 text-xs font-semibold text-purple-900 transition hover:bg-purple-100 hover:border-purple-300"
+        >
+          <IdCard className="h-4 w-4 text-purple-600" />
+          <span>Passport</span>
+        </button>
+        <button type="button" onClick={() => go("notifications")} title="Notifications & Announcements" aria-label="Notifications" className={`relative flex h-10 w-10 items-center justify-center rounded-full border transition ${active === "notifications" ? "border-purple-500 bg-purple-50 text-purple-700 ring-2 ring-purple-200" : "border-purple-200 text-slate-500 hover:bg-purple-50 hover:text-purple-900"}`}><Bell className="h-4 w-4" /><span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-purple-500" /></button>{!demoMode && (
           <button
             type="button"
             onClick={() => setShowProfile(true)}
@@ -471,9 +499,22 @@ function Workspace({ preview }: { preview: any }) {
               </AvatarFallback>
             </Avatar>
           </button>
-        )}</div></header><main className="mx-auto max-w-[1500px] p-5 lg:p-9">{demoMode && <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><CircleDollarSign className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /><div><span className="font-semibold">Starter preview:</span> Content is real seeded demo data. Sign in to create posts, save learning progress, register for classes, earn points, and submit expressions of interest.</div></div>}{active === "overview" && <Overview data={{ ...preview, member, courses, classes, posts, opportunities, points, demoMode, user: displayUser }} onNavigate={go} onOpenDonation={() => setShowDonation(true)} />}
+        )}</div></header><main className="mx-auto max-w-[1500px] p-5 lg:p-9 pb-24 lg:pb-9">{demoMode && <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><CircleDollarSign className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /><div><span className="font-semibold">Starter preview:</span> Content is real seeded demo data. Sign in to create posts, save learning progress, register for classes, earn points, and submit expressions of interest.</div></div>}{active === "overview" && <Overview data={{ ...preview, member, courses, classes, posts, opportunities, points, demoMode, user: displayUser }} onNavigate={go} onOpenDonation={() => setShowDonation(true)} onOpenPassport={() => setShowPassport(true)} />}
 {active === "cards" && <MembershipCardsView user={displayUser} demoMode={demoMode} onNavigate={go} />}
 {active === "notifications" && <NotificationsPage user={displayUser} demoMode={demoMode} onNavigate={go} />}{active === "learn" && <Learn courses={courses} enrollments={currentEnrollments} demoMode={demoMode} invalidate={invalidate} />}{active === "community" && <Community posts={posts} demoMode={demoMode} invalidate={invalidate} />}{active === "classes" && <Classes classes={classes} registrations={currentRegistrations} demoMode={demoMode} invalidate={invalidate} />}{active === "opportunities" && (isPaidTier ? <Opportunities opportunities={opportunities} demoMode={demoMode} invalidate={invalidate} /> : <LockedOpportunitiesGate onUpgrade={() => go("membership")} />)}{active === "rewards" && <RewardsPlatform demoMode={demoMode} invalidate={invalidate} user={displayUser} />} {active === "membership" && <Membership plans={preview?.plans || []} demoMode={demoMode} user={displayUser} />}{(active === "contact" || active === "growth") && <ContactAdmin user={displayUser} demoMode={demoMode} />}{showProfile && <ProfileDialog profile={profile} user={displayUser} onClose={() => setShowProfile(false)} invalidate={invalidate} />}{!hideDonation && <CharityDonationBox onOpenDonation={() => setShowDonation(true)} className="mt-10" />}<footer className="mt-6 pt-6 border-t border-slate-200/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400"><div>© 2026 Rox Technologies Limited · Learn · Build · Connect</div>{!hideDonation && <button type="button" onClick={() => setShowDonation(true)} className="flex items-center gap-1.5 text-slate-400 hover:text-rose-600 transition cursor-pointer"><Heart className="h-3.5 w-3.5 text-rose-500 fill-current" />Donate to charity</button>}</footer></main></div>
+      <MobileBottomNav
+        activeTab={active}
+        onSelectTab={go}
+        onOpenPassport={() => setShowPassport(true)}
+      />
+      <TechpertyPassport
+        user={displayUser}
+        points={points}
+        profile={profile}
+        isOpen={showPassport}
+        onClose={() => setShowPassport(false)}
+        demoMode={demoMode}
+      />
     </div>
     <CharityDonationModal isOpen={showDonation} onClose={() => setShowDonation(false)} user={displayUser} userPointsBalance={points} />
   </div>;
@@ -569,7 +610,17 @@ function MembershipCardsView({
   );
 }
 
-function Overview({ data, onNavigate, onOpenDonation }: { data: any; onNavigate: (id: string) => void; onOpenDonation?: () => void }) {
+function Overview({
+  data,
+  onNavigate,
+  onOpenDonation,
+  onOpenPassport,
+}: {
+  data: any;
+  onNavigate: (id: string) => void;
+  onOpenDonation?: () => void;
+  onOpenPassport?: () => void;
+}) {
   const { member, courses, classes, posts, opportunities, points, demoMode, user } = data;
   const profilePct = member?.profile?.completionPct ?? (demoMode ? 68 : 20);
   const featuredCourse = courses[0];
@@ -587,7 +638,21 @@ function Overview({ data, onNavigate, onOpenDonation }: { data: any; onNavigate:
     onError: (err) => toast.error(err.message),
   });
 
-  return <div className="space-y-7"><div className="flex flex-col justify-between gap-4 md:flex-row md:items-end"><div><button type="button" onClick={() => onNavigate("overview")} className="group mb-3 inline-flex items-center gap-2.5 rounded-full border border-purple-200/90 bg-gradient-to-r from-purple-50 via-white to-violet-50/70 px-4 py-1.5 text-xs font-semibold text-slate-800 shadow-xs transition-all duration-200 hover:border-purple-300 hover:bg-purple-100/60 hover:text-purple-950 hover:shadow-md hover:shadow-purple-500/10 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-purple-600 to-violet-600 text-white shadow-xs group-hover:scale-110 transition-transform"><LayoutDashboard className="h-3 w-3" /></span><span className="font-bold tracking-tight text-slate-900 group-hover:text-purple-700 transition-colors">Member Dashboard</span><span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/80 px-2 py-0.5 text-[10px] font-semibold text-emerald-800"><span className="relative flex h-1.5 w-1.5"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" /><span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" /></span>Active</span></button><h1 className="text-3xl font-semibold tracking-[-0.04em] text-slate-950 sm:text-4xl">Build a week that moves you forward.</h1><p className="mt-2 max-w-xl text-sm leading-6 text-slate-500">Your learning, conversations, practical actions, and transparent opportunity research in one calm space.</p></div><div className="flex flex-wrap items-center gap-2.5">{canClaimDaily && (<Button size="sm" disabled={claimDaily.isPending} onClick={() => claimDaily.mutate(undefined)} className="h-10 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 px-4 text-xs font-bold text-white shadow-md shadow-orange-500/20 ring-2 ring-amber-400/40 animate-pulse hover:brightness-110 cursor-pointer"><Flame className="mr-1.5 h-4 w-4 text-amber-200 fill-current" />{claimDaily.isPending ? "Claiming..." : "Claim Daily +5 Pts"}</Button>)}<Button variant="outline" className="w-fit rounded-full border-slate-300" onClick={() => onNavigate("contact")}><Headphones className="mr-2 h-4 w-4" /> Contact admin desk</Button></div></div><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"><StatCard icon={Zap} label="Techperty points" value={points.toLocaleString()} detail="Meaningful activity" tone="blue" /><StatCard icon={BookOpen} label="Learning progress" value={demoMode ? "64%" : `${member?.enrollments?.[0]?.enrollment?.progressPct ?? 0}%`} detail="Keep the streak alive" tone="indigo" /><StatCard icon={CalendarDays} label="Upcoming class" value={classes[0] ? dateLabel(classes[0].startsAt) : "—"} detail={classes[0]?.title || "Explore classes"} tone="sky" /><StatCard icon={Compass} label="Open opportunities" value={String(opportunities.length)} detail="Research with context" tone="emerald" /></div><AdvertBoard mode="dashboard" /><CommunityNewsSection user={user || member?.user} demoMode={demoMode} onNavigate={onNavigate} /><div className="grid gap-5 xl:grid-cols-[1.4fr_.8fr]"><Card className="overflow-hidden border-0 bg-gradient-to-br from-[#061633] via-[#0b2554] to-orange-600 text-white shadow-xl shadow-orange-200/50"><CardContent className="p-7"><div className="flex items-start justify-between gap-5"><div><Badge className="border-0 bg-white/10 text-blue-100">Daily technology insight</Badge><h2 className="mt-5 max-w-xl text-2xl font-semibold tracking-tight sm:text-3xl">The best tool is the one your team can keep using.</h2><p className="mt-4 max-w-xl text-sm leading-6 text-blue-100">Before you automate, name the owner, define the handoff, and choose one small proof point. Sustainable systems beat impressive demos.</p></div><div className="hidden h-14 w-14 items-center justify-center rounded-2xl bg-white/10 sm:flex"><Lightbulb className="h-7 w-7 text-amber-300" /></div></div><div className="mt-7 flex flex-wrap gap-3"><Button className="rounded-full bg-white text-orange-700 hover:bg-orange-50" onClick={() => onNavigate("learn")}>Continue learning <ArrowRight className="ml-2 h-4 w-4" /></Button><Button variant="ghost" className="rounded-full text-white hover:bg-white/10" onClick={() => onNavigate("community")}>Discuss this insight</Button></div></CardContent></Card><Card className="border-slate-200/80 shadow-sm"><CardHeader><div className="flex items-center justify-between"><div><CardTitle className="text-lg">Profile momentum</CardTitle><CardDescription>Better context, better recommendations.</CardDescription></div><span className="text-2xl font-semibold text-orange-700">{profilePct}%</span></div></CardHeader><CardContent><Progress value={profilePct} className="h-2 bg-blue-50" /><div className="mt-5 space-y-3 text-sm">{["Location and business context", "Learning goals", "Preferred technologies"].map((label, i) => <div key={label} className="flex items-center gap-3 text-slate-600"><span className={`flex h-5 w-5 items-center justify-center rounded-full ${i < Math.ceil(profilePct / 34) ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-400"}`}>{i < Math.ceil(profilePct / 34) ? <Check className="h-3 w-3" /> : <span className="h-1.5 w-1.5 rounded-full bg-current" />}</span>{label}</div>)}</div><Button variant="outline" className="mt-6 w-full rounded-xl" onClick={() => onNavigate("contact")}>Need assistance? Contact admin <ChevronRight className="ml-auto h-4 w-4" /></Button></CardContent></Card></div><div className="grid gap-5 lg:grid-cols-3"><Card className="border-slate-200/80 shadow-sm lg:col-span-2"><CardHeader><div className="flex items-center justify-between"><div><CardTitle className="text-lg">Recommended for you</CardTitle><CardDescription>Starter content to help you make the next useful move.</CardDescription></div><Button variant="ghost" size="sm" className="text-blue-700" onClick={() => onNavigate("learn")}>View all <ArrowRight className="ml-2 h-4 w-4" /></Button></div></CardHeader><CardContent className="grid gap-3 sm:grid-cols-2">{courses.slice(0, 2).map((course: any, i: number) => <div key={course.id} className="group rounded-2xl border border-slate-200 p-4 transition hover:border-orange-200 hover:bg-orange-50/40"><div className="flex items-center justify-between"><div className={`flex h-9 w-9 items-center justify-center rounded-xl ${i === 0 ? "bg-indigo-50 text-indigo-700" : "bg-sky-50 text-sky-700"}`}><GraduationCap className="h-4 w-4" /></div><Badge variant="outline" className="border-slate-200 text-[10px]">{course.level}</Badge></div><div className="mt-4 line-clamp-2 font-medium text-slate-900">{course.title}</div><div className="mt-2 flex items-center justify-between text-xs text-slate-500"><span>{course.category}</span><span>{course.durationMinutes} min</span></div><button onClick={() => onNavigate("learn")} className="mt-4 flex items-center text-xs font-semibold text-orange-700">Start course <ArrowRight className="ml-1 h-3 w-3" /></button></div>)}</CardContent></Card><Card className="border-slate-200/80 shadow-sm"><CardHeader><CardTitle className="text-lg">Community pulse</CardTitle><CardDescription>Useful conversations, not noise.</CardDescription></CardHeader><CardContent className="space-y-4">{posts.slice(0, 3).map((post: any) => <button key={post.id} onClick={() => onNavigate("community")} className="block w-full text-left"><div className="flex items-start gap-3"><div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-700"><MessageCircle className="h-4 w-4" /></div><div className="min-w-0"><div className="line-clamp-1 text-sm font-medium text-slate-900">{post.title}</div><div className="mt-1 text-xs text-slate-500">{post.channel} · {post.likesCount} useful reactions</div></div></div></button>)}</CardContent></Card></div></div>;
+  return (
+    <div className="space-y-7">
+      <PersonalWelcomeCentre
+        user={user || member?.user}
+        points={points}
+        demoMode={demoMode}
+        onNavigate={onNavigate}
+        onOpenPassport={onOpenPassport || (() => onNavigate("passport"))}
+        onOpenDonation={onOpenDonation}
+        canClaimDaily={canClaimDaily}
+        onClaimDaily={() => claimDaily.mutate(undefined)}
+        isClaimingDaily={claimDaily.isPending}
+      />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"><StatCard icon={Zap} label="Techperty points" value={points.toLocaleString()} detail="Meaningful activity" tone="blue" /><StatCard icon={BookOpen} label="Learning progress" value={demoMode ? "64%" : `${member?.enrollments?.[0]?.enrollment?.progressPct ?? 0}%`} detail="Keep the streak alive" tone="indigo" /><StatCard icon={CalendarDays} label="Upcoming class" value={classes[0] ? dateLabel(classes[0].startsAt) : "—"} detail={classes[0]?.title || "Explore classes"} tone="sky" /><StatCard icon={Compass} label="Open opportunities" value={String(opportunities.length)} detail="Research with context" tone="emerald" /></div><AdvertBoard mode="dashboard" /><CommunityNewsSection user={user || member?.user} demoMode={demoMode} onNavigate={onNavigate} /><div className="grid gap-5 xl:grid-cols-[1.4fr_.8fr]"><Card className="overflow-hidden border-0 bg-gradient-to-br from-[#061633] via-[#0b2554] to-orange-600 text-white shadow-xl shadow-orange-200/50"><CardContent className="p-7"><div className="flex items-start justify-between gap-5"><div><Badge className="border-0 bg-white/10 text-blue-100">Daily technology insight</Badge><h2 className="mt-5 max-w-xl text-2xl font-semibold tracking-tight sm:text-3xl">The best tool is the one your team can keep using.</h2><p className="mt-4 max-w-xl text-sm leading-6 text-blue-100">Before you automate, name the owner, define the handoff, and choose one small proof point. Sustainable systems beat impressive demos.</p></div><div className="hidden h-14 w-14 items-center justify-center rounded-2xl bg-white/10 sm:flex"><Lightbulb className="h-7 w-7 text-amber-300" /></div></div><div className="mt-7 flex flex-wrap gap-3"><Button className="rounded-full bg-white text-orange-700 hover:bg-orange-50" onClick={() => onNavigate("learn")}>Continue learning <ArrowRight className="ml-2 h-4 w-4" /></Button><Button variant="ghost" className="rounded-full text-white hover:bg-white/10" onClick={() => onNavigate("community")}>Discuss this insight</Button></div></CardContent></Card><Card className="border-slate-200/80 shadow-sm"><CardHeader><div className="flex items-center justify-between"><div><CardTitle className="text-lg">Profile momentum</CardTitle><CardDescription>Better context, better recommendations.</CardDescription></div><span className="text-2xl font-semibold text-orange-700">{profilePct}%</span></div></CardHeader><CardContent><Progress value={profilePct} className="h-2 bg-blue-50" /><div className="mt-5 space-y-3 text-sm">{["Location and business context", "Learning goals", "Preferred technologies"].map((label, i) => <div key={label} className="flex items-center gap-3 text-slate-600"><span className={`flex h-5 w-5 items-center justify-center rounded-full ${i < Math.ceil(profilePct / 34) ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-400"}`}>{i < Math.ceil(profilePct / 34) ? <Check className="h-3 w-3" /> : <span className="h-1.5 w-1.5 rounded-full bg-current" />}</span>{label}</div>)}</div><Button variant="outline" className="mt-6 w-full rounded-xl" onClick={() => onNavigate("contact")}>Need assistance? Contact admin <ChevronRight className="ml-auto h-4 w-4" /></Button></CardContent></Card></div><div className="grid gap-5 lg:grid-cols-3"><Card className="border-slate-200/80 shadow-sm lg:col-span-2"><CardHeader><div className="flex items-center justify-between"><div><CardTitle className="text-lg">Recommended for you</CardTitle><CardDescription>Starter content to help you make the next useful move.</CardDescription></div><Button variant="ghost" size="sm" className="text-blue-700" onClick={() => onNavigate("learn")}>View all <ArrowRight className="ml-2 h-4 w-4" /></Button></div></CardHeader><CardContent className="grid gap-3 sm:grid-cols-2">{courses.slice(0, 2).map((course: any, i: number) => <div key={course.id} className="group rounded-2xl border border-slate-200 p-4 transition hover:border-orange-200 hover:bg-orange-50/40"><div className="flex items-center justify-between"><div className={`flex h-9 w-9 items-center justify-center rounded-xl ${i === 0 ? "bg-indigo-50 text-indigo-700" : "bg-sky-50 text-sky-700"}`}><GraduationCap className="h-4 w-4" /></div><Badge variant="outline" className="border-slate-200 text-[10px]">{course.level}</Badge></div><div className="mt-4 line-clamp-2 font-medium text-slate-900">{course.title}</div><div className="mt-2 flex items-center justify-between text-xs text-slate-500"><span>{course.category}</span><span>{course.durationMinutes} min</span></div><button onClick={() => onNavigate("learn")} className="mt-4 flex items-center text-xs font-semibold text-orange-700">Start course <ArrowRight className="ml-1 h-3 w-3" /></button></div>)}</CardContent></Card><Card className="border-slate-200/80 shadow-sm"><CardHeader><CardTitle className="text-lg">Community pulse</CardTitle><CardDescription>Useful conversations, not noise.</CardDescription></CardHeader><CardContent className="space-y-4">{posts.slice(0, 3).map((post: any) => <button key={post.id} onClick={() => onNavigate("community")} className="block w-full text-left"><div className="flex items-start gap-3"><div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-700"><MessageCircle className="h-4 w-4" /></div><div className="min-w-0"><div className="line-clamp-1 text-sm font-medium text-slate-900">{post.title}</div><div className="mt-1 text-xs text-slate-500">{post.channel} · {post.likesCount} useful reactions</div></div></div></button>)}</CardContent></Card></div></div>
+  );
 }
 
 function StatCard({ icon: Icon, label, value, detail, tone }: any) { const colors: any = { blue: "bg-orange-50 text-orange-700", indigo: "bg-indigo-50 text-indigo-700", sky: "bg-sky-50 text-sky-700", emerald: "bg-emerald-50 text-emerald-700" }; return <Card className="border-slate-200/80 shadow-sm"><CardContent className="flex items-start gap-4 p-5"><div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${colors[tone]}`}><Icon className="h-4 w-4" /></div><div className="min-w-0"><div className="text-xs font-medium text-slate-500">{label}</div><div className="mt-1 truncate text-2xl font-semibold tracking-tight text-slate-950">{value}</div><div className="mt-1 truncate text-xs text-slate-500">{detail}</div></div></CardContent></Card>; }
