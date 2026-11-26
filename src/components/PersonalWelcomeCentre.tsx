@@ -69,14 +69,7 @@ export function PersonalWelcomeCentre({
 
   const firstName = (user?.name || "Builder").split(" ")[0];
   const tier = (user?.membershipTier || "free").toLowerCase();
-
-  // Time-of-day greeting
-  const greeting = useMemo(() => {
-    const hour = new Date().getHours();
-    if (hour < 12) return "Good morning";
-    if (hour < 17) return "Good afternoon";
-    return "Good evening";
-  }, []);
+  const greeting = "Greetings";
 
   return (
     <div className="relative overflow-hidden rounded-3xl border border-purple-200/80 bg-white p-6 sm:p-8 shadow-sm transition-all duration-200 hover:shadow-md hover:border-purple-300">
@@ -94,15 +87,6 @@ export function PersonalWelcomeCentre({
 
             {/* Member Level Status Badge (Free, Standard, Pro) */}
             <MembershipTierBadge tier={tier} className="text-xs py-0.5 px-3" />
-
-            {/* Active Platform Status */}
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/80 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
-              </span>
-              Verified Active Member
-            </span>
 
             {demoMode && (
               <span className="inline-flex items-center rounded-full bg-amber-100/90 px-2.5 py-1 text-[11px] font-semibold text-amber-900">
