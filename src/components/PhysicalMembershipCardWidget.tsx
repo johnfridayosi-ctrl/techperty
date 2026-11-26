@@ -25,6 +25,7 @@ import {
 import { toast } from "sonner";
 import { MembershipCardOrderModal } from "./MembershipCardOrderModal";
 import { TechpertyPassport } from "./TechpertyPassport";
+import { RoxIdEmblem } from "./RoxIdBadge";
 import { CARD_PRICE_NAIRA, type MembershipCardOrder } from "@/types/card-orders";
 
 interface PhysicalMembershipCardWidgetProps {
@@ -363,7 +364,7 @@ export function PhysicalMembershipCardWidget({
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <Wifi className="h-4 w-4 text-white/80 rotate-90" />
+                    <RoxIdEmblem className="h-5 w-5" glowing />
                     <Badge className="bg-purple-600 text-white border-0 text-[10px] font-bold tracking-wider uppercase">
                       {memberTier}
                     </Badge>
@@ -375,8 +376,8 @@ export function PhysicalMembershipCardWidget({
                   <div className="h-9 w-12 rounded-md bg-gradient-to-tr from-amber-300 via-yellow-100 to-amber-400 border border-amber-400/80 shadow-inner flex items-center justify-center">
                     <div className="grid grid-cols-2 gap-1 w-8 h-6 border border-amber-900/40 rounded-xs opacity-50" />
                   </div>
-                  <div className="flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[9px] text-slate-300 border border-white/15">
-                    <Sparkles className="h-3 w-3 text-amber-300" />
+                  <div className="flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[9px] text-slate-300 border border-white/15">
+                    <Wifi className="h-3 w-3 text-orange-400 rotate-90" />
                     <span>NFC TAP & CONNECT</span>
                   </div>
                 </div>
@@ -384,8 +385,8 @@ export function PhysicalMembershipCardWidget({
                 {/* Bottom: Member Name and Card Details */}
                 <div className="flex items-end justify-between">
                   <div className="min-w-0 pr-2">
-                    <div className="text-[8px] tracking-wider uppercase text-slate-400">
-                      PHYSICAL SMART CARD
+                    <div className="text-[8px] tracking-wider uppercase text-cyan-300 font-mono">
+                      ROX ID: {user?.id ? `ROX-${1000 + (Number(user.id) % 9000)}` : "ROX-1001"}
                     </div>
                     <div className="text-sm font-bold tracking-wide text-white uppercase truncate">
                       {latestOrder?.recipientName || displayName}

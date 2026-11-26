@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { MembershipTierBadge, getTierDetails } from "@/components/MembershipTierBadge";
+import { RoxIdBadge, RoxIdEmblem } from "@/components/RoxIdBadge";
 import { toast } from "sonner";
 import {
   Award,
@@ -531,10 +532,9 @@ export function TechpertyPassport({
                         )}
 
                         {/* ID, Tier, Joined Date metadata */}
-                        <div className="pt-2 flex flex-wrap gap-4 text-xs">
+                        <div className="pt-2 flex flex-wrap items-center gap-4 text-xs">
                           <div>
-                            <span className="block text-[10px] uppercase text-purple-300">Membership ID</span>
-                            <span className="font-mono font-bold text-white text-sm">{membershipId}</span>
+                            <RoxIdBadge membershipId={membershipId} variant="compact" />
                           </div>
                           <div>
                             <span className="block text-[10px] uppercase text-purple-300">Cohort</span>

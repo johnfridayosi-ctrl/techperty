@@ -20,6 +20,7 @@ import { FindCollaboratorBoard } from "@/components/FindCollaboratorBoard";
 import { MemberDirectory } from "@/components/MemberDirectory";
 import { TechpertyGuideAssistant } from "@/components/TechpertyGuideAssistant";
 import { FancyLiveDailyStreakButton, DailyStreakCard } from "@/components/DailyStreakWidget";
+import { RoxIdBadge } from "@/components/RoxIdBadge";
 import { playDailyClaimSound } from "@/lib/sounds";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -780,6 +781,14 @@ function Membership({
   const displayTier = (user?.membershipTier || currentPlan?.slug || "free").toLowerCase();
   const currentTierDetails = getTierDetails(displayTier);
 
+  const membershipId = useMemo(() => {
+    if (user?.id) {
+      const num = typeof user.id === "number" ? user.id : parseInt(String(user.id).replace(/\D/g, "") || "1", 10);
+      return `ROX-${1000 + (num % 9000)}`;
+    }
+    return "ROX-1001";
+  }, [user?.id]);
+
   return (
     <div className="space-y-8">
       <PageHeading
@@ -826,11 +835,12 @@ function Membership({
         <Card className={`border shadow-sm overflow-hidden transition ${currentTierDetails.bannerBg}`}>
           <CardContent className="flex flex-wrap items-center justify-between gap-4 p-6">
             <div className="space-y-1.5">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <span className="text-xs font-semibold uppercase tracking-wider opacity-75">
                   Current Membership
                 </span>
                 <MembershipTierBadge tier={displayTier} />
+                <RoxIdBadge membershipId={membershipId} variant="status" />
                 {currentSub && (
                   <Badge variant="outline" className="text-xs capitalize">
                     {currentSub.status}

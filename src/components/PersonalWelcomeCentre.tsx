@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MembershipTierBadge } from "@/components/MembershipTierBadge";
 import { FancyLiveDailyStreakButton } from "@/components/DailyStreakWidget";
+import { RoxIdBadge } from "@/components/RoxIdBadge";
 import {
   Award,
   Bell,
@@ -95,11 +96,8 @@ export function PersonalWelcomeCentre({
         <div className="space-y-4 max-w-3xl">
           {/* Top meta strip */}
           <div className="flex flex-wrap items-center gap-2.5">
-            {/* Membership ID Pill */}
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-200 bg-purple-50/70 px-3 py-1 text-xs font-semibold text-purple-900 shadow-xs">
-              <ShieldCheck className="h-3.5 w-3.5 text-purple-600" />
-              <span className="tracking-wider uppercase font-mono">{membershipId}</span>
-            </span>
+            {/* Unique Rox Number ID Badge */}
+            <RoxIdBadge membershipId={membershipId} variant="compact" />
 
             {/* Tier Badge */}
             <MembershipTierBadge tier={tier} className="text-xs py-0.5 px-3" />
