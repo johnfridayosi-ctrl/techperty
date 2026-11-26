@@ -504,17 +504,6 @@ function Workspace({ preview }: { preview: any }) {
           </>
         )}
         <button onClick={() => go("rewards")} className="hidden items-center gap-2 rounded-full bg-amber-50 px-3 py-2 text-sm font-medium text-amber-700 sm:flex"><Award className="h-4 w-4" />{points.toLocaleString()} points</button>
-        {/* Fancy Live-Daily Streak Button in Desktop Header */}
-        <FancyLiveDailyStreakButton
-          variant="header"
-          currentStreak={currentStreak}
-          canClaimDaily={canClaimDaily}
-          onClaimDaily={() => claimDaily.mutate(undefined)}
-          isClaimingDaily={claimDaily.isPending}
-          weekTracker={weekTracker}
-          demoMode={demoMode}
-          onNavigate={go}
-        />
         <button type="button" onClick={() => go("notifications")} title="Notifications & Announcements" aria-label="Notifications" className={`relative flex h-10 w-10 items-center justify-center rounded-full border transition ${active === "notifications" ? "border-purple-500 bg-purple-50 text-purple-700 ring-2 ring-purple-200" : "border-purple-200 text-slate-500 hover:bg-purple-50 hover:text-purple-900"}`}><Bell className="h-4 w-4" /><span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-purple-500" /></button>{!demoMode && (
           <button
             type="button"
