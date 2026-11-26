@@ -28,6 +28,7 @@ import {
   Mail,
   Megaphone,
   MessageCircle,
+  Newspaper,
   Play,
   Plus,
   Save,
@@ -51,7 +52,7 @@ import { AdminCardOrdersManagement } from "./AdminCardOrdersManagement";
 
 const tabs = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "announcements", label: "Announcements & Broadcasts", icon: Megaphone },
+  { id: "announcements", label: "Community News & Blog", icon: Newspaper },
   { id: "adverts", label: "Advert Board (Max 21)", icon: Sparkles },
   { id: "card-orders", label: "Card Orders (₦2,080)", icon: CreditCard },
   { id: "courses", label: "Courses", icon: BookOpen },
@@ -1136,8 +1137,8 @@ function Header({
 function Overview({ data, setTab }: { data: any; setTab: (tab: Tab) => void }) {
   const items = [
     {
-      label: "Broadcast announcements",
-      value: "Broadcast",
+      label: "Community news & blog",
+      value: "Blogsite",
       tab: "announcements" as Tab,
     },
     {

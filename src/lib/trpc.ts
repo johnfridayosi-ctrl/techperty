@@ -529,6 +529,13 @@ export const trpc = {
           announcementActions.createAnnouncement(input)
       ),
     },
+    update: {
+      useMutation: createMutationHook(
+        ["announcements.list", "member.home"],
+        (input: Parameters<typeof announcementActions.updateAnnouncement>[0]) =>
+          announcementActions.updateAnnouncement(input)
+      ),
+    },
     delete: {
       useMutation: createMutationHook(
         ["announcements.list", "member.home"],
