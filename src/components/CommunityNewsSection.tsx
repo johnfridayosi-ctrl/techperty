@@ -130,7 +130,7 @@ export function CommunityNewsSection({
             <span>Community News & Blog</span>
           </div>
           <h2 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
-            Rox Tech Community News
+            Community News
           </h2>
           <p className="mt-1 max-w-2xl text-sm text-slate-500">
             Practical technology insights, ecosystem roadmap, founder spotlights, and official broadcasts.
