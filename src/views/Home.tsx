@@ -356,37 +356,7 @@ function Landing({ preview }: { preview: any }) {
       </section>
 
       {/* Advert Board on Landing */}
-      <section className="mx-auto max-w-7xl px-5 py-12 lg:px-8 border-t border-slate-200/60">
-        <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div>
-            <div className="mb-3">
-              <div className="relative inline-flex items-center">
-                <div className="absolute -inset-0.5 rounded-full bg-gradient-to-r from-amber-500 via-purple-600 to-indigo-500 opacity-70 blur-xs animate-pulse" />
-                <span className="relative inline-flex items-center gap-2.5 overflow-hidden rounded-full border border-purple-300/40 bg-gradient-to-r from-[#16062d] via-[#280c4f] to-[#120426] px-4 py-2 text-xs font-bold text-white shadow-lg shadow-purple-950/30">
-                  <span className="relative flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-tr from-amber-400 via-orange-500 to-purple-600 text-white shadow-xs shadow-amber-500/30">
-                    <Sparkles className="h-3 w-3 text-amber-100 fill-amber-200/50" />
-                  </span>
-                  <span className="font-black uppercase tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-white to-purple-200">
-                    TOOLS UPDATE
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/25 border border-emerald-400/40 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
-                    <span className="relative flex h-1.5 w-1.5">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-80" />
-                      <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
-                    </span>
-                    Active Perks & Deals
-                  </span>
-                </span>
-              </div>
-            </div>
-            <h2 className="text-3xl font-semibold tracking-[-0.04em] text-slate-950 sm:text-4xl">
-              Verified Partner Opportunities & Ecosystem Perks
-            </h2>
-            <p className="mt-1 text-sm text-slate-600">
-              Verified sponsor perks, founder grants, and developer opportunities managed by the community desk.
-            </p>
-          </div>
-        </div>
+      <section className="mx-auto max-w-7xl px-5 py-8 lg:px-8 border-t border-purple-100/70">
         <AdvertBoard mode="dashboard" />
       </section>
       <section className="mx-auto max-w-7xl px-5 py-20 lg:px-8"><div className="rounded-[30px] bg-gradient-to-br from-[#2563eb] via-[#7c3aed] to-[#f97316] px-7 py-10 text-white shadow-2xl shadow-orange-200 sm:px-12 sm:py-14"><div className="grid items-center gap-8 lg:grid-cols-[1fr_auto]"><div><div className="text-sm font-medium text-blue-100">Your next useful move is waiting.</div><h2 className="mt-3 max-w-2xl text-4xl font-semibold tracking-[-0.04em]">Build with more clarity, community, and courage.</h2></div><Button size="lg" className="h-12 rounded-full bg-white px-7 text-orange-700 hover:bg-orange-50 font-medium" onClick={() => startSignUp()}>Join the Techperty <ArrowRight className="ml-2 h-4 w-4" /></Button></div></div></section>
