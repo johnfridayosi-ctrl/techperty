@@ -153,6 +153,13 @@ export async function signUpAction(input: {
           console.warn("[Auth] revalidate warning:", rErr);
         }
 
+        // Send welcome email via Nodemailer asynchronously
+        if (user.email) {
+          sendWelcomeEmail({ email: user.email, name: user.name }).catch((err) =>
+            console.error("[Auth] Welcome email send error:", err)
+          );
+        }
+
         return {
           success: true,
           id: user.id,
@@ -300,9 +307,11 @@ export async function signUpAction(input: {
     }
 
     // Send welcome email via Nodemailer asynchronously
-    sendWelcomeEmail({ email: user.email, name: user.name }).catch((err) =>
-      console.error("[Auth] Welcome email send error:", err)
-    );
+    if (user.email) {
+      sendWelcomeEmail({ email: user.email, name: user.name }).catch((err) =>
+        console.error("[Auth] Welcome email send error:", err)
+      );
+    }
 
     return {
       success: true,
