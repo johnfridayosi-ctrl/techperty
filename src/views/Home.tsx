@@ -359,21 +359,24 @@ function Landing({ preview }: { preview: any }) {
         <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
             <div className="mb-3">
-              <span className="inline-flex items-center gap-2.5 rounded-full border border-orange-200/90 bg-gradient-to-r from-orange-50 via-white to-amber-50/70 px-4 py-1.5 text-xs font-semibold text-slate-800 shadow-xs">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-xs">
-                  <Megaphone className="h-3 w-3" />
-                </span>
-                <span className="font-bold tracking-tight text-slate-900 uppercase">
-                  TOOLS UPDATE
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/80 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
-                  <span className="relative flex h-1.5 w-1.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
+              <div className="relative inline-flex items-center">
+                <div className="absolute -inset-0.5 rounded-full bg-gradient-to-r from-amber-500 via-purple-600 to-indigo-500 opacity-70 blur-xs animate-pulse" />
+                <span className="relative inline-flex items-center gap-2.5 overflow-hidden rounded-full border border-purple-300/40 bg-gradient-to-r from-[#16062d] via-[#280c4f] to-[#120426] px-4 py-2 text-xs font-bold text-white shadow-lg shadow-purple-950/30">
+                  <span className="relative flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-tr from-amber-400 via-orange-500 to-purple-600 text-white shadow-xs shadow-amber-500/30">
+                    <Sparkles className="h-3 w-3 text-amber-100 fill-amber-200/50" />
                   </span>
-                  Active
+                  <span className="font-black uppercase tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-white to-purple-200">
+                    TOOLS UPDATE
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/25 border border-emerald-400/40 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+                    <span className="relative flex h-1.5 w-1.5">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-80" />
+                      <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
+                    </span>
+                    Active Perks & Deals
+                  </span>
                 </span>
-              </span>
+              </div>
             </div>
             <h2 className="text-3xl font-semibold tracking-[-0.04em] text-slate-950 sm:text-4xl">
               Verified Partner Opportunities & Ecosystem Perks

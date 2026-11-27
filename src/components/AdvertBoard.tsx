@@ -145,25 +145,29 @@ export function AdvertBoard({ mode = "dashboard", className = "" }: AdvertBoardP
         >
           {/* Header Bar */}
           <div className="flex items-center justify-between gap-2 border-b border-slate-200/60 pb-3">
-            <button
-              type="button"
-              onClick={() => setShowAllModal(true)}
-              className="group inline-flex items-center gap-2 rounded-full border border-purple-200/90 bg-gradient-to-r from-purple-50 via-white to-violet-50/70 px-3 py-1 text-xs font-bold text-slate-800 shadow-xs transition-all duration-200 hover:border-purple-300 hover:bg-purple-100/60 hover:text-purple-950 hover:shadow-md hover:shadow-purple-500/10 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
-            >
-              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-gradient-to-br from-purple-600 to-violet-600 text-white shadow-xs group-hover:scale-110 transition-transform">
-                <Megaphone className="h-2.5 w-2.5" />
-              </span>
-              <span className="font-bold tracking-tight text-slate-900 group-hover:text-purple-700 transition-colors uppercase">
-                TOOLS UPDATE
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/80 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-800">
-                <span className="relative flex h-1.5 w-1.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
+            <div className="relative inline-flex items-center">
+              <div className="absolute -inset-0.5 rounded-full bg-gradient-to-r from-amber-500 via-purple-600 to-indigo-500 opacity-60 blur-xs transition duration-300 group-hover:opacity-100 group-hover:blur-sm animate-pulse" />
+              <button
+                type="button"
+                onClick={() => setShowAllModal(true)}
+                className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-purple-300/40 bg-gradient-to-r from-[#16062d] via-[#280c4f] to-[#120426] px-3.5 py-1.5 text-xs font-bold text-white shadow-lg shadow-purple-950/30 transition-all duration-300 hover:scale-[1.03] hover:border-amber-400/70 hover:shadow-xl hover:shadow-purple-500/25 active:scale-[0.98] cursor-pointer"
+              >
+                <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-1000 group-hover:translate-x-full" />
+                <span className="relative flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-tr from-amber-400 via-orange-500 to-purple-600 text-white shadow-xs shadow-amber-500/30 transition-transform duration-300 group-hover:rotate-12">
+                  <Sparkles className="h-3 w-3 text-amber-100 fill-amber-200/50" />
                 </span>
-                Active
-              </span>
-            </button>
+                <span className="font-black uppercase tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-white to-purple-200">
+                  TOOLS UPDATE
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/25 border border-emerald-400/40 px-2 py-0.5 text-[9px] font-bold text-emerald-300">
+                  <span className="relative flex h-1.5 w-1.5">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-80" />
+                    <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  </span>
+                  Live
+                </span>
+              </button>
+            </div>
             <div className="flex items-center gap-1.5 text-xs text-slate-400">
               <span className="text-[10px] font-medium text-slate-500">
                 {currentIndex + 1}/{total}
@@ -271,25 +275,44 @@ export function AdvertBoard({ mode = "dashboard", className = "" }: AdvertBoardP
           <div className="flex items-center gap-2.5">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowAllModal(true)}
-                  className="group inline-flex items-center gap-2.5 rounded-full border border-purple-200/90 bg-gradient-to-r from-purple-50 via-white to-violet-50/70 px-4 py-1.5 text-xs font-semibold text-slate-800 shadow-xs transition-all duration-200 hover:border-purple-300 hover:bg-purple-100/60 hover:text-purple-950 hover:shadow-md hover:shadow-purple-500/10 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
-                >
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-purple-600 to-violet-600 text-white shadow-xs group-hover:scale-110 transition-transform">
-                    <Megaphone className="h-3 w-3" />
-                  </span>
-                  <span className="font-bold tracking-tight text-slate-900 group-hover:text-purple-700 transition-colors uppercase">
-                    TOOLS UPDATE
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/80 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
-                    <span className="relative flex h-1.5 w-1.5">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                      <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
+                <div className="relative inline-flex items-center">
+                  {/* Ambient pulsating neon-aura ring */}
+                  <div className="absolute -inset-0.5 rounded-full bg-gradient-to-r from-amber-500 via-purple-600 to-indigo-500 opacity-70 blur-xs transition duration-500 group-hover:opacity-100 group-hover:blur-sm animate-pulse" />
+                  
+                  <button
+                    type="button"
+                    onClick={() => setShowAllModal(true)}
+                    className="group relative inline-flex items-center gap-2.5 overflow-hidden rounded-full border border-purple-300/40 bg-gradient-to-r from-[#16062d] via-[#280c4f] to-[#120426] px-4 py-2 text-xs font-bold text-white shadow-xl shadow-purple-950/30 transition-all duration-300 hover:scale-[1.04] hover:border-amber-400/70 hover:shadow-2xl hover:shadow-purple-500/30 active:scale-[0.98] cursor-pointer"
+                  >
+                    {/* Continuous light sheen animation sweep on hover */}
+                    <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-1000 group-hover:translate-x-full" />
+                    
+                    {/* Special 3D Medallion with spinning Sparkle & Megaphone */}
+                    <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-tr from-amber-400 via-orange-500 to-purple-600 text-white shadow-md shadow-amber-500/40 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110">
+                      <Sparkles className="h-3.5 w-3.5 text-amber-100 fill-amber-200/50" />
                     </span>
-                    {total} Active
-                  </span>
-                </button>
+
+                    {/* Gradient Shimmer Text */}
+                    <span className="flex items-center gap-1.5 font-black uppercase tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-white to-purple-200 group-hover:from-white group-hover:to-amber-200 transition-colors">
+                      TOOLS UPDATE
+                    </span>
+
+                    {/* High-tech Live Pulse Badge */}
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/25 border border-emerald-400/40 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300 backdrop-blur-xs">
+                      <span className="relative flex h-2 w-2">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-80" />
+                        <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400 shadow-xs shadow-emerald-300" />
+                      </span>
+                      <span>{total} LIVE</span>
+                    </span>
+
+                    {/* Micro-callout chip */}
+                    <span className="hidden items-center gap-1 text-[10px] font-medium text-purple-200/80 transition-colors group-hover:text-amber-200 sm:inline-flex pl-1">
+                      <span className="font-semibold text-amber-300">⚡ Perks</span>
+                      <ChevronRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5 text-amber-300" />
+                    </span>
+                  </button>
+                </div>
               </div>
               <p className="mt-1 text-[11px] text-slate-500">
                 Official ecosystem deals, partner perks & utility opportunities (Capacity: up to 21)
@@ -454,18 +477,24 @@ function AllAdvertsModal({
       <div className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl border border-slate-200 bg-white shadow-2xl p-6 sm:p-8">
         {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-5">
-          <div>
-            <div className="flex items-center gap-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-orange-100 text-orange-700">
-                <Megaphone className="h-4 w-4" />
-              </div>
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-950 uppercase">
-                TOOLS UPDATE
-              </h2>
+          <div className="flex items-center gap-3.5">
+            <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-amber-400 via-orange-500 to-purple-600 text-white shadow-lg shadow-purple-500/25">
+              <Sparkles className="h-6 w-6 text-amber-100 fill-amber-200/50" />
             </div>
-            <p className="mt-1 text-xs sm:text-sm text-slate-500">
-              Browse up to 21 active sponsor campaigns, member perks, and ecosystem partner offers.
-            </p>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-950 uppercase">
+                  TOOLS UPDATE
+                </h2>
+                <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 px-2.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
+                  <Sparkles className="h-3 w-3 text-amber-300" />
+                  Ecosystem Perks & Deals
+                </span>
+              </div>
+              <p className="mt-0.5 text-xs sm:text-sm text-slate-500">
+                Browse verified partner perks, founder deals, software tools & machine opportunities (Capacity: up to 21).
+              </p>
+            </div>
           </div>
           <button
             type="button"
