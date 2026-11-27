@@ -16,6 +16,9 @@ model User {
   loginMethod  String?  @db.VarChar(64)
   role         String   @default("user") @db.VarChar(32)
   membershipTier String @default("free") @db.VarChar(32)
+  emailVerified Boolean  @default(false)
+  verificationCode String? @db.VarChar(12)
+  verificationExpiresAt DateTime?
   referralCode String?  @unique @db.VarChar(32)
   referredById Int?
   createdAt    DateTime @default(now())
