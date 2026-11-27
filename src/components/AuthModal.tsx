@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { loginAction, signUpAction } from "@/actions/auth";
 import { trpc } from "@/lib/trpc";
-import { ArrowRight, Loader2, Lock, Mail, Sparkles, User } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail, Sparkles, User } from "lucide-react";
 
 export function AuthModal() {
   const [isOpen, setIsOpen] = useState(false);
@@ -16,6 +16,7 @@ export function AuthModal() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [referralCode, setReferralCode] = useState("");
   const [isPending, setIsPending] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -234,13 +235,22 @@ export function AuthModal() {
             <div className="relative">
               <Lock className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
               <Input
-                type="password"
+                type={showPassword ? "text" : "password"}
                 placeholder={mode === "signup" ? "At least 6 characters" : "••••••••"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="rounded-xl border-slate-200 pl-9"
+                className="rounded-xl border-slate-200 pl-9 pr-10"
                 required
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-2.5 top-2.5 rounded-lg p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                title={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
             </div>
           </div>
 
