@@ -126,7 +126,7 @@ export const navGroups: NavGroup[] = [
     icon: LayoutDashboard,
     defaultId: "overview",
     sublinks: [
-      { id: "overview", label: "Member HQ", icon: LayoutDashboard },
+      { id: "overview", label: "Member Dashboard", icon: LayoutDashboard },
       { id: "notifications", label: "Notifications & Updates", icon: Bell, badge: "Live", badgeColor: "bg-purple-100 text-purple-800" },
     ],
   },

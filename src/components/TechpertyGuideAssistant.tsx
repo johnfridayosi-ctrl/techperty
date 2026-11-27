@@ -156,7 +156,7 @@ export function TechpertyGuideAssistant({
             role: "assistant",
             text: `I understand you're asking about "${text}". \n\nAs your Techperty Guide, I can help you with:\n• **Opportunity Radar**: Finding founder grants, jobs, and utility machinery co-ownership.\n• **Daily Mission Control**: Completing tasks to earn points toward your 3,000 annual cap.\n• **Partner Perks**: Claiming discounts on cloud computing, fiber internet, and co-working spaces.\n• **Collaborator Board**: Finding technical co-founders and growth partners.\n\nWhich of these would you like to explore?`,
             actionDestination: "overview",
-            actionText: "Return to Member HQ",
+            actionText: "Return to Member Dashboard",
           };
 
       setMessages((prev) => [...prev, aiMsg]);

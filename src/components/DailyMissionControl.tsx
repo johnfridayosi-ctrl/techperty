@@ -53,7 +53,7 @@ const MISSIONS_CATALOG: Mission[] = [
     category: "today",
     categoryLabel: "Today's Missions",
     title: "Daily Ecosystem Check-in",
-    instructions: "Sign into your Member HQ, review trending announcements, and verify your account status.",
+    instructions: "Sign into your Member Dashboard, review trending announcements, and verify your account status.",
     points: 5,
     difficulty: "Starter",
     expiryText: "Resets every 24h at 00:00 UTC",
