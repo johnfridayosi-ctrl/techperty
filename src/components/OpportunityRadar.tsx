@@ -221,6 +221,18 @@ export function OpportunityRadar({
     } catch (e) {}
   }, []);
 
+  // Prevent background scroll and mobile page overlap when modal is open
+  useEffect(() => {
+    if (selectedOpp) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [selectedOpp]);
+
   const toggleSave = (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     setSavedIds((prev) => {
@@ -686,12 +698,24 @@ export function OpportunityRadar({
 
       {/* Opportunity Detail & Pledge Modal */}
       {selectedOpp && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-xs">
-          <Card className="max-h-[90vh] w-full max-w-2xl overflow-y-auto border-purple-200 bg-white p-6 rounded-3xl shadow-2xl space-y-6">
-            <div className="flex items-start justify-between gap-4 border-b border-purple-100 pb-4">
-              <div>
-                <div className="flex items-center gap-2">
-                  <Badge variant="outline" className="border-purple-200 bg-purple-50 text-purple-800 text-xs">
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 p-0 sm:p-4 backdrop-blur-sm animate-in fade-in duration-200"
+          onClick={() => setSelectedOpp(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative flex flex-col max-h-[88vh] sm:max-h-[90vh] w-full max-w-2xl rounded-t-[28px] sm:rounded-3xl border border-purple-200 bg-white shadow-2xl overflow-hidden"
+          >
+            {/* Mobile Drag Indicator */}
+            <div className="sm:hidden flex justify-center pt-2.5 pb-1 bg-white">
+              <div className="h-1.5 w-12 rounded-full bg-slate-200" />
+            </div>
+
+            {/* Sticky Header */}
+            <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-purple-100 bg-white/95 px-5 py-4 sm:px-6 backdrop-blur-md shrink-0">
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Badge variant="outline" className="border-purple-200 bg-purple-50 text-purple-800 text-[11px] font-semibold">
                     {selectedOpp.categoryLabel}
                   </Badge>
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-800">
@@ -699,126 +723,129 @@ export function OpportunityRadar({
                     {selectedOpp.verificationStatus === "platform_verified" ? "Platform Verified" : "Partner Verified"}
                   </span>
                 </div>
-                <h2 className="mt-2 text-2xl font-bold text-slate-950">
+                <h2 className="mt-1.5 text-lg sm:text-2xl font-bold text-slate-950 leading-snug break-words">
                   {selectedOpp.title}
                 </h2>
-                <div className="mt-1 text-xs text-slate-500 font-medium flex items-center gap-3">
-                  <span>{selectedOpp.organization}</span>
+                <div className="mt-1 text-xs text-slate-500 font-medium flex flex-wrap items-center gap-2">
+                  <span className="font-semibold text-slate-700">{selectedOpp.organization}</span>
                   <span>·</span>
                   <span className="flex items-center gap-1">
-                    <MapPin className="h-3 w-3 text-purple-600" /> {selectedOpp.location}
+                    <MapPin className="h-3 w-3 text-purple-600 shrink-0" /> {selectedOpp.location}
                   </span>
                 </div>
               </div>
 
-              <Button
-                variant="ghost"
-                size="icon"
+              <button
+                type="button"
                 onClick={() => setSelectedOpp(null)}
-                className="rounded-full hover:bg-slate-100"
+                aria-label="Close opportunity modal"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-900 transition-colors"
               >
                 <X className="h-5 w-5" />
-              </Button>
+              </button>
             </div>
 
-            {/* Description & Overview */}
-            <div className="space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
-              <div>
-                <h4 className="font-bold text-slate-950 text-xs uppercase tracking-wider mb-1.5">
-                  Opportunity Summary
-                </h4>
-                <p>{selectedOpp.description}</p>
-              </div>
-
-              {/* Compensation / Value Box */}
-              <div className="rounded-2xl border border-purple-100 bg-purple-50/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            {/* Scrollable Content Body */}
+            <div className="overflow-y-auto px-5 py-5 sm:px-6 space-y-5 flex-1">
+              {/* Description & Overview */}
+              <div className="space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
                 <div>
-                  <span className="text-[11px] font-bold uppercase text-purple-800 block">
-                    {selectedOpp.category === "utility_machines" ? "Estimated Asset Value" : "Value / Payout"}
-                  </span>
-                  <span className="text-lg font-extrabold text-slate-950">
-                    {selectedOpp.valueOrReward}
-                  </span>
+                  <h4 className="font-bold text-slate-950 text-xs uppercase tracking-wider mb-1.5">
+                    Opportunity Summary
+                  </h4>
+                  <p>{selectedOpp.description}</p>
                 </div>
-                <div>
-                  <span className="text-[11px] uppercase text-slate-500 block">Deadline</span>
-                  <span className="font-semibold text-slate-900">{selectedOpp.deadline}</span>
-                </div>
-              </div>
 
-              {/* Eligibility Criteria */}
-              <div>
-                <h4 className="font-bold text-slate-950 text-xs uppercase tracking-wider mb-2">
-                  Eligibility & Verification Requirements
-                </h4>
-                <ul className="space-y-2">
-                  {selectedOpp.eligibility.map((req, idx) => (
-                    <li key={idx} className="flex items-start gap-2 text-xs text-slate-600">
-                      <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                      <span>{req}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Utility Machines Specific Interactive Pledge Form */}
-              {selectedOpp.category === "utility_machines" && selectedOpp.utilityData && (
-                <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-5 space-y-4">
-                  <div className="space-y-1">
-                    <h4 className="font-bold text-sm text-amber-950 flex items-center gap-1.5">
-                      <Wrench className="h-4 w-4 text-amber-600" />
-                      Co-Ownership Research & Expression of Interest
-                    </h4>
-                    <p className="text-[11px] text-amber-800 leading-relaxed">
-                      {selectedOpp.utilityData.disclosures}
-                    </p>
-                  </div>
-
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div>
-                      <label className="text-[11px] font-semibold text-slate-700 block mb-1">
-                        Pledge Amount (₦)
-                      </label>
-                      <Input
-                        type="number"
-                        min={selectedOpp.utilityData.minParticipation}
-                        value={pledgedAmount}
-                        onChange={(e) => setPledgedAmount(e.target.value)}
-                        placeholder={String(selectedOpp.utilityData.minParticipation)}
-                        className="rounded-xl border-slate-300 bg-white"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-[11px] font-semibold text-slate-700 block mb-1">
-                        Participation Units
-                      </label>
-                      <Input
-                        type="number"
-                        min="1"
-                        value={participationUnits}
-                        onChange={(e) => setParticipationUnits(e.target.value)}
-                        className="rounded-xl border-slate-300 bg-white"
-                      />
-                    </div>
-                  </div>
-
+                {/* Compensation / Value Box */}
+                <div className="rounded-2xl border border-purple-100 bg-purple-50/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <label className="text-[11px] font-semibold text-slate-700 block mb-1">
-                      Message or Inquiry for Hub Desk (optional)
-                    </label>
-                    <Textarea
-                      value={pledgeMessage}
-                      onChange={(e) => setPledgeMessage(e.target.value)}
-                      placeholder="What would you like to understand about this machinery opportunity?"
-                      className="rounded-xl border-slate-300 bg-white min-h-[70px]"
-                    />
+                    <span className="text-[11px] font-bold uppercase text-purple-800 block">
+                      {selectedOpp.category === "utility_machines" ? "Estimated Asset Value" : "Value / Payout"}
+                    </span>
+                    <span className="text-lg font-extrabold text-slate-950">
+                      {selectedOpp.valueOrReward}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[11px] uppercase text-slate-500 block">Deadline</span>
+                    <span className="font-semibold text-slate-900">{selectedOpp.deadline}</span>
                   </div>
                 </div>
-              )}
+
+                {/* Eligibility Criteria */}
+                <div>
+                  <h4 className="font-bold text-slate-950 text-xs uppercase tracking-wider mb-2">
+                    Eligibility & Verification Requirements
+                  </h4>
+                  <ul className="space-y-2">
+                    {selectedOpp.eligibility.map((req, idx) => (
+                      <li key={idx} className="flex items-start gap-2 text-xs text-slate-600">
+                        <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+                        <span>{req}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Utility Machines Specific Interactive Pledge Form */}
+                {selectedOpp.category === "utility_machines" && selectedOpp.utilityData && (
+                  <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-5 space-y-4">
+                    <div className="space-y-1">
+                      <h4 className="font-bold text-sm text-amber-950 flex items-center gap-1.5">
+                        <Wrench className="h-4 w-4 text-amber-600" />
+                        Co-Ownership Research & Expression of Interest
+                      </h4>
+                      <p className="text-[11px] text-amber-800 leading-relaxed">
+                        {selectedOpp.utilityData.disclosures}
+                      </p>
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <label className="text-[11px] font-semibold text-slate-700 block mb-1">
+                          Pledge Amount (₦)
+                        </label>
+                        <Input
+                          type="number"
+                          min={selectedOpp.utilityData.minParticipation}
+                          value={pledgedAmount}
+                          onChange={(e) => setPledgedAmount(e.target.value)}
+                          placeholder={String(selectedOpp.utilityData.minParticipation)}
+                          className="rounded-xl border-slate-300 bg-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-semibold text-slate-700 block mb-1">
+                          Participation Units
+                        </label>
+                        <Input
+                          type="number"
+                          min="1"
+                          value={participationUnits}
+                          onChange={(e) => setParticipationUnits(e.target.value)}
+                          className="rounded-xl border-slate-300 bg-white"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="text-[11px] font-semibold text-slate-700 block mb-1">
+                        Message or Inquiry for Hub Desk (optional)
+                      </label>
+                      <Textarea
+                        value={pledgeMessage}
+                        onChange={(e) => setPledgeMessage(e.target.value)}
+                        placeholder="What would you like to understand about this machinery opportunity?"
+                        className="rounded-xl border-slate-300 bg-white min-h-[70px]"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
 
-            {/* Actions */}
-            <div className="pt-2 flex flex-col sm:flex-row gap-3">
+            {/* Sticky Action Footer */}
+            <div className="sticky bottom-0 z-10 border-t border-purple-100 bg-white/95 px-5 py-3 sm:px-6 backdrop-blur-md flex flex-col sm:flex-row gap-2.5 shrink-0">
               {selectedOpp.category === "utility_machines" ? (
                 <Button
                   disabled={demoMode || pledgeMutation.isPending || payMutation.isPending}
@@ -857,7 +884,7 @@ export function OpportunityRadar({
                 {savedIds.includes(String(selectedOpp.id)) ? "Remove Bookmark" : "Save Opportunity"}
               </Button>
             </div>
-          </Card>
+          </div>
         </div>
       )}
     </div>
