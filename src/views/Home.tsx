@@ -48,6 +48,7 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   CircleDollarSign,
   Clock,
@@ -428,7 +429,20 @@ function FeatureCard({ icon: Icon, title, body, tone }: { icon: any; title: stri
 function Workspace({ preview }: { preview: any }) {
   const { user, isAuthenticated, logout } = useAuth();
   const [, setLocation] = useLocation();
-  const [active, setActive] = useState("overview");
+  const [active, setActive] = useState<string>(() => {
+    if (typeof window !== "undefined") {
+      const tabParam = new URLSearchParams(window.location.search).get("tab");
+      if (tabParam) return tabParam;
+    }
+    return "overview";
+  });
+  const [historyStack, setHistoryStack] = useState<string[]>(() => {
+    if (typeof window !== "undefined") {
+      const tabParam = new URLSearchParams(window.location.search).get("tab");
+      return tabParam && tabParam !== "overview" ? ["overview", tabParam] : ["overview"];
+    }
+    return ["overview"];
+  });
   const [mobileOpen, setMobileOpen] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const [showDonation, setShowDonation] = useState(false);
@@ -500,6 +514,35 @@ function Workspace({ preview }: { preview: any }) {
     }
   }, []);
 
+  // Browser History & Popstate integration
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const currentParams = new URLSearchParams(window.location.search);
+    const initialTab = currentParams.get("tab") || "overview";
+    if (!window.history.state || typeof window.history.state.tab !== "string") {
+      window.history.replaceState({ tab: initialTab, isInitial: true }, "", window.location.href);
+    }
+
+    const handlePopState = (event: PopStateEvent) => {
+      const searchParams = new URLSearchParams(window.location.search);
+      const targetTab = event.state?.tab || searchParams.get("tab") || "overview";
+      setActive(targetTab);
+      setHistoryStack((prev) => {
+        if (prev.length > 1 && prev[prev.length - 2] === targetTab) {
+          return prev.slice(0, -1);
+        }
+        if (prev[prev.length - 1] === targetTab) {
+          return prev;
+        }
+        return [...prev, targetTab];
+      });
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
   // Collapsible Nav Groups State (Max 5 top-level items)
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
     const parent = navGroups.find((g) => g.sublinks.some((s) => s.id === "overview"));
@@ -534,23 +577,72 @@ function Workspace({ preview }: { preview: any }) {
 
   const currentTabLabel = navGroups.flatMap((g) => g.sublinks).find((s) => s.id === active)?.label || "Dashboard";
 
-  const go = (id: string) => {
-    if (id === "cards" || id === "passport") {
-      setActive("membership");
+  const go = (id: string, replace = false) => {
+    let target = id;
+    if (target === "cards" || target === "passport") {
+      target = "membership";
       if (id === "passport") setShowPassport(true);
-      setMobileOpen(false);
-      return;
     }
-    setActive(id);
     setMobileOpen(false);
+
+    if (target === active) return;
+
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (target === "overview") {
+        url.searchParams.delete("tab");
+        url.searchParams.delete("thread");
+      } else {
+        url.searchParams.set("tab", target);
+        if (target !== "community") url.searchParams.delete("thread");
+      }
+
+      if (replace) {
+        window.history.replaceState({ tab: target, isInitial: false }, "", url.toString());
+      } else {
+        window.history.pushState({ tab: target, isInitial: false }, "", url.toString());
+      }
+    }
+
+    setHistoryStack((prev) => (replace ? [...prev.slice(0, -1), target] : [...prev, target]));
+    setActive(target);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  const goBack = () => {
+    setMobileOpen(false);
+    if (
+      typeof window !== "undefined" &&
+      window.history.state &&
+      !window.history.state.isInitial &&
+      historyStack.length > 1
+    ) {
+      window.history.back();
+    } else if (historyStack.length > 1) {
+      const prev = historyStack[historyStack.length - 2] || "overview";
+      go(prev, true);
+    } else {
+      go("overview");
+    }
+  };
+
   const signOut = async () => { await logout(); setLocation("/"); };
   return <div className="min-h-screen bg-[#ede3f8] text-slate-900">
     <div className="flex min-h-screen">
       <aside className={`fixed inset-y-0 left-0 z-40 flex w-[275px] flex-col border-r border-purple-200/80 bg-white/95 backdrop-blur-md shadow-xs transition-transform lg:static lg:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}>
         {/* Sidebar Header with Brand and Mobile Close Button */}
         <div className="flex h-20 items-center justify-between border-b border-purple-50 px-5">
-          <Brand compact />
+          <button
+            type="button"
+            onClick={() => go("overview")}
+            className="flex items-center gap-3 text-left hover:opacity-85 transition cursor-pointer"
+            title="Member Dashboard"
+          >
+            <Brand compact />
+            <span className="font-extrabold text-sm tracking-wider uppercase text-slate-950 leading-none">
+              Techperty
+            </span>
+          </button>
           <Button
             variant="ghost"
             size="icon"
@@ -738,7 +830,76 @@ function Workspace({ preview }: { preview: any }) {
         </div>
       </aside>
       {mobileOpen && <button aria-label="Close menu" onClick={() => setMobileOpen(false)} className="fixed inset-0 z-30 bg-slate-950/20 lg:hidden" />}
-      <div className="min-w-0 flex-1"><header className="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-purple-200/80 bg-white/92 px-4 sm:px-5 backdrop-blur-md shadow-xs lg:px-9"><div className="flex items-center gap-2.5 sm:gap-3 min-w-0"><Button variant="ghost" size="icon" className="lg:hidden shrink-0 text-slate-700 hover:text-purple-700 hover:bg-purple-50 -ml-1" onClick={() => setMobileOpen(true)} aria-label="Open menu"><Menu className="h-5 w-5" /></Button><div className="flex items-center gap-2.5 lg:hidden min-w-0"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-2xs border border-purple-100 overflow-hidden"><img src="/techperty-logo.png" alt="Techperty logo" className="h-full w-full object-contain" /></div><div className="flex flex-col min-w-0"><span className="font-bold text-xs sm:text-sm text-slate-950 truncate leading-none">{currentTabLabel}</span></div></div><div className="hidden lg:block">{demoMode && <div className="text-sm text-slate-500">Starter preview · read-only</div>}<div className="flex items-center gap-2"><div className="font-semibold tracking-tight text-slate-950">{title}</div>{!demoMode && <MembershipTierBadge tier={displayUser?.membershipTier} />}</div></div></div><div className="flex items-center gap-2">
+      <div className="min-w-0 flex-1">
+        <header className="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-purple-200/80 bg-white/92 px-4 sm:px-5 backdrop-blur-md shadow-xs lg:px-9">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="lg:hidden shrink-0 text-slate-700 hover:text-purple-700 hover:bg-purple-50 -ml-1"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open menu"
+            >
+              <Menu className="h-5 w-5" />
+            </Button>
+
+            {/* Back Button (Mobile & Desktop) */}
+            {active !== "overview" && (
+              <button
+                type="button"
+                onClick={goBack}
+                className="group inline-flex items-center gap-1 sm:gap-1.5 rounded-xl border border-purple-200/90 bg-purple-50/90 hover:bg-purple-100/90 px-2.5 py-1.5 text-xs font-bold text-purple-800 transition-all shadow-2xs hover:scale-[1.02] active:scale-[0.98] shrink-0 cursor-pointer"
+                title="Go back to previous page"
+                aria-label="Go back to previous page"
+              >
+                <ChevronLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5 text-purple-700" />
+                <span className="text-xs">Back</span>
+              </button>
+            )}
+
+            {/* Mobile View: Logo + Page Title */}
+            <div className="flex items-center gap-2 lg:hidden min-w-0">
+              <button
+                type="button"
+                onClick={() => go("overview")}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-2xs border border-purple-100 overflow-hidden hover:opacity-85 transition cursor-pointer"
+                title="Go to Member Dashboard"
+              >
+                <img src="/techperty-logo.png" alt="Techperty logo" className="h-full w-full object-contain" />
+              </button>
+              <div className="flex flex-col min-w-0">
+                <span className="font-bold text-xs sm:text-sm text-slate-950 truncate leading-none">
+                  {currentTabLabel}
+                </span>
+              </div>
+            </div>
+
+            {/* Desktop View: Breadcrumbs / Title */}
+            <div className="hidden lg:block min-w-0">
+              {active !== "overview" ? (
+                <div className="flex items-center gap-2 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => go("overview")}
+                    className="text-xs font-medium text-slate-500 hover:text-purple-700 hover:underline transition truncate cursor-pointer"
+                  >
+                    Member Dashboard
+                  </button>
+                  <ChevronRight className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                  <span className="font-bold text-sm text-slate-950 truncate">{currentTabLabel}</span>
+                  {!demoMode && <MembershipTierBadge tier={displayUser?.membershipTier} className="ml-1" />}
+                </div>
+              ) : (
+                <div>
+                  {demoMode && <div className="text-xs text-slate-500">Starter preview · read-only</div>}
+                  <div className="flex items-center gap-2">
+                    <div className="font-semibold tracking-tight text-slate-950">{title}</div>
+                    {!demoMode && <MembershipTierBadge tier={displayUser?.membershipTier} />}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div><div className="flex items-center gap-2">
         {demoMode && (
           <>
             <Button variant="ghost" size="sm" className="hidden text-xs text-slate-700 sm:inline-flex hover:text-purple-700 hover:bg-purple-50" onClick={() => startLogin()}>
@@ -1810,11 +1971,52 @@ function Community({ posts, demoMode, invalidate, onNavigate }: any) {
   const [channel, setChannel] = useState("All discussions");
   const [sort, setSort] = useState<"latest" | "popular">("latest");
   const [showComposer, setShowComposer] = useState(false);
-  const [selectedThreadId, setSelectedThreadId] = useState<number | null>(null);
+  const [selectedThreadId, setSelectedThreadId] = useState<number | null>(() => {
+    if (typeof window !== "undefined") {
+      const threadParam = new URLSearchParams(window.location.search).get("thread");
+      if (threadParam && !isNaN(Number(threadParam))) return Number(threadParam);
+    }
+    return null;
+  });
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [reply, setReply] = useState("");
   const [replyTarget, setReplyTarget] = useState<ReplyTarget | null>(null);
+
+  const openThread = (id: number) => {
+    setSelectedThreadId(id);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("thread", String(id));
+      window.history.pushState({ tab: "community", thread: id, isInitial: false }, "", url.toString());
+    }
+  };
+
+  const closeThread = () => {
+    setSelectedThreadId(null);
+    setReplyTarget(null);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("thread");
+      window.history.pushState({ tab: "community", isInitial: false }, "", url.toString());
+    }
+  };
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handlePop = (e: PopStateEvent) => {
+      const threadParam = e.state?.thread || new URLSearchParams(window.location.search).get("thread");
+      if (threadParam && !isNaN(Number(threadParam))) {
+        setSelectedThreadId(Number(threadParam));
+      } else {
+        setSelectedThreadId(null);
+        setReplyTarget(null);
+      }
+    };
+    window.addEventListener("popstate", handlePop);
+    return () => window.removeEventListener("popstate", handlePop);
+  }, []);
+
   const threadInput = useMemo(() => ({ postId: selectedThreadId ?? 0 }), [selectedThreadId]);
   const threadQuery = trpc.content.thread.useQuery(threadInput, { enabled: selectedThreadId !== null });
   const create = trpc.member.createPost.useMutation({ onSuccess: (result) => { toast.success(`Conversation started — +${result?.pointsAwarded ?? 5} Rox Points`); setTitle(""); setBody(""); setShowComposer(false); invalidate.member.home.invalidate(); invalidate.content.community.invalidate(); }, onError: (error) => toast.error(error.message) });
@@ -1852,8 +2054,8 @@ function Community({ posts, demoMode, invalidate, onNavigate }: any) {
       description="A focused discussion board for useful questions, practical discoveries, and honest operator conversations." action={<div className="flex flex-wrap items-center gap-2">{onNavigate && <Button variant="outline" onClick={() => onNavigate("collaborators")} className="rounded-full border-purple-200 text-purple-900 hover:bg-purple-50"><Handshake className="mr-2 h-4 w-4 text-purple-600" /> Find a Collaborator</Button>}{onNavigate && <Button variant="outline" onClick={() => onNavigate("directory")} className="rounded-full border-purple-200 text-purple-900 hover:bg-purple-50"><Users className="mr-2 h-4 w-4 text-purple-600" /> Member Directory</Button>}<Button onClick={() => setShowComposer(!showComposer)} className="rounded-full bg-purple-700 hover:bg-purple-800 text-white"><Plus className="mr-2 h-4 w-4" /> New conversation</Button></div>} />
     <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex gap-2 overflow-x-auto pb-1">{channels.map((item) => <button key={item} onClick={() => setChannel(item)} className={`whitespace-nowrap rounded-full px-4 py-2 text-sm transition ${channel === item ? "bg-[#071b42] text-white" : "border border-slate-200 bg-white text-slate-600 hover:border-orange-200"}`}>{item}</button>)}</div><div className="flex items-center gap-2 text-sm"><span className="text-slate-500">Sort</span><button onClick={() => setSort("latest")} className={`rounded-full px-3 py-1.5 ${sort === "latest" ? "bg-orange-50 font-semibold text-orange-700" : "text-slate-500"}`}>Latest</button><button onClick={() => setSort("popular")} className={`rounded-full px-3 py-1.5 ${sort === "popular" ? "bg-orange-50 font-semibold text-orange-700" : "text-slate-500"}`}>Popular</button></div></div>
     {showComposer && <Card className="border-orange-200 bg-orange-50/40"><CardHeader><CardTitle className="text-lg">Start a conversation</CardTitle><CardDescription>Members earn 5 Techperty Points for each new conversation they start. Use @mentions after you sign in to bring another member into the discussion.</CardDescription></CardHeader><CardContent className="space-y-3"><Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Give your conversation a clear title" className="bg-white" /><Textarea value={body} onChange={(e) => setBody(e.target.value)} placeholder="What would be useful for the community to know?" className="min-h-28 bg-white" /><div className="flex gap-2"><Button disabled={demoMode || create.isPending || title.trim().length < 4 || body.trim().length < 10} onClick={submitPost}>{demoMode ? "Sign in to post" : "Start conversation"}</Button><Button variant="ghost" onClick={() => setShowComposer(false)}>Cancel</Button></div></CardContent></Card>}
-    {selectedThreadId !== null && <div className="grid gap-5 lg:grid-cols-[1fr_300px]"><div className="min-w-0"><Card className="border-blue-200 bg-white shadow-sm"><CardContent className="p-5 sm:p-7">{threadQuery.isLoading ? <div className="text-sm text-slate-500">Loading conversation…</div> : selected ? <><div className="flex flex-wrap items-start justify-between gap-4"><div><button onClick={() => { setSelectedThreadId(null); setReplyTarget(null); }} className="mb-4 flex items-center gap-1 text-sm font-medium text-orange-700 hover:text-orange-800"><ChevronRight className="h-4 w-4 rotate-180" /> Back to conversations</button><div className="flex flex-wrap items-center gap-2"><Badge variant="outline">{selected.channel}</Badge>{selected.isPinned && <Badge className="border-0 bg-amber-50 text-amber-700">Pinned</Badge>}{selected.isLocked && <Badge className="border-0 bg-slate-100 text-slate-700">Locked</Badge>}</div><h2 className="mt-3 text-2xl font-semibold tracking-tight text-slate-950">{selected.title}</h2><div className="mt-2 text-xs text-slate-500">Started by {selected.isOfficial ? "Techperty" : selectedAuthor?.name || selectedAuthor?.email || "Techperty member"} · {new Date(selected.createdAt).toLocaleString()} · {selected.viewCount} views</div></div></div><div className="mt-6 rounded-2xl bg-slate-50 p-5 text-sm leading-7 text-slate-700"><MentionText text={selected.body} /></div><div className="mt-6 space-y-4"><div className="flex items-center gap-2 text-sm font-semibold"><MessageCircle className="h-4 w-4 text-orange-600" /> {threadQuery.data?.replies?.length ?? 0} replies</div>{(threadQuery.data?.replies ?? []).map((item: any, index: number) => <div key={item.reply.id} className={`flex gap-3 border-t border-slate-100 pt-4 ${item.reply.parentCommentId ? "ml-6 border-l-2 border-orange-100 pl-4" : ""}`}><Avatar className="h-9 w-9"><AvatarFallback className="bg-blue-100 text-orange-700">{initials(item.author?.name)}</AvatarFallback></Avatar><div className="min-w-0 flex-1"><div className="text-sm font-semibold text-slate-900">{item.author?.name || item.author?.email || "Techperty member"}<span className="ml-2 text-xs font-normal text-slate-400">Reply {index + 1} · {new Date(item.reply.createdAt).toLocaleString()}</span></div>{item.reply.quotedText && <div className="mt-2 rounded-lg border-l-2 border-orange-300 bg-orange-50/70 px-3 py-2 text-xs italic text-orange-900">“{item.reply.quotedText}”</div>}<p className="mt-1 text-sm leading-6 text-slate-600"><MentionText text={item.reply.body} /></p><button type="button" onClick={() => chooseReplyTarget(item)} className="mt-2 text-xs font-semibold text-orange-700 hover:text-orange-800">Reply to this text</button></div></div>)}{demoMode ? <Button onClick={() => startLogin()} variant="outline" className="rounded-xl">Join the Techperty to reply</Button> : selected.isLocked ? <div className="rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-500">This conversation is locked by an administrator.</div> : <MentionComposer value={reply} onChange={setReply} placeholder="Reply to the conversation or use @ to mention a member…" disabled={replyToThread.isPending} isPending={replyToThread.isPending} onSubmit={submitReply} submitLabel="Reply to conversation" quote={replyTarget} onClearQuote={() => setReplyTarget(null)} />}</div></> : <div className="text-sm text-slate-500">This conversation is no longer available.</div>}</CardContent></Card></div><div className="space-y-5"><AdvertBoard mode="community" /></div></div>}
-    {selectedThreadId === null && <div className="grid gap-5 lg:grid-cols-[1fr_300px]"><div className="space-y-3">{filtered.map((post: any) => <button type="button" key={post.id} onClick={() => setSelectedThreadId(post.id)} className="block w-full text-left"><Card className="border-slate-200/80 shadow-sm transition hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-md"><CardContent className="p-5 sm:p-6"><div className="flex items-start justify-between gap-4"><div className="flex min-w-0 items-start gap-3"><Avatar className="h-10 w-10"><AvatarFallback className="bg-blue-100 text-orange-700">{post.isOfficial ? "R" : "M"}</AvatarFallback></Avatar><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="text-sm font-semibold text-slate-900">{post.isOfficial ? "Techperty" : "Techperty member"}</span>{post.isOfficial && <Badge className="border-0 bg-blue-50 text-[10px] text-orange-700">Official Techperty</Badge>}{post.isPinned && <Badge className="border-0 bg-amber-50 text-[10px] text-amber-700">Pinned</Badge>}{post.isLocked && <Badge className="border-0 bg-slate-100 text-[10px] text-slate-600">Locked</Badge>}</div><div className="mt-1 text-xs text-slate-500">{post.channel} · {new Date(post.lastActivityAt || post.createdAt).toLocaleString()}</div></div></div><ChevronRight className="h-4 w-4 text-slate-400" /></div><h3 className="mt-5 text-lg font-semibold tracking-tight text-slate-950">{post.title}</h3><p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600"><MentionText text={post.body} /></p><div className="mt-5 flex items-center gap-5 text-sm text-slate-500"><span className="flex items-center gap-2"><Heart className="h-4 w-4" />{post.likesCount || 0}</span><span className="flex items-center gap-2"><MessageCircle className="h-4 w-4" />{post.commentsCount || 0} replies</span><span className="ml-auto">{post.viewCount || 0} views</span></div></CardContent></Card></button>)}{filtered.length === 0 && <div className="rounded-2xl bg-slate-50 p-8 text-sm text-slate-500">No conversations in this category yet. Start one and earn 5 Techperty Points.</div>}</div><div className="space-y-5"><AdvertBoard mode="community" /><Card className="h-fit border-slate-200/80 shadow-sm"><CardHeader><CardTitle className="text-lg">Community norms</CardTitle><CardDescription>Like a good forum, Techperty works best when people add context and return to help.</CardDescription></CardHeader><CardContent className="space-y-4 text-sm leading-6 text-slate-600"><Norm icon={ShieldCheck} text="Share what is useful, not what is loud." /><Norm icon={Users} text="Assume good intent and add context." /><Norm icon={Target} text="Keep questions grounded in a real goal." /><Separator /><div className="text-xs text-slate-500">Use “Reply to this text” to quote a specific message. Type @ to mention a member; mentioned members receive a notification.</div></CardContent></Card></div></div>}
+    {selectedThreadId !== null && <div className="grid gap-5 lg:grid-cols-[1fr_300px]"><div className="min-w-0"><Card className="border-blue-200 bg-white shadow-sm"><CardContent className="p-5 sm:p-7">{threadQuery.isLoading ? <div className="text-sm text-slate-500">Loading conversation…</div> : selected ? <><div className="flex flex-wrap items-start justify-between gap-4"><div><button onClick={closeThread} className="mb-4 flex items-center gap-1.5 text-sm font-semibold text-purple-700 hover:text-purple-900 transition"><ChevronLeft className="h-4 w-4" /> Back to conversations</button><div className="flex flex-wrap items-center gap-2"><Badge variant="outline">{selected.channel}</Badge>{selected.isPinned && <Badge className="border-0 bg-amber-50 text-amber-700">Pinned</Badge>}{selected.isLocked && <Badge className="border-0 bg-slate-100 text-slate-700">Locked</Badge>}</div><h2 className="mt-3 text-2xl font-semibold tracking-tight text-slate-950">{selected.title}</h2><div className="mt-2 text-xs text-slate-500">Started by {selected.isOfficial ? "Techperty" : selectedAuthor?.name || selectedAuthor?.email || "Techperty member"} · {new Date(selected.createdAt).toLocaleString()} · {selected.viewCount} views</div></div></div><div className="mt-6 rounded-2xl bg-slate-50 p-5 text-sm leading-7 text-slate-700"><MentionText text={selected.body} /></div><div className="mt-6 space-y-4"><div className="flex items-center gap-2 text-sm font-semibold"><MessageCircle className="h-4 w-4 text-orange-600" /> {threadQuery.data?.replies?.length ?? 0} replies</div>{(threadQuery.data?.replies ?? []).map((item: any, index: number) => <div key={item.reply.id} className={`flex gap-3 border-t border-slate-100 pt-4 ${item.reply.parentCommentId ? "ml-6 border-l-2 border-orange-100 pl-4" : ""}`}><Avatar className="h-9 w-9"><AvatarFallback className="bg-blue-100 text-orange-700">{initials(item.author?.name)}</AvatarFallback></Avatar><div className="min-w-0 flex-1"><div className="text-sm font-semibold text-slate-900">{item.author?.name || item.author?.email || "Techperty member"}<span className="ml-2 text-xs font-normal text-slate-400">Reply {index + 1} · {new Date(item.reply.createdAt).toLocaleString()}</span></div>{item.reply.quotedText && <div className="mt-2 rounded-lg border-l-2 border-orange-300 bg-orange-50/70 px-3 py-2 text-xs italic text-orange-900">“{item.reply.quotedText}”</div>}<p className="mt-1 text-sm leading-6 text-slate-600"><MentionText text={item.reply.body} /></p><button type="button" onClick={() => chooseReplyTarget(item)} className="mt-2 text-xs font-semibold text-orange-700 hover:text-orange-800">Reply to this text</button></div></div>)}{demoMode ? <Button onClick={() => startLogin()} variant="outline" className="rounded-xl">Join the Techperty to reply</Button> : selected.isLocked ? <div className="rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-500">This conversation is locked by an administrator.</div> : <MentionComposer value={reply} onChange={setReply} placeholder="Reply to the conversation or use @ to mention a member…" disabled={replyToThread.isPending} isPending={replyToThread.isPending} onSubmit={submitReply} submitLabel="Reply to conversation" quote={replyTarget} onClearQuote={() => setReplyTarget(null)} />}</div></> : <div className="text-sm text-slate-500">This conversation is no longer available.</div>}</CardContent></Card></div><div className="space-y-5"><AdvertBoard mode="community" /></div></div>}
+    {selectedThreadId === null && <div className="grid gap-5 lg:grid-cols-[1fr_300px]"><div className="space-y-3">{filtered.map((post: any) => <button type="button" key={post.id} onClick={() => openThread(post.id)} className="block w-full text-left"><Card className="border-slate-200/80 shadow-sm transition hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-md"><CardContent className="p-5 sm:p-6"><div className="flex items-start justify-between gap-4"><div className="flex min-w-0 items-start gap-3"><Avatar className="h-10 w-10"><AvatarFallback className="bg-blue-100 text-orange-700">{post.isOfficial ? "R" : "M"}</AvatarFallback></Avatar><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="text-sm font-semibold text-slate-900">{post.isOfficial ? "Techperty" : "Techperty member"}</span>{post.isOfficial && <Badge className="border-0 bg-blue-50 text-[10px] text-orange-700">Official Techperty</Badge>}{post.isPinned && <Badge className="border-0 bg-amber-50 text-[10px] text-amber-700">Pinned</Badge>}{post.isLocked && <Badge className="border-0 bg-slate-100 text-[10px] text-slate-600">Locked</Badge>}</div><div className="mt-1 text-xs text-slate-500">{post.channel} · {new Date(post.lastActivityAt || post.createdAt).toLocaleString()}</div></div></div><ChevronRight className="h-4 w-4 text-slate-400" /></div><h3 className="mt-5 text-lg font-semibold tracking-tight text-slate-950">{post.title}</h3><p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600"><MentionText text={post.body} /></p><div className="mt-5 flex items-center gap-5 text-sm text-slate-500"><span className="flex items-center gap-2"><Heart className="h-4 w-4" />{post.likesCount || 0}</span><span className="flex items-center gap-2"><MessageCircle className="h-4 w-4" />{post.commentsCount || 0} replies</span><span className="ml-auto">{post.viewCount || 0} views</span></div></CardContent></Card></button>)}{filtered.length === 0 && <div className="rounded-2xl bg-slate-50 p-8 text-sm text-slate-500">No conversations in this category yet. Start one and earn 5 Techperty Points.</div>}</div><div className="space-y-5"><AdvertBoard mode="community" /><Card className="h-fit border-slate-200/80 shadow-sm"><CardHeader><CardTitle className="text-lg">Community norms</CardTitle><CardDescription>Like a good forum, Techperty works best when people add context and return to help.</CardDescription></CardHeader><CardContent className="space-y-4 text-sm leading-6 text-slate-600"><Norm icon={ShieldCheck} text="Share what is useful, not what is loud." /><Norm icon={Users} text="Assume good intent and add context." /><Norm icon={Target} text="Keep questions grounded in a real goal." /><Separator /><div className="text-xs text-slate-500">Use “Reply to this text” to quote a specific message. Type @ to mention a member; mentioned members receive a notification.</div></CardContent></Card></div></div>}
   </div>;
 }
 function BookmarkIcon() { return <span className="inline-block h-4 w-3 rounded-sm border border-current" />; }
