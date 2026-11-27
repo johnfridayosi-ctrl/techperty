@@ -124,9 +124,8 @@ export async function saveProfile(input: {
     input.businessStage,
     input.learningGoals,
     input.businessChallenges,
-    input.preferredTechnologies,
   ].filter(Boolean).length;
-  const completionPct = Math.min(100, Math.round((filled / 7) * 100));
+  const completionPct = Math.min(100, Math.round((filled / 6) * 100));
 
   const profile = await prisma.profile.upsert({
     where: { userId: user.id },
