@@ -32,6 +32,7 @@ import {
   ShieldCheck,
   Sparkles,
   UserCheck,
+  Wifi,
   X,
   Zap,
 } from "lucide-react";
@@ -98,6 +99,26 @@ export function TechpertyPassport({
     }
     return "Joined Nov 2025";
   }, [user?.createdAt]);
+
+  // Dynamic Machine Readable Zone (MRZ) formatted strings for authentic passport look
+  const mrzLine1 = useMemo(() => {
+    const cleanName = fullName
+      .toUpperCase()
+      .replace(/[^A-Z\s]/g, "")
+      .trim()
+      .split(/\s+/);
+    const surname = cleanName[cleanName.length - 1] || "MEMBER";
+    const givenNames = cleanName.slice(0, -1).join("<") || "TECHPERTY";
+    const raw = `P<ROXTECH<<${surname}<<${givenNames}`;
+    return (raw + "<".repeat(44)).slice(0, 44);
+  }, [fullName]);
+
+  const mrzLine2 = useMemo(() => {
+    const idClean = membershipId.replace(/[^A-Z0-9]/g, "");
+    const year = (user?.createdAt ? new Date(user.createdAt).getFullYear() : 2026).toString().slice(-2);
+    const raw = `${idClean}<9NGA${year}01017M2811270<<<VERIFIED`;
+    return (raw + "<".repeat(44)).slice(0, 44);
+  }, [membershipId, user?.createdAt]);
 
   // Interests & Skills
   const professionalInterests = useMemo(() => {
@@ -450,40 +471,44 @@ export function TechpertyPassport({
           </div>
 
           {/* Modal Body */}
-          <div className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-6">
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6">
             {activeView === "card" && (
               <div className="space-y-6">
                 {/* The Prestige Passport Card Interface */}
-                <div className="relative overflow-hidden rounded-[28px] border border-purple-300/60 bg-gradient-to-br from-[#1b0a38] via-[#2d125e] to-[#581c87] p-6 sm:p-8 text-white shadow-2xl shadow-purple-950/25">
+                <div className="relative overflow-hidden rounded-[28px] border border-purple-300/60 bg-gradient-to-br from-[#1b0a38] via-[#2d125e] to-[#581c87] p-5 sm:p-7 lg:p-8 text-white shadow-2xl shadow-purple-950/30">
                   {/* Holographic foil & ambient watermark */}
                   <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-gradient-to-br from-purple-400/20 via-pink-500/10 to-cyan-400/15 blur-3xl" />
                   <div className="pointer-events-none absolute -left-16 -bottom-16 h-80 w-80 rounded-full bg-gradient-to-tr from-cyan-500/15 via-blue-600/10 to-transparent blur-3xl" />
                   <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:24px_24px] opacity-5" />
 
                   {/* Card Header Strip */}
-                  <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
+                  <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 backdrop-blur-md border border-white/20">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 backdrop-blur-md border border-white/20 p-1.5 shadow-sm">
                         <img
                           src="/techperty-logo.png"
                           alt="Techperty"
-                          className="h-7 w-7 object-contain"
+                          className="h-full w-full object-contain"
                           onError={(e) => {
                             (e.target as HTMLElement).style.display = "none";
                           }}
                         />
                       </div>
                       <div>
-                        <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-purple-200">
-                          Techperty Official
+                        <div className="text-[10px] font-bold uppercase tracking-[0.25em] text-purple-200">
+                          TECHPERTY ECOSYSTEM
                         </div>
-                        <div className="text-base font-bold tracking-tight text-white">
-                          Identity Passport
+                        <div className="text-base sm:text-lg font-black tracking-tight text-white flex items-center gap-2">
+                          DIGITAL IDENTITY PASSPORT
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <div className="flex items-center gap-1.5 rounded-full bg-amber-400/15 border border-amber-300/30 px-2.5 py-1 text-[10px] font-bold text-amber-200">
+                        <Wifi className="h-3 w-3 text-amber-300 rotate-90" />
+                        <span>SMART CARD NFC</span>
+                      </div>
                       <span className="rounded-full bg-emerald-500/20 border border-emerald-400/40 px-3 py-1 text-xs font-semibold text-emerald-300 flex items-center gap-1.5">
                         <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
                         Platform Active
@@ -492,92 +517,139 @@ export function TechpertyPassport({
                     </div>
                   </div>
 
-                  {/* Card Main Body */}
-                  <div className="relative z-10 mt-6 grid gap-6 md:grid-cols-[1fr_auto]">
-                    {/* Left: Holder Bio & Credentials */}
-                    <div className="flex flex-col sm:flex-row gap-5 items-start">
-                      {/* Avatar with Prestige Frame */}
-                      <div className="relative shrink-0">
-                        <Avatar className="h-24 w-24 sm:h-28 sm:w-28 rounded-2xl border-2 border-purple-300/40 shadow-xl shadow-purple-950/40">
-                          <AvatarFallback className="bg-gradient-to-br from-purple-700 to-indigo-800 text-2xl font-bold text-white">
-                            {initials}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500 border-2 border-[#1b0a38] text-white shadow-md">
-                          <ShieldCheck className="h-4 w-4" />
+                  {/* Card Main Body: 3-Column Coordinated Architecture on Desktop */}
+                  <div className="relative z-10 mt-6 grid gap-6 md:grid-cols-[auto_1fr_auto] items-start">
+                    {/* Column 1: Biometric Passport Photo Pane */}
+                    <div className="flex flex-col items-center sm:items-start shrink-0">
+                      <div className="relative">
+                        <div className="relative h-28 w-24 sm:h-36 sm:w-28 rounded-2xl overflow-hidden border-2 border-purple-300/50 bg-gradient-to-b from-purple-800/80 to-indigo-950 p-1 shadow-xl shadow-purple-950/40">
+                          <Avatar className="h-full w-full rounded-xl">
+                            <AvatarFallback className="bg-gradient-to-br from-purple-700 via-indigo-800 to-purple-950 text-2xl sm:text-3xl font-bold text-white tracking-wider">
+                              {initials}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-white/10" />
+                        </div>
+                        <div
+                          className="absolute -bottom-2 -right-2 flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500 border-2 border-[#1b0a38] text-white shadow-md"
+                          title="Biometrically Verified Platform Identity"
+                        >
+                          <ShieldCheck className="h-3.5 w-3.5" />
                         </div>
                       </div>
-
-                      {/* Bio Details */}
-                      <div className="space-y-2">
-                        <div>
-                          <div className="text-[11px] font-semibold uppercase tracking-wider text-purple-300">
-                            Passport Holder
-                          </div>
-                          <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                            {fullName}
-                          </div>
-                        </div>
-
-                        <div className="text-sm font-medium text-cyan-300 flex items-center gap-2">
-                          <span>{occupation}</span>
-                        </div>
-
-                        {showLocation && (
-                          <div className="flex items-center gap-1.5 text-xs text-purple-200">
-                            <MapPin className="h-3.5 w-3.5 text-purple-300" />
-                            <span>{locationText}</span>
-                            <span className="text-purple-400/80">(Verified Area)</span>
-                          </div>
-                        )}
-
-                        {/* ID, Tier, Joined Date metadata */}
-                        <div className="pt-2 flex flex-wrap items-center gap-4 text-xs">
-                          <div>
-                            <RoxIdBadge membershipId={membershipId} variant="compact" />
-                          </div>
-                          <div>
-                            <span className="block text-[10px] uppercase text-purple-300">Cohort</span>
-                            <span className="font-semibold text-white text-sm">{joinDate}</span>
-                          </div>
-                          <div>
-                            <span className="block text-[10px] uppercase text-purple-300">Loyalty Balance</span>
-                            <span className="font-bold text-amber-300 text-sm">{points.toLocaleString()} pts</span>
-                          </div>
-                        </div>
+                      <div className="mt-2.5 text-center sm:text-left space-y-0.5">
+                        <span className="block text-[9px] font-bold uppercase tracking-wider text-purple-300">DOC SPEC</span>
+                        <span className="block text-xs font-mono font-bold text-cyan-300">P&lt;ROX · NGA</span>
                       </div>
                     </div>
 
-                    {/* Right: Embedded Scannable QR Code */}
-                    <div className="flex flex-col items-center justify-center rounded-2xl bg-white p-3 shadow-xl shrink-0">
-                      {qrDataUrl ? (
-                        <img
-                          src={qrDataUrl}
-                          alt="Membership verification QR"
-                          className="h-28 w-28 sm:h-32 sm:w-32 object-contain"
-                        />
-                      ) : (
-                        <div className="flex h-28 w-28 items-center justify-center bg-slate-100 rounded-xl">
-                          <QrCode className="h-12 w-12 text-slate-400 animate-pulse" />
+                    {/* Column 2: Official Passport Credential Data Fields */}
+                    <div className="min-w-0 space-y-3.5">
+                      {/* Holder Name & Bio */}
+                      <div>
+                        <div className="text-[10px] font-bold uppercase tracking-widest text-purple-300">
+                          PASSPORT HOLDER / NOMINAL IDENTIFIER
                         </div>
-                      )}
-                      <div className="mt-2 text-center">
-                        <span className="text-[10px] font-bold tracking-wider text-slate-900 block uppercase">
+                        <h3 className="text-xl sm:text-2xl font-black tracking-tight text-white uppercase truncate">
+                          {fullName}
+                        </h3>
+                        <div className="text-xs font-medium text-cyan-300 flex items-center gap-1.5 mt-0.5">
+                          <span className="truncate">{occupation}</span>
+                        </div>
+                      </div>
+
+                      {/* Structured Passport Data Grid */}
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 rounded-2xl bg-white/5 border border-white/10 p-3 sm:p-3.5 backdrop-blur-xs">
+                        <div>
+                          <span className="block text-[9px] uppercase tracking-wider text-purple-300">Passport No. / ROX ID</span>
+                          <span className="font-mono font-bold text-xs sm:text-sm text-amber-300">{membershipId}</span>
+                        </div>
+                        <div>
+                          <span className="block text-[9px] uppercase tracking-wider text-purple-300">Membership Tier</span>
+                          <span className="font-bold text-xs sm:text-sm text-emerald-300 uppercase">{tier} Member</span>
+                        </div>
+                        <div>
+                          <span className="block text-[9px] uppercase tracking-wider text-purple-300">Cohort / Issued</span>
+                          <span className="font-semibold text-xs sm:text-sm text-white">{joinDate}</span>
+                        </div>
+                        <div>
+                          <span className="block text-[9px] uppercase tracking-wider text-purple-300">Jurisdiction</span>
+                          <span className="font-semibold text-xs text-purple-100 truncate block">{locationText}</span>
+                        </div>
+                        <div>
+                          <span className="block text-[9px] uppercase tracking-wider text-purple-300">Rox Loyalty Balance</span>
+                          <span className="font-bold text-xs sm:text-sm text-amber-300">{points.toLocaleString()} pts</span>
+                        </div>
+                        <div>
+                          <span className="block text-[9px] uppercase tracking-wider text-purple-300">Security Ledger</span>
+                          <span className="font-semibold text-xs text-emerald-400 flex items-center gap-1">
+                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                            Platform Verified
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Specializations & Skills */}
+                      <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-purple-300 mr-1">Skills:</span>
+                        {coreSkills.slice(0, 4).map((skill) => (
+                          <span
+                            key={skill}
+                            className="rounded-lg border border-purple-300/30 bg-purple-500/15 px-2 py-0.5 text-[10px] font-semibold text-purple-200"
+                          >
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Column 3: Verification QR Code & Security Module */}
+                    <div className="flex flex-col items-center justify-between rounded-2xl bg-white p-3 shadow-xl shrink-0 self-stretch sm:self-auto border border-purple-100">
+                      <div className="text-center pb-1">
+                        <span className="text-[9px] font-extrabold uppercase tracking-widest text-slate-900 block">
                           Scan to Verify
                         </span>
-                        <span className="text-[9px] text-slate-500 block">
-                          ROX ID: {membershipId}
+                        <span className="text-[8px] text-slate-500 block font-mono">
+                          {membershipId}
                         </span>
                       </div>
+                      <div className="p-1 bg-white rounded-xl">
+                        {qrDataUrl ? (
+                          <img
+                            src={qrDataUrl}
+                            alt="Membership verification QR"
+                            className="h-24 w-24 sm:h-28 sm:w-28 object-contain"
+                          />
+                        ) : (
+                          <div className="flex h-24 w-24 items-center justify-center bg-slate-100 rounded-xl">
+                            <QrCode className="h-10 w-10 text-slate-400 animate-pulse" />
+                          </div>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowVerifyModal(true)}
+                        className="mt-1.5 w-full rounded-lg bg-purple-50 hover:bg-purple-100 text-[10px] font-bold text-purple-800 py-1 px-2 transition text-center cursor-pointer border border-purple-200/60"
+                      >
+                        Verify Certificate
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Official Machine Readable Zone (MRZ) Passport Spec */}
+                  <div className="relative z-10 mt-5 pt-3 border-t border-white/10">
+                    <div className="rounded-xl bg-black/40 border border-white/10 px-3.5 py-2 font-mono text-[9px] sm:text-[11px] leading-relaxed tracking-[0.18em] text-purple-200/90 select-all overflow-x-auto whitespace-nowrap shadow-inner">
+                      <div>{mrzLine1}</div>
+                      <div>{mrzLine2}</div>
                     </div>
                   </div>
 
                   {/* Card Bottom Meta Footer */}
-                  <div className="relative z-10 mt-6 pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-purple-200">
+                  <div className="relative z-10 mt-3 pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-purple-200">
                     <div className="flex items-center gap-2">
-                      <ShieldCheck className="h-4 w-4 text-cyan-400" />
-                      <span>
-                        Platform Verified Credential · Rox Technologies Ecosystem
+                      <ShieldCheck className="h-4 w-4 text-cyan-400 shrink-0" />
+                      <span className="text-[11px] sm:text-xs">
+                        Official Portable Member Credential · Rox Technologies Limited Ecosystem
                       </span>
                     </div>
 
@@ -597,7 +669,7 @@ export function TechpertyPassport({
                   <Button
                     onClick={downloadPassportPass}
                     disabled={isDownloading}
-                    className="h-11 rounded-2xl bg-gradient-to-r from-purple-700 via-violet-700 to-purple-800 text-white font-semibold shadow-md shadow-purple-500/20 hover:from-purple-800 hover:to-violet-800"
+                    className="h-11 rounded-2xl bg-gradient-to-r from-purple-700 via-violet-700 to-purple-800 text-white font-semibold shadow-md shadow-purple-500/20 hover:from-purple-800 hover:to-violet-800 cursor-pointer"
                   >
                     <Download className="mr-2 h-4 w-4" />
                     {isDownloading ? "Generating pass..." : "Download Digital Pass (PNG)"}
@@ -606,7 +678,7 @@ export function TechpertyPassport({
                   <Button
                     variant="outline"
                     onClick={copyShareLink}
-                    className="h-11 rounded-2xl border-purple-200 bg-white hover:bg-purple-50 hover:text-purple-900 font-semibold text-slate-800"
+                    className="h-11 rounded-2xl border-purple-200 bg-white hover:bg-purple-50 hover:text-purple-900 font-semibold text-slate-800 cursor-pointer"
                   >
                     <Copy className="mr-2 h-4 w-4 text-purple-600" />
                     Copy Verification Link
@@ -615,7 +687,7 @@ export function TechpertyPassport({
                   <Button
                     variant="outline"
                     onClick={shareWhatsApp}
-                    className="h-11 rounded-2xl border-emerald-200 bg-emerald-50/50 hover:bg-emerald-100/60 text-emerald-900 font-semibold"
+                    className="h-11 rounded-2xl border-emerald-200 bg-emerald-50/50 hover:bg-emerald-100/60 text-emerald-900 font-semibold cursor-pointer"
                   >
                     <Share2 className="mr-2 h-4 w-4 text-emerald-600" />
                     Share on WhatsApp
@@ -626,6 +698,31 @@ export function TechpertyPassport({
 
             {activeView === "dossier" && (
               <div className="space-y-6">
+                {/* Coordinated Dossier Header Banner */}
+                <div className="rounded-2xl border border-purple-200/80 bg-gradient-to-r from-[#1b0a38] via-[#2d125e] to-[#4c1d95] p-4 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
+                  <div className="flex items-center gap-3">
+                    <Avatar className="h-10 w-10 border border-purple-300/40">
+                      <AvatarFallback className="bg-purple-700 font-bold text-white text-sm">
+                        {initials}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <div className="text-sm font-bold text-white flex items-center gap-2">
+                        <span>{fullName}</span>
+                        <span className="font-mono text-xs text-amber-300">({membershipId})</span>
+                      </div>
+                      <div className="text-xs text-purple-200">
+                        {occupation} · {locationText}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-400/30 text-xs">
+                      Verified Credentials
+                    </Badge>
+                    <MembershipTierBadge tier={tier} className="text-xs" />
+                  </div>
+                </div>
                 {/* Verified Achievements & Badges */}
                 <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs space-y-4">
                   <div className="flex items-center justify-between">
