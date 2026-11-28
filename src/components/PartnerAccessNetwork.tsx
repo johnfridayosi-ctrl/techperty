@@ -61,9 +61,11 @@ import {
   getMemberRedemptionHistory,
   ratePartnerExperience,
   reportPartnerIssue,
+} from "@/actions/partners";
+import {
   PARTNER_CATEGORIES,
   BENEFIT_TYPES,
-} from "@/actions/partners";
+} from "@/lib/partner-constants";
 import QRCode from "qrcode";
 
 interface PartnerAccessNetworkProps {

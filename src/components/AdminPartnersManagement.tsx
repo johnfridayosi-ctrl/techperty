@@ -39,8 +39,8 @@ import {
   resolvePartnerIssue,
   getAdminPartnerSupportTickets,
   replyPartnerSupportTicket,
-  PARTNER_CATEGORIES,
 } from "@/actions/partners";
+import { PARTNER_CATEGORIES } from "@/lib/partner-constants";
 
 export default function AdminPartnersManagement() {
   const [partners, setPartners] = useState<any[]>([]);

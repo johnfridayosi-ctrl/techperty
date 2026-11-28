@@ -58,9 +58,11 @@ import {
   confirmVoucherRedemption,
   submitPartnerSupportTicket,
   getPartnerSupportTickets,
+} from "@/actions/partners";
+import {
   PARTNER_CATEGORIES,
   BENEFIT_TYPES,
-} from "@/actions/partners";
+} from "@/lib/partner-constants";
 
 interface PartnerPortalProps {
   user: any;
