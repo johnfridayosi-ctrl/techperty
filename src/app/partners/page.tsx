@@ -2,13 +2,19 @@
 
 import { useAuth } from "@/_core/hooks/useAuth";
 import { PartnerPortal } from "@/components/PartnerPortal";
-import { Button } from "@/components/ui/button";
-import { ArrowLeft, Building2, ExternalLink, ShieldCheck } from "lucide-react";
+import ErrorBoundary from "@/components/ErrorBoundary";
+import { ArrowLeft, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import { useState, useEffect } from "react";
 
-export default function PartnersPage() {
-  const { user, loading } = useAuth();
+function PartnersContent() {
+  const { user } = useAuth();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   return (
     <div className="min-h-screen bg-[#ede3f8] text-slate-900 pb-20">
@@ -55,7 +61,7 @@ export default function PartnersPage() {
               <ExternalLink className="h-3.5 w-3.5" />
             </Link>
 
-            {user && (
+            {mounted && user && (
               <div className="text-right hidden sm:block pl-2 border-l border-slate-200">
                 <span className="block text-xs font-bold text-slate-900">{user.name || "Partner Manager"}</span>
                 <span className="block text-[10px] text-slate-500">{user.email}</span>
@@ -70,5 +76,13 @@ export default function PartnersPage() {
         <PartnerPortal user={user} demoMode={false} />
       </main>
     </div>
+  );
+}
+
+export default function PartnersPage() {
+  return (
+    <ErrorBoundary>
+      <PartnersContent />
+    </ErrorBoundary>
   );
 }

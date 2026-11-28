@@ -546,12 +546,19 @@ const INITIAL_PARTNERS_SEED = [
  * Ensures initial partner seed data exists in the database
  */
 export async function ensurePartnersSeeded() {
-  await ensureDatabaseSchema();
   try {
-    const count = await prisma.partner.count();
-    if (count > 0) return;
+    await ensureDatabaseSchema();
+    const count = await prisma.partner.count().catch(() => 0);
+    if (count >= 16) return;
 
     for (const p of INITIAL_PARTNERS_SEED) {
+      const exists = await prisma.partner.findUnique({
+        where: { slug: p.slug },
+        select: { id: true },
+      }).catch(() => null);
+
+      if (exists) continue;
+
       const { offers, ...partnerData } = p;
       const partner = await prisma.partner.create({
         data: {
@@ -572,11 +579,11 @@ export async function ensurePartnersSeeded() {
             ...off,
             partnerId: partner.id,
           },
-        });
+        }).catch(() => {});
       }
     }
   } catch (err) {
-    console.warn("[Partners] Seed warning:", err);
+    console.warn("[Partners] Seed notice:", err);
   }
 }
 
@@ -584,122 +591,136 @@ export async function ensurePartnersSeeded() {
  * Fetches directory partners with search, category, and location filtering
  */
 export async function getPartnerDirectory(filters: PartnerFilterOptions = {}) {
-  await ensurePartnersSeeded();
-  const currentUser = await getCurrentUser();
+  try {
+    await ensurePartnersSeeded();
+    const currentUser = await getCurrentUser().catch(() => null);
 
-  const { category, location, search, onlyFavorites, verificationStatus } = filters;
+    const { category, location, search, onlyFavorites, verificationStatus } = filters;
 
-  const whereClause: any = {
-    status: "active",
-  };
+    const whereClause: any = {
+      status: "active",
+    };
 
-  if (category && category !== "all") {
-    whereClause.category = category;
-  }
+    if (category && category !== "all") {
+      whereClause.category = category;
+    }
 
-  if (verificationStatus && verificationStatus !== "all") {
-    whereClause.verificationStatus = verificationStatus;
-  }
+    if (verificationStatus && verificationStatus !== "all") {
+      whereClause.verificationStatus = verificationStatus;
+    }
 
-  if (location && location !== "all") {
-    whereClause.OR = [
-      { location: { contains: location } },
-      { city: { contains: location } },
-      { state: { contains: location } },
-    ];
-  }
+    if (location && location !== "all") {
+      whereClause.OR = [
+        { location: { contains: location } },
+        { city: { contains: location } },
+        { state: { contains: location } },
+      ];
+    }
 
-  if (search && search.trim()) {
-    const q = search.trim();
-    whereClause.OR = [
-      { businessName: { contains: q } },
-      { description: { contains: q } },
-      { location: { contains: q } },
-      { category: { contains: q } },
-      { offers: { some: { title: { contains: q } } } },
-    ];
-  }
+    if (search && search.trim()) {
+      const q = search.trim();
+      whereClause.OR = [
+        { businessName: { contains: q } },
+        { description: { contains: q } },
+        { location: { contains: q } },
+        { category: { contains: q } },
+        { offers: { some: { title: { contains: q } } } },
+      ];
+    }
 
-  const partners = await prisma.partner.findMany({
-    where: whereClause,
-    include: {
-      offers: {
-        where: { isActive: true },
-        orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
-      },
-      favorites: currentUser ? { where: { userId: currentUser.id } } : false,
-      _count: {
-        select: {
-          offers: { where: { isActive: true } },
-          redemptions: { where: { status: "redeemed" } },
-          reviews: true,
+    const partners = await prisma.partner.findMany({
+      where: whereClause,
+      include: {
+        offers: {
+          where: { isActive: true },
+          orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
+        },
+        favorites: currentUser ? { where: { userId: currentUser.id } } : false,
+        _count: {
+          select: {
+            offers: { where: { isActive: true } },
+            redemptions: { where: { status: "redeemed" } },
+            reviews: true,
+          },
         },
       },
-    },
-    orderBy: [
-      { verificationStatus: "asc" }, // "featured" first
-      { rating: "desc" },
-      { createdAt: "desc" },
-    ],
-  });
+      orderBy: [
+        { verificationStatus: "asc" }, // "featured" first
+        { rating: "desc" },
+        { createdAt: "desc" },
+      ],
+    });
 
-  let results = partners.map((p) => {
-    const isFavorited = currentUser ? (p.favorites && p.favorites.length > 0) : false;
-    return {
-      ...p,
-      isFavorited,
-      activeOffersCount: p._count.offers,
-      totalRedemptionsCount: p._count.redemptions,
-    };
-  });
+    let results = partners.map((p) => {
+      const isFavorited = currentUser ? (p.favorites && p.favorites.length > 0) : false;
+      return {
+        ...p,
+        rating: p.rating ?? 5.0,
+        totalReviews: p.totalReviews ?? 0,
+        isFavorited,
+        activeOffersCount: p._count.offers,
+        totalRedemptionsCount: p._count.redemptions,
+      };
+    });
 
-  if (onlyFavorites && currentUser) {
-    results = results.filter((p) => p.isFavorited);
+    if (onlyFavorites && currentUser) {
+      results = results.filter((p) => p.isFavorited);
+    }
+
+    return results;
+  } catch (err) {
+    console.error("[getPartnerDirectory] error:", err);
+    return [];
   }
-
-  return results;
 }
 
 /**
  * Returns full partner profile details by ID or slug
  */
 export async function getPartnerDetails(idOrSlug: string | number) {
-  await ensurePartnersSeeded();
-  const currentUser = await getCurrentUser();
+  try {
+    await ensurePartnersSeeded();
+    const currentUser = await getCurrentUser().catch(() => null);
 
-  const where = typeof idOrSlug === "number" || !isNaN(Number(idOrSlug))
-    ? { id: Number(idOrSlug) }
-    : { slug: String(idOrSlug) };
+    const where = typeof idOrSlug === "number" || !isNaN(Number(idOrSlug))
+      ? { id: Number(idOrSlug) }
+      : { slug: String(idOrSlug) };
 
-  const partner = await prisma.partner.findFirst({
-    where,
-    include: {
-      offers: {
-        where: { isActive: true },
-        orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
-      },
-      reviews: {
-        where: { status: "published" },
-        include: {
-          user: {
-            select: { id: true, name: true, membershipTier: true },
-          },
+    const partner = await prisma.partner.findFirst({
+      where,
+      include: {
+        offers: {
+          where: { isActive: true },
+          orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
         },
-        orderBy: { createdAt: "desc" },
-        take: 10,
+        reviews: {
+          where: { status: "published" },
+          include: {
+            user: {
+              select: { id: true, name: true },
+            },
+          },
+          orderBy: { createdAt: "desc" },
+          take: 10,
+        },
+        favorites: currentUser ? { where: { userId: currentUser.id } } : false,
       },
-      favorites: currentUser ? { where: { userId: currentUser.id } } : false,
-    },
-  });
+    });
 
-  if (!partner) return null;
+    if (!partner) return null;
 
-  const isFavorited = currentUser ? (partner.favorites && partner.favorites.length > 0) : false;
+    const isFavorited = currentUser ? (partner.favorites && partner.favorites.length > 0) : false;
 
-  return {
-    ...partner,
-    isFavorited,
-  };
+    return {
+      ...partner,
+      rating: partner.rating ?? 5.0,
+      totalReviews: partner.totalReviews ?? 0,
+      isFavorited,
+    };
+  } catch (err) {
+    console.error("[getPartnerDetails] error:", err);
+    return null;
+  }
 }
 
 /**
@@ -913,94 +934,97 @@ export async function getMemberRedemptionHistory() {
  * QR Verification Engine: Verifies a member's QR code or voucher reference
  */
 export async function verifyVoucherForRedemption(voucherCode: string) {
-  await ensureDatabaseSchema();
-  const cleanCode = (voucherCode || "").trim().toUpperCase();
+  try {
+    await ensureDatabaseSchema();
+    const cleanCode = (voucherCode || "").trim().toUpperCase();
 
-  if (!cleanCode) {
-    return { isValid: false, error: "Please enter a valid voucher code." };
-  }
+    if (!cleanCode) {
+      return { isValid: false, error: "Please enter a valid voucher code." };
+    }
 
-  const redemption = await prisma.partnerRedemption.findUnique({
-    where: { voucherCode: cleanCode },
-    include: {
-      offer: true,
-      partner: true,
-      user: {
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          membershipTier: true,
-          referralCode: true,
-          createdAt: true,
-          profile: {
-            select: {
-              fullName: true,
-              avatarUrl: true,
-              phone: true,
+    const redemption = await prisma.partnerRedemption.findUnique({
+      where: { voucherCode: cleanCode },
+      include: {
+        offer: true,
+        partner: true,
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            createdAt: true,
+            profile: {
+              select: {
+                fullName: true,
+                avatarUrl: true,
+                phone: true,
+              },
             },
           },
         },
       },
-    },
-  });
+    });
 
-  if (!redemption) {
+    if (!redemption) {
+      return {
+        isValid: false,
+        error: `Voucher code '${cleanCode}' was not found in the community registry. Please check the code.`,
+      };
+    }
+
+    // Prevent duplicate claims: Check if already redeemed
+    if (redemption.status === "redeemed") {
+      const formattedDate = redemption.redeemedAt
+        ? new Date(redemption.redeemedAt).toLocaleString("en-US", {
+            dateStyle: "medium",
+            timeStyle: "short",
+          })
+        : "previously";
+
+      return {
+        isValid: false,
+        isAlreadyRedeemed: true,
+        redemption,
+        error: `DUPLICATE REDEMPTION PROHIBITED: Voucher ${cleanCode} was already redeemed on ${formattedDate}. Each voucher is single-use only.`,
+      };
+    }
+
+    // Check if expired
+    if (redemption.expiresAt && new Date(redemption.expiresAt) < new Date()) {
+      return {
+        isValid: false,
+        error: `This voucher expired on ${new Date(redemption.expiresAt).toLocaleDateString()}. Please request the member to claim an active offer.`,
+      };
+    }
+
+    // Check if partner offer is still active
+    if (!redemption.offer.isActive) {
+      return {
+        isValid: false,
+        error: "The benefit associated with this voucher has been archived or paused.",
+      };
+    }
+
     return {
-      isValid: false,
-      error: `Voucher code '${cleanCode}' was not found in the community registry. Please check the code.`,
-    };
-  }
-
-  // Prevent duplicate claims: Check if already redeemed
-  if (redemption.status === "redeemed") {
-    const formattedDate = redemption.redeemedAt
-      ? new Date(redemption.redeemedAt).toLocaleString("en-US", {
-          dateStyle: "medium",
-          timeStyle: "short",
-        })
-      : "previously";
-
-    return {
-      isValid: false,
-      isAlreadyRedeemed: true,
+      isValid: true,
+      isAlreadyRedeemed: false,
       redemption,
-      error: `DUPLICATE REDEMPTION PROHIBITED: Voucher ${cleanCode} was already redeemed on ${formattedDate}. Each voucher is single-use only.`,
+      offer: redemption.offer,
+      partner: redemption.partner,
+      member: {
+        id: redemption.user.id,
+        name: redemption.user.profile?.fullName || redemption.user.name || "Verified Member",
+        email: redemption.user.email,
+        roxId: (redemption.user as any).referralCode || `ROX-${1000 + redemption.user.id}`,
+        membershipTier: (redemption.user as any).membershipTier || "free",
+        avatarUrl: redemption.user.profile?.avatarUrl || null,
+        phone: redemption.user.profile?.phone || null,
+      },
     };
+  } catch (err: any) {
+    console.error("[verifyVoucherForRedemption] error:", err);
+    return { isValid: false, error: err?.message || "Failed to verify voucher." };
   }
-
-  // Check if expired
-  if (redemption.expiresAt && new Date(redemption.expiresAt) < new Date()) {
-    return {
-      isValid: false,
-      error: `This voucher expired on ${new Date(redemption.expiresAt).toLocaleDateString()}. Please request the member to claim an active offer.`,
-    };
-  }
-
-  // Check if partner offer is still active
-  if (!redemption.offer.isActive) {
-    return {
-      isValid: false,
-      error: "The benefit associated with this voucher has been archived or paused.",
-    };
-  }
-
-  return {
-    isValid: true,
-    isAlreadyRedeemed: false,
-    redemption,
-    offer: redemption.offer,
-    partner: redemption.partner,
-    member: {
-      id: redemption.user.id,
-      name: redemption.user.profile?.fullName || redemption.user.name || "Verified Member",
-      email: redemption.user.email,
-      roxId: redemption.user.referralCode || `ROX-${1000 + redemption.user.id}`,
-      membershipTier: redemption.user.membershipTier || "free",
-      avatarUrl: redemption.user.profile?.avatarUrl || null,
-      phone: redemption.user.profile?.phone || null,
-    },
-  };
 }
 
 /**
@@ -1149,27 +1173,38 @@ export async function reportPartnerIssue(input: {
  * Returns the partner business managed by current user (or null)
  */
 export async function getMyPartnerProfile() {
-  const user = await getCurrentUser();
-  if (!user) return null;
-  await ensureDatabaseSchema();
+  try {
+    const user = await getCurrentUser().catch(() => null);
+    if (!user) return null;
+    await ensureDatabaseSchema();
 
-  const partner = await prisma.partner.findFirst({
-    where: { userId: user.id },
-    include: {
-      offers: {
-        orderBy: { createdAt: "desc" },
-      },
-      _count: {
-        select: {
-          redemptions: true,
-          reviews: true,
-          offers: true,
+    const partner = await prisma.partner.findFirst({
+      where: { userId: user.id },
+      include: {
+        offers: {
+          orderBy: { createdAt: "desc" },
+        },
+        _count: {
+          select: {
+            redemptions: true,
+            reviews: true,
+            offers: true,
+          },
         },
       },
-    },
-  });
+    });
 
-  return partner;
+    if (!partner) return null;
+
+    return {
+      ...partner,
+      rating: partner.rating ?? 5.0,
+      totalReviews: partner.totalReviews ?? 0,
+    };
+  } catch (err) {
+    console.error("[getMyPartnerProfile] error:", err);
+    return null;
+  }
 }
 
 /**
@@ -1189,94 +1224,162 @@ export async function signUpAsPartner(input: {
   operatingHours?: string;
   description?: string;
 }) {
-  await ensureDatabaseSchema();
+  try {
+    await ensureDatabaseSchema();
 
-  const normalizedEmail = input.email?.trim().toLowerCase();
-  const trimmedName = input.name?.trim() || "Partner Manager";
-  const trimmedBusinessName = input.businessName?.trim();
+    const normalizedEmail = input.email?.trim().toLowerCase();
+    const trimmedName = input.name?.trim() || "Partner Manager";
+    const trimmedBusinessName = input.businessName?.trim();
 
-  if (!normalizedEmail || !input.password || !trimmedBusinessName) {
-    return {
-      success: false,
-      error: "Contact name, email, password, and business name are required.",
-    };
-  }
-
-  if (input.password.length < 6) {
-    return {
-      success: false,
-      error: "Password must be at least 6 characters long.",
-    };
-  }
-
-  // 1. Check if user already exists
-  let user = await prisma.user.findFirst({
-    where: { email: normalizedEmail },
-  });
-
-  if (user) {
-    // If user exists and has password, verify it
-    if (user.password) {
-      const isValid = verifyPassword(input.password, user.password);
-      if (!isValid) {
-        return {
-          success: false,
-          error: "An account with this email already exists. Please enter the correct password to link your partner business, or use a different email.",
-        };
-      }
-    } else {
-      const hashedPassword = hashPassword(input.password);
-      await prisma.user.update({
-        where: { id: user.id },
-        data: { password: hashedPassword },
-        select: { id: true },
-      });
+    if (!normalizedEmail || !input.password || !trimmedBusinessName) {
+      return {
+        success: false,
+        error: "Contact name, email, password, and business name are required.",
+      };
     }
-  } else {
-    // Create new user account
-    const hashedPassword = hashPassword(input.password);
-    const openId = `usr_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 
-    user = await prisma.user.create({
-      data: {
-        openId,
-        name: trimmedName,
-        email: normalizedEmail,
-        password: hashedPassword,
-        role: "user",
-        membershipTier: "free",
-        lastSignedIn: new Date(),
+    if (input.password.length < 6) {
+      return {
+        success: false,
+        error: "Password must be at least 6 characters long.",
+      };
+    }
+
+    // 1. Check if user already exists
+    let user: any = await prisma.user.findFirst({
+      where: { email: normalizedEmail },
+      select: {
+        id: true,
+        openId: true,
+        name: true,
+        email: true,
+        password: true,
+        role: true,
       },
     });
 
-    const referralCode = `ROX-${1000 + user.id}`;
-    await prisma.$executeRawUnsafe(
-      "UPDATE users SET referralCode = ? WHERE id = ?",
-      referralCode,
-      user.id
-    ).catch(() => {});
+    if (user) {
+      // If user exists and has password, verify it
+      if (user.password) {
+        const isValid = verifyPassword(input.password, user.password);
+        if (!isValid) {
+          return {
+            success: false,
+            error: "An account with this email already exists. Please enter the correct password to link your partner business, or use a different email.",
+          };
+        }
+      } else {
+        const hashedPassword = hashPassword(input.password);
+        await prisma.user.update({
+          where: { id: user.id },
+          data: { password: hashedPassword },
+          select: { id: true },
+        });
+      }
+    } else {
+      // Create new user account
+      const hashedPassword = hashPassword(input.password);
+      const openId = `usr_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 
-    try {
-      await prisma.profile.create({
+      user = await prisma.user.create({
         data: {
-          userId: user.id,
-          fullName: trimmedName,
-          phone: input.phone?.trim() || null,
-          location: input.location?.trim() || "Nigeria",
-          businessName: trimmedBusinessName,
-          completionPct: 50,
+          openId,
+          name: trimmedName,
+          email: normalizedEmail,
+          password: hashedPassword,
+          role: "user",
+          lastSignedIn: new Date(),
+        },
+        select: {
+          id: true,
+          openId: true,
+          name: true,
+          email: true,
+          role: true,
         },
       });
-    } catch {}
-  }
 
-  // 2. Check if user already manages a partner profile
-  let existingPartner = await prisma.partner.findFirst({
-    where: { userId: user.id },
-  });
+      const referralCode = `ROX-${1000 + user.id}`;
+      await prisma.$executeRawUnsafe(
+        "UPDATE users SET referralCode = ?, membershipTier = 'free' WHERE id = ?",
+        referralCode,
+        user.id
+      ).catch(() => {});
 
-  if (existingPartner) {
-    // Set cookie and return
+      try {
+        await prisma.profile.create({
+          data: {
+            userId: user.id,
+            fullName: trimmedName,
+            phone: input.phone?.trim() || null,
+            location: input.location?.trim() || "Nigeria",
+            businessName: trimmedBusinessName,
+            completionPct: 50,
+          },
+        });
+      } catch {}
+    }
+
+    // 2. Check if user already manages a partner profile
+    let existingPartner = await prisma.partner.findFirst({
+      where: { userId: user.id },
+    });
+
+    if (existingPartner) {
+      // Set cookie and return
+      try {
+        const cookieStore = await cookies();
+        cookieStore.set(COOKIE_NAME, user.openId, {
+          maxAge: ONE_YEAR_MS / 1000,
+          path: "/",
+          httpOnly: false,
+          sameSite: "lax",
+          secure: false,
+        });
+      } catch {}
+
+      return {
+        success: true,
+        partner: existingPartner,
+        user: {
+          id: user.id,
+          openId: user.openId,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+        },
+        token: user.openId,
+        message: `Welcome back to ${existingPartner.businessName}!`,
+      };
+    }
+
+    // 3. Create partner record
+    const baseSlug = trimmedBusinessName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const slug = `${baseSlug}-${Date.now().toString().slice(-4)}`;
+
+    const partner = await prisma.partner.create({
+      data: {
+        userId: user.id,
+        businessName: trimmedBusinessName,
+        slug,
+        category: input.category || "technology",
+        location: input.location?.trim() || "Nigeria",
+        city: input.city?.trim() || "Lagos",
+        state: input.state?.trim() || "Lagos",
+        phone: input.phone?.trim() || "",
+        email: normalizedEmail,
+        websiteUrl: input.websiteUrl?.trim() || null,
+        description: input.description?.trim() || "Official ecosystem partner offering verified community member benefits.",
+        operatingHours: input.operatingHours?.trim() || "Mon - Fri: 8:00 AM - 6:00 PM",
+        termsAndConditions: "Must present active Techperty QR code or smart card.",
+        verificationStatus: "registered",
+        status: "active",
+        logoUrl: `/partners/${input.category || "technology"}-logo.png`,
+        coverImageUrl: `/partners/${input.category || "technology"}-cover.jpg`,
+      },
+    });
+
+    // 4. Set session cookie
     try {
       const cookieStore = await cookies();
       cookieStore.set(COOKIE_NAME, user.openId, {
@@ -1288,9 +1391,15 @@ export async function signUpAsPartner(input: {
       });
     } catch {}
 
+    try {
+      revalidatePath("/partners");
+      revalidatePath("/partner");
+      revalidatePath("/workspace");
+    } catch {}
+
     return {
       success: true,
-      partner: existingPartner,
+      partner,
       user: {
         id: user.id,
         openId: user.openId,
@@ -1299,67 +1408,15 @@ export async function signUpAsPartner(input: {
         role: user.role,
       },
       token: user.openId,
-      message: `Welcome back to ${existingPartner.businessName}!`,
+      message: "Partner account created successfully! Welcome to the Rox Tech Partner Network.",
+    };
+  } catch (err: any) {
+    console.error("[signUpAsPartner] error:", err);
+    return {
+      success: false,
+      error: err?.message || "Failed to create partner account.",
     };
   }
-
-  // 3. Create partner record
-  const baseSlug = trimmedBusinessName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  const slug = `${baseSlug}-${Date.now().toString().slice(-4)}`;
-
-  const partner = await prisma.partner.create({
-    data: {
-      userId: user.id,
-      businessName: trimmedBusinessName,
-      slug,
-      category: input.category || "technology",
-      location: input.location?.trim() || "Nigeria",
-      city: input.city?.trim() || "Lagos",
-      state: input.state?.trim() || "Lagos",
-      phone: input.phone?.trim() || "",
-      email: normalizedEmail,
-      websiteUrl: input.websiteUrl?.trim() || null,
-      description: input.description?.trim() || "Official ecosystem partner offering verified community member benefits.",
-      operatingHours: input.operatingHours?.trim() || "Mon - Fri: 8:00 AM - 6:00 PM",
-      termsAndConditions: "Must present active Techperty QR code or smart card.",
-      verificationStatus: "registered",
-      status: "active",
-      logoUrl: `/partners/${input.category || "technology"}-logo.png`,
-      coverImageUrl: `/partners/${input.category || "technology"}-cover.jpg`,
-    },
-  });
-
-  // 4. Set session cookie
-  try {
-    const cookieStore = await cookies();
-    cookieStore.set(COOKIE_NAME, user.openId, {
-      maxAge: ONE_YEAR_MS / 1000,
-      path: "/",
-      httpOnly: false,
-      sameSite: "lax",
-      secure: false,
-    });
-  } catch {}
-
-  try {
-    revalidatePath("/partners");
-    revalidatePath("/partner");
-    revalidatePath("/workspace");
-  } catch {}
-
-  return {
-    success: true,
-    partner,
-    user: {
-      id: user.id,
-      openId: user.openId,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-    },
-    token: user.openId,
-    message: "Partner account created successfully! Welcome to the Rox Tech Partner Network.",
-  };
 }
 
 /**
@@ -1718,54 +1775,66 @@ export async function deletePartnerOffer(offerId: number) {
  * Partner analytics: customer acquisition and redemption metrics
  */
 export async function getPartnerAnalytics(partnerId: number) {
-  const user = await requireUser();
-  await ensureDatabaseSchema();
+  try {
+    const user = await getCurrentUser().catch(() => null);
+    if (!user) return null;
+    await ensureDatabaseSchema();
 
-  const partner = await prisma.partner.findUnique({
-    where: { id: partnerId },
-  });
+    const partner = await prisma.partner.findUnique({
+      where: { id: partnerId },
+    });
 
-  if (!partner) return null;
-  if (partner.userId !== user.id && user.role !== "admin") {
+    if (!partner) return null;
+    if (partner.userId !== user.id && user.role !== "admin") {
+      return null;
+    }
+
+    const [totalRedemptions, uniqueMembersRes, totalSavingsRes, activeOffersCount, recentRedemptions] = await Promise.all([
+      prisma.partnerRedemption.count({
+        where: { partnerId, status: "redeemed" },
+      }).catch(() => 0),
+      prisma.partnerRedemption.findMany({
+        where: { partnerId, status: "redeemed" },
+        distinct: ["userId"],
+        select: { userId: true },
+      }).catch(() => []),
+      prisma.partnerRedemption.aggregate({
+        where: { partnerId, status: "redeemed" },
+        _sum: { savingsAmount: true },
+      }).catch(() => ({ _sum: { savingsAmount: 0 } })),
+      prisma.partnerOffer.count({
+        where: { partnerId, isActive: true },
+      }).catch(() => 0),
+      prisma.partnerRedemption.findMany({
+        where: { partnerId },
+        include: {
+          offer: { select: { title: true, benefitType: true, discountValue: true } },
+          user: { select: { id: true, name: true, email: true } },
+        },
+        orderBy: { createdAt: "desc" },
+        take: 20,
+      }).catch(() => []),
+    ]);
+
+    return {
+      totalRedemptions: typeof totalRedemptions === "number" ? totalRedemptions : 0,
+      uniqueMembersCount: Array.isArray(uniqueMembersRes) ? uniqueMembersRes.length : 0,
+      totalSavingsGranted: totalSavingsRes._sum.savingsAmount || 0,
+      activeOffersCount: typeof activeOffersCount === "number" ? activeOffersCount : 0,
+      rating: partner.rating ?? 5.0,
+      totalReviews: partner.totalReviews ?? 0,
+      recentRedemptions: (recentRedemptions || []).map((r: any) => ({
+        ...r,
+        user: {
+          ...r.user,
+          referralCode: r.user?.referralCode || `ROX-${r.user?.id}`,
+        },
+      })),
+    };
+  } catch (err) {
+    console.error("[getPartnerAnalytics] error:", err);
     return null;
   }
-
-  const [totalRedemptions, uniqueMembersRes, totalSavingsRes, activeOffersCount, recentRedemptions] = await Promise.all([
-    prisma.partnerRedemption.count({
-      where: { partnerId, status: "redeemed" },
-    }),
-    prisma.partnerRedemption.findMany({
-      where: { partnerId, status: "redeemed" },
-      distinct: ["userId"],
-      select: { userId: true },
-    }),
-    prisma.partnerRedemption.aggregate({
-      where: { partnerId, status: "redeemed" },
-      _sum: { savingsAmount: true },
-    }),
-    prisma.partnerOffer.count({
-      where: { partnerId, isActive: true },
-    }),
-    prisma.partnerRedemption.findMany({
-      where: { partnerId },
-      include: {
-        offer: { select: { title: true, benefitType: true, discountValue: true } },
-        user: { select: { id: true, name: true, email: true, referralCode: true } },
-      },
-      orderBy: { createdAt: "desc" },
-      take: 20,
-    }),
-  ]);
-
-  return {
-    totalRedemptions,
-    uniqueMembersCount: uniqueMembersRes.length,
-    totalSavingsGranted: totalSavingsRes._sum.savingsAmount || 0,
-    activeOffersCount,
-    rating: partner.rating,
-    totalReviews: partner.totalReviews,
-    recentRedemptions,
-  };
 }
 
 /**
@@ -1892,18 +1961,32 @@ export async function updatePartnerAdminStatus(
  * Admin: Cross-partner redemption audit log
  */
 export async function getAdminPartnerRedemptionsAudit() {
-  await requireAdmin();
-  await ensureDatabaseSchema();
+  try {
+    await requireAdmin();
+    await ensureDatabaseSchema();
 
-  return prisma.partnerRedemption.findMany({
-    include: {
-      partner: { select: { id: true, businessName: true, category: true } },
-      offer: { select: { id: true, title: true, benefitType: true, discountValue: true } },
-      user: { select: { id: true, name: true, email: true, referralCode: true, membershipTier: true } },
-    },
-    orderBy: { createdAt: "desc" },
-    take: 100,
-  });
+    const rows = await prisma.partnerRedemption.findMany({
+      include: {
+        partner: { select: { id: true, businessName: true, category: true } },
+        offer: { select: { id: true, title: true, benefitType: true, discountValue: true } },
+        user: { select: { id: true, name: true, email: true } },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 100,
+    });
+
+    return rows.map((r: any) => ({
+      ...r,
+      user: {
+        ...r.user,
+        referralCode: r.user?.referralCode || `ROX-${r.user?.id}`,
+        membershipTier: r.user?.membershipTier || "free",
+      },
+    }));
+  } catch (err) {
+    console.error("[getAdminPartnerRedemptionsAudit] error:", err);
+    return [];
+  }
 }
 
 /**

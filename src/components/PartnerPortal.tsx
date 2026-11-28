@@ -167,6 +167,13 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
     loadPartnerData();
   }, []);
 
+  useEffect(() => {
+    if (user) {
+      if (!signupName && user.name) setSignupName(user.name);
+      if (!signupEmail && user.email) setSignupEmail(user.email);
+    }
+  }, [user]);
+
   // Handle Direct Partner Signup
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -811,7 +818,7 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
                 <span>•</span>
                 <span className="flex items-center gap-1 text-amber-400 font-bold">
                   <Star className="h-3.5 w-3.5 fill-current" />
-                  {partner.rating.toFixed(1)} rating ({partner.totalReviews} reviews)
+                  {(partner?.rating ?? 5.0).toFixed(1)} rating ({partner?.totalReviews ?? 0} reviews)
                 </span>
               </div>
             </div>
@@ -909,9 +916,9 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
                 <Star className="h-4 w-4 text-amber-500 fill-current" />
               </div>
               <div className="mt-2 text-3xl font-extrabold text-amber-600">
-                {partner.rating.toFixed(1)} / 5.0
+                {(partner?.rating ?? 5.0).toFixed(1)} / 5.0
               </div>
-              <p className="mt-1 text-xs text-slate-500">Based on {partner.totalReviews} member reviews</p>
+              <p className="mt-1 text-xs text-slate-500">Based on {partner?.totalReviews ?? 0} member reviews</p>
             </Card>
           </div>
 
@@ -1018,11 +1025,11 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
                           {verificationResult.offer.discountValue}
                         </div>
                       </div>
-                      {verificationResult.offer.originalPrice && verificationResult.offer.discountedPrice && (
+                      {verificationResult.offer.discountedPrice !== null && verificationResult.offer.discountedPrice !== undefined && (
                         <div className="text-right">
                           <span className="text-xs text-slate-500">Member Net Payable:</span>
                           <div className="text-lg font-extrabold text-slate-900">
-                            ₦{verificationResult.offer.discountedPrice.toLocaleString()}
+                            ₦{(Number(verificationResult.offer.discountedPrice) || 0).toLocaleString()}
                           </div>
                         </div>
                       )}

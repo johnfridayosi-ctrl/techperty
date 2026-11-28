@@ -518,8 +518,8 @@ export function PartnerAccessNetwork({ user, demoMode = false, onNavigateToPorta
                             <span>•</span>
                             <div className="flex items-center gap-1 text-amber-500 font-medium">
                               <Star className="h-3 w-3 fill-current" />
-                              <span>{partner.rating.toFixed(1)}</span>
-                              <span className="text-slate-400">({partner.totalReviews})</span>
+                              <span>{(partner.rating ?? 5.0).toFixed(1)}</span>
+                              <span className="text-slate-400">({partner.totalReviews ?? 0})</span>
                             </div>
                           </div>
                         </div>
@@ -632,8 +632,8 @@ export function PartnerAccessNetwork({ user, demoMode = false, onNavigateToPorta
                       <span>•</span>
                       <div className="flex items-center gap-1 text-amber-400 font-bold">
                         <Star className="h-3.5 w-3.5 fill-current" />
-                        <span>{selectedPartner.rating.toFixed(1)}</span>
-                        <span className="text-purple-300">({selectedPartner.totalReviews} reviews)</span>
+                        <span>{(selectedPartner.rating ?? 5.0).toFixed(1)}</span>
+                        <span className="text-purple-300">({selectedPartner.totalReviews ?? 0} reviews)</span>
                       </div>
                     </div>
                   </div>
