@@ -319,9 +319,6 @@ export function ComprehensiveMemberProfile({
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-bold text-slate-900 tracking-tight">Member Profile</h2>
-                <Badge className="bg-purple-100 text-purple-800 text-[10px] font-semibold border-0">
-                  Phase 1 · Live
-                </Badge>
               </div>
               <p className="text-xs text-slate-500">
                 Official Rox Tech verified identity and builder credentials.
