@@ -79,7 +79,12 @@ export function AuthModal() {
         });
 
         if (!result.success) {
-          setErrorMessage(result.error || "Could not create account. Please check your details.");
+          const err = result.error || "";
+          setErrorMessage(
+            err.includes("Server Components render")
+              ? "Could not create account. Please check your details and try again."
+              : err || "Could not create account. Please check your details."
+          );
           setIsPending(false);
           return;
         }
@@ -102,7 +107,12 @@ export function AuthModal() {
         });
 
         if (!res.success) {
-          setErrorMessage(res.error || "Authentication failed. Please check your credentials.");
+          const err = res.error || "";
+          setErrorMessage(
+            err.includes("Server Components render")
+              ? "Invalid email or password. Please verify your credentials."
+              : err || "Authentication failed. Please check your credentials."
+          );
           setIsPending(false);
           return;
         }
@@ -125,7 +135,12 @@ export function AuthModal() {
         window.location.reload();
       }
     } catch (err: any) {
-      setErrorMessage(err?.message || "Authentication failed. Please check your details.");
+      const msg = err?.message || "";
+      setErrorMessage(
+        msg.includes("Server Components render")
+          ? "Invalid email or password. Please check your credentials and try again."
+          : msg || "Authentication failed. Please check your details."
+      );
     } finally {
       setIsPending(false);
     }

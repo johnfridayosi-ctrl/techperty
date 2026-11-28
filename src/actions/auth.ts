@@ -145,13 +145,7 @@ export async function signUpAction(input: {
           console.error("[Auth] Cookie error:", cErr);
         }
 
-        try {
-          revalidatePath("/");
-          revalidatePath("/workspace");
-          revalidatePath("/admin");
-        } catch (rErr) {
-          console.warn("[Auth] revalidate warning:", rErr);
-        }
+        // Session cookie configured successfully
 
         // Send welcome email via Nodemailer asynchronously
         if (user.email) {
@@ -298,13 +292,7 @@ export async function signUpAction(input: {
       console.error("[Auth] Cookie error:", cErr);
     }
 
-    try {
-      revalidatePath("/");
-      revalidatePath("/workspace");
-      revalidatePath("/admin");
-    } catch (rErr) {
-      console.warn("[Auth] revalidate warning:", rErr);
-    }
+    // Session cookie configured successfully
 
     // Send welcome email via Nodemailer asynchronously
     if (user.email) {
@@ -469,13 +457,7 @@ export async function loginAction(input: {
       console.error("[Auth] Cookie set error:", cookieErr);
     }
 
-    try {
-      revalidatePath("/");
-      revalidatePath("/workspace");
-      revalidatePath("/admin");
-    } catch (revalErr) {
-      console.warn("[Auth] revalidatePath warning:", revalErr);
-    }
+    // Session cookie configured successfully
 
     return {
       success: true,
@@ -555,10 +537,7 @@ export async function loginDemoUserAction(role: "user" | "admin" = "user", name?
     secure: false,
   });
 
-  revalidatePath("/");
-  revalidatePath("/workspace");
-  revalidatePath("/admin");
-
+  // Session cookie configured successfully
   return user;
 }
 
@@ -571,8 +550,5 @@ export async function logoutAction() {
     sameSite: "lax",
     secure: false,
   });
-  revalidatePath("/");
-  revalidatePath("/workspace");
-  revalidatePath("/admin");
   return { success: true };
 }

@@ -17,95 +17,100 @@ import { handleSuccessfulPlanPayment, unsaveCard, processSubscriptionRenewals } 
 import { revalidatePath } from "next/cache";
 
 export async function getMemberHome() {
-  await ensureStarterContent();
-  const user = await getCurrentUser();
-  if (!user) return null;
+  try {
+    await ensureStarterContent();
+    const user = await getCurrentUser();
+    if (!user) return null;
 
-  const [
-    dbUser,
-    profile,
-    pointAccount,
-    activeSubscription,
-    enrollmentRows,
-    registrationRows,
-    posts,
-    opportunities,
-    notifications,
-  ] = await Promise.all([
-    prisma.user.findUnique({
-      where: { id: user.id },
-      select: {
-        id: true,
-        openId: true,
-        name: true,
-        email: true,
-        role: true,
-        membershipTier: true,
-        emailVerified: true,
-        phoneVerified: true,
-        referralCode: true,
-        createdAt: true,
-        updatedAt: true,
-        lastSignedIn: true,
-      },
-    }).catch(() => null),
-    prisma.profile.findUnique({ where: { userId: user.id } }).catch(() => null),
-    prisma.pointsAccount.findUnique({ where: { userId: user.id } }).catch(() => null),
-    prisma.subscription.findFirst({
-      where: { userId: user.id, status: "active" },
-      include: { plan: true },
-    }),
-    prisma.enrollment.findMany({
-      where: { userId: user.id },
-      include: {
-        course: {
-          include: {
-            lessons: {
-              orderBy: { orderIndex: "asc" },
+    const [
+      dbUser,
+      profile,
+      pointAccount,
+      activeSubscription,
+      enrollmentRows,
+      registrationRows,
+      posts,
+      opportunities,
+      notifications,
+    ] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: user.id },
+        select: {
+          id: true,
+          openId: true,
+          name: true,
+          email: true,
+          role: true,
+          membershipTier: true,
+          emailVerified: true,
+          phoneVerified: true,
+          referralCode: true,
+          createdAt: true,
+          updatedAt: true,
+          lastSignedIn: true,
+        },
+      }).catch(() => null),
+      prisma.profile.findUnique({ where: { userId: user.id } }).catch(() => null),
+      prisma.pointsAccount.findUnique({ where: { userId: user.id } }).catch(() => null),
+      prisma.subscription.findFirst({
+        where: { userId: user.id, status: "active" },
+        include: { plan: true },
+      }).catch(() => null),
+      prisma.enrollment.findMany({
+        where: { userId: user.id },
+        include: {
+          course: {
+            include: {
+              lessons: {
+                orderBy: { orderIndex: "asc" },
+              },
             },
           },
         },
-      },
-      orderBy: { enrolledAt: "desc" },
-      take: 6,
-    }),
-    prisma.classRegistration.findMany({
-      where: { userId: user.id },
-      include: { class: true },
-      orderBy: { class: { startsAt: "asc" } },
-      take: 5,
-    }),
-    prisma.post.findMany({
-      where: { status: "published" },
-      orderBy: [{ isPinned: "desc" }, { lastActivityAt: "desc" }],
-      take: 6,
-    }),
-    prisma.utilityOpportunity.findMany({
-      where: { status: "open_for_applications" },
-      orderBy: { createdAt: "desc" },
-      take: 3,
-    }),
-    prisma.notification.findMany({
-      where: { userId: user.id },
-      orderBy: { createdAt: "desc" },
-      take: 5,
-    }),
-  ]);
+        orderBy: { enrolledAt: "desc" },
+        take: 6,
+      }).catch(() => []),
+      prisma.classRegistration.findMany({
+        where: { userId: user.id },
+        include: { class: true },
+        orderBy: { class: { startsAt: "asc" } },
+        take: 5,
+      }).catch(() => []),
+      prisma.post.findMany({
+        where: { status: "published" },
+        orderBy: [{ isPinned: "desc" }, { lastActivityAt: "desc" }],
+        take: 6,
+      }).catch(() => []),
+      prisma.utilityOpportunity.findMany({
+        where: { status: "open_for_applications" },
+        orderBy: { createdAt: "desc" },
+        take: 3,
+      }).catch(() => []),
+      prisma.notification.findMany({
+        where: { userId: user.id },
+        orderBy: { createdAt: "desc" },
+        take: 5,
+      }).catch(() => []),
+    ]);
 
-  return {
-    user: dbUser,
-    profile,
-    points: pointAccount ?? { balance: 0, lifetimeEarned: 0 },
-    subscription: activeSubscription ? { subscription: activeSubscription, plan: activeSubscription.plan } : null,
-    enrollments: enrollmentRows.map((e) => ({ enrollment: e, course: e.course })),
-    registrations: registrationRows.map((r) => ({
-      registration: r,
-      class: r.class ? withClassCalendarLink(r.class) : null,
-    })),
-    posts,
-    opportunities,
-    notifications,
-  };
+    return {
+      user: dbUser,
+      profile,
+      points: pointAccount ?? { balance: 0, lifetimeEarned: 0 },
+      subscription: activeSubscription ? { subscription: activeSubscription, plan: activeSubscription.plan } : null,
+      enrollments: (enrollmentRows || []).map((e: any) => ({ enrollment: e, course: e.course })),
+      registrations: (registrationRows || []).map((r: any) => ({
+        registration: r,
+        class: r.class ? withClassCalendarLink(r.class) : null,
+      })),
+      posts: posts || [],
+      opportunities: opportunities || [],
+      notifications: notifications || [],
+    };
+  } catch (err) {
+    console.error("[Member] getMemberHome error:", err);
+    return null;
+  }
 }
 
 export async function saveProfile(input: {

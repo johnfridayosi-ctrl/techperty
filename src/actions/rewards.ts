@@ -672,7 +672,8 @@ export async function seedStarterRewardTasks() {
  * Fetch comprehensive rewards & wallet overview for current user
  */
 export async function getMemberRewardsOverview() {
-  const user = await requireUser();
+  const user = await getCurrentUser();
+  if (!user) return null;
   await ensureDatabaseSchema();
   await seedStarterRewardTasks();
   const currentYear = await getCurrentProgrammeYear();

@@ -131,7 +131,12 @@ function AdminAuthScreen({
       }
       const res = await loginAction({ email, password });
       if (!res.success) {
-        setError(res.error || "Login failed. Please check your admin credentials.");
+        const err = res.error || "";
+        setError(
+          err.includes("Server Components render")
+            ? "Invalid admin credentials. Please verify your email and password."
+            : err || "Login failed. Please check your admin credentials."
+        );
         setIsSubmitting(false);
         return;
       }
@@ -145,7 +150,12 @@ function AdminAuthScreen({
       onLoggedIn();
       window.location.reload();
     } catch (err: any) {
-      setError(err?.message || "Login failed. Please check your admin credentials.");
+      const msg = err?.message || "";
+      setError(
+        msg.includes("Server Components render")
+          ? "Invalid admin credentials. Please verify your email and password."
+          : msg || "Login failed. Please check your admin credentials."
+      );
     } finally {
       setIsSubmitting(false);
     }

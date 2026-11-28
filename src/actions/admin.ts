@@ -1,14 +1,24 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/session";
+import { requireAdmin, getCurrentUser } from "@/lib/session";
 import { ensureStarterContent, buildGoogleCalendarUrl, withClassCalendarLink, deriveVideoThumbnail } from "@/lib/starter-content";
 import { extractMentionHandles, mentionHandle } from "@/lib/mentions";
 import { revalidatePath } from "next/cache";
 
 export async function getAdminStats() {
   await ensureStarterContent();
-  await requireAdmin();
+  const user = await getCurrentUser();
+  if (!user || user.role !== "admin") {
+    return {
+      members: 0,
+      paidMembers: 0,
+      courses: 0,
+      posts: 0,
+      opportunities: 0,
+      revenue: 0,
+    };
+  }
 
   const [memberCount, paidCount, courseCount, postCount, opportunityCount, paymentSum] =
     await Promise.all([
@@ -35,7 +45,18 @@ export async function getAdminStats() {
 
 export async function getAdminManagementData() {
   await ensureStarterContent();
-  await requireAdmin();
+  const user = await getCurrentUser();
+  if (!user || user.role !== "admin") {
+    return {
+      courses: [],
+      opportunities: [],
+      plans: [],
+      payments: [],
+      community: [],
+      classes: [],
+      users: [],
+    };
+  }
 
   const [courses, opportunities, plans, payments, community, classes] = await Promise.all([
     prisma.course.findMany({
