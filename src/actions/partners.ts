@@ -4,6 +4,9 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser, requireUser, requireAdmin } from "@/lib/session";
 import { ensureDatabaseSchema } from "@/lib/db-sync";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
+import { hashPassword, verifyPassword } from "@/lib/auth-crypto";
 import QRCode from "qrcode";
 import crypto from "crypto";
 
@@ -1167,6 +1170,269 @@ export async function getMyPartnerProfile() {
   });
 
   return partner;
+}
+
+/**
+ * Direct partner sign up flow: creates user account, sets session cookie, and establishes partner profile
+ */
+export async function signUpAsPartner(input: {
+  name: string;
+  email: string;
+  password: string;
+  businessName: string;
+  category: string;
+  location: string;
+  city?: string;
+  state?: string;
+  phone: string;
+  websiteUrl?: string;
+  operatingHours?: string;
+  description?: string;
+}) {
+  await ensureDatabaseSchema();
+
+  const normalizedEmail = input.email?.trim().toLowerCase();
+  const trimmedName = input.name?.trim() || "Partner Manager";
+  const trimmedBusinessName = input.businessName?.trim();
+
+  if (!normalizedEmail || !input.password || !trimmedBusinessName) {
+    return {
+      success: false,
+      error: "Contact name, email, password, and business name are required.",
+    };
+  }
+
+  if (input.password.length < 6) {
+    return {
+      success: false,
+      error: "Password must be at least 6 characters long.",
+    };
+  }
+
+  // 1. Check if user already exists
+  let user = await prisma.user.findFirst({
+    where: { email: normalizedEmail },
+  });
+
+  if (user) {
+    // If user exists and has password, verify it
+    if (user.password) {
+      const isValid = verifyPassword(input.password, user.password);
+      if (!isValid) {
+        return {
+          success: false,
+          error: "An account with this email already exists. Please enter the correct password to link your partner business, or use a different email.",
+        };
+      }
+    } else {
+      const hashedPassword = hashPassword(input.password);
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { password: hashedPassword },
+        select: { id: true },
+      });
+    }
+  } else {
+    // Create new user account
+    const hashedPassword = hashPassword(input.password);
+    const openId = `usr_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
+    user = await prisma.user.create({
+      data: {
+        openId,
+        name: trimmedName,
+        email: normalizedEmail,
+        password: hashedPassword,
+        role: "user",
+        membershipTier: "free",
+        lastSignedIn: new Date(),
+      },
+    });
+
+    const referralCode = `ROX-${1000 + user.id}`;
+    await prisma.$executeRawUnsafe(
+      "UPDATE users SET referralCode = ? WHERE id = ?",
+      referralCode,
+      user.id
+    ).catch(() => {});
+
+    try {
+      await prisma.profile.create({
+        data: {
+          userId: user.id,
+          fullName: trimmedName,
+          phone: input.phone?.trim() || null,
+          location: input.location?.trim() || "Nigeria",
+          businessName: trimmedBusinessName,
+          completionPct: 50,
+        },
+      });
+    } catch {}
+  }
+
+  // 2. Check if user already manages a partner profile
+  let existingPartner = await prisma.partner.findFirst({
+    where: { userId: user.id },
+  });
+
+  if (existingPartner) {
+    // Set cookie and return
+    try {
+      const cookieStore = await cookies();
+      cookieStore.set(COOKIE_NAME, user.openId, {
+        maxAge: ONE_YEAR_MS / 1000,
+        path: "/",
+        httpOnly: false,
+        sameSite: "lax",
+        secure: false,
+      });
+    } catch {}
+
+    return {
+      success: true,
+      partner: existingPartner,
+      user: {
+        id: user.id,
+        openId: user.openId,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+      token: user.openId,
+      message: `Welcome back to ${existingPartner.businessName}!`,
+    };
+  }
+
+  // 3. Create partner record
+  const baseSlug = trimmedBusinessName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const slug = `${baseSlug}-${Date.now().toString().slice(-4)}`;
+
+  const partner = await prisma.partner.create({
+    data: {
+      userId: user.id,
+      businessName: trimmedBusinessName,
+      slug,
+      category: input.category || "technology",
+      location: input.location?.trim() || "Nigeria",
+      city: input.city?.trim() || "Lagos",
+      state: input.state?.trim() || "Lagos",
+      phone: input.phone?.trim() || "",
+      email: normalizedEmail,
+      websiteUrl: input.websiteUrl?.trim() || null,
+      description: input.description?.trim() || "Official ecosystem partner offering verified community member benefits.",
+      operatingHours: input.operatingHours?.trim() || "Mon - Fri: 8:00 AM - 6:00 PM",
+      termsAndConditions: "Must present active Techperty QR code or smart card.",
+      verificationStatus: "registered",
+      status: "active",
+      logoUrl: `/partners/${input.category || "technology"}-logo.png`,
+      coverImageUrl: `/partners/${input.category || "technology"}-cover.jpg`,
+    },
+  });
+
+  // 4. Set session cookie
+  try {
+    const cookieStore = await cookies();
+    cookieStore.set(COOKIE_NAME, user.openId, {
+      maxAge: ONE_YEAR_MS / 1000,
+      path: "/",
+      httpOnly: false,
+      sameSite: "lax",
+      secure: false,
+    });
+  } catch {}
+
+  try {
+    revalidatePath("/partners");
+    revalidatePath("/partner");
+    revalidatePath("/workspace");
+  } catch {}
+
+  return {
+    success: true,
+    partner,
+    user: {
+      id: user.id,
+      openId: user.openId,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    },
+    token: user.openId,
+    message: "Partner account created successfully! Welcome to the Rox Tech Partner Network.",
+  };
+}
+
+/**
+ * Sign in as partner directly from the Partner Portal
+ */
+export async function signInAsPartner(input: { email: string; password: string }) {
+  await ensureDatabaseSchema();
+  const normalizedEmail = input.email?.trim().toLowerCase();
+
+  if (!normalizedEmail || !input.password) {
+    return { success: false, error: "Email and password are required." };
+  }
+
+  const user = await prisma.user.findFirst({
+    where: { email: normalizedEmail },
+    select: {
+      id: true,
+      openId: true,
+      name: true,
+      email: true,
+      password: true,
+      role: true,
+    },
+  });
+
+  if (!user || !user.password) {
+    return {
+      success: false,
+      error: "No registered account found with this email. Please click 'Sign Up as Partner' below.",
+    };
+  }
+
+  const isValid = verifyPassword(input.password, user.password);
+  if (!isValid) {
+    return { success: false, error: "Invalid password. Please try again." };
+  }
+
+  // Set session cookie
+  try {
+    const cookieStore = await cookies();
+    cookieStore.set(COOKIE_NAME, user.openId, {
+      maxAge: ONE_YEAR_MS / 1000,
+      path: "/",
+      httpOnly: false,
+      sameSite: "lax",
+      secure: false,
+    });
+  } catch {}
+
+  // Find partner profile managed by user
+  const partner = await prisma.partner.findFirst({
+    where: { userId: user.id },
+  });
+
+  try {
+    revalidatePath("/partners");
+    revalidatePath("/partner");
+    revalidatePath("/workspace");
+  } catch {}
+
+  return {
+    success: true,
+    partner,
+    user: {
+      id: user.id,
+      openId: user.openId,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    },
+    token: user.openId,
+    message: partner ? `Welcome back to ${partner.businessName}!` : "Signed in successfully.",
+  };
 }
 
 /**

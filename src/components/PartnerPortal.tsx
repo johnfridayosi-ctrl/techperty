@@ -39,10 +39,16 @@ import {
   Users,
   XCircle,
   Zap,
+  Lock,
+  LogIn,
+  UserPlus,
 } from "lucide-react";
+import Image from "next/image";
 import {
   getMyPartnerProfile,
   registerPartner,
+  signUpAsPartner,
+  signInAsPartner,
   updatePartnerProfile,
   createPartnerOffer,
   updatePartnerOffer,
@@ -67,17 +73,23 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"overview" | "scan" | "offers" | "profile" | "redemptions" | "support">("overview");
 
-  // Registration Form State (when user has no partner profile yet)
-  const [regBusinessName, setRegBusinessName] = useState("");
-  const [regCategory, setRegCategory] = useState("gyms");
-  const [regLocation, setRegLocation] = useState("");
-  const [regCity, setRegCity] = useState("Lagos");
-  const [regPhone, setRegPhone] = useState("");
-  const [regEmail, setRegEmail] = useState(user?.email || "");
-  const [regWebsite, setRegWebsite] = useState("");
-  const [regDescription, setRegDescription] = useState("");
-  const [regOperatingHours, setRegOperatingHours] = useState("Mon - Fri: 8:00 AM - 6:00 PM");
-  const [isRegistering, setIsRegistering] = useState(false);
+  // Partner Portal Auth States (Direct Sign Up & Sign In at /partners)
+  const [authMode, setAuthMode] = useState<"signup" | "signin">("signup");
+  const [signupName, setSignupName] = useState(user?.name || "");
+  const [signupEmail, setSignupEmail] = useState(user?.email || "");
+  const [signupPassword, setSignupPassword] = useState("");
+  const [signupBusinessName, setSignupBusinessName] = useState("");
+  const [signupCategory, setSignupCategory] = useState("technology");
+  const [signupLocation, setSignupLocation] = useState("");
+  const [signupCity, setSignupCity] = useState("Lagos");
+  const [signupPhone, setSignupPhone] = useState("");
+  const [signupWebsite, setSignupWebsite] = useState("");
+  const [signupDescription, setSignupDescription] = useState("");
+  const [isSigningUp, setIsSigningUp] = useState(false);
+
+  const [signinEmail, setSigninEmail] = useState("");
+  const [signinPassword, setSigninPassword] = useState("");
+  const [isSigningIn, setIsSigningIn] = useState(false);
 
   // Scanner State
   const [scannerInputCode, setScannerInputCode] = useState("");
@@ -155,38 +167,87 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
     loadPartnerData();
   }, []);
 
-  // Handle Partner Registration
-  const handleRegisterPartner = async (e: React.FormEvent) => {
+  // Handle Direct Partner Signup
+  const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!regBusinessName.trim() || !regPhone.trim()) {
-      toast.error("Please fill in business name and phone number.");
+    if (!signupName.trim() || !signupEmail.trim() || !signupPassword.trim() || !signupBusinessName.trim() || !signupPhone.trim()) {
+      toast.error("Please fill in Contact Name, Business Email, Password, Business Name, and Phone.");
+      return;
+    }
+    if (signupPassword.length < 6) {
+      toast.error("Password must be at least 6 characters.");
       return;
     }
 
-    setIsRegistering(true);
+    setIsSigningUp(true);
     try {
-      const res = await registerPartner({
-        businessName: regBusinessName,
-        category: regCategory,
-        location: regLocation,
-        city: regCity,
-        phone: regPhone,
-        email: regEmail,
-        websiteUrl: regWebsite,
-        description: regDescription,
-        operatingHours: regOperatingHours,
+      const res = await signUpAsPartner({
+        name: signupName.trim(),
+        email: signupEmail.trim(),
+        password: signupPassword,
+        businessName: signupBusinessName.trim(),
+        category: signupCategory,
+        location: signupLocation.trim() || "Nigeria",
+        city: signupCity.trim() || "Lagos",
+        phone: signupPhone.trim(),
+        websiteUrl: signupWebsite.trim() || undefined,
+        description: signupDescription.trim() || "Official ecosystem partner offering verified community member benefits.",
       });
 
       if (res.success && res.partner) {
         toast.success(res.message);
-        loadPartnerData();
+        if (res.token && typeof document !== "undefined") {
+          document.cookie = `app_session_id=${res.token}; path=/; max-age=31536000; SameSite=Lax`;
+        }
+        if (res.user && typeof window !== "undefined") {
+          localStorage.setItem("rox_user", JSON.stringify(res.user));
+        }
+        setPartner(res.partner);
+        await loadPartnerData();
       } else {
-        toast.error(res.error || "Failed to register partner account.");
+        toast.error(res.error || "Failed to create partner account.");
       }
     } catch (err: any) {
-      toast.error(err.message || "Registration error");
+      toast.error(err.message || "Sign up error occurred.");
     } finally {
-      setIsRegistering(false);
+      setIsSigningUp(false);
+    }
+  };
+
+  // Handle Direct Partner Signin
+  const handleSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!signinEmail.trim() || !signinPassword.trim()) {
+      toast.error("Please enter both email and password.");
+      return;
+    }
+
+    setIsSigningIn(true);
+    try {
+      const res = await signInAsPartner({
+        email: signinEmail.trim(),
+        password: signinPassword,
+      });
+
+      if (res.success) {
+        toast.success(res.message || "Signed in successfully!");
+        if (res.token && typeof document !== "undefined") {
+          document.cookie = `app_session_id=${res.token}; path=/; max-age=31536000; SameSite=Lax`;
+        }
+        if (res.user && typeof window !== "undefined") {
+          localStorage.setItem("rox_user", JSON.stringify(res.user));
+        }
+        if (res.partner) {
+          setPartner(res.partner);
+        }
+        await loadPartnerData();
+      } else {
+        toast.error(res.error || "Invalid sign in credentials.");
+      }
+    } catch (err: any) {
+      toast.error(err.message || "Sign in error occurred.");
+    } finally {
+      setIsSigningIn(false);
     }
   };
 
@@ -452,139 +513,268 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
     );
   }
 
-  // If user is not yet a registered partner, show registration wizard
+  // If user is not yet a registered partner, show Sign Up or Sign In portal
   if (!partner) {
     return (
       <div className="max-w-3xl mx-auto py-8 px-4 space-y-8">
-        <div className="text-center space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-semibold">
-            <Building2 className="h-3.5 w-3.5" />
-            <span>Join the Rox Tech Partner Network</span>
+        {/* Rox Tech Brand Header */}
+        <div className="text-center space-y-4">
+          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/90 border border-purple-200 shadow-xs">
+            <div className="h-5 w-5 rounded-md bg-white p-0.5 border border-slate-200 flex items-center justify-center">
+              <Image src="/rox-tech-logo.png" alt="Rox Tech" width={16} height={16} className="object-contain" />
+            </div>
+            <span className="text-xs font-extrabold tracking-wider text-purple-900 uppercase">
+              Rox Tech Partner Network
+            </span>
           </div>
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
-            Register Your Business as an Ecosystem Partner
+
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+            Partner Portal & Merchant Terminal
           </h1>
-          <p className="text-sm text-slate-600 max-w-xl mx-auto">
+          <p className="text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
             Connect directly with high-growth technology founders, developers, and builders. Publish member-only perks,
             accept QR passes at your counter, and gain valuable customer acquisition analytics.
           </p>
+
+          {/* Mode Switcher Tabs */}
+          <div className="inline-flex p-1 rounded-2xl bg-slate-200/80 max-w-md w-full mt-2">
+            <button
+              type="button"
+              onClick={() => setAuthMode("signup")}
+              className={`flex-1 flex items-center justify-center gap-2 py-2.5 text-xs font-bold rounded-xl transition cursor-pointer ${
+                authMode === "signup"
+                  ? "bg-white text-purple-950 shadow-sm"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <UserPlus className="h-4 w-4 text-purple-700" />
+              <span>Sign Up as Partner</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setAuthMode("signin")}
+              className={`flex-1 flex items-center justify-center gap-2 py-2.5 text-xs font-bold rounded-xl transition cursor-pointer ${
+                authMode === "signin"
+                  ? "bg-white text-purple-950 shadow-sm"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <LogIn className="h-4 w-4 text-cyan-600" />
+              <span>Merchant Sign In</span>
+            </button>
+          </div>
         </div>
 
-        <Card className="rounded-3xl border-slate-200 shadow-xl bg-white p-7 sm:p-9">
-          <form onSubmit={handleRegisterPartner} className="space-y-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 text-xs">
-              <div className="sm:col-span-2">
-                <label className="font-bold text-slate-800 text-sm">Business / Merchant Name *</label>
-                <Input
-                  required
-                  value={regBusinessName}
-                  onChange={(e) => setRegBusinessName(e.target.value)}
-                  placeholder="e.g. Apex Cloud Solutions / FitPulse Gym"
-                  className="mt-1.5 h-11 rounded-xl text-sm"
-                />
+        {/* Form Container */}
+        <Card className="rounded-3xl border-slate-200/90 shadow-xl bg-white p-7 sm:p-9">
+          {authMode === "signup" ? (
+            <form onSubmit={handleSignUp} className="space-y-6">
+              <div className="border-b border-slate-100 pb-4">
+                <h2 className="text-lg font-bold text-slate-900">Register Your Business</h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Create your partner profile to start offering exclusive privileges to verified Rox Tech members.
+                </p>
               </div>
 
-              <div>
-                <label className="font-bold text-slate-800">Primary Industry Category *</label>
-                <select
-                  value={regCategory}
-                  onChange={(e) => setRegCategory(e.target.value)}
-                  className="w-full mt-1.5 h-11 rounded-xl border border-slate-200 bg-white px-3 text-xs focus:ring-2 focus:ring-purple-600 focus:outline-none"
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 text-xs">
+                {/* Account Details */}
+                <div>
+                  <label className="font-bold text-slate-800">Contact / Manager Name *</label>
+                  <Input
+                    required
+                    value={signupName}
+                    onChange={(e) => setSignupName(e.target.value)}
+                    placeholder="e.g. Chukwudi Okonkwo"
+                    className="mt-1.5 h-11 rounded-xl text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-slate-800">Business Email Address *</label>
+                  <Input
+                    required
+                    type="email"
+                    value={signupEmail}
+                    onChange={(e) => setSignupEmail(e.target.value)}
+                    placeholder="manager@yourbusiness.com"
+                    className="mt-1.5 h-11 rounded-xl text-xs"
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="font-bold text-slate-800">Account Password (Min 6 chars) *</label>
+                  <Input
+                    required
+                    type="password"
+                    value={signupPassword}
+                    onChange={(e) => setSignupPassword(e.target.value)}
+                    placeholder="••••••••••••"
+                    className="mt-1.5 h-11 rounded-xl text-xs"
+                  />
+                </div>
+
+                {/* Business Details */}
+                <div className="sm:col-span-2 pt-2 border-t border-slate-100">
+                  <label className="font-bold text-slate-800 text-sm">Business / Merchant Brand Name *</label>
+                  <Input
+                    required
+                    value={signupBusinessName}
+                    onChange={(e) => setSignupBusinessName(e.target.value)}
+                    placeholder="e.g. Apex Cloud Solutions / PulseFit Arena"
+                    className="mt-1.5 h-11 rounded-xl text-sm font-medium"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-slate-800">Primary Industry Category *</label>
+                  <select
+                    value={signupCategory}
+                    onChange={(e) => setSignupCategory(e.target.value)}
+                    className="w-full mt-1.5 h-11 rounded-xl border border-slate-200 bg-white px-3 text-xs focus:ring-2 focus:ring-purple-600 focus:outline-none"
+                  >
+                    {PARTNER_CATEGORIES.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="font-bold text-slate-800">Operating City / Region *</label>
+                  <Input
+                    required
+                    value={signupCity}
+                    onChange={(e) => setSignupCity(e.target.value)}
+                    placeholder="e.g. Lagos, Abuja, Port Harcourt, Remote"
+                    className="mt-1.5 h-11 rounded-xl text-xs"
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="font-bold text-slate-800">Physical Venue Address / Location *</label>
+                  <Input
+                    required
+                    value={signupLocation}
+                    onChange={(e) => setSignupLocation(e.target.value)}
+                    placeholder="e.g. 14 Admiralty Way, Lekki Phase 1, Lagos"
+                    className="mt-1.5 h-11 rounded-xl text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-slate-800">Direct Contact Phone *</label>
+                  <Input
+                    required
+                    value={signupPhone}
+                    onChange={(e) => setSignupPhone(e.target.value)}
+                    placeholder="+234 800 000 0000"
+                    className="mt-1.5 h-11 rounded-xl text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-slate-800">Website or Social Link</label>
+                  <Input
+                    value={signupWebsite}
+                    onChange={(e) => setSignupWebsite(e.target.value)}
+                    placeholder="https://yourbusiness.com"
+                    className="mt-1.5 h-11 rounded-xl text-xs"
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="font-bold text-slate-800">Business Bio & Perk Overview *</label>
+                  <Textarea
+                    required
+                    value={signupDescription}
+                    onChange={(e) => setSignupDescription(e.target.value)}
+                    placeholder="Describe your company, facilities, services, and the exclusive member privileges you offer..."
+                    rows={4}
+                    className="mt-1.5 rounded-xl text-xs"
+                  />
+                </div>
+              </div>
+
+              <Button
+                type="submit"
+                disabled={isSigningUp}
+                className="w-full h-12 rounded-xl bg-gradient-to-r from-purple-700 via-[#1e0e38] to-slate-900 text-white hover:from-purple-800 hover:to-slate-950 font-bold shadow-lg shadow-purple-900/20 text-sm cursor-pointer"
+              >
+                {isSigningUp ? (
+                  <span className="flex items-center gap-2">
+                    <RefreshCw className="h-4 w-4 animate-spin" />
+                    <span>Creating Partner Account...</span>
+                  </span>
+                ) : (
+                  <span>Complete Partner Registration & Open Terminal →</span>
+                )}
+              </Button>
+            </form>
+          ) : (
+            <form onSubmit={handleSignIn} className="space-y-6 max-w-md mx-auto py-4">
+              <div className="text-center space-y-1">
+                <div className="h-12 w-12 rounded-2xl bg-purple-100 text-purple-700 mx-auto flex items-center justify-center mb-2">
+                  <Lock className="h-6 w-6" />
+                </div>
+                <h2 className="text-xl font-bold text-slate-900">Merchant Terminal Sign In</h2>
+                <p className="text-xs text-slate-500">
+                  Enter your business credentials to open your terminal scanner and manage offers.
+                </p>
+              </div>
+
+              <div className="space-y-4 text-xs">
+                <div>
+                  <label className="font-bold text-slate-800">Business Email</label>
+                  <Input
+                    required
+                    type="email"
+                    value={signinEmail}
+                    onChange={(e) => setSigninEmail(e.target.value)}
+                    placeholder="manager@yourbusiness.com"
+                    className="mt-1.5 h-11 rounded-xl text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-slate-800">Password</label>
+                  <Input
+                    required
+                    type="password"
+                    value={signinPassword}
+                    onChange={(e) => setSigninPassword(e.target.value)}
+                    placeholder="••••••••••••"
+                    className="mt-1.5 h-11 rounded-xl text-xs"
+                  />
+                </div>
+              </div>
+
+              <Button
+                type="submit"
+                disabled={isSigningIn}
+                className="w-full h-12 rounded-xl bg-gradient-to-r from-purple-700 to-slate-900 text-white hover:from-purple-800 hover:to-slate-950 font-bold shadow-lg shadow-purple-900/20 text-sm cursor-pointer"
+              >
+                {isSigningIn ? (
+                  <span className="flex items-center gap-2">
+                    <RefreshCw className="h-4 w-4 animate-spin" />
+                    <span>Signing in...</span>
+                  </span>
+                ) : (
+                  <span>Sign In to Partner Portal →</span>
+                )}
+              </Button>
+
+              <div className="text-center pt-2">
+                <button
+                  type="button"
+                  onClick={() => setAuthMode("signup")}
+                  className="text-xs text-purple-700 hover:underline font-semibold"
                 >
-                  {PARTNER_CATEGORIES.map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.label}
-                    </option>
-                  ))}
-                </select>
+                  Don't have a partner account yet? Sign up as a partner
+                </button>
               </div>
-
-              <div>
-                <label className="font-bold text-slate-800">Operating City / Region *</label>
-                <Input
-                  required
-                  value={regCity}
-                  onChange={(e) => setRegCity(e.target.value)}
-                  placeholder="e.g. Lagos, Abuja, Port Harcourt, Remote"
-                  className="mt-1.5 h-11 rounded-xl text-xs"
-                />
-              </div>
-
-              <div className="sm:col-span-2">
-                <label className="font-bold text-slate-800">Physical Venue Address / Location *</label>
-                <Input
-                  required
-                  value={regLocation}
-                  onChange={(e) => setRegLocation(e.target.value)}
-                  placeholder="e.g. 14 Admiralty Way, Lekki Phase 1, Lagos"
-                  className="mt-1.5 h-11 rounded-xl text-xs"
-                />
-              </div>
-
-              <div>
-                <label className="font-bold text-slate-800">Direct Contact Phone *</label>
-                <Input
-                  required
-                  value={regPhone}
-                  onChange={(e) => setRegPhone(e.target.value)}
-                  placeholder="+234 800 000 0000"
-                  className="mt-1.5 h-11 rounded-xl text-xs"
-                />
-              </div>
-
-              <div>
-                <label className="font-bold text-slate-800">Business Email *</label>
-                <Input
-                  required
-                  type="email"
-                  value={regEmail}
-                  onChange={(e) => setRegEmail(e.target.value)}
-                  placeholder="contact@yourbusiness.com"
-                  className="mt-1.5 h-11 rounded-xl text-xs"
-                />
-              </div>
-
-              <div>
-                <label className="font-bold text-slate-800">Website or Social Link</label>
-                <Input
-                  value={regWebsite}
-                  onChange={(e) => setRegWebsite(e.target.value)}
-                  placeholder="https://yourbusiness.com"
-                  className="mt-1.5 h-11 rounded-xl text-xs"
-                />
-              </div>
-
-              <div>
-                <label className="font-bold text-slate-800">Operating Hours</label>
-                <Input
-                  value={regOperatingHours}
-                  onChange={(e) => setRegOperatingHours(e.target.value)}
-                  placeholder="Mon - Sat: 8:00 AM - 6:00 PM"
-                  className="mt-1.5 h-11 rounded-xl text-xs"
-                />
-              </div>
-
-              <div className="sm:col-span-2">
-                <label className="font-bold text-slate-800">Business Bio & Overview *</label>
-                <Textarea
-                  required
-                  value={regDescription}
-                  onChange={(e) => setRegDescription(e.target.value)}
-                  placeholder="Describe your company, facilities, services, and what makes your business unique..."
-                  rows={4}
-                  className="mt-1.5 rounded-xl text-xs"
-                />
-              </div>
-            </div>
-
-            <Button
-              type="submit"
-              disabled={isRegistering}
-              className="w-full h-12 rounded-xl bg-gradient-to-r from-purple-700 to-[#1e0e38] text-white hover:from-purple-800 hover:to-slate-900 font-bold shadow-lg shadow-purple-900/20 text-sm cursor-pointer"
-            >
-              {isRegistering ? "Registering Partner Account..." : "Complete Partner Registration →"}
-            </Button>
-          </form>
+            </form>
+          )}
         </Card>
       </div>
     );
@@ -596,27 +786,34 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
       {/* Top Banner & Quick Stats */}
       <div className="rounded-3xl border border-purple-200/80 bg-gradient-to-br from-[#1d0d38] via-[#2a1352] to-[#120726] p-7 md:p-9 text-white shadow-xl relative overflow-hidden">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-              <Badge className="bg-white/10 text-cyan-300 border-white/20 uppercase tracking-widest text-[10px]">
-                {partner.verificationStatus} Partner
-              </Badge>
-              <span className="text-xs text-purple-200 font-medium capitalize">
-                • {partner.category.replace(/_/g, " ")}
-              </span>
+          <div className="flex items-start gap-4">
+            {/* Official Rox Tech Logo Container */}
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/95 p-1.5 shadow-sm border border-slate-200/90">
+              <Image src="/rox-tech-logo.png" alt="Rox Tech" width={36} height={36} className="object-contain" />
             </div>
-            <h1 className="text-3xl font-extrabold text-white">{partner.businessName}</h1>
-            <div className="flex items-center gap-3 text-xs text-purple-200/80">
-              <span className="flex items-center gap-1">
-                <MapPin className="h-3.5 w-3.5 text-purple-400" />
-                {partner.location}
-              </span>
-              <span>•</span>
-              <span className="flex items-center gap-1 text-amber-400 font-bold">
-                <Star className="h-3.5 w-3.5 fill-current" />
-                {partner.rating.toFixed(1)} rating ({partner.totalReviews} reviews)
-              </span>
+
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                <Badge className="bg-white/10 text-cyan-300 border-white/20 uppercase tracking-widest text-[10px]">
+                  {partner.verificationStatus} Partner
+                </Badge>
+                <span className="text-xs text-purple-200 font-medium capitalize">
+                  • {partner.category.replace(/_/g, " ")}
+                </span>
+              </div>
+              <h1 className="text-3xl font-extrabold text-white">{partner.businessName}</h1>
+              <div className="flex items-center gap-3 text-xs text-purple-200/80">
+                <span className="flex items-center gap-1">
+                  <MapPin className="h-3.5 w-3.5 text-purple-400" />
+                  {partner.location}
+                </span>
+                <span>•</span>
+                <span className="flex items-center gap-1 text-amber-400 font-bold">
+                  <Star className="h-3.5 w-3.5 fill-current" />
+                  {partner.rating.toFixed(1)} rating ({partner.totalReviews} reviews)
+                </span>
+              </div>
             </div>
           </div>
 

@@ -345,7 +345,7 @@ export function PartnerAccessNetwork({ user, demoMode = false, onNavigateToPorta
               My Vouchers ({historyList.length})
             </Button>
             <Button
-              onClick={onNavigateToPortal || (() => { window.location.href = "/partner"; })}
+              onClick={onNavigateToPortal || (() => { window.location.href = "/partners"; })}
               className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold shadow-lg shadow-cyan-500/20 gap-2 cursor-pointer"
             >
               <Building2 className="h-4 w-4" />
