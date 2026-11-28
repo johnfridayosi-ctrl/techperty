@@ -16,60 +16,11 @@ export function RoxIdEmblem({
       {glowing && (
         <span className="absolute inset-0 rounded-full bg-gradient-to-r from-purple-500/40 via-cyan-400/40 to-violet-600/40 blur-xs animate-pulse" />
       )}
-      <svg
-        viewBox="0 0 32 32"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className="h-full w-full drop-shadow-xs"
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id="roxShieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#a855f7" />
-            <stop offset="45%" stopColor="#6366f1" />
-            <stop offset="100%" stopColor="#06b6d4" />
-          </linearGradient>
-          <linearGradient id="roxCoreGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="100%" stopColor="#c7d2fe" />
-          </linearGradient>
-          <filter id="roxGlow" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="0.8" result="blur" />
-            <feComposite in="SourceGraphic" in2="blur" operator="over" />
-          </filter>
-        </defs>
-
-        {/* Outer Hex-Shield Precision Frame with chamfered geometry */}
-        <path
-          d="M16 2.5 L27 8.5 V18.5 L16 29.5 L5 18.5 V8.5 Z"
-          fill="#140728"
-          stroke="url(#roxShieldGrad)"
-          strokeWidth="1.8"
-          strokeLinejoin="round"
-        />
-
-        {/* Inner Security Circuit Matrix */}
-        <path
-          d="M16 6 L24 10.5 V17 L16 25 L8 17 V10.5 Z"
-          fill="rgba(99, 102, 241, 0.18)"
-          stroke="rgba(167, 139, 250, 0.45)"
-          strokeWidth="0.8"
-          strokeDasharray="1.5 1.5"
-        />
-
-        {/* Futuristic Interlocking Stylized 'R' Monogram */}
-        <path
-          d="M11 11 H16.5 C18.5 11 19.5 12 19.5 13.5 C19.5 15 18.5 16 16.5 16 H13 M13 11 V21 M15.5 16 L19.5 21"
-          stroke="url(#roxCoreGrad)"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-
-        {/* Cryptographic Verification Sparkle / Node */}
-        <circle cx="21" cy="9" r="1.5" fill="#38bdf8" filter="url(#roxGlow)" />
-        <circle cx="11" cy="21" r="1.2" fill="#a855f7" />
-      </svg>
+      <img
+        src="/rox-tech-logo.png"
+        alt="Rox Tech Emblem"
+        className="h-full w-full object-contain relative z-10 drop-shadow-xs"
+      />
     </div>
   );
 }

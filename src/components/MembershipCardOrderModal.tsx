@@ -260,17 +260,17 @@ export function MembershipCardOrderModal({
               <div className="relative z-10 flex flex-col justify-between h-[180px]">
                 {/* Card Top Row */}
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="h-7 w-7 rounded-lg bg-white/10 p-1 flex items-center justify-center border border-white/20">
+                  <div className="flex items-center gap-2.5">
+                    <div className="h-7.5 w-7.5 rounded-lg bg-white/95 p-1 flex items-center justify-center border border-slate-200/90 shadow-sm">
                       <img
-                        src="/techperty-logo.png"
-                        alt="Techperty"
+                        src="/rox-tech-logo.png"
+                        alt="Rox Tech"
                         className="h-full w-full object-contain"
                       />
                     </div>
                     <div>
                       <span className="text-xs font-bold tracking-widest uppercase text-white">
-                        TECHPERTY
+                        ROX TECH
                       </span>
                       <span className="block text-[8px] text-purple-300 font-medium tracking-wider">
                         SMART MEMBERSHIP CARD

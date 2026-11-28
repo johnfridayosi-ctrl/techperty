@@ -345,17 +345,17 @@ export function PhysicalMembershipCardWidget({
               <div className="relative z-10 flex flex-col justify-between h-[190px]">
                 {/* Top header */}
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="h-8 w-8 rounded-xl bg-white p-1 shadow-sm border border-slate-200">
+                  <div className="flex items-center gap-2.5">
+                    <div className="h-8.5 w-8.5 rounded-xl bg-white/95 p-1 shadow-sm border border-slate-200/90 flex items-center justify-center">
                       <img
-                        src="/techperty-logo.png"
-                        alt="Techperty logo"
+                        src="/rox-tech-logo.png"
+                        alt="Rox Tech logo"
                         className="h-full w-full object-contain"
                       />
                     </div>
                     <div>
                       <span className="block text-xs font-black tracking-widest uppercase text-white">
-                        TECHPERTY
+                        ROX TECH
                       </span>
                       <span className="block text-[8px] font-semibold text-purple-300 tracking-wider">
                         SMART MEMBERSHIP CARD
@@ -364,8 +364,7 @@ export function PhysicalMembershipCardWidget({
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <RoxIdEmblem className="h-5 w-5" glowing />
-                    <Badge className="bg-purple-600 text-white border-0 text-[10px] font-bold tracking-wider uppercase">
+                    <Badge className="bg-purple-600 text-white border-0 text-[10px] font-bold tracking-wider uppercase px-2.5 py-0.5 shadow-sm">
                       {memberTier}
                     </Badge>
                   </div>

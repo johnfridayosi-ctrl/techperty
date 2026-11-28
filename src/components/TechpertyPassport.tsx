@@ -484,10 +484,10 @@ export function TechpertyPassport({
                   {/* Card Header Strip */}
                   <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 backdrop-blur-md border border-white/20 p-1.5 shadow-sm">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/95 backdrop-blur-md border border-white/20 p-1.5 shadow-sm">
                         <img
-                          src="/techperty-logo.png"
-                          alt="Techperty"
+                          src="/rox-tech-logo.png"
+                          alt="Rox Tech"
                           className="h-full w-full object-contain"
                           onError={(e) => {
                             (e.target as HTMLElement).style.display = "none";
@@ -496,7 +496,7 @@ export function TechpertyPassport({
                       </div>
                       <div>
                         <div className="text-[10px] font-bold uppercase tracking-[0.25em] text-purple-200">
-                          TECHPERTY ECOSYSTEM
+                          ROX TECH ECOSYSTEM
                         </div>
                         <div className="text-base sm:text-lg font-black tracking-tight text-white flex items-center gap-2">
                           DIGITAL IDENTITY PASSPORT
