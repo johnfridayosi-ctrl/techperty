@@ -228,12 +228,21 @@ export async function handleSuccessfulPlanPayment(input: {
   // 4. Update user membership tier & level according to plan
   // slug can be "standard", "core" (Pro), etc.
   const tier = isPro ? "pro" : plan.slug === "core" ? "pro" : plan.slug;
-  await prisma.user.update({
-    where: { id: userId },
-    data: {
-      membershipTier: tier,
-    },
-  });
+  try {
+    await prisma.user.update({
+      where: { id: userId },
+      data: {
+        membershipTier: tier,
+      },
+      select: { id: true },
+    });
+  } catch {
+    await prisma.$executeRawUnsafe(
+      "UPDATE users SET membershipTier = ? WHERE id = ?",
+      tier,
+      userId
+    ).catch(() => {});
+  }
 
   // 5. Save card token if authorization returned
   let savedCardRecord = null;
@@ -461,10 +470,18 @@ export async function processSubscriptionRenewals() {
         where: { id: sub.id },
         data: { status: "expired" },
       });
-      await prisma.user.update({
-        where: { id: sub.userId },
-        data: { membershipTier: "free" },
-      });
+      try {
+        await prisma.user.update({
+          where: { id: sub.userId },
+          data: { membershipTier: "free" },
+          select: { id: true },
+        });
+      } catch {
+        await prisma.$executeRawUnsafe(
+          "UPDATE users SET membershipTier = 'free' WHERE id = ?",
+          sub.userId
+        ).catch(() => {});
+      }
 
       if (sub.user.email) {
         await sendEmail({

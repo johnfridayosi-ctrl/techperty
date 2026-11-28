@@ -1,6 +1,7 @@
 import { prisma } from "./prisma";
 
 let isSynced = false;
+let syncInProgress: Promise<void> | null = null;
 
 /**
  * Automatically ensures all required columns and tables exist in MySQL
@@ -8,33 +9,50 @@ let isSynced = false;
  */
 export async function ensureDatabaseSchema(): Promise<void> {
   if (isSynced) return;
-  isSynced = true;
+  if (syncInProgress) return syncInProgress;
 
-  try {
-    // 1. Ensure columns exist on users table
-    await prisma.$executeRawUnsafe(
-      "ALTER TABLE users ADD COLUMN referralCode VARCHAR(32) NULL"
-    ).catch(() => {});
+  syncInProgress = (async () => {
+    try {
+      // 1. Ensure columns exist on users table
+      await prisma.$executeRawUnsafe(
+        "ALTER TABLE users ADD COLUMN referralCode VARCHAR(32) NULL"
+      ).catch(() => {});
 
-    await prisma.$executeRawUnsafe(
-      "ALTER TABLE users ADD COLUMN membershipTier VARCHAR(32) DEFAULT 'free'"
-    ).catch(() => {});
+      await prisma.$executeRawUnsafe(
+        "ALTER TABLE users ADD COLUMN membershipTier VARCHAR(32) DEFAULT 'free'"
+      ).catch(() => {});
 
-    await prisma.$executeRawUnsafe(
-      "ALTER TABLE users ADD COLUMN referredById INT NULL"
-    ).catch(() => {});
+      await prisma.$executeRawUnsafe(
+        "ALTER TABLE users ADD COLUMN referredById INT NULL"
+      ).catch(() => {});
 
-    await prisma.$executeRawUnsafe(
-      "ALTER TABLE users ADD COLUMN membershipExpiresAt DATETIME NULL"
-    ).catch(() => {});
+      await prisma.$executeRawUnsafe(
+        "ALTER TABLE users ADD COLUMN membershipExpiresAt DATETIME NULL"
+      ).catch(() => {});
 
-    await prisma.$executeRawUnsafe(
-      "ALTER TABLE users ADD COLUMN paystackCustomerCode VARCHAR(255) NULL"
-    ).catch(() => {});
+      await prisma.$executeRawUnsafe(
+        "ALTER TABLE users ADD COLUMN paystackCustomerCode VARCHAR(255) NULL"
+      ).catch(() => {});
 
-    await prisma.$executeRawUnsafe(
-      "ALTER TABLE users ADD COLUMN paystackSubscriptionCode VARCHAR(255) NULL"
-    ).catch(() => {});
+      await prisma.$executeRawUnsafe(
+        "ALTER TABLE users ADD COLUMN paystackSubscriptionCode VARCHAR(255) NULL"
+      ).catch(() => {});
+
+      await prisma.$executeRawUnsafe(
+        "ALTER TABLE users ADD COLUMN emailVerified TINYINT(1) NOT NULL DEFAULT 0"
+      ).catch(() => {});
+
+      await prisma.$executeRawUnsafe(
+        "ALTER TABLE users ADD COLUMN phoneVerified TINYINT(1) NOT NULL DEFAULT 0"
+      ).catch(() => {});
+
+      await prisma.$executeRawUnsafe(
+        "ALTER TABLE users ADD COLUMN verificationCode VARCHAR(12) NULL"
+      ).catch(() => {});
+
+      await prisma.$executeRawUnsafe(
+        "ALTER TABLE users ADD COLUMN verificationExpiresAt DATETIME NULL"
+      ).catch(() => {});
 
     // Ensure all existing users have unique referral codes based on membership number (ROX-1001, etc.)
     await prisma.$executeRawUnsafe(
@@ -248,7 +266,134 @@ export async function ensureDatabaseSchema(): Promise<void> {
     await prisma.$executeRawUnsafe(
       "UPDATE membership_plans SET priceMonthly = 3750, priceAnnual = 37500, name = 'Pro' WHERE slug IN ('pro', 'core') OR name = 'Pro'"
     ).catch(() => {});
+
+    // 13. Ensure profiles table exists and has all Phase 1 columns
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS profiles (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        userId INT NOT NULL UNIQUE,
+        fullName VARCHAR(160) NOT NULL,
+        avatarUrl TEXT NULL,
+        phone VARCHAR(40) NULL,
+        location VARCHAR(120) NULL,
+        bio TEXT NULL,
+        interests TEXT NULL,
+        skills TEXT NULL,
+        education VARCHAR(200) NULL,
+        occupation VARCHAR(160) NULL,
+        businessName VARCHAR(160) NULL,
+        businessStage VARCHAR(80) NULL,
+        learningGoals TEXT NULL,
+        businessChallenges TEXT NULL,
+        preferredTechnologies TEXT NULL,
+        coOwnershipInterest BOOLEAN DEFAULT FALSE,
+        completionPct INT DEFAULT 20,
+        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        INDEX idx_profile_user (userId),
+        CONSTRAINT fk_profile_user FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `).catch(() => {});
+
+    await prisma.$executeRawUnsafe("ALTER TABLE profiles ADD COLUMN phone VARCHAR(40) NULL").catch(() => {});
+    await prisma.$executeRawUnsafe("ALTER TABLE profiles ADD COLUMN bio TEXT NULL").catch(() => {});
+    await prisma.$executeRawUnsafe("ALTER TABLE profiles ADD COLUMN skills TEXT NULL").catch(() => {});
+    await prisma.$executeRawUnsafe("ALTER TABLE profiles ADD COLUMN education VARCHAR(200) NULL").catch(() => {});
+    await prisma.$executeRawUnsafe("ALTER TABLE profiles ADD COLUMN occupation VARCHAR(160) NULL").catch(() => {});
+    await prisma.$executeRawUnsafe("ALTER TABLE profiles ADD COLUMN businessName VARCHAR(160) NULL").catch(() => {});
+    await prisma.$executeRawUnsafe("ALTER TABLE profiles ADD COLUMN businessStage VARCHAR(80) NULL").catch(() => {});
+    await prisma.$executeRawUnsafe("ALTER TABLE profiles ADD COLUMN learningGoals TEXT NULL").catch(() => {});
+    await prisma.$executeRawUnsafe("ALTER TABLE profiles ADD COLUMN businessChallenges TEXT NULL").catch(() => {});
+    await prisma.$executeRawUnsafe("ALTER TABLE profiles ADD COLUMN preferredTechnologies TEXT NULL").catch(() => {});
+    await prisma.$executeRawUnsafe("ALTER TABLE profiles ADD COLUMN coOwnershipInterest BOOLEAN DEFAULT FALSE").catch(() => {});
+    await prisma.$executeRawUnsafe("ALTER TABLE profiles ADD COLUMN completionPct INT DEFAULT 20").catch(() => {});
+
+    // 14. Ensure rewards table exists
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS rewards (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        name VARCHAR(140) NOT NULL,
+        description TEXT NOT NULL,
+        category VARCHAR(64) DEFAULT 'gadgets',
+        imageUrl VARCHAR(1000) NULL,
+        pointsRequired INT DEFAULT 100,
+        cost INT DEFAULT 100,
+        cashComponent INT DEFAULT 0,
+        availability INT DEFAULT 10,
+        redemptionLimit INT DEFAULT 1,
+        expiryDate DATETIME NULL,
+        termsAndConditions TEXT NULL,
+        status VARCHAR(24) DEFAULT 'available',
+        eligibility VARCHAR(100) DEFAULT 'All active members',
+        totalClaimed INT DEFAULT 0,
+        featured BOOLEAN DEFAULT FALSE,
+        isStarter BOOLEAN DEFAULT TRUE,
+        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        INDEX idx_reward_cat_status (category, status)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `).catch(() => {});
+
+    // 15. Ensure reward_redemptions table exists
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS reward_redemptions (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        reference VARCHAR(120) NOT NULL UNIQUE,
+        rewardId INT NOT NULL,
+        userId INT NOT NULL,
+        pointsDeducted INT DEFAULT 0,
+        cashPaid INT DEFAULT 0,
+        paymentReference VARCHAR(120) NULL,
+        status VARCHAR(32) DEFAULT 'pending',
+        voucherCode VARCHAR(120) NULL,
+        deliveryDetails TEXT NULL,
+        collectionLocation VARCHAR(200) NULL,
+        adminNotes TEXT NULL,
+        approvedAt DATETIME NULL,
+        fulfilledAt DATETIME NULL,
+        refundedAt DATETIME NULL,
+        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        INDEX idx_redemp_user_status (userId, status),
+        INDEX idx_redemp_reward (rewardId),
+        CONSTRAINT fk_redemp_reward FOREIGN KEY (rewardId) REFERENCES rewards(id) ON DELETE CASCADE,
+        CONSTRAINT fk_redemp_user FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `).catch(() => {});
+
+    // 16. Ensure financial_ledger_entries table exists
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS financial_ledger_entries (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        reference VARCHAR(120) NOT NULL UNIQUE,
+        userId INT NOT NULL,
+        balanceType VARCHAR(32) NOT NULL,
+        entryType VARCHAR(24) NOT NULL,
+        amount DOUBLE NOT NULL,
+        runningBalance DOUBLE NOT NULL,
+        currency VARCHAR(16) DEFAULT 'NGN',
+        category VARCHAR(64) NOT NULL,
+        description TEXT NOT NULL,
+        status VARCHAR(32) DEFAULT 'completed',
+        isReversal BOOLEAN DEFAULT FALSE,
+        reversalOfReference VARCHAR(120) NULL,
+        reversedAt DATETIME NULL,
+        sourceKey VARCHAR(160) NULL UNIQUE,
+        metadata TEXT NULL,
+        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_fin_ledger_user (userId, balanceType, createdAt),
+        INDEX idx_fin_ledger_cat (category, status),
+        CONSTRAINT fk_fin_ledger_user FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `).catch(() => {});
+
+    isSynced = true;
   } catch (err) {
     console.warn("[DB] Schema auto-sync check caught notice:", err);
+  } finally {
+    syncInProgress = null;
   }
+})();
+
+return syncInProgress;
 }

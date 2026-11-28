@@ -42,8 +42,6 @@ export async function getMemberHome() {
           email: true,
           role: true,
           membershipTier: true,
-          emailVerified: true,
-          phoneVerified: true,
           referralCode: true,
           createdAt: true,
           updatedAt: true,
@@ -94,7 +92,11 @@ export async function getMemberHome() {
     ]);
 
     return {
-      user: dbUser,
+      user: dbUser ? {
+        ...dbUser,
+        emailVerified: (dbUser as any).emailVerified ?? user.emailVerified ?? false,
+        phoneVerified: (dbUser as any).phoneVerified ?? user.phoneVerified ?? false,
+      } : user,
       profile,
       points: pointAccount ?? { balance: 0, lifetimeEarned: 0 },
       subscription: activeSubscription ? { subscription: activeSubscription, plan: activeSubscription.plan } : null,
@@ -189,10 +191,19 @@ export async function saveProfile(input: {
   });
 
   if (input.fullName && input.fullName.trim()) {
-    await prisma.user.update({
-      where: { id: user.id },
-      data: { name: input.fullName.trim() },
-    }).catch(() => null);
+    try {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { name: input.fullName.trim() },
+        select: { id: true },
+      });
+    } catch {
+      await prisma.$executeRawUnsafe(
+        "UPDATE users SET name = ? WHERE id = ?",
+        input.fullName.trim(),
+        user.id
+      ).catch(() => {});
+    }
   }
 
   revalidatePath("/workspace");
@@ -203,10 +214,18 @@ export async function verifyMemberPhone(phone: string) {
   const user = await requireUser();
   const cleanedPhone = phone.trim();
 
-  await prisma.user.update({
-    where: { id: user.id },
-    data: { phoneVerified: true },
-  });
+  try {
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { phoneVerified: true },
+      select: { id: true },
+    });
+  } catch {
+    await prisma.$executeRawUnsafe(
+      "UPDATE users SET phoneVerified = 1 WHERE id = ?",
+      user.id
+    ).catch(() => {});
+  }
 
   if (cleanedPhone) {
     await prisma.profile.upsert({
@@ -229,10 +248,18 @@ export async function verifyMemberPhone(phone: string) {
 export async function verifyMemberEmail() {
   const user = await requireUser();
 
-  await prisma.user.update({
-    where: { id: user.id },
-    data: { emailVerified: true },
-  });
+  try {
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { emailVerified: true },
+      select: { id: true },
+    });
+  } catch {
+    await prisma.$executeRawUnsafe(
+      "UPDATE users SET emailVerified = 1 WHERE id = ?",
+      user.id
+    ).catch(() => {});
+  }
 
   revalidatePath("/workspace");
   return { success: true };

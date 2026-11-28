@@ -13,7 +13,11 @@ ALTER TABLE `users`
   ADD COLUMN IF NOT EXISTS `referredById` INT NULL,
   ADD COLUMN IF NOT EXISTS `membershipExpiresAt` DATETIME NULL,
   ADD COLUMN IF NOT EXISTS `paystackCustomerCode` VARCHAR(255) NULL,
-  ADD COLUMN IF NOT EXISTS `paystackSubscriptionCode` VARCHAR(255) NULL;
+  ADD COLUMN IF NOT EXISTS `paystackSubscriptionCode` VARCHAR(255) NULL,
+  ADD COLUMN IF NOT EXISTS `emailVerified` BOOLEAN NOT NULL DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS `phoneVerified` BOOLEAN NOT NULL DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS `verificationCode` VARCHAR(12) NULL,
+  ADD COLUMN IF NOT EXISTS `verificationExpiresAt` DATETIME NULL;
 
 -- Automatically assign unique membership referral codes (ROX-1001, ROX-1002, etc.) to all accounts
 UPDATE `users` 
@@ -191,6 +195,119 @@ CREATE TABLE IF NOT EXISTS `user_task_submissions` (
 -- 11. Ensure Standard and Pro membership plan prices are updated
 UPDATE `membership_plans` SET `priceMonthly` = 1700, `priceAnnual` = 17000, `name` = 'Standard' WHERE `slug` = 'standard';
 UPDATE `membership_plans` SET `priceMonthly` = 3750, `priceAnnual` = 37500, `name` = 'Pro' WHERE `slug` IN ('pro', 'core') OR `name` = 'Pro';
+
+-- 12. Create `profiles` table and ensure all Phase 1 columns exist
+CREATE TABLE IF NOT EXISTS `profiles` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `userId` INT NOT NULL UNIQUE,
+  `fullName` VARCHAR(160) NOT NULL,
+  `avatarUrl` TEXT NULL,
+  `phone` VARCHAR(40) NULL,
+  `location` VARCHAR(120) NULL,
+  `bio` TEXT NULL,
+  `interests` TEXT NULL,
+  `skills` TEXT NULL,
+  `education` VARCHAR(200) NULL,
+  `occupation` VARCHAR(160) NULL,
+  `businessName` VARCHAR(160) NULL,
+  `businessStage` VARCHAR(80) NULL,
+  `learningGoals` TEXT NULL,
+  `businessChallenges` TEXT NULL,
+  `preferredTechnologies` TEXT NULL,
+  `coOwnershipInterest` BOOLEAN DEFAULT FALSE,
+  `completionPct` INT DEFAULT 20,
+  `createdAt` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  `updatedAt` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX `idx_profile_user` (`userId`),
+  CONSTRAINT `fk_profile_user` FOREIGN KEY (`userId`) REFERENCES `users`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE `profiles`
+  ADD COLUMN IF NOT EXISTS `phone` VARCHAR(40) NULL,
+  ADD COLUMN IF NOT EXISTS `bio` TEXT NULL,
+  ADD COLUMN IF NOT EXISTS `skills` TEXT NULL,
+  ADD COLUMN IF NOT EXISTS `education` VARCHAR(200) NULL,
+  ADD COLUMN IF NOT EXISTS `occupation` VARCHAR(160) NULL,
+  ADD COLUMN IF NOT EXISTS `businessName` VARCHAR(160) NULL,
+  ADD COLUMN IF NOT EXISTS `businessStage` VARCHAR(80) NULL,
+  ADD COLUMN IF NOT EXISTS `learningGoals` TEXT NULL,
+  ADD COLUMN IF NOT EXISTS `businessChallenges` TEXT NULL,
+  ADD COLUMN IF NOT EXISTS `preferredTechnologies` TEXT NULL,
+  ADD COLUMN IF NOT EXISTS `coOwnershipInterest` BOOLEAN DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS `completionPct` INT DEFAULT 20;
+
+-- 13. Create `rewards` table
+CREATE TABLE IF NOT EXISTS `rewards` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `name` VARCHAR(140) NOT NULL,
+  `description` TEXT NOT NULL,
+  `category` VARCHAR(64) DEFAULT 'gadgets',
+  `imageUrl` VARCHAR(1000) NULL,
+  `pointsRequired` INT DEFAULT 100,
+  `cost` INT DEFAULT 100,
+  `cashComponent` INT DEFAULT 0,
+  `availability` INT DEFAULT 10,
+  `redemptionLimit` INT DEFAULT 1,
+  `expiryDate` DATETIME NULL,
+  `termsAndConditions` TEXT NULL,
+  `status` VARCHAR(24) DEFAULT 'available',
+  `eligibility` VARCHAR(100) DEFAULT 'All active members',
+  `totalClaimed` INT DEFAULT 0,
+  `featured` BOOLEAN DEFAULT FALSE,
+  `isStarter` BOOLEAN DEFAULT TRUE,
+  `createdAt` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  `updatedAt` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX `idx_reward_cat_status` (`category`, `status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 14. Create `reward_redemptions` table
+CREATE TABLE IF NOT EXISTS `reward_redemptions` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `reference` VARCHAR(120) NOT NULL UNIQUE,
+  `rewardId` INT NOT NULL,
+  `userId` INT NOT NULL,
+  `pointsDeducted` INT DEFAULT 0,
+  `cashPaid` INT DEFAULT 0,
+  `paymentReference` VARCHAR(120) NULL,
+  `status` VARCHAR(32) DEFAULT 'pending',
+  `voucherCode` VARCHAR(120) NULL,
+  `deliveryDetails` TEXT NULL,
+  `collectionLocation` VARCHAR(200) NULL,
+  `adminNotes` TEXT NULL,
+  `approvedAt` DATETIME NULL,
+  `fulfilledAt` DATETIME NULL,
+  `refundedAt` DATETIME NULL,
+  `createdAt` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  `updatedAt` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX `idx_redemp_user_status` (`userId`, `status`),
+  INDEX `idx_redemp_reward` (`rewardId`),
+  CONSTRAINT `fk_redemp_reward` FOREIGN KEY (`rewardId`) REFERENCES `rewards`(`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_redemp_user` FOREIGN KEY (`userId`) REFERENCES `users`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 15. Create `financial_ledger_entries` table
+CREATE TABLE IF NOT EXISTS `financial_ledger_entries` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `reference` VARCHAR(120) NOT NULL UNIQUE,
+  `userId` INT NOT NULL,
+  `balanceType` VARCHAR(32) NOT NULL,
+  `entryType` VARCHAR(24) NOT NULL,
+  `amount` DOUBLE NOT NULL,
+  `runningBalance` DOUBLE NOT NULL,
+  `currency` VARCHAR(16) DEFAULT 'NGN',
+  `category` VARCHAR(64) NOT NULL,
+  `description` TEXT NOT NULL,
+  `status` VARCHAR(32) DEFAULT 'completed',
+  `isReversal` BOOLEAN DEFAULT FALSE,
+  `reversalOfReference` VARCHAR(120) NULL,
+  `reversedAt` DATETIME NULL,
+  `sourceKey` VARCHAR(160) NULL UNIQUE,
+  `metadata` TEXT NULL,
+  `createdAt` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX `idx_fin_ledger_user` (`userId`, `balanceType`, `createdAt`),
+  INDEX `idx_fin_ledger_cat` (`category`, `status`),
+  CONSTRAINT `fk_fin_ledger_user` FOREIGN KEY (`userId`) REFERENCES `users`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;
 

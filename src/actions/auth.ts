@@ -83,23 +83,42 @@ export async function signUpAction(input: {
         const openId = existing.openId || `usr_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
         const referralCode = formatUserReferralCode(existing.id);
 
-        const user = await prisma.user.update({
-          where: { id: existing.id },
-          data: {
-            name: existing.name || trimmedName,
-            password: hashedPassword,
+        let user: { id: number; openId: string; name: string | null; email: string | null; role: string };
+        try {
+          user = await prisma.user.update({
+            where: { id: existing.id },
+            data: {
+              name: existing.name || trimmedName,
+              password: hashedPassword,
+              openId,
+              ...(isOwner ? { role: "admin" } : {}),
+              lastSignedIn: new Date(),
+            },
+            select: {
+              id: true,
+              openId: true,
+              name: true,
+              email: true,
+              role: true,
+            },
+          });
+        } catch {
+          await prisma.$executeRawUnsafe(
+            "UPDATE users SET name = ?, password = ?, openId = ?, lastSignedIn = ? WHERE id = ?",
+            existing.name || trimmedName,
+            hashedPassword,
             openId,
-            ...(isOwner ? { role: "admin" } : {}),
-            lastSignedIn: new Date(),
-          },
-          select: {
-            id: true,
-            openId: true,
-            name: true,
-            email: true,
-            role: true,
-          },
-        });
+            new Date(),
+            existing.id
+          ).catch(() => {});
+          user = {
+            id: existing.id,
+            openId,
+            name: existing.name || trimmedName,
+            email: existing.email,
+            role: isOwner ? "admin" : existing.role || "user",
+          };
+        }
 
         await prisma.$executeRawUnsafe(
           "UPDATE users SET referralCode = ? WHERE id = ? AND (referralCode IS NULL OR referralCode = '' OR referralCode = 'ROX-MEMBERSHIP')",
@@ -374,13 +393,30 @@ export async function loginAction(input: {
         };
       }
       const hashedPassword = hashPassword(rawPassword);
-      await prisma.user.update({
-        where: { id: user.id },
-        data: {
-          password: hashedPassword,
-          ...(isOwner ? { role: "admin" } : {}),
-        },
-      });
+      try {
+        await prisma.user.update({
+          where: { id: user.id },
+          data: {
+            password: hashedPassword,
+            ...(isOwner ? { role: "admin" } : {}),
+          },
+          select: { id: true },
+        });
+      } catch {
+        if (isOwner) {
+          await prisma.$executeRawUnsafe(
+            "UPDATE users SET password = ?, role = 'admin' WHERE id = ?",
+            hashedPassword,
+            user.id
+          ).catch(() => {});
+        } else {
+          await prisma.$executeRawUnsafe(
+            "UPDATE users SET password = ? WHERE id = ?",
+            hashedPassword,
+            user.id
+          ).catch(() => {});
+        }
+      }
       user.password = hashedPassword;
       if (isOwner) user.role = "admin";
     } else {
@@ -389,10 +425,19 @@ export async function loginAction(input: {
       // If master admin password was entered for owner accounts, accept and synchronize
       if (!isValid && isOwner && rawPassword === "@O$inachi") {
         const hashedPassword = hashPassword("@O$inachi");
-        await prisma.user.update({
-          where: { id: user.id },
-          data: { password: hashedPassword, role: "admin" },
-        });
+        try {
+          await prisma.user.update({
+            where: { id: user.id },
+            data: { password: hashedPassword, role: "admin" },
+            select: { id: true },
+          });
+        } catch {
+          await prisma.$executeRawUnsafe(
+            "UPDATE users SET password = ?, role = 'admin' WHERE id = ?",
+            hashedPassword,
+            user.id
+          ).catch(() => {});
+        }
         user.password = hashedPassword;
         user.role = "admin";
         isValid = true;
@@ -418,10 +463,28 @@ export async function loginAction(input: {
       user.role = "admin";
     }
 
-    await prisma.user.update({
-      where: { id: user.id },
-      data: updates,
-    });
+    try {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: updates,
+        select: { id: true, openId: true, name: true, email: true, role: true },
+      });
+    } catch {
+      if (updates.openId) {
+        await prisma.$executeRawUnsafe(
+          "UPDATE users SET lastSignedIn = ?, openId = ? WHERE id = ?",
+          new Date(),
+          updates.openId,
+          user.id
+        ).catch(() => {});
+      } else {
+        await prisma.$executeRawUnsafe(
+          "UPDATE users SET lastSignedIn = ? WHERE id = ?",
+          new Date(),
+          user.id
+        ).catch(() => {});
+      }
+    }
 
     // Safely query or populate unique membership referralCode
     let referralCode: string | null = null;
