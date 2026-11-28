@@ -646,7 +646,9 @@ export async function redeemReward(rewardId: number) {
       data: {
         userId: user.id,
         rewardId,
-        status: "requested",
+        reference: `RDM-LEGACY-${Date.now()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`,
+        pointsDeducted: reward.cost,
+        status: "pending",
       },
     }),
   ]);

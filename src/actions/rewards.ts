@@ -13,6 +13,7 @@ import {
 import { revalidatePath } from "next/cache";
 import { formatUserReferralCode } from "@/lib/referral";
 import { ensureDatabaseSchema } from "@/lib/db-sync";
+import { recordLedgerTransaction } from "@/lib/financial-ledger";
 
 export async function getCurrentProgrammeYear(): Promise<number> {
   return new Date().getFullYear();
@@ -182,8 +183,6 @@ export async function awardPointsWithGrandChampionCheck(
             where: { userId },
             data: {
               annualPoints: REWARD_CAP,
-              balance: { increment: actualAward },
-              lifetimeEarned: { increment: actualAward },
             },
           }),
           prisma.pointsLedger.create({
@@ -195,6 +194,17 @@ export async function awardPointsWithGrandChampionCheck(
             },
           }),
         ]);
+        try {
+          await recordLedgerTransaction({
+            userId,
+            balanceType: "loyalty_points",
+            entryType: "credit",
+            amount: actualAward,
+            category: "loyalty_points_earned",
+            description: `${reason} (Grand Champion #${userChampionRecord.rank})`,
+            sourceKey,
+          });
+        } catch (e) {}
       }
       return {
         awarded: actualAward,
@@ -228,8 +238,6 @@ export async function awardPointsWithGrandChampionCheck(
           where: { userId },
           data: {
             annualPoints: REWARD_CAP,
-            balance: { increment: actualAward },
-            lifetimeEarned: { increment: actualAward },
             isGrandChampion: true,
             grandChampionRank: rank,
           },
@@ -260,6 +268,20 @@ export async function awardPointsWithGrandChampionCheck(
         }),
       ]);
 
+      if (actualAward > 0) {
+        try {
+          await recordLedgerTransaction({
+            userId,
+            balanceType: "loyalty_points",
+            entryType: "credit",
+            amount: actualAward,
+            category: "loyalty_points_earned",
+            description: `${reason} [CROWNED GRAND CHAMPION RANK #${rank}]`,
+            sourceKey,
+          });
+        } catch (e) {}
+      }
+
       return {
         awarded: actualAward,
         newAnnual: REWARD_CAP,
@@ -279,8 +301,6 @@ export async function awardPointsWithGrandChampionCheck(
             where: { userId },
             data: {
               annualPoints: ceilingCap,
-              balance: { increment: actualAward },
-              lifetimeEarned: { increment: actualAward },
             },
           }),
           prisma.pointsLedger.create({
@@ -299,6 +319,18 @@ export async function awardPointsWithGrandChampionCheck(
             },
           }),
         ]);
+
+        try {
+          await recordLedgerTransaction({
+            userId,
+            balanceType: "loyalty_points",
+            entryType: "credit",
+            amount: actualAward,
+            category: "loyalty_points_earned",
+            description: `${reason} (Capped at 2,999 - Grand Champion slots filled)`,
+            sourceKey,
+          });
+        } catch (e) {}
       }
 
       return {
@@ -317,8 +349,6 @@ export async function awardPointsWithGrandChampionCheck(
       where: { userId },
       data: {
         annualPoints: projectedAnnual,
-        balance: { increment: amount },
-        lifetimeEarned: { increment: amount },
       },
     }),
     prisma.pointsLedger.create({
@@ -330,6 +360,19 @@ export async function awardPointsWithGrandChampionCheck(
       },
     }),
   ]);
+
+  // Synchronize with immutable Financial Ledger (loyalty_points balance)
+  try {
+    await recordLedgerTransaction({
+      userId,
+      balanceType: "loyalty_points",
+      entryType: "credit",
+      amount,
+      category: "loyalty_points_earned",
+      description: reason,
+      sourceKey,
+    });
+  } catch (e) {}
 
   return {
     awarded: amount,
@@ -1166,3 +1209,152 @@ export async function getGrandChampionsHistoryAction() {
 
   return grouped;
 }
+
+/**
+ * Claim Consecutive Login Streak Bonus:
+ * 7 Days: +15 PTS | 14 Days: +30 PTS | 30 Days: +75 PTS
+ */
+export async function claimStreakBonusAction(milestone: 7 | 14 | 30) {
+  const user = await requireUser();
+  const pointsMap = { 7: 15, 14: 30, 30: 75 };
+  const pointsAward = pointsMap[milestone];
+  if (!pointsAward) throw new Error("Invalid streak milestone");
+
+  // Format weekly/monthly streak bonus idempotency key
+  const now = new Date();
+  const weekYear = `${now.getFullYear()}-W${Math.ceil((now.getDate() + now.getDay()) / 7)}`;
+  const sourceKey = `streak-bonus:${user.id}:${milestone}:${milestone === 30 ? now.getMonth() : weekYear}`;
+
+  const existing = await prisma.pointsLedger.findUnique({ where: { sourceKey } });
+  if (existing) {
+    throw new Error(`You have already claimed your ${milestone}-day streak bonus for this period.`);
+  }
+
+  const result = await awardPointsWithGrandChampionCheck(
+    user.id,
+    pointsAward,
+    `🔥 ${milestone}-Day Login Streak Bonus`,
+    sourceKey
+  );
+
+  revalidatePath("/workspace");
+  return {
+    success: true,
+    pointsAwarded: result.awarded,
+    message: `+${result.awarded} points awarded for your ${milestone}-day streak milestone!`,
+  };
+}
+
+/**
+ * Award Points for Course Completion (+50 PTS)
+ */
+export async function awardCourseCompletionPointsAction(courseId: number) {
+  const user = await requireUser();
+  const course = await prisma.course.findUnique({ where: { id: courseId } });
+  if (!course) throw new Error("Course not found");
+
+  const sourceKey = `course-completion:${user.id}:${courseId}`;
+  const existing = await prisma.pointsLedger.findUnique({ where: { sourceKey } });
+  if (existing) {
+    return { success: true, alreadyAwarded: true };
+  }
+
+  const result = await awardPointsWithGrandChampionCheck(
+    user.id,
+    50,
+    `Completed Academy Course: ${course.title}`,
+    sourceKey
+  );
+
+  revalidatePath("/workspace");
+  return {
+    success: true,
+    pointsAwarded: result.awarded,
+    message: `+${result.awarded} points awarded for completing ${course.title}!`,
+  };
+}
+
+/**
+ * Award Points for Live Class / Event Attendance (+20 PTS)
+ */
+export async function awardEventAttendancePointsAction(classId: number) {
+  const user = await requireUser();
+  const cls = await prisma.class.findUnique({ where: { id: classId } });
+  if (!cls) throw new Error("Class not found");
+
+  const sourceKey = `event-attendance:${user.id}:${classId}`;
+  const existing = await prisma.pointsLedger.findUnique({ where: { sourceKey } });
+  if (existing) {
+    return { success: true, alreadyAwarded: true };
+  }
+
+  const result = await awardPointsWithGrandChampionCheck(
+    user.id,
+    20,
+    `Attended Live Masterclass: ${cls.title}`,
+    sourceKey
+  );
+
+  revalidatePath("/workspace");
+  return {
+    success: true,
+    pointsAwarded: result.awarded,
+    message: `+${result.awarded} points awarded for masterclass attendance!`,
+  };
+}
+
+/**
+ * Award Points for Community Contribution (+10 PTS)
+ */
+export async function awardCommunityContributionPointsAction(postId: number) {
+  const user = await requireUser();
+  const post = await prisma.post.findUnique({ where: { id: postId } });
+  if (!post || post.authorId !== user.id) throw new Error("Post not found or unauthorized");
+
+  const sourceKey = `community-post:${user.id}:${postId}`;
+  const existing = await prisma.pointsLedger.findUnique({ where: { sourceKey } });
+  if (existing) {
+    return { success: true, alreadyAwarded: true };
+  }
+
+  const result = await awardPointsWithGrandChampionCheck(
+    user.id,
+    10,
+    `Community Contribution: ${post.title.slice(0, 40)}`,
+    sourceKey
+  );
+
+  revalidatePath("/workspace");
+  return {
+    success: true,
+    pointsAwarded: result.awarded,
+    message: `+${result.awarded} points awarded for your community insight!`,
+  };
+}
+
+/**
+ * Award Points for Partner Perk Activity (+25 PTS)
+ */
+export async function awardPartnerActivityPointsAction(partnerId: string, partnerName: string) {
+  const user = await requireUser();
+  const sourceKey = `partner-activity:${user.id}:${partnerId}`;
+  const existing = await prisma.pointsLedger.findUnique({ where: { sourceKey } });
+  if (existing) {
+    return { success: true, alreadyAwarded: true };
+  }
+
+  const result = await awardPointsWithGrandChampionCheck(
+    user.id,
+    25,
+    `Verified Partner Perk Activation: ${partnerName}`,
+    sourceKey
+  );
+
+  revalidatePath("/workspace");
+  return {
+    success: true,
+    pointsAwarded: result.awarded,
+    message: `+${result.awarded} points awarded for activating ${partnerName} perk!`,
+  };
+}
+

@@ -38,6 +38,8 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
+import { TechpertyFinancialCentre } from "@/components/TechpertyFinancialCentre";
+import { RewardsMarketplace } from "@/components/RewardsMarketplace";
 
 interface RewardsPlatformProps {
   demoMode?: boolean;
@@ -46,7 +48,7 @@ interface RewardsPlatformProps {
 }
 
 export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsPlatformProps) {
-  const [activeTab, setActiveTab] = useState<"overview" | "wallet" | "referrals" | "tasks" | "leaderboard">("overview");
+  const [activeTab, setActiveTab] = useState<"overview" | "financial_centre" | "marketplace" | "wallet" | "referrals" | "tasks" | "leaderboard">("overview");
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
   const [withdrawAmount, setWithdrawAmount] = useState<string>("");
@@ -86,6 +88,17 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
       playDailyClaimSound();
       toast.success(data.message || `+${data.pointsAwarded} points awarded!`);
       utils.member.rewardsOverview.invalidate();
+      if (invalidate?.member?.home) invalidate.member.home.invalidate();
+    },
+    onError: (err) => toast.error(err.message),
+  });
+
+  const claimStreakBonus = trpc.member.claimStreakBonus.useMutation({
+    onSuccess: (res) => {
+      toast.success(res.message);
+      utils.member.rewardsOverview.invalidate();
+      utils.member.financialCentre.invalidate();
+      utils.member.financialLedger.invalidate();
       if (invalidate?.member?.home) invalidate.member.home.invalidate();
     },
     onError: (err) => toast.error(err.message),
@@ -171,6 +184,7 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
     grandChampionRank: null,
     canClaimDailyLogin: true,
     currentRank: 1,
+    currentStreak: 0,
   };
   const wallet = data?.wallet || {
     commissionBalance: 0,
@@ -526,6 +540,30 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
         </button>
 
         <button
+          onClick={() => setActiveTab("financial_centre")}
+          className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
+            activeTab === "financial_centre"
+              ? "bg-slate-950 text-white shadow-sm"
+              : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
+          }`}
+        >
+          <ShieldCheck className="h-4 w-4 text-cyan-400" />
+          Financial Centre & Ledger
+        </button>
+
+        <button
+          onClick={() => setActiveTab("marketplace")}
+          className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
+            activeTab === "marketplace"
+              ? "bg-slate-950 text-white shadow-sm"
+              : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
+          }`}
+        >
+          <Gift className="h-4 w-4 text-purple-400" />
+          Rewards Marketplace
+        </button>
+
+        <button
           onClick={() => setActiveTab("wallet")}
           className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
             activeTab === "wallet"
@@ -610,6 +648,138 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
                 >
                   View Podium <ChevronRight className="ml-1 h-3.5 w-3.5" />
                 </Button>
+              </div>
+            </div>
+          </div>
+
+          {/* LOYALTY POINTS ENGINE: LOGIN STREAKS & 8 EARNING CHANNELS */}
+          <div className="rounded-2xl border border-amber-200/90 bg-gradient-to-br from-white via-amber-50/30 to-orange-50/20 p-6 sm:p-7 shadow-sm space-y-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <Flame className="h-5 w-5 text-orange-500" />
+                  <h3 className="text-lg font-bold text-slate-950">
+                    Loyalty Points Engine & Streak Milestones
+                  </h3>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
+                  Consecutive daily logins build your streak. Achieve 7, 14, and 30-day milestone streaks to unlock verified bonus multipliers on top of your daily check-in.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-3 bg-white p-3 rounded-2xl border border-amber-200 shadow-xs shrink-0">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
+                  <Flame className="h-6 w-6 animate-pulse" />
+                </div>
+                <div>
+                  <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    Current Streak
+                  </span>
+                  <span className="text-2xl font-black text-slate-950">
+                    {(data?.streakInfo?.currentStreak ?? pointsAccount.currentStreak ?? 0)} Days
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Streak Milestones Buttons */}
+            <div className="grid gap-3 sm:grid-cols-3">
+              {/* 7-Day */}
+              <div className="rounded-xl border border-slate-200 bg-white p-4 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-xs font-bold text-slate-800">7-Day Streak</span>
+                    <Badge className="bg-amber-100 text-amber-800 text-[10px]">+35 PTS</Badge>
+                  </div>
+                  <p className="text-[11px] text-slate-500">Log in 7 days consecutively to claim bonus.</p>
+                </div>
+                <Button
+                  size="sm"
+                  disabled={demoMode || (data?.streakInfo?.currentStreak ?? pointsAccount.currentStreak ?? 0) < 7 || claimStreakBonus.isPending}
+                  onClick={() => claimStreakBonus.mutate({ milestone: 7 })}
+                  className="mt-3 w-full h-8 text-xs font-bold rounded-lg bg-amber-500 hover:bg-amber-600 text-white disabled:bg-slate-100 disabled:text-slate-400"
+                >
+                  {(data?.streakInfo?.currentStreak ?? pointsAccount.currentStreak ?? 0) >= 7 ? "Claim +35 PTS" : "Need 7 Days"}
+                </Button>
+              </div>
+
+              {/* 14-Day */}
+              <div className="rounded-xl border border-slate-200 bg-white p-4 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-xs font-bold text-slate-800">14-Day Streak</span>
+                    <Badge className="bg-amber-100 text-amber-800 text-[10px]">+100 PTS</Badge>
+                  </div>
+                  <p className="text-[11px] text-slate-500">Maintain a 2-week active streak.</p>
+                </div>
+                <Button
+                  size="sm"
+                  disabled={demoMode || (data?.streakInfo?.currentStreak ?? pointsAccount.currentStreak ?? 0) < 14 || claimStreakBonus.isPending}
+                  onClick={() => claimStreakBonus.mutate({ milestone: 14 })}
+                  className="mt-3 w-full h-8 text-xs font-bold rounded-lg bg-amber-500 hover:bg-amber-600 text-white disabled:bg-slate-100 disabled:text-slate-400"
+                >
+                  {(data?.streakInfo?.currentStreak ?? pointsAccount.currentStreak ?? 0) >= 14 ? "Claim +100 PTS" : "Need 14 Days"}
+                </Button>
+              </div>
+
+              {/* 30-Day */}
+              <div className="rounded-xl border border-slate-200 bg-white p-4 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-xs font-bold text-slate-800">30-Day Master Streak</span>
+                    <Badge className="bg-amber-100 text-amber-800 text-[10px]">+250 PTS</Badge>
+                  </div>
+                  <p className="text-[11px] text-slate-500">A full month of continuous dedication.</p>
+                </div>
+                <Button
+                  size="sm"
+                  disabled={demoMode || (data?.streakInfo?.currentStreak ?? pointsAccount.currentStreak ?? 0) < 30 || claimStreakBonus.isPending}
+                  onClick={() => claimStreakBonus.mutate({ milestone: 30 })}
+                  className="mt-3 w-full h-8 text-xs font-bold rounded-lg bg-amber-500 hover:bg-amber-600 text-white disabled:bg-slate-100 disabled:text-slate-400"
+                >
+                  {(data?.streakInfo?.currentStreak ?? pointsAccount.currentStreak ?? 0) >= 30 ? "Claim +250 PTS" : "Need 30 Days"}
+                </Button>
+              </div>
+            </div>
+
+            {/* 8 Verified Earning Channels Summary */}
+            <div className="border-t border-amber-200/60 pt-4">
+              <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2.5">
+                8 Integrated Points Earning Channels (Audited & Duplicate Protected)
+              </span>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                <div className="rounded-lg bg-white p-2 border border-slate-100 flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                  <span className="text-slate-700 font-medium truncate">Daily Check-In (+5)</span>
+                </div>
+                <div className="rounded-lg bg-white p-2 border border-slate-100 flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                  <span className="text-slate-700 font-medium truncate">Login Streaks (to +250)</span>
+                </div>
+                <div className="rounded-lg bg-white p-2 border border-slate-100 flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                  <span className="text-slate-700 font-medium truncate">Approved Tasks</span>
+                </div>
+                <div className="rounded-lg bg-white p-2 border border-slate-100 flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                  <span className="text-slate-700 font-medium truncate">Course Completion (+50)</span>
+                </div>
+                <div className="rounded-lg bg-white p-2 border border-slate-100 flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                  <span className="text-slate-700 font-medium truncate">Event Attendance (+20)</span>
+                </div>
+                <div className="rounded-lg bg-white p-2 border border-slate-100 flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                  <span className="text-slate-700 font-medium truncate">Verified Referrals (+50)</span>
+                </div>
+                <div className="rounded-lg bg-white p-2 border border-slate-100 flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                  <span className="text-slate-700 font-medium truncate">Community Post (+10)</span>
+                </div>
+                <div className="rounded-lg bg-white p-2 border border-slate-100 flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                  <span className="text-slate-700 font-medium truncate">Partner Activity (+25)</span>
+                </div>
               </div>
             </div>
           </div>
@@ -957,7 +1127,21 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
       )}
 
       {/* ========================================================= */}
-      {/* TAB 2: WALLET & COMMISSIONS */}
+      {/* TAB 2: TECHPERTY FINANCIAL CENTRE & FINANCIAL LEDGER */}
+      {/* ========================================================= */}
+      {activeTab === "financial_centre" && (
+        <TechpertyFinancialCentre demoMode={demoMode} />
+      )}
+
+      {/* ========================================================= */}
+      {/* TAB 3: REWARDS MARKETPLACE */}
+      {/* ========================================================= */}
+      {activeTab === "marketplace" && (
+        <RewardsMarketplace demoMode={demoMode} />
+      )}
+
+      {/* ========================================================= */}
+      {/* TAB 4: WALLET & COMMISSIONS */}
       {/* ========================================================= */}
       {activeTab === "wallet" && (
         <div className="space-y-8">

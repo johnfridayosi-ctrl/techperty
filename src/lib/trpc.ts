@@ -11,6 +11,8 @@ import * as announcementActions from "@/actions/announcements";
 import * as charityActions from "@/actions/charity";
 import * as advertActions from "@/actions/adverts";
 import * as cardOrderActions from "@/actions/card-orders";
+import * as financialActions from "@/actions/financial-centre";
+import * as marketplaceActions from "@/actions/rewards-marketplace";
 
 type QueryOptions<T> = {
   enabled?: boolean;
@@ -261,8 +263,10 @@ export const trpc = {
       useQuery: createQueryHook("member.rewards", () => memberActions.getRewardsForUser()),
     },
     redeemReward: {
-      useMutation: createMutationHook(["member.rewards", "member.home"], (input: { rewardId: number }) =>
-        memberActions.redeemReward(input.rewardId)
+      useMutation: createMutationHook(
+        ["member.rewardsMarketplace", "member.rewards", "member.financialCentre", "member.rewardsOverview", "member.home"],
+        (input: Parameters<typeof marketplaceActions.redeemRewardAction>[0]) =>
+          marketplaceActions.redeemRewardAction(input)
       ),
     },
     checklist: {
@@ -371,6 +375,66 @@ export const trpc = {
     grandChampionsHistory: {
       useQuery: createQueryHook("member.grandChampionsHistory", () =>
         rewardActions.getGrandChampionsHistoryAction()
+      ),
+    },
+    financialCentre: {
+      useQuery: createQueryHook("member.financialCentre", (input?: { userId?: number }) => {
+        return financialActions.getFinancialCentreSummaryAction(input?.userId);
+      }),
+    },
+    financialLedger: {
+      useQuery: createQueryHook("member.financialLedger", (input?: { userId?: number; balanceType?: any }) => {
+        return financialActions.getMemberLedgerTransactionsAction({
+          userId: input?.userId,
+          balanceType: input?.balanceType,
+        });
+      }),
+    },
+    transactionReceipt: {
+      useQuery: createQueryHook("member.transactionReceipt", (input?: { reference?: string }) => {
+        if (!input?.reference) return null;
+        return financialActions.getTransactionReceiptDataAction(input.reference);
+      }),
+    },
+    reconciliationReport: {
+      useQuery: createQueryHook("member.reconciliationReport", (input?: { userId?: number }) => {
+        return financialActions.getReconciliationReportAction(input?.userId);
+      }),
+    },
+    rewardsMarketplace: {
+      useQuery: createQueryHook("member.rewardsMarketplace", (input?: { category?: string }) =>
+        marketplaceActions.getRewardsMarketplace(input?.category)
+      ),
+    },
+    claimStreakBonus: {
+      useMutation: createMutationHook(
+        ["member.rewardsOverview", "member.financialCentre", "member.home"],
+        (input: { milestone: 7 | 14 | 30 }) => rewardActions.claimStreakBonusAction(input.milestone)
+      ),
+    },
+    awardCourseCompletion: {
+      useMutation: createMutationHook(
+        ["member.rewardsOverview", "member.financialCentre", "member.home"],
+        (input: { courseId: number }) => rewardActions.awardCourseCompletionPointsAction(input.courseId)
+      ),
+    },
+    awardEventAttendance: {
+      useMutation: createMutationHook(
+        ["member.rewardsOverview", "member.financialCentre", "member.home"],
+        (input: { classId: number }) => rewardActions.awardEventAttendancePointsAction(input.classId)
+      ),
+    },
+    awardCommunityContribution: {
+      useMutation: createMutationHook(
+        ["member.rewardsOverview", "member.financialCentre", "member.home"],
+        (input: { postId: number }) => rewardActions.awardCommunityContributionPointsAction(input.postId)
+      ),
+    },
+    awardPartnerActivity: {
+      useMutation: createMutationHook(
+        ["member.rewardsOverview", "member.financialCentre", "member.home"],
+        (input: { partnerId: string; partnerName: string }) =>
+          rewardActions.awardPartnerActivityPointsAction(input.partnerId, input.partnerName)
       ),
     },
   },
@@ -524,6 +588,56 @@ export const trpc = {
         amount: number;
         reason: string;
       }) => adminRewardActions.adminAdjustUserPoints(input.userId, input.amount, input.reason)),
+    },
+    rewardsCatalogue: {
+      useQuery: createQueryHook("admin.rewardsCatalogue", () =>
+        adminRewardActions.adminGetRewardsCatalogue()
+      ),
+    },
+    redemptions: {
+      useQuery: createQueryHook("admin.redemptions", (input?: { status?: string }) =>
+        adminRewardActions.adminGetRedemptions(input?.status)
+      ),
+    },
+    financialAuditReport: {
+      useQuery: createQueryHook("admin.financialAuditReport", () =>
+        adminRewardActions.adminGetFinancialAuditReport()
+      ),
+    },
+    createReward: {
+      useMutation: createMutationHook(
+        ["admin.rewardsCatalogue", "member.rewardsMarketplace"],
+        (input: Parameters<typeof marketplaceActions.adminCreateRewardAction>[0]) =>
+          marketplaceActions.adminCreateRewardAction(input)
+      ),
+    },
+    updateReward: {
+      useMutation: createMutationHook(
+        ["admin.rewardsCatalogue", "member.rewardsMarketplace"],
+        (input: { id: number; data: any }) =>
+          marketplaceActions.adminUpdateRewardAction(input.id, input.data)
+      ),
+    },
+    setRewardStock: {
+      useMutation: createMutationHook(
+        ["admin.rewardsCatalogue", "member.rewardsMarketplace"],
+        (input: { rewardId: number; stock: number }) =>
+          adminRewardActions.adminSetRewardStock(input.rewardId, input.stock)
+      ),
+    },
+    updateRedemptionStatus: {
+      useMutation: createMutationHook(
+        ["admin.redemptions", "admin.financialAuditReport", "member.rewardsMarketplace"],
+        (input: Parameters<typeof marketplaceActions.adminUpdateRedemptionStatusAction>[0]) =>
+          marketplaceActions.adminUpdateRedemptionStatusAction(input)
+      ),
+    },
+    refundRedemption: {
+      useMutation: createMutationHook(
+        ["admin.redemptions", "admin.financialAuditReport", "admin.rewardsCatalogue", "member.rewardsMarketplace", "member.financialCentre", "member.rewardsOverview"],
+        (input: Parameters<typeof marketplaceActions.adminRefundRedemptionAction>[0]) =>
+          marketplaceActions.adminRefundRedemptionAction(input)
+      ),
     },
   },
   announcements: {
@@ -690,6 +804,10 @@ export const trpc = {
       rewardsOverview: { invalidate: () => notify("member.rewardsOverview") },
       leaderboard: { invalidate: () => notify("member.leaderboard") },
       billingDetails: { invalidate: () => notify("member.billingDetails") },
+      rewardsMarketplace: { invalidate: () => notify("member.rewardsMarketplace") },
+      financialCentre: { invalidate: () => notify("member.financialCentre") },
+      financialLedger: { invalidate: () => notify("member.financialLedger") },
+      reconciliationReport: { invalidate: () => notify("member.reconciliationReport") },
     },
     content: {
       preview: { invalidate: () => notify("content.preview") },
@@ -704,6 +822,9 @@ export const trpc = {
       machineManagement: { invalidate: (_?: any) => notify("admin.machineManagement") },
       communityThread: { invalidate: (_?: any) => notify("admin.communityThread") },
       rewardsData: { invalidate: () => notify("admin.rewardsData") },
+      rewardsCatalogue: { invalidate: () => notify("admin.rewardsCatalogue") },
+      redemptions: { invalidate: () => notify("admin.redemptions") },
+      financialAuditReport: { invalidate: () => notify("admin.financialAuditReport") },
     },
   }),
 };

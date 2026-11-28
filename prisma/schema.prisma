@@ -48,6 +48,7 @@ model User {
   pointsLedger             PointsLedger[]
   userBadges               UserBadge[]
   rewardRedemptions        RewardRedemption[]
+  financialLedgerEntries   FinancialLedgerEntry[]
   checklistProgress        ChecklistProgress[]
   businessAssessments      BusinessAssessment[]
   notifications            Notification[]
@@ -466,6 +467,7 @@ model PointsAccount {
   id                Int       @id @default(autoincrement())
   userId            Int       @unique
   balance           Int       @default(0)
+  pendingPoints     Int       @default(0)
   lifetimeEarned    Int       @default(0)
   annualPoints      Int       @default(0)
   programmeYear     Int       @default(2026)
@@ -520,30 +522,56 @@ model UserBadge {
 }
 
 model Reward {
-  id           Int      @id @default(autoincrement())
-  name         String   @db.VarChar(140)
-  description  String   @db.Text
-  cost         Int
-  eligibility  String   @default("All active members") @db.VarChar(100)
-  availability Int      @default(0)
-  status       String   @default("available") @db.VarChar(24)
-  isStarter    Boolean  @default(true)
+  id                 Int       @id @default(autoincrement())
+  name               String    @db.VarChar(140)
+  description        String    @db.Text
+  category           String    @default("gadgets") @db.VarChar(64)
+  imageUrl           String?   @db.VarChar(1000)
+  pointsRequired     Int       @default(100)
+  cost               Int       @default(100)
+  cashComponent      Int       @default(0)
+  availability       Int       @default(10)
+  redemptionLimit    Int       @default(1)
+  expiryDate         DateTime?
+  termsAndConditions String?   @db.Text
+  status             String    @default("available") @db.VarChar(24)
+  eligibility        String    @default("All active members") @db.VarChar(100)
+  totalClaimed       Int       @default(0)
+  featured           Boolean   @default(false)
+  isStarter          Boolean   @default(true)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @default(now()) @updatedAt
 
   redemptions RewardRedemption[]
 
+  @@index([category, status])
   @@map("rewards")
 }
 
 model RewardRedemption {
-  id        Int      @id @default(autoincrement())
-  rewardId  Int
-  userId    Int
-  status    String   @default("requested") @db.VarChar(24)
-  createdAt DateTime @default(now())
+  id                 Int       @id @default(autoincrement())
+  reference          String    @unique @db.VarChar(120)
+  rewardId           Int
+  userId             Int
+  pointsDeducted     Int       @default(0)
+  cashPaid           Int       @default(0)
+  paymentReference   String?   @db.VarChar(120)
+  status             String    @default("pending") @db.VarChar(32)
+  voucherCode        String?   @db.VarChar(120)
+  deliveryDetails    String?   @db.Text
+  collectionLocation String?   @db.VarChar(200)
+  adminNotes         String?   @db.Text
+  approvedAt         DateTime?
+  fulfilledAt        DateTime?
+  refundedAt         DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @default(now()) @updatedAt
 
   reward Reward @relation(fields: [rewardId], references: [id], onDelete: Cascade)
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId, status])
+  @@index([rewardId])
   @@map("reward_redemptions")
 }
 
@@ -652,7 +680,12 @@ model Referral {
 model Wallet {
   id                    Int       @id @default(autoincrement())
   userId                Int       @unique
+  cashBalance           Float     @default(0.0)
+  pendingCash           Float     @default(0.0)
   commissionBalance     Float     @default(0.0)
+  pendingCommission     Float     @default(0.0)
+  rewardCreditBalance   Float     @default(0.0)
+  pendingRewardCredit   Float     @default(0.0)
   totalCommissionEarned Float     @default(0.0)
   totalWithdrawn        Float     @default(0.0)
   pendingWithdrawal     Float     @default(0.0)
@@ -745,4 +778,30 @@ model UserTaskSubmission {
 
   @@index([userId, taskId])
   @@map("user_task_submissions")
+}
+
+model FinancialLedgerEntry {
+  id                  Int       @id @default(autoincrement())
+  reference           String    @unique @db.VarChar(120)
+  userId              Int
+  balanceType         String    @db.VarChar(32) // "cash" | "loyalty_points" | "commission" | "redeemable_reward"
+  entryType           String    @db.VarChar(24) // "credit" | "debit" | "reversal"
+  amount              Float
+  runningBalance      Float
+  currency            String    @default("NGN") @db.VarChar(16) // "NGN" or "PTS"
+  category            String    @db.VarChar(64)
+  description         String    @db.Text
+  status              String    @default("completed") @db.VarChar(32)
+  isReversal          Boolean   @default(false)
+  reversalOfReference String?   @db.VarChar(120)
+  reversedAt          DateTime?
+  sourceKey           String?   @unique @db.VarChar(160)
+  metadata            String?   @db.Text
+  createdAt           DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, balanceType, createdAt])
+  @@index([category, status])
+  @@map("financial_ledger_entries")
 }
