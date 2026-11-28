@@ -179,11 +179,12 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
   // Handle Direct Partner Signup
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!signupName.trim() || !signupEmail.trim() || !signupPassword.trim() || !signupBusinessName.trim() || !signupPhone.trim()) {
-      toast.error("Please fill in Contact Name, Business Email, Password, Business Name, and Phone.");
+    const effectivePassword = signupPassword.trim() || (user ? "SESSION_AUTH" : "");
+    if (!signupName.trim() || !signupEmail.trim() || !signupBusinessName.trim() || !signupPhone.trim()) {
+      toast.error("Please fill in Contact Name, Business Email, Business Name, and Phone.");
       return;
     }
-    if (signupPassword.length < 6) {
+    if (!user && (!effectivePassword || effectivePassword.length < 6)) {
       toast.error("Password must be at least 6 characters.");
       return;
     }
@@ -193,7 +194,7 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
       const res = await signUpAsPartner({
         name: signupName.trim(),
         email: signupEmail.trim(),
-        password: signupPassword,
+        password: effectivePassword,
         businessName: signupBusinessName.trim(),
         category: signupCategory,
         location: signupLocation.trim() || "Nigeria",
@@ -610,17 +611,33 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
                   />
                 </div>
 
-                <div className="sm:col-span-2">
-                  <label className="font-bold text-slate-800">Account Password (Min 6 chars) *</label>
-                  <Input
-                    required
-                    type="password"
-                    value={signupPassword}
-                    onChange={(e) => setSignupPassword(e.target.value)}
-                    placeholder="••••••••••••"
-                    className="mt-1.5 h-11 rounded-xl text-xs"
-                  />
-                </div>
+                {!user ? (
+                  <div className="sm:col-span-2">
+                    <label className="font-bold text-slate-800">Account Password (Min 6 chars) *</label>
+                    <Input
+                      required
+                      type="password"
+                      value={signupPassword}
+                      onChange={(e) => setSignupPassword(e.target.value)}
+                      placeholder="••••••••••••"
+                      className="mt-1.5 h-11 rounded-xl text-xs"
+                    />
+                  </div>
+                ) : (
+                  <div className="sm:col-span-2 rounded-2xl bg-purple-50/80 border border-purple-200/90 p-3.5 flex items-center justify-between">
+                    <div>
+                      <span className="text-[11px] font-bold text-purple-950 uppercase tracking-wider block">
+                        Linked Member Account
+                      </span>
+                      <span className="text-xs text-purple-800 font-medium">
+                        {user.name || "Member"} ({user.email})
+                      </span>
+                    </div>
+                    <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 border border-emerald-300 px-2.5 py-1 rounded-full">
+                      Logged In ✓
+                    </span>
+                  </div>
+                )}
 
                 {/* Business Details */}
                 <div className="sm:col-span-2 pt-2 border-t border-slate-100">

@@ -387,7 +387,9 @@ export async function ensureDatabaseSchema(): Promise<void> {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `).catch(() => {});
 
-    // 17. Ensure partners table exists
+    // 17. Ensure partner ecosystem tables exist safely across all MySQL/MariaDB environments
+    await prisma.$executeRawUnsafe("SET FOREIGN_KEY_CHECKS = 0;").catch(() => {});
+
     await prisma.$executeRawUnsafe(`
       CREATE TABLE IF NOT EXISTS partners (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -415,12 +417,10 @@ export async function ensureDatabaseSchema(): Promise<void> {
         createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
         updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         INDEX idx_partner_cat_status (category, status),
-        INDEX idx_partner_verif (verificationStatus),
-        CONSTRAINT fk_partner_manager FOREIGN KEY (userId) REFERENCES users(id) ON DELETE SET NULL
+        INDEX idx_partner_verif (verificationStatus)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `).catch(() => {});
 
-    // 18. Ensure partner_offers table exists
     await prisma.$executeRawUnsafe(`
       CREATE TABLE IF NOT EXISTS partner_offers (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -444,12 +444,10 @@ export async function ensureDatabaseSchema(): Promise<void> {
         createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
         updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         INDEX idx_offer_partner (partnerId, isActive),
-        INDEX idx_offer_benefit (benefitType),
-        CONSTRAINT fk_offer_partner FOREIGN KEY (partnerId) REFERENCES partners(id) ON DELETE CASCADE
+        INDEX idx_offer_benefit (benefitType)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `).catch(() => {});
 
-    // 19. Ensure partner_redemptions table exists
     await prisma.$executeRawUnsafe(`
       CREATE TABLE IF NOT EXISTS partner_redemptions (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -469,14 +467,10 @@ export async function ensureDatabaseSchema(): Promise<void> {
         updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         INDEX idx_redemp_user_stat (userId, status),
         INDEX idx_redemp_partner_stat (partnerId, status),
-        INDEX idx_redemp_voucher (voucherCode),
-        CONSTRAINT fk_redemp_partner FOREIGN KEY (partnerId) REFERENCES partners(id) ON DELETE CASCADE,
-        CONSTRAINT fk_redemp_offer FOREIGN KEY (offerId) REFERENCES partner_offers(id) ON DELETE CASCADE,
-        CONSTRAINT fk_redemp_user_rel FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE
+        INDEX idx_redemp_voucher (voucherCode)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `).catch(() => {});
 
-    // 20. Ensure partner_favorites table exists
     await prisma.$executeRawUnsafe(`
       CREATE TABLE IF NOT EXISTS partner_favorites (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -484,13 +478,10 @@ export async function ensureDatabaseSchema(): Promise<void> {
         partnerId INT NOT NULL,
         createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
         UNIQUE KEY uq_user_partner_fav (userId, partnerId),
-        INDEX idx_fav_user (userId),
-        CONSTRAINT fk_fav_user FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE,
-        CONSTRAINT fk_fav_partner FOREIGN KEY (partnerId) REFERENCES partners(id) ON DELETE CASCADE
+        INDEX idx_fav_user (userId)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `).catch(() => {});
 
-    // 21. Ensure partner_reviews table exists
     await prisma.$executeRawUnsafe(`
       CREATE TABLE IF NOT EXISTS partner_reviews (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -501,13 +492,10 @@ export async function ensureDatabaseSchema(): Promise<void> {
         review TEXT NULL,
         status VARCHAR(32) DEFAULT 'published',
         createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
-        INDEX idx_review_partner (partnerId, status),
-        CONSTRAINT fk_review_user FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE,
-        CONSTRAINT fk_review_partner FOREIGN KEY (partnerId) REFERENCES partners(id) ON DELETE CASCADE
+        INDEX idx_review_partner (partnerId, status)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `).catch(() => {});
 
-    // 22. Ensure partner_issue_reports table exists
     await prisma.$executeRawUnsafe(`
       CREATE TABLE IF NOT EXISTS partner_issue_reports (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -519,13 +507,10 @@ export async function ensureDatabaseSchema(): Promise<void> {
         status VARCHAR(32) DEFAULT 'pending',
         adminNote TEXT NULL,
         createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
-        INDEX idx_issue_partner (partnerId, status),
-        CONSTRAINT fk_issue_user FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE,
-        CONSTRAINT fk_issue_partner FOREIGN KEY (partnerId) REFERENCES partners(id) ON DELETE CASCADE
+        INDEX idx_issue_partner (partnerId, status)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `).catch(() => {});
 
-    // 23. Ensure partner_support_tickets table exists
     await prisma.$executeRawUnsafe(`
       CREATE TABLE IF NOT EXISTS partner_support_tickets (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -538,10 +523,11 @@ export async function ensureDatabaseSchema(): Promise<void> {
         adminReply TEXT NULL,
         createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
         updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-        INDEX idx_ticket_partner (partnerId, status),
-        CONSTRAINT fk_ticket_partner FOREIGN KEY (partnerId) REFERENCES partners(id) ON DELETE CASCADE
+        INDEX idx_ticket_partner (partnerId, status)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `).catch(() => {});
+
+    await prisma.$executeRawUnsafe("SET FOREIGN_KEY_CHECKS = 1;").catch(() => {});
 
     isSynced = true;
   } catch (err) {
