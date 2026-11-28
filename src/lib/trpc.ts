@@ -201,6 +201,16 @@ export const trpc = {
         memberActions.saveProfile(input)
       ),
     },
+    verifyPhone: {
+      useMutation: createMutationHook(["member.home"], (input: { phone: string }) =>
+        memberActions.verifyMemberPhone(input.phone)
+      ),
+    },
+    verifyEmail: {
+      useMutation: createMutationHook(["member.home"], () =>
+        memberActions.verifyMemberEmail()
+      ),
+    },
     enroll: {
       useMutation: createMutationHook(["member.home", "content.courses"], (input: { courseId: number }) =>
         memberActions.enrollInCourse(input.courseId)

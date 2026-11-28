@@ -41,6 +41,9 @@ export async function getMemberHome() {
         email: true,
         role: true,
         membershipTier: true,
+        emailVerified: true,
+        phoneVerified: true,
+        referralCode: true,
         createdAt: true,
         updatedAt: true,
         lastSignedIn: true,
@@ -107,8 +110,15 @@ export async function getMemberHome() {
 
 export async function saveProfile(input: {
   fullName: string;
+  avatarUrl?: string;
+  phone?: string;
   location?: string;
+  bio?: string;
   interests?: string;
+  skills?: string;
+  education?: string;
+  occupation?: string;
+  businessName?: string;
   businessStage?: string;
   learningGoals?: string;
   businessChallenges?: string;
@@ -117,23 +127,35 @@ export async function saveProfile(input: {
 }) {
   const user = await requireUser();
 
-  const filled = [
+  const coreFields = [
     input.fullName,
+    input.avatarUrl,
+    input.phone,
     input.location,
+    input.bio,
     input.interests,
-    input.businessStage,
-    input.learningGoals,
-    input.businessChallenges,
-  ].filter(Boolean).length;
-  const completionPct = Math.min(100, Math.round((filled / 6) * 100));
+    input.skills,
+    input.education,
+    input.occupation,
+    input.businessName || input.businessStage,
+  ];
+  const filled = coreFields.filter((f) => Boolean(f && typeof f === "string" && f.trim().length > 0)).length;
+  const completionPct = Math.min(100, Math.max(15, Math.round((filled / coreFields.length) * 100)));
 
   const profile = await prisma.profile.upsert({
     where: { userId: user.id },
     create: {
       userId: user.id,
       fullName: input.fullName,
+      avatarUrl: input.avatarUrl,
+      phone: input.phone,
       location: input.location,
+      bio: input.bio,
       interests: input.interests,
+      skills: input.skills,
+      education: input.education,
+      occupation: input.occupation,
+      businessName: input.businessName,
       businessStage: input.businessStage,
       learningGoals: input.learningGoals,
       businessChallenges: input.businessChallenges,
@@ -143,8 +165,15 @@ export async function saveProfile(input: {
     },
     update: {
       fullName: input.fullName,
+      avatarUrl: input.avatarUrl,
+      phone: input.phone,
       location: input.location,
+      bio: input.bio,
       interests: input.interests,
+      skills: input.skills,
+      education: input.education,
+      occupation: input.occupation,
+      businessName: input.businessName,
       businessStage: input.businessStage,
       learningGoals: input.learningGoals,
       businessChallenges: input.businessChallenges,
@@ -154,8 +183,54 @@ export async function saveProfile(input: {
     },
   });
 
+  if (input.fullName && input.fullName.trim()) {
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { name: input.fullName.trim() },
+    }).catch(() => null);
+  }
+
   revalidatePath("/workspace");
   return profile;
+}
+
+export async function verifyMemberPhone(phone: string) {
+  const user = await requireUser();
+  const cleanedPhone = phone.trim();
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { phoneVerified: true },
+  });
+
+  if (cleanedPhone) {
+    await prisma.profile.upsert({
+      where: { userId: user.id },
+      create: {
+        userId: user.id,
+        fullName: user.name || "Member",
+        phone: cleanedPhone,
+      },
+      update: {
+        phone: cleanedPhone,
+      },
+    });
+  }
+
+  revalidatePath("/workspace");
+  return { success: true };
+}
+
+export async function verifyMemberEmail() {
+  const user = await requireUser();
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { emailVerified: true },
+  });
+
+  revalidatePath("/workspace");
+  return { success: true };
 }
 
 export async function enrollInCourse(courseId: number) {

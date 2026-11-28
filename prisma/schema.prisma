@@ -17,6 +17,7 @@ model User {
   role         String   @default("user") @db.VarChar(32)
   membershipTier String @default("free") @db.VarChar(32)
   emailVerified Boolean  @default(false)
+  phoneVerified Boolean  @default(false)
   verificationCode String? @db.VarChar(12)
   verificationExpiresAt DateTime?
   referralCode String?  @unique @db.VarChar(32)
@@ -67,9 +68,15 @@ model Profile {
   id                    Int      @id @default(autoincrement())
   userId                Int      @unique
   fullName              String   @db.VarChar(160)
+  avatarUrl             String?  @db.Text
   phone                 String?  @db.VarChar(40)
   location              String?  @db.VarChar(120)
+  bio                   String?  @db.Text
   interests             String?  @db.Text
+  skills                String?  @db.Text
+  education             String?  @db.VarChar(200)
+  occupation            String?  @db.VarChar(160)
+  businessName          String?  @db.VarChar(160)
   businessStage         String?  @db.VarChar(80)
   learningGoals         String?  @db.Text
   businessChallenges    String?  @db.Text
