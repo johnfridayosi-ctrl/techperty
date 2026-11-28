@@ -191,20 +191,43 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
 
     setIsSigningUp(true);
     try {
-      const res = await signUpAsPartner({
-        name: signupName.trim(),
-        email: signupEmail.trim(),
-        password: effectivePassword,
-        businessName: signupBusinessName.trim(),
-        category: signupCategory,
-        location: signupLocation.trim() || "Nigeria",
-        city: signupCity.trim() || "Lagos",
-        phone: signupPhone.trim(),
-        websiteUrl: signupWebsite.trim() || undefined,
-        description: signupDescription.trim() || "Official ecosystem partner offering verified community member benefits.",
-      });
+      let res: any = null;
+      try {
+        const apiRes = await fetch("/api/partners", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "signup",
+            name: signupName.trim(),
+            email: signupEmail.trim(),
+            password: effectivePassword,
+            businessName: signupBusinessName.trim(),
+            category: signupCategory,
+            location: signupLocation.trim() || "Nigeria",
+            city: signupCity.trim() || "Lagos",
+            phone: signupPhone.trim(),
+            websiteUrl: signupWebsite.trim() || undefined,
+            description: signupDescription.trim() || "Official ecosystem partner offering verified community member benefits.",
+          }),
+        });
+        res = await apiRes.json();
+      } catch (fetchErr) {
+        console.warn("API route fallback to server action:", fetchErr);
+        res = await signUpAsPartner({
+          name: signupName.trim(),
+          email: signupEmail.trim(),
+          password: effectivePassword,
+          businessName: signupBusinessName.trim(),
+          category: signupCategory,
+          location: signupLocation.trim() || "Nigeria",
+          city: signupCity.trim() || "Lagos",
+          phone: signupPhone.trim(),
+          websiteUrl: signupWebsite.trim() || undefined,
+          description: signupDescription.trim() || "Official ecosystem partner offering verified community member benefits.",
+        });
+      }
 
-      if (res.success && res.partner) {
+      if (res && res.success && res.partner) {
         toast.success(res.message);
         if (res.token && typeof document !== "undefined") {
           document.cookie = `app_session_id=${res.token}; path=/; max-age=31536000; SameSite=Lax`;
@@ -215,10 +238,15 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
         setPartner(res.partner);
         await loadPartnerData();
       } else {
-        toast.error(res.error || "Failed to create partner account.");
+        toast.error(res?.error || "Failed to create partner account.");
       }
     } catch (err: any) {
-      toast.error(err.message || "Sign up error occurred.");
+      if (err?.message?.includes("failed-to-find-server-action") || err?.message?.includes("was not found")) {
+        toast.error("A new version was deployed! Refreshing to load latest updates...");
+        setTimeout(() => window.location.reload(), 1000);
+      } else {
+        toast.error(err.message || "Sign up error occurred.");
+      }
     } finally {
       setIsSigningUp(false);
     }
@@ -234,12 +262,27 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
 
     setIsSigningIn(true);
     try {
-      const res = await signInAsPartner({
-        email: signinEmail.trim(),
-        password: signinPassword,
-      });
+      let res: any = null;
+      try {
+        const apiRes = await fetch("/api/partners", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "signin",
+            email: signinEmail.trim(),
+            password: signinPassword,
+          }),
+        });
+        res = await apiRes.json();
+      } catch (fetchErr) {
+        console.warn("API route fallback to server action:", fetchErr);
+        res = await signInAsPartner({
+          email: signinEmail.trim(),
+          password: signinPassword,
+        });
+      }
 
-      if (res.success) {
+      if (res && res.success) {
         toast.success(res.message || "Signed in successfully!");
         if (res.token && typeof document !== "undefined") {
           document.cookie = `app_session_id=${res.token}; path=/; max-age=31536000; SameSite=Lax`;
@@ -252,10 +295,15 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
         }
         await loadPartnerData();
       } else {
-        toast.error(res.error || "Invalid sign in credentials.");
+        toast.error(res?.error || "Invalid sign in credentials.");
       }
     } catch (err: any) {
-      toast.error(err.message || "Sign in error occurred.");
+      if (err?.message?.includes("failed-to-find-server-action") || err?.message?.includes("was not found")) {
+        toast.error("A new version was deployed! Refreshing to load latest updates...");
+        setTimeout(() => window.location.reload(), 1000);
+      } else {
+        toast.error(err.message || "Sign in error occurred.");
+      }
     } finally {
       setIsSigningIn(false);
     }
