@@ -395,11 +395,10 @@ export function PartnerAccessNetwork({ user, demoMode = false, onNavigateToPorta
               type="button"
               onClick={() => setOnlyFavorites(!onlyFavorites)}
               variant={onlyFavorites ? "default" : "outline"}
-              className={`w-full h-11 rounded-xl gap-2 cursor-pointer transition ${
-                onlyFavorites
+              className={`w-full h-11 rounded-xl gap-2 cursor-pointer transition ${onlyFavorites
                   ? "bg-rose-500 hover:bg-rose-600 text-white border-rose-500"
                   : "border-purple-300/30 bg-white/10 text-white hover:bg-white/20"
-              }`}
+                }`}
             >
               <Heart className={`h-4 w-4 ${onlyFavorites ? "fill-current" : ""}`} />
               <span>Favorites</span>
@@ -422,11 +421,10 @@ export function PartnerAccessNetwork({ user, demoMode = false, onNavigateToPorta
         <div className="flex items-center gap-2 overflow-x-auto pb-3 pt-1 scrollbar-thin scrollbar-thumb-purple-200">
           <button
             onClick={() => setSelectedCategory("all")}
-            className={`flex items-center gap-2 shrink-0 px-4 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
-              selectedCategory === "all"
+            className={`flex items-center gap-2 shrink-0 px-4 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer ${selectedCategory === "all"
                 ? "bg-[#241246] text-white shadow-md shadow-purple-900/20"
                 : "bg-white text-slate-700 border border-slate-200 hover:bg-purple-50 hover:border-purple-200"
-            }`}
+              }`}
           >
             <Sparkles className="h-3.5 w-3.5" />
             <span>All Categories ({partners.length})</span>
@@ -439,11 +437,10 @@ export function PartnerAccessNetwork({ user, demoMode = false, onNavigateToPorta
               <button
                 key={cat.id}
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`flex items-center gap-2 shrink-0 px-4 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
-                  isSelected
+                className={`flex items-center gap-2 shrink-0 px-4 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer ${isSelected
                     ? "bg-[#241246] text-white shadow-md shadow-purple-900/20"
                     : "bg-white text-slate-700 border border-slate-200 hover:bg-purple-50 hover:border-purple-200"
-                }`}
+                  }`}
               >
                 <Icon className={`h-3.5 w-3.5 ${isSelected ? "text-cyan-300" : "text-purple-600"}`} />
                 <span>{cat.label}</span>
@@ -530,11 +527,10 @@ export function PartnerAccessNetwork({ user, demoMode = false, onNavigateToPorta
                       <button
                         type="button"
                         onClick={(e) => handleToggleFavorite(partner.id, e)}
-                        className={`p-2 rounded-xl transition cursor-pointer ${
-                          partner.isFavorited
+                        className={`p-2 rounded-xl transition cursor-pointer ${partner.isFavorited
                             ? "text-rose-500 bg-rose-50"
                             : "text-slate-400 hover:text-rose-500 hover:bg-slate-50"
-                        }`}
+                          }`}
                         title={partner.isFavorited ? "Remove from favorites" : "Add to favorites"}
                       >
                         <Heart className={`h-4 w-4 ${partner.isFavorited ? "fill-current" : ""}`} />
@@ -931,9 +927,8 @@ export function PartnerAccessNetwork({ user, demoMode = false, onNavigateToPorta
                     className="p-1 hover:scale-110 transition cursor-pointer"
                   >
                     <Star
-                      className={`h-8 w-8 ${
-                        star <= ratingScore ? "text-amber-400 fill-current" : "text-slate-200"
-                      }`}
+                      className={`h-8 w-8 ${star <= ratingScore ? "text-amber-400 fill-current" : "text-slate-200"
+                        }`}
                     />
                   </button>
                 ))}
