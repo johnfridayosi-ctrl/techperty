@@ -31,9 +31,9 @@ export type AuthActionResult = {
   };
 };
 
-export async function getCurrentUserAction() {
+export async function getCurrentUserAction(clientToken?: string) {
   try {
-    return await getCurrentUser();
+    return await getCurrentUser(clientToken);
   } catch (err) {
     console.error("[Auth] getCurrentUserAction error:", err);
     return null;
@@ -137,7 +137,7 @@ export async function signUpAction(input: {
           cookieStore.set(COOKIE_NAME, user.openId, {
             maxAge: ONE_YEAR_MS / 1000,
             path: "/",
-            httpOnly: true,
+            httpOnly: false,
             sameSite: "lax",
             secure: false,
           });
@@ -284,7 +284,7 @@ export async function signUpAction(input: {
       cookieStore.set(COOKIE_NAME, user.openId, {
         maxAge: ONE_YEAR_MS / 1000,
         path: "/",
-        httpOnly: true,
+        httpOnly: false,
         sameSite: "lax",
         secure: false,
       });
@@ -449,7 +449,7 @@ export async function loginAction(input: {
       cookieStore.set(COOKIE_NAME, openId, {
         maxAge: ONE_YEAR_MS / 1000,
         path: "/",
-        httpOnly: true,
+        httpOnly: false,
         sameSite: "lax",
         secure: false,
       });
@@ -532,7 +532,7 @@ export async function loginDemoUserAction(role: "user" | "admin" = "user", name?
   cookieStore.set(COOKIE_NAME, user.openId, {
     maxAge: ONE_YEAR_MS / 1000,
     path: "/",
-    httpOnly: true,
+    httpOnly: false,
     sameSite: "lax",
     secure: false,
   });

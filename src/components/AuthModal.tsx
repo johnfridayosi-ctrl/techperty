@@ -71,12 +71,29 @@ export function AuthModal() {
           return;
         }
 
-        const result = await signUpAction({
-          name: name.trim(),
-          email: email.trim(),
-          password,
-          referredByCode: referralCode.trim() || undefined,
-        });
+        let result: any = null;
+        try {
+          result = await signUpAction({
+            name: name.trim(),
+            email: email.trim(),
+            password,
+            referredByCode: referralCode.trim() || undefined,
+          });
+        } catch (actionErr) {
+          console.warn("[AuthModal] Server action failed, attempting API route fallback:", actionErr);
+          const apiRes = await fetch("/api/auth", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "signup",
+              name: name.trim(),
+              email: email.trim(),
+              password,
+              referredByCode: referralCode.trim() || undefined,
+            }),
+          });
+          result = await apiRes.json().catch(() => ({ success: false, error: "Network error occurred." }));
+        }
 
         if (!result.success) {
           const err = result.error || "";
@@ -89,11 +106,18 @@ export function AuthModal() {
           return;
         }
 
+        const loggedUser = result.user || result;
+        const token = result.openId || loggedUser.openId || String(result.id);
+        if (typeof window !== "undefined" && token) {
+          document.cookie = `app_session_id=${encodeURIComponent(token)}; path=/; max-age=31536000; SameSite=Lax`;
+          localStorage.setItem("app_session_id", token);
+          localStorage.setItem("techperty_user", JSON.stringify(loggedUser));
+        }
+        utils.auth.me.setData(undefined, loggedUser);
+
         toast.success(`Welcome to Techperty, ${result.name || "Member"}! Your account has been created.`);
         setIsOpen(false);
-        utils.auth.me.invalidate();
-        utils.member.home.invalidate();
-        window.location.reload();
+        window.location.href = "/workspace";
       } else {
         if (!email.trim() || !password) {
           setErrorMessage("Please enter both email and password");
@@ -101,10 +125,25 @@ export function AuthModal() {
           return;
         }
 
-        const res = await loginAction({
-          email: email.trim(),
-          password,
-        });
+        let res: any = null;
+        try {
+          res = await loginAction({
+            email: email.trim(),
+            password,
+          });
+        } catch (actionErr) {
+          console.warn("[AuthModal] Server action failed, attempting API route fallback:", actionErr);
+          const apiRes = await fetch("/api/auth", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "login",
+              email: email.trim(),
+              password,
+            }),
+          });
+          res = await apiRes.json().catch(() => ({ success: false, error: "Authentication network error." }));
+        }
 
         if (!res.success) {
           const err = res.error || "";
@@ -118,21 +157,29 @@ export function AuthModal() {
         }
 
         const user = res.user || res;
+        const token = res.openId || user.openId || String(res.id);
+        if (typeof window !== "undefined" && token) {
+          document.cookie = `app_session_id=${encodeURIComponent(token)}; path=/; max-age=31536000; SameSite=Lax`;
+          localStorage.setItem("app_session_id", token);
+          localStorage.setItem("techperty_user", JSON.stringify(user));
+        }
+        utils.auth.me.setData(undefined, user);
 
         if (user.role === "admin") {
           toast.success(`Welcome back, Admin ${user.name || user.email}!`);
-          if (window.location.pathname !== "/admin") {
-            window.location.href = "/admin";
-            return;
-          }
+          setIsOpen(false);
+          window.location.href = "/admin";
+          return;
         } else {
           toast.success(`Welcome back, ${user.name || "Member"}!`);
+          setIsOpen(false);
+          if (window.location.pathname === "/workspace") {
+            window.location.reload();
+          } else {
+            window.location.href = "/workspace";
+          }
+          return;
         }
-
-        setIsOpen(false);
-        utils.auth.me.invalidate();
-        utils.member.home.invalidate();
-        window.location.reload();
       }
     } catch (err: any) {
       const msg = err?.message || "";
@@ -208,7 +255,31 @@ export function AuthModal() {
 
         {errorMessage && (
           <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
-            {errorMessage}
+            <div>{errorMessage}</div>
+            {mode === "signin" && errorMessage.includes("create an account") && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("signup");
+                  setErrorMessage(null);
+                }}
+                className="mt-1.5 block font-semibold text-purple-700 underline hover:text-purple-900 cursor-pointer"
+              >
+                Switch to Create Account →
+              </button>
+            )}
+            {mode === "signup" && errorMessage.includes("already exists") && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("signin");
+                  setErrorMessage(null);
+                }}
+                className="mt-1.5 block font-semibold text-purple-700 underline hover:text-purple-900 cursor-pointer"
+              >
+                Switch to Sign In →
+              </button>
+            )}
           </div>
         )}
 

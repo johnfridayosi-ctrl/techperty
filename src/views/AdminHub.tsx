@@ -129,7 +129,18 @@ function AdminAuthScreen({
         setIsSubmitting(false);
         return;
       }
-      const res = await loginAction({ email, password });
+      let res: any = null;
+      try {
+        res = await loginAction({ email, password });
+      } catch (actionErr) {
+        console.warn("[AdminHub] Server action failed, attempting API route fallback:", actionErr);
+        const apiRes = await fetch("/api/auth", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "login", email, password }),
+        });
+        res = await apiRes.json().catch(() => ({ success: false, error: "Network error occurred." }));
+      }
       if (!res.success) {
         const err = res.error || "";
         setError(
@@ -145,6 +156,12 @@ function AdminAuthScreen({
         setError("This account is not registered as an administrator in MySQL.");
         setIsSubmitting(false);
         return;
+      }
+      const token = res.openId || loggedUser.openId || String(res.id);
+      if (typeof window !== "undefined" && token) {
+        document.cookie = `app_session_id=${encodeURIComponent(token)}; path=/; max-age=31536000; SameSite=Lax`;
+        localStorage.setItem("app_session_id", token);
+        localStorage.setItem("techperty_user", JSON.stringify(loggedUser));
       }
       toast.success(`Welcome back, Admin ${loggedUser.name || loggedUser.email}!`);
       onLoggedIn();

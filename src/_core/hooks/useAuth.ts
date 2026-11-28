@@ -1,6 +1,7 @@
 import { startLogin } from "@/const";
 import { trpc } from "@/lib/trpc";
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { COOKIE_NAME } from "@shared/const";
 
 type UseAuthOptions = {
   redirectOnUnauthenticated?: boolean;
@@ -11,10 +12,32 @@ export function useAuth(options?: UseAuthOptions) {
   const { redirectOnUnauthenticated = false, redirectPath } = options ?? {};
   const utils = trpc.useUtils();
 
+  const [cachedUser, setCachedUser] = useState<any>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const raw = localStorage.getItem("techperty_user");
+        if (raw) return JSON.parse(raw);
+      } catch {}
+    }
+    return null;
+  });
+
   const meQuery = trpc.auth.me.useQuery(undefined, {
     retry: false,
     refetchOnWindowFocus: false,
   });
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      if (meQuery.data) {
+        localStorage.setItem("techperty_user", JSON.stringify(meQuery.data));
+        setCachedUser(meQuery.data);
+      } else if (meQuery.data === null && !meQuery.isLoading) {
+        localStorage.removeItem("techperty_user");
+        setCachedUser(null);
+      }
+    }
+  }, [meQuery.data, meQuery.isLoading]);
 
   const logoutMutation = trpc.auth.logout.useMutation({
     onSuccess: () => {
@@ -28,19 +51,28 @@ export function useAuth(options?: UseAuthOptions) {
     } catch (error) {
       console.error("Logout error:", error);
     } finally {
+      if (typeof window !== "undefined") {
+        document.cookie = `${COOKIE_NAME}=; path=/; max-age=0; SameSite=Lax`;
+        localStorage.removeItem(COOKIE_NAME);
+        localStorage.removeItem("techperty_user");
+      }
+      setCachedUser(null);
       utils.auth.me.setData(undefined, null);
       utils.auth.me.invalidate();
+      window.location.href = "/";
     }
   }, [logoutMutation, utils]);
 
+  const activeUser = meQuery.data !== undefined ? meQuery.data : cachedUser;
+
   const state = useMemo(() => {
     return {
-      user: meQuery.data ?? null,
-      loading: meQuery.isLoading || logoutMutation.isPending,
+      user: activeUser ?? null,
+      loading: meQuery.isLoading && !cachedUser,
       error: meQuery.error ?? logoutMutation.error ?? null,
-      isAuthenticated: Boolean(meQuery.data),
+      isAuthenticated: Boolean(activeUser),
     };
-  }, [meQuery.data, meQuery.error, meQuery.isLoading, logoutMutation.error, logoutMutation.isPending]);
+  }, [activeUser, meQuery.isLoading, cachedUser, meQuery.error, logoutMutation.error]);
 
   useEffect(() => {
     if (!redirectOnUnauthenticated) return;

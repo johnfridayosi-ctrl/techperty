@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { prisma } from "./prisma";
-import { COOKIE_NAME } from "@shared/const";
+import { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
 
 export type SessionUser = {
   id: number;
@@ -17,10 +17,10 @@ export type SessionUser = {
   lastSignedIn: Date;
 };
 
-export async function getCurrentUser(): Promise<SessionUser | null> {
+export async function getCurrentUser(clientToken?: string): Promise<SessionUser | null> {
   try {
     const cookieStore = await cookies();
-    const rawToken = cookieStore.get(COOKIE_NAME)?.value;
+    let rawToken = cookieStore.get(COOKIE_NAME)?.value || clientToken;
 
     if (!rawToken) {
       return null;
@@ -53,6 +53,19 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
     });
 
     if (!user) return null;
+
+    // If session was recovered from clientToken and cookie was missing, re-persist cookie safely
+    if (!cookieStore.get(COOKIE_NAME)?.value && user.openId) {
+      try {
+        cookieStore.set(COOKIE_NAME, user.openId, {
+          maxAge: ONE_YEAR_MS / 1000,
+          path: "/",
+          httpOnly: false,
+          sameSite: "lax",
+          secure: false,
+        });
+      } catch {}
+    }
 
     // Safely query membershipTier & referralCode without crashing if column is missing
     let membershipTier = "free";

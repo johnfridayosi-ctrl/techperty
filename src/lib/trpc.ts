@@ -144,7 +144,17 @@ function createMutationHook<TInput, TOutput>(
 export const trpc = {
   auth: {
     me: {
-      useQuery: createQueryHook("auth.me", () => authActions.getCurrentUserAction()),
+      useQuery: createQueryHook("auth.me", () => {
+        let clientToken: string | undefined;
+        if (typeof window !== "undefined") {
+          clientToken = localStorage.getItem("app_session_id") || undefined;
+          if (!clientToken) {
+            const match = document.cookie.match(/(?:^|; )app_session_id=([^;]+)/);
+            if (match) clientToken = decodeURIComponent(match[1]);
+          }
+        }
+        return authActions.getCurrentUserAction(clientToken);
+      }),
     },
     login: {
       useMutation: createMutationHook(["auth.me", "member.home", "admin.management"], async (input: { email: string; password: string }) => {
