@@ -387,6 +387,162 @@ export async function ensureDatabaseSchema(): Promise<void> {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `).catch(() => {});
 
+    // 17. Ensure partners table exists
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS partners (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        userId INT NULL UNIQUE,
+        businessName VARCHAR(180) NOT NULL,
+        slug VARCHAR(120) NOT NULL UNIQUE,
+        logoUrl VARCHAR(1000) NULL,
+        coverImageUrl VARCHAR(1000) NULL,
+        description TEXT NOT NULL,
+        category VARCHAR(64) NOT NULL,
+        location VARCHAR(255) NOT NULL,
+        city VARCHAR(80) DEFAULT 'Lagos',
+        state VARCHAR(80) DEFAULT 'Lagos',
+        country VARCHAR(80) DEFAULT 'Nigeria',
+        phone VARCHAR(60) NOT NULL,
+        email VARCHAR(180) NOT NULL,
+        websiteUrl VARCHAR(500) NULL,
+        socialLinks TEXT NULL,
+        operatingHours VARCHAR(255) NULL,
+        verificationStatus VARCHAR(32) DEFAULT 'registered',
+        status VARCHAR(32) DEFAULT 'active',
+        termsAndConditions TEXT NULL,
+        rating DOUBLE DEFAULT 5.0,
+        totalReviews INT DEFAULT 0,
+        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        INDEX idx_partner_cat_status (category, status),
+        INDEX idx_partner_verif (verificationStatus),
+        CONSTRAINT fk_partner_manager FOREIGN KEY (userId) REFERENCES users(id) ON DELETE SET NULL
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `).catch(() => {});
+
+    // 18. Ensure partner_offers table exists
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS partner_offers (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        partnerId INT NOT NULL,
+        title VARCHAR(200) NOT NULL,
+        description TEXT NOT NULL,
+        benefitType VARCHAR(64) NOT NULL,
+        discountValue VARCHAR(80) NOT NULL,
+        originalPrice DOUBLE NULL,
+        discountedPrice DOUBLE NULL,
+        eligibilityTier VARCHAR(32) DEFAULT 'all',
+        terms TEXT NULL,
+        validFrom DATETIME DEFAULT CURRENT_TIMESTAMP,
+        validUntil DATETIME NULL,
+        maxRedemptionsTotal INT DEFAULT 100,
+        maxRedemptionsPerUser INT DEFAULT 1,
+        claimedCount INT DEFAULT 0,
+        redeemedCount INT DEFAULT 0,
+        isActive BOOLEAN DEFAULT TRUE,
+        isFeatured BOOLEAN DEFAULT FALSE,
+        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        INDEX idx_offer_partner (partnerId, isActive),
+        INDEX idx_offer_benefit (benefitType),
+        CONSTRAINT fk_offer_partner FOREIGN KEY (partnerId) REFERENCES partners(id) ON DELETE CASCADE
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `).catch(() => {});
+
+    // 19. Ensure partner_redemptions table exists
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS partner_redemptions (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        voucherCode VARCHAR(64) NOT NULL UNIQUE,
+        qrPayload TEXT NOT NULL,
+        partnerId INT NOT NULL,
+        offerId INT NOT NULL,
+        userId INT NOT NULL,
+        status VARCHAR(32) DEFAULT 'claimed',
+        claimedAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+        redeemedAt DATETIME NULL,
+        expiresAt DATETIME NULL,
+        scannedByUserId INT NULL,
+        notes TEXT NULL,
+        savingsAmount DOUBLE DEFAULT 0,
+        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        INDEX idx_redemp_user_stat (userId, status),
+        INDEX idx_redemp_partner_stat (partnerId, status),
+        INDEX idx_redemp_voucher (voucherCode),
+        CONSTRAINT fk_redemp_partner FOREIGN KEY (partnerId) REFERENCES partners(id) ON DELETE CASCADE,
+        CONSTRAINT fk_redemp_offer FOREIGN KEY (offerId) REFERENCES partner_offers(id) ON DELETE CASCADE,
+        CONSTRAINT fk_redemp_user_rel FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `).catch(() => {});
+
+    // 20. Ensure partner_favorites table exists
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS partner_favorites (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        userId INT NOT NULL,
+        partnerId INT NOT NULL,
+        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE KEY uq_user_partner_fav (userId, partnerId),
+        INDEX idx_fav_user (userId),
+        CONSTRAINT fk_fav_user FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE,
+        CONSTRAINT fk_fav_partner FOREIGN KEY (partnerId) REFERENCES partners(id) ON DELETE CASCADE
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `).catch(() => {});
+
+    // 21. Ensure partner_reviews table exists
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS partner_reviews (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        userId INT NOT NULL,
+        partnerId INT NOT NULL,
+        offerId INT NULL,
+        rating INT DEFAULT 5,
+        review TEXT NULL,
+        status VARCHAR(32) DEFAULT 'published',
+        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_review_partner (partnerId, status),
+        CONSTRAINT fk_review_user FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE,
+        CONSTRAINT fk_review_partner FOREIGN KEY (partnerId) REFERENCES partners(id) ON DELETE CASCADE
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `).catch(() => {});
+
+    // 22. Ensure partner_issue_reports table exists
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS partner_issue_reports (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        userId INT NOT NULL,
+        partnerId INT NOT NULL,
+        redemptionId INT NULL,
+        issueCategory VARCHAR(64) NOT NULL,
+        description TEXT NOT NULL,
+        status VARCHAR(32) DEFAULT 'pending',
+        adminNote TEXT NULL,
+        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_issue_partner (partnerId, status),
+        CONSTRAINT fk_issue_user FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE,
+        CONSTRAINT fk_issue_partner FOREIGN KEY (partnerId) REFERENCES partners(id) ON DELETE CASCADE
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `).catch(() => {});
+
+    // 23. Ensure partner_support_tickets table exists
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS partner_support_tickets (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        partnerId INT NOT NULL,
+        subject VARCHAR(200) NOT NULL,
+        category VARCHAR(64) NOT NULL,
+        message TEXT NOT NULL,
+        priority VARCHAR(24) DEFAULT 'medium',
+        status VARCHAR(32) DEFAULT 'open',
+        adminReply TEXT NULL,
+        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        INDEX idx_ticket_partner (partnerId, status),
+        CONSTRAINT fk_ticket_partner FOREIGN KEY (partnerId) REFERENCES partners(id) ON DELETE CASCADE
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `).catch(() => {});
+
     isSynced = true;
   } catch (err) {
     console.warn("[DB] Schema auto-sync check caught notice:", err);

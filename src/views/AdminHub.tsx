@@ -14,6 +14,7 @@ import {
   Award,
   Bell,
   BookOpen,
+  Building2,
   CalendarDays,
   CheckCircle2,
   CircleDollarSign,
@@ -51,9 +52,11 @@ import AdminRewardsManagement from "./AdminRewardsManagement";
 import AdminAnnouncements from "./AdminAnnouncements";
 import AdminAdvertManagement from "./AdminAdvertManagement";
 import { AdminCardOrdersManagement } from "./AdminCardOrdersManagement";
+import AdminPartnersManagement from "@/components/AdminPartnersManagement";
 
 const tabs = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "partners", label: "Partners & Benefits", icon: Building2 },
   { id: "announcements", label: "Community News & Blog", icon: Newspaper },
   { id: "adverts", label: "Advert Board (Max 21)", icon: Sparkles },
   { id: "card-orders", label: "Card Orders (₦2,080)", icon: CreditCard },
@@ -736,6 +739,8 @@ function AdminHub() {
             </section>
           )}
 
+          {tab === "partners" && <AdminPartnersManagement />}
+
           {tab === "announcements" && <AdminAnnouncements />}
 
           {tab === "adverts" && <AdminAdvertManagement />}
@@ -1175,6 +1180,11 @@ function Header({
 
 function Overview({ data, setTab }: { data: any; setTab: (tab: Tab) => void }) {
   const items = [
+    {
+      label: "Verified partners",
+      value: "Directory",
+      tab: "partners" as Tab,
+    },
     {
       label: "Community news & blog",
       value: "Blogsite",

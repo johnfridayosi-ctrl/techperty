@@ -59,6 +59,11 @@ model User {
   withdrawalRequests       WithdrawalRequest[]
   grandChampions           GrandChampion[]
   taskSubmissions          UserTaskSubmission[]
+  managedPartner           Partner?                  @relation("PartnerManager")
+  partnerRedemptions       PartnerRedemption[]
+  partnerFavorites         PartnerFavorite[]
+  partnerReviews           PartnerReview[]
+  partnerIssueReports      PartnerIssueReport[]
 
   @@index([email])
   @@index([referralCode])
@@ -804,4 +809,167 @@ model FinancialLedgerEntry {
   @@index([userId, balanceType, createdAt])
   @@index([category, status])
   @@map("financial_ledger_entries")
+}
+
+model Partner {
+  id                 Int                    @id @default(autoincrement())
+  userId             Int?                   @unique
+  businessName       String                 @db.VarChar(180)
+  slug               String                 @unique @db.VarChar(120)
+  logoUrl            String?                @db.VarChar(1000)
+  coverImageUrl      String?                @db.VarChar(1000)
+  description        String                 @db.Text
+  category           String                 @db.VarChar(64)
+  location           String                 @db.VarChar(255)
+  city               String                 @default("Lagos") @db.VarChar(80)
+  state              String                 @default("Lagos") @db.VarChar(80)
+  country            String                 @default("Nigeria") @db.VarChar(80)
+  phone              String                 @db.VarChar(60)
+  email              String                 @db.VarChar(180)
+  websiteUrl         String?                @db.VarChar(500)
+  socialLinks        String?                @db.Text
+  operatingHours     String?                @db.VarChar(255)
+  verificationStatus String                 @default("registered") @db.VarChar(32) // "registered" | "verified" | "featured"
+  status             String                 @default("active") @db.VarChar(32) // "active" | "pending" | "suspended"
+  termsAndConditions String?                @db.Text
+  rating             Float                  @default(5.0)
+  totalReviews       Int                    @default(0)
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @default(now()) @updatedAt
+
+  manager            User?                  @relation("PartnerManager", fields: [userId], references: [id], onDelete: SetNull)
+  offers             PartnerOffer[]
+  redemptions        PartnerRedemption[]
+  favorites          PartnerFavorite[]
+  reviews            PartnerReview[]
+  issueReports       PartnerIssueReport[]
+  supportTickets     PartnerSupportTicket[]
+
+  @@index([category, status])
+  @@index([verificationStatus])
+  @@map("partners")
+}
+
+model PartnerOffer {
+  id                    Int                 @id @default(autoincrement())
+  partnerId             Int
+  title                 String              @db.VarChar(200)
+  description           String              @db.Text
+  benefitType           String              @db.VarChar(64) // "percentage_discount" | "fixed_discount" | "free_service" | "complimentary_upgrade" | "member_package" | "limited_promotion"
+  discountValue         String              @db.VarChar(80)
+  originalPrice         Float?
+  discountedPrice       Float?
+  eligibilityTier       String              @default("all") @db.VarChar(32) // "all" | "standard" | "pro"
+  terms                 String?             @db.Text
+  validFrom             DateTime            @default(now())
+  validUntil            DateTime?
+  maxRedemptionsTotal   Int                 @default(100)
+  maxRedemptionsPerUser Int                 @default(1)
+  claimedCount          Int                 @default(0)
+  redeemedCount         Int                 @default(0)
+  isActive              Boolean             @default(true)
+  isFeatured            Boolean             @default(false)
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @default(now()) @updatedAt
+
+  partner               Partner             @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  redemptions           PartnerRedemption[]
+
+  @@index([partnerId, isActive])
+  @@index([benefitType])
+  @@map("partner_offers")
+}
+
+model PartnerRedemption {
+  id              Int          @id @default(autoincrement())
+  voucherCode     String       @unique @db.VarChar(64)
+  qrPayload       String       @db.Text
+  partnerId       Int
+  offerId         Int
+  userId          Int
+  status          String       @default("claimed") @db.VarChar(32) // "claimed" | "redeemed" | "expired" | "cancelled"
+  claimedAt       DateTime     @default(now())
+  redeemedAt      DateTime?
+  expiresAt       DateTime?
+  scannedByUserId Int?
+  notes           String?      @db.Text
+  savingsAmount   Float        @default(0)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @default(now()) @updatedAt
+
+  partner         Partner      @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  offer           PartnerOffer @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([partnerId, status])
+  @@index([voucherCode])
+  @@map("partner_redemptions")
+}
+
+model PartnerFavorite {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  partnerId Int
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  partner   Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, partnerId])
+  @@index([userId])
+  @@map("partner_favorites")
+}
+
+model PartnerReview {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  partnerId Int
+  offerId   Int?
+  rating    Int      @default(5)
+  review    String?  @db.Text
+  status    String   @default("published") @db.VarChar(32)
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  partner   Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@index([partnerId, status])
+  @@map("partner_reviews")
+}
+
+model PartnerIssueReport {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  partnerId     Int
+  redemptionId  Int?
+  issueCategory String   @db.VarChar(64)
+  description   String   @db.Text
+  status        String   @default("pending") @db.VarChar(32) // "pending" | "resolved" | "dismissed"
+  adminNote     String?  @db.Text
+  createdAt     DateTime @default(now())
+
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  partner       Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@index([partnerId, status])
+  @@map("partner_issue_reports")
+}
+
+model PartnerSupportTicket {
+  id         Int       @id @default(autoincrement())
+  partnerId  Int
+  subject    String    @db.VarChar(200)
+  category   String    @db.VarChar(64)
+  message    String    @db.Text
+  priority   String    @default("medium") @db.VarChar(24) // "low" | "medium" | "high" | "urgent"
+  status     String    @default("open") @db.VarChar(32) // "open" | "in_progress" | "resolved" | "closed"
+  adminReply String?   @db.Text
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @default(now()) @updatedAt
+
+  partner    Partner   @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@index([partnerId, status])
+  @@map("partner_support_tickets")
 }

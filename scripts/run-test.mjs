@@ -10,4 +10,4 @@ const jiti = createJiti(import.meta.url, {
   },
 });
 
-await jiti.import("./test-financial-rewards.ts");
+await jiti.import("./test-partner-system.ts");
