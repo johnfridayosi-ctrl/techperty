@@ -410,7 +410,7 @@ export function TechpertyPassport({
   return (
     <>
       <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-        <DialogContent className="max-w-4xl border-purple-200/90 bg-[#ede3f8] p-0 overflow-hidden text-slate-900 shadow-2xl sm:rounded-3xl max-h-[92vh] flex flex-col">
+        <DialogContent className="max-w-4xl border-purple-200/90 bg-[#e2d1f4] p-0 overflow-hidden text-slate-900 shadow-2xl sm:rounded-3xl max-h-[92vh] flex flex-col">
           {/* Header Bar */}
           <div className="relative border-b border-purple-100 bg-white px-6 py-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

@@ -286,7 +286,7 @@ function AdminAuthScreen({
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#ede3f8] p-5">
+    <div className="flex min-h-screen items-center justify-center bg-[#e2d1f4] p-5">
       <Card className="w-full max-w-lg border-purple-200 shadow-2xl">
         <CardHeader className="space-y-3">
           <div className="flex items-center justify-between">
@@ -553,7 +553,7 @@ function AdminHub() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#ede3f8]">
+      <div className="flex min-h-screen items-center justify-center bg-[#e2d1f4]">
         <Loader2 className="h-6 w-6 animate-spin text-purple-600" />
       </div>
     );
@@ -618,7 +618,7 @@ function AdminHub() {
 
   if (selectedMachine !== null) {
     return (
-      <div className="min-h-screen bg-[#ede3f8] text-slate-900">
+      <div className="min-h-screen bg-[#e2d1f4] text-slate-900">
         <header className="flex min-h-20 flex-wrap items-center justify-between gap-4 border-b border-purple-100 bg-white px-5 py-4 lg:px-10">
           <div className="flex items-center gap-3 sm:gap-4">
             <Brand />
@@ -692,7 +692,7 @@ function AdminHub() {
     });
 
   return (
-    <div className="min-h-screen bg-[#ede3f8] text-slate-900">
+    <div className="min-h-screen bg-[#e2d1f4] text-slate-900">
       <header className="flex min-h-20 flex-wrap items-center justify-between gap-4 border-b border-purple-100 bg-white px-5 py-4 lg:px-10">
         <div className="flex items-center gap-3 sm:gap-4">
           <Brand />

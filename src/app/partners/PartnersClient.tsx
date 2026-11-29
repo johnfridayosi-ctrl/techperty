@@ -17,7 +17,7 @@ function PartnersContent() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#ede3f8] text-slate-900 pb-20">
+    <div className="min-h-screen bg-[#e2d1f4] text-slate-900 pb-20">
       {/* Top Header */}
       <header className="sticky top-0 z-40 border-b border-purple-200/80 bg-white/85 backdrop-blur-md px-5 py-3.5 lg:px-8 shadow-xs">
         <div className="mx-auto flex max-w-7xl items-center justify-between">

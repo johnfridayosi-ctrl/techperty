@@ -11,7 +11,7 @@ export default function PartnerRedirectPage() {
   }, [router]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#ede3f8]">
+    <div className="flex min-h-screen items-center justify-center bg-[#e2d1f4]">
       <div className="text-center">
         <p className="text-sm font-semibold text-slate-700">Redirecting to Rox Tech Partner Portal...</p>
         <a href="/partners" className="mt-2 inline-block text-xs text-purple-700 underline font-bold">

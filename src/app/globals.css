@@ -44,28 +44,28 @@
   --sidebar-primary: #7c3aed;
   --sidebar-primary-foreground: #ffffff;
   --radius: 0.8rem;
-  --background: #ede3f8; /* A shade darker, rich & elegant lavender-purple */
+  --background: #e2d1f4; /* One shade darker, rich & elegant lavender-purple */
   --foreground: #1e1338; /* Deep purple-tinted obsidian */
   --card: #ffffff;
   --card-foreground: #1e1338;
   --popover: #ffffff;
   --popover-foreground: #1e1338;
-  --secondary: #e5d3f8; /* Refined soft violet */
+  --secondary: #d8c2f5; /* Refined soft violet */
   --secondary-foreground: #4c1d95;
-  --muted: #e5d3f8;
+  --muted: #d8c2f5;
   --muted-foreground: #6b4e99;
-  --accent: #dec8f6; /* Refined lavender accent */
+  --accent: #cfb3f2; /* Refined lavender accent */
   --accent-foreground: #5b21b6;
   --destructive: #dc2626;
   --destructive-foreground: #fff1f2;
-  --border: #dcc8f7; /* Crisp balanced purple border */
-  --input: #dcc8f7;
+  --border: #d0b8f2; /* Crisp balanced purple border */
+  --input: #d0b8f2;
   --ring: #9333ea;
   --sidebar: #ffffff;
   --sidebar-foreground: #3b2766;
-  --sidebar-accent: #ede3f8;
+  --sidebar-accent: #e2d1f4;
   --sidebar-accent-foreground: #6b21a8;
-  --sidebar-border: #e2d2f7;
+  --sidebar-border: #dac5f5;
   --sidebar-ring: #9333ea;
 }
 

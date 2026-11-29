@@ -229,7 +229,7 @@ export function TechpertyGuideAssistant({
             </CardHeader>
 
             {/* Messages Body */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-[#ede3f8]/50 text-xs">
+            <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-[#e2d1f4]/50 text-xs">
               {messages.map((msg) => (
                 <div
                   key={msg.id}
