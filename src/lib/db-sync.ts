@@ -1,5 +1,6 @@
 import { prisma } from "./prisma";
 import { SEEDED_OPPORTUNITIES } from "./opportunity-constants";
+import { INITIAL_COURSES, INITIAL_MENTORS } from "./learning-constants";
 
 let isSynced = false;
 let syncInProgress: Promise<void> | null = null;
@@ -644,6 +645,275 @@ export async function ensureDatabaseSchema(): Promise<void> {
     await prisma.$executeRawUnsafe(
       "UPDATE users SET role = 'admin', isOpportunityManager = 1 WHERE email IN ('johnosifriday@gmail.com', 'johnfridayosi@gmail.com')"
     ).catch(() => {});
+
+    // 28. Ensure Complete LMS (Learning Academy) tables exist
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS lms_courses (
+        id VARCHAR(120) PRIMARY KEY,
+        slug VARCHAR(180) UNIQUE,
+        title VARCHAR(255) NOT NULL,
+        category VARCHAR(64) NOT NULL,
+        categoryLabel VARCHAR(120) NOT NULL,
+        description TEXT NOT NULL,
+        instructorJson TEXT NOT NULL,
+        coverImage VARCHAR(1000) NOT NULL,
+        learningObjectivesJson TEXT NOT NULL,
+        difficultyLevel VARCHAR(32) NOT NULL DEFAULT 'Beginner',
+        duration VARCHAR(64) NOT NULL,
+        durationMinutes INT NOT NULL DEFAULT 60,
+        assessmentJson MEDIUMTEXT NULL,
+        rating DECIMAL(3, 2) DEFAULT 5.00,
+        reviewCount INT DEFAULT 0,
+        enrolledCount INT DEFAULT 0,
+        certificateEligible TINYINT(1) DEFAULT 1,
+        published TINYINT(1) DEFAULT 1,
+        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_lms_category (category),
+        INDEX idx_lms_published (published)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `).catch(() => {});
+
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS lms_modules (
+        id VARCHAR(120) PRIMARY KEY,
+        courseId VARCHAR(120) NOT NULL,
+        title VARCHAR(255) NOT NULL,
+        description TEXT NULL,
+        orderIndex INT NOT NULL DEFAULT 1,
+        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_lms_mod_course (courseId)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `).catch(() => {});
+
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS lms_lessons (
+        id VARCHAR(120) PRIMARY KEY,
+        moduleId VARCHAR(120) NOT NULL,
+        courseId VARCHAR(120) NOT NULL,
+        title VARCHAR(255) NOT NULL,
+        description TEXT NULL,
+        orderIndex INT NOT NULL DEFAULT 1,
+        durationMinutes INT NOT NULL DEFAULT 15,
+        type VARCHAR(32) NOT NULL DEFAULT 'video',
+        videoUrl VARCHAR(1000) NULL,
+        readingContent MEDIUMTEXT NULL,
+        quizJson MEDIUMTEXT NULL,
+        assignmentJson MEDIUMTEXT NULL,
+        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_lms_les_mod (moduleId),
+        INDEX idx_lms_les_course (courseId)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `).catch(() => {});
+
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS lms_enrollments (
+        id VARCHAR(120) PRIMARY KEY,
+        userId INT NOT NULL,
+        courseId VARCHAR(120) NOT NULL,
+        progressPct INT DEFAULT 0,
+        lastLessonId VARCHAR(120) NULL,
+        completedLessonsJson TEXT NULL,
+        quizScoresJson TEXT NULL,
+        assignmentSubmissionsJson MEDIUMTEXT NULL,
+        certificateId VARCHAR(120) NULL,
+        enrolledAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+        completedAt DATETIME NULL,
+        UNIQUE KEY uniq_lms_user_course (userId, courseId),
+        INDEX idx_lms_enr_user (userId),
+        INDEX idx_lms_enr_course (courseId)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `).catch(() => {});
+
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS lms_bookmarks (
+        id VARCHAR(120) PRIMARY KEY,
+        userId INT NOT NULL,
+        courseId VARCHAR(120) NOT NULL,
+        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE KEY uniq_lms_user_bm (userId, courseId),
+        INDEX idx_lms_bm_user (userId)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `).catch(() => {});
+
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS lms_reviews (
+        id VARCHAR(120) PRIMARY KEY,
+        courseId VARCHAR(120) NOT NULL,
+        userId INT NOT NULL,
+        userName VARCHAR(255) NOT NULL,
+        userRole VARCHAR(120) NULL,
+        rating INT NOT NULL DEFAULT 5,
+        comment TEXT NOT NULL,
+        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_lms_rev_course (courseId),
+        INDEX idx_lms_rev_user (userId)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `).catch(() => {});
+
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS lms_certificates (
+        id VARCHAR(120) PRIMARY KEY,
+        certificateId VARCHAR(120) UNIQUE NOT NULL,
+        userId INT NOT NULL,
+        memberName VARCHAR(255) NOT NULL,
+        courseId VARCHAR(120) NOT NULL,
+        courseName VARCHAR(255) NOT NULL,
+        completionDate VARCHAR(120) NOT NULL,
+        issuingOrganisation VARCHAR(255) NOT NULL,
+        verificationUrl VARCHAR(1000) NOT NULL,
+        instructorName VARCHAR(255) NOT NULL,
+        gradeOrHonor VARCHAR(120) NULL,
+        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_lms_cert_id (certificateId),
+        INDEX idx_lms_cert_user (userId),
+        INDEX idx_lms_cert_course (courseId)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `).catch(() => {});
+
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS lms_mentors (
+        id VARCHAR(120) PRIMARY KEY,
+        name VARCHAR(255) NOT NULL,
+        title VARCHAR(255) NOT NULL,
+        avatarUrl VARCHAR(1000) NULL,
+        organization VARCHAR(255) NOT NULL,
+        expertiseJson TEXT NOT NULL,
+        biography TEXT NOT NULL,
+        experience TEXT NOT NULL,
+        availability VARCHAR(255) NOT NULL,
+        servicesJson MEDIUMTEXT NOT NULL,
+        pricing VARCHAR(255) NOT NULL,
+        rating DECIMAL(3, 2) DEFAULT 5.00,
+        reviewsCount INT DEFAULT 0,
+        reviewsJson MEDIUMTEXT NULL,
+        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `).catch(() => {});
+
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS lms_mentor_bookings (
+        id VARCHAR(120) PRIMARY KEY,
+        userId INT NOT NULL,
+        mentorId VARCHAR(120) NOT NULL,
+        mentorName VARCHAR(255) NOT NULL,
+        service VARCHAR(255) NOT NULL,
+        date VARCHAR(64) NOT NULL,
+        timeSlot VARCHAR(64) NOT NULL,
+        agenda TEXT NOT NULL,
+        contactChannel VARCHAR(255) NOT NULL,
+        status VARCHAR(32) DEFAULT 'requested',
+        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_lms_mb_user (userId),
+        INDEX idx_lms_mb_mentor (mentorId)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `).catch(() => {});
+
+    // Auto-seed LMS Courses and Mentors if empty
+    try {
+      const existingLmsCourses = (await prisma.$queryRawUnsafe(
+        "SELECT COUNT(*) as count FROM lms_courses"
+      ).catch(() => [])) as any[];
+      const lmsCourseCount = Number(existingLmsCourses?.[0]?.count ?? 0);
+
+      if (lmsCourseCount === 0) {
+        for (const c of INITIAL_COURSES) {
+          await prisma.$executeRawUnsafe(
+            `INSERT INTO lms_courses (
+              id, slug, title, category, categoryLabel, description, instructorJson,
+              coverImage, learningObjectivesJson, difficultyLevel, duration, durationMinutes,
+              assessmentJson, rating, reviewCount, enrolledCount, certificateEligible, published
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE title = VALUES(title)`,
+            c.id,
+            c.slug,
+            c.title,
+            c.category,
+            c.categoryLabel,
+            c.description,
+            JSON.stringify(c.instructor),
+            c.coverImage,
+            JSON.stringify(c.learningObjectives),
+            c.difficultyLevel,
+            c.duration,
+            c.durationMinutes,
+            c.assessment ? JSON.stringify(c.assessment) : null,
+            c.rating,
+            c.reviewCount,
+            c.enrolledCount,
+            c.certificateEligible ? 1 : 0,
+            c.published ? 1 : 0
+          ).catch(() => {});
+
+          for (const m of c.modules) {
+            await prisma.$executeRawUnsafe(
+              `INSERT INTO lms_modules (id, courseId, title, description, orderIndex)
+               VALUES (?, ?, ?, ?, ?)
+               ON DUPLICATE KEY UPDATE title = VALUES(title)`,
+              m.id,
+              m.courseId,
+              m.title,
+              m.description || "",
+              m.orderIndex
+            ).catch(() => {});
+
+            for (const l of m.lessons) {
+              await prisma.$executeRawUnsafe(
+                `INSERT INTO lms_lessons (
+                  id, moduleId, courseId, title, description, orderIndex, durationMinutes,
+                  type, videoUrl, readingContent, quizJson, assignmentJson
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON DUPLICATE KEY UPDATE title = VALUES(title)`,
+                l.id,
+                l.moduleId,
+                l.courseId,
+                l.title,
+                l.description || "",
+                l.orderIndex,
+                l.durationMinutes,
+                l.type,
+                l.videoUrl || null,
+                l.readingContent || null,
+                l.quiz ? JSON.stringify(l.quiz) : null,
+                l.assignment ? JSON.stringify(l.assignment) : null
+              ).catch(() => {});
+            }
+          }
+        }
+      }
+
+      const existingMentors = (await prisma.$queryRawUnsafe(
+        "SELECT COUNT(*) as count FROM lms_mentors"
+      ).catch(() => [])) as any[];
+      const mentorCount = Number(existingMentors?.[0]?.count ?? 0);
+
+      if (mentorCount === 0) {
+        for (const m of INITIAL_MENTORS) {
+          await prisma.$executeRawUnsafe(
+            `INSERT INTO lms_mentors (
+              id, name, title, avatarUrl, organization, expertiseJson, biography,
+              experience, availability, servicesJson, pricing, rating, reviewsCount, reviewsJson
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE name = VALUES(name)`,
+            m.id,
+            m.name,
+            m.title,
+            m.avatarUrl,
+            m.organization,
+            JSON.stringify(m.expertise),
+            m.biography,
+            m.experience,
+            m.availability,
+            JSON.stringify(m.services),
+            m.pricing,
+            m.rating,
+            m.reviewsCount,
+            JSON.stringify(m.reviews)
+          ).catch(() => {});
+        }
+      }
+    } catch (e) {
+      console.warn("[db-sync] LMS auto-seed note:", e);
+    }
 
     await prisma.$executeRawUnsafe("SET FOREIGN_KEY_CHECKS = 1;").catch(() => {});
 
