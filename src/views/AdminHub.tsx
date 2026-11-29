@@ -12,6 +12,7 @@ import { loginAction } from "@/actions/auth";
 import { MembershipTierBadge } from "@/components/MembershipTierBadge";
 import {
   Award,
+  BarChart3,
   Bell,
   BookOpen,
   Building2,
@@ -27,6 +28,7 @@ import {
   Image as ImageIcon,
   KeyRound,
   LayoutDashboard,
+  LifeBuoy,
   Loader2,
   LogOut,
   Mail,
@@ -36,11 +38,14 @@ import {
   Play,
   Plus,
   Save,
+  Settings,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
   Trash2,
+  Users,
   Video,
+  Wallet,
   Wrench,
 } from "lucide-react";
 import { useState } from "react";
@@ -55,34 +60,114 @@ import AdminAdvertManagement from "./AdminAdvertManagement";
 import { AdminCardOrdersManagement } from "./AdminCardOrdersManagement";
 import AdminPartnersManagement from "@/components/AdminPartnersManagement";
 import AdminOpportunityManagement from "@/components/AdminOpportunityManagement";
+import { AdminMasterDashboard } from "@/components/admin/AdminMasterDashboard";
+import { AdminMembersManagement } from "@/components/admin/AdminMembersManagement";
+import { AdminSupportCentre } from "@/components/admin/AdminSupportCentre";
+import { AdminFinanceManagement } from "@/components/admin/AdminFinanceManagement";
+import { AdminReportsCenter } from "@/components/admin/AdminReportsCenter";
+import { AdminAuditLogs } from "@/components/admin/AdminAuditLogs";
+import { AdminSettings } from "@/components/admin/AdminSettings";
+import { AdminMentorsManagement } from "@/components/admin/AdminMentorsManagement";
+import { canAccessModule, ADMIN_ROLES, AdminRoleKey } from "@/lib/admin-constants";
 
-const tabs = [
-  { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "opportunities", label: "Opportunity Radar", icon: Compass },
-  { id: "partners", label: "Partners & Benefits", icon: Building2 },
-  { id: "announcements", label: "Community News & Blog", icon: Newspaper },
-  { id: "adverts", label: "Advert Board (Max 21)", icon: Sparkles },
-  { id: "card-orders", label: "Card Orders (₦2,080)", icon: CreditCard },
-  { id: "courses", label: "Courses", icon: BookOpen },
-  { id: "classes", label: "Classes & events", icon: CalendarDays },
-  { id: "machines", label: "Machine opportunities", icon: Wrench },
-  { id: "community", label: "Community threads", icon: MessageCircle },
-  { id: "rewards", label: "Rewards & Commissions", icon: Award },
-  { id: "payments", label: "Paystack payments", icon: CircleDollarSign },
+export const ADMIN_NAV_SECTIONS = [
+  {
+    title: "Executive Control",
+    items: [
+      { id: "overview", label: "Master Dashboard", icon: LayoutDashboard, moduleId: "master_dashboard" },
+      { id: "members", label: "Members Directory", icon: Users, moduleId: "members" },
+    ],
+  },
+  {
+    title: "Treasury & Finance",
+    items: [
+      { id: "financial-records", label: "Financial Records", icon: CircleDollarSign, moduleId: "financial_records" },
+      { id: "wallet-ledger", label: "Wallet Ledger", icon: Wallet, moduleId: "wallet_ledger" },
+      { id: "payments", label: "Membership Plans", icon: CreditCard, moduleId: "plans" },
+    ],
+  },
+  {
+    title: "Rewards & Marketplace",
+    items: [
+      { id: "rewards", label: "Rewards & Commissions", icon: Award, moduleId: "rewards" },
+      { id: "card-orders", label: "Card Orders (₦2,080)", icon: CreditCard, moduleId: "rewards" },
+      { id: "adverts", label: "Advert Board (21)", icon: Sparkles, moduleId: "rewards" },
+    ],
+  },
+  {
+    title: "Ecosystem & Radar",
+    items: [
+      { id: "opportunities", label: "Opportunity Radar", icon: Compass, moduleId: "opportunities" },
+      { id: "partners", label: "Partners & Benefits", icon: Building2, moduleId: "partners" },
+      { id: "machines", label: "Productive Asset Projects", icon: Wrench, moduleId: "asset_projects" },
+    ],
+  },
+  {
+    title: "Learning Academy",
+    items: [
+      { id: "courses", label: "Academy Courses", icon: BookOpen, moduleId: "academy" },
+      { id: "mentors", label: "Faculty & Mentors", icon: Users, moduleId: "mentors" },
+      { id: "classes", label: "Classes & Events", icon: CalendarDays, moduleId: "events" },
+    ],
+  },
+  {
+    title: "Community & Support",
+    items: [
+      { id: "support", label: "Support Centre (12 Categories)", icon: LifeBuoy, moduleId: "support" },
+      { id: "community", label: "Community Threads", icon: MessageCircle, moduleId: "community" },
+      { id: "announcements", label: "News & Notifications", icon: Newspaper, moduleId: "notifications" },
+    ],
+  },
+  {
+    title: "Intelligence & Governance",
+    items: [
+      { id: "analytics", label: "Reports & Analytics", icon: BarChart3, moduleId: "analytics" },
+      { id: "audit-logs", label: "Immutable Audit Logs", icon: ShieldAlert, moduleId: "audit_logs" },
+      { id: "settings", label: "System Settings", icon: Settings, moduleId: "settings" },
+    ],
+  },
 ] as const;
-type Tab = (typeof tabs)[number]["id"];
+
+export type Tab =
+  | "overview"
+  | "members"
+  | "financial-records"
+  | "wallet-ledger"
+  | "payments"
+  | "rewards"
+  | "card-orders"
+  | "adverts"
+  | "opportunities"
+  | "partners"
+  | "machines"
+  | "courses"
+  | "mentors"
+  | "classes"
+  | "support"
+  | "community"
+  | "announcements"
+  | "analytics"
+  | "audit-logs"
+  | "settings";
 
 function Brand() {
   return (
     <div className="flex items-center gap-3">
-      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1 shadow-md shadow-purple-500/10 border border-slate-200/80 overflow-hidden">
+      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/95 p-1 shadow-sm border border-slate-200/90 overflow-hidden">
         <img
-          src="/techperty-logo.png"
-          alt="Techperty logo"
+          src="/rox-tech-logo.png"
+          alt="Rox Tech Matrix Logo"
           className="h-full w-full object-contain"
         />
       </div>
-      <span className="font-semibold uppercase tracking-[0.08em] text-slate-950">Techperty</span>
+      <div>
+        <div className="font-bold text-xs uppercase tracking-[0.16em] text-slate-950">
+          ROX TECH
+        </div>
+        <div className="text-[10px] font-semibold tracking-wider text-[#0091ff] uppercase">
+          CONTROL CENTRE
+        </div>
+      </div>
     </div>
   );
 }
@@ -158,14 +243,17 @@ function AdminAuthScreen({
         return;
       }
       const loggedUser = res.user || res;
+      const isOwner = loggedUser.email === "johnosifriday@gmail.com" || loggedUser.email === "johnfridayosi@gmail.com";
       const isManagerOrAdmin =
+        isOwner ||
         loggedUser.role === "admin" ||
         loggedUser.role === "super_admin" ||
         loggedUser.role === "opportunity_manager" ||
-        Boolean(loggedUser.isOpportunityManager);
+        Boolean(loggedUser.isOpportunityManager) ||
+        Boolean(loggedUser.adminRole && loggedUser.adminRole !== "member");
 
       if (!isManagerOrAdmin) {
-        setError("This account is not authorized as an administrator or opportunity manager.");
+        setError("This account is not authorized as an administrator. Please sign in with an administrative account.");
         setIsSubmitting(false);
         return;
       }
@@ -395,13 +483,17 @@ function AdminHub() {
   }
 
   // If unauthenticated or not an admin / opportunity manager, render the dedicated Admin Auth Screen
-  const isManagerOrAdmin =
+  const isOwner = user?.email === "johnosifriday@gmail.com" || user?.email === "johnfridayosi@gmail.com";
+  const userAdminRole = (user?.adminRole || (user?.role === "admin" ? "super_admin" : user?.role) || "member") as AdminRoleKey;
+  const isAuthorizedAdmin =
+    isOwner ||
     user?.role === "admin" ||
     user?.role === "super_admin" ||
     user?.role === "opportunity_manager" ||
-    Boolean((user as any)?.isOpportunityManager);
+    Boolean((user as any)?.isOpportunityManager) ||
+    Boolean(user?.adminRole && user.adminRole !== "member");
 
-  if (!user || !isManagerOrAdmin) {
+  if (!user || !isAuthorizedAdmin) {
     return (
       <AdminAuthScreen
         user={user}
@@ -414,18 +506,51 @@ function AdminHub() {
 
   const data = management.data;
 
+  // Granular Navigation Sections with RBAC filter
+  const authorizedNavSections = ADMIN_NAV_SECTIONS.map((section) => ({
+    ...section,
+    items: section.items.filter((item) => canAccessModule(userAdminRole, item.moduleId as any, isOwner)),
+  })).filter((section) => section.items.length > 0);
+
+  // Map each tab to its underlying module ID
+  const TAB_MODULE_MAP: Record<Tab, any> = {
+    overview: "master_dashboard",
+    members: "members",
+    "financial-records": "financial_records",
+    "wallet-ledger": "wallet_ledger",
+    payments: "plans",
+    rewards: "rewards",
+    "card-orders": "rewards",
+    adverts: "rewards",
+    opportunities: "opportunities",
+    partners: "partners",
+    machines: "asset_projects",
+    courses: "academy",
+    mentors: "mentors",
+    classes: "events",
+    support: "support",
+    community: "community",
+    announcements: "notifications",
+    analytics: "analytics",
+    "audit-logs": "audit_logs",
+    settings: "settings",
+  };
+
+  const currentModuleId = TAB_MODULE_MAP[tab] || "master_dashboard";
+  const hasAccessToCurrentTab = canAccessModule(userAdminRole, currentModuleId, isOwner);
+
   if (selectedMachine !== null) {
     return (
       <div className="min-h-screen bg-[#ede3f8] text-slate-900">
         <header className="flex min-h-20 flex-wrap items-center justify-between gap-4 border-b border-purple-100 bg-white px-5 py-4 lg:px-10">
           <Brand />
           <div className="flex items-center gap-3">
-            <Badge className="border-0 bg-purple-100 text-purple-800">
+            <Badge className="border-0 bg-blue-50 text-blue-800 font-semibold text-xs border border-blue-200">
               Admin: {user.name || user.email}
             </Badge>
             <Link href="/workspace">
               <Button variant="outline" className="rounded-full border-purple-200 bg-purple-50/50 text-purple-700 hover:bg-purple-100/70 font-semibold shadow-xs transition-all hover:scale-[1.02]">
-                <LayoutDashboard className="mr-1.5 h-3.5 w-3.5 text-purple-600" /> Member Dashboard
+                <LayoutDashboard className="mr-1.5 h-3.5 w-3.5 text-purple-600" /> Member Workspace
               </Button>
             </Link>
           </div>
@@ -463,12 +588,13 @@ function AdminHub() {
       <header className="flex min-h-20 flex-wrap items-center justify-between gap-4 border-b border-purple-100 bg-white px-5 py-4 lg:px-10">
         <Brand />
         <div className="flex items-center gap-3">
-          <Badge className="border-0 bg-purple-100 text-purple-800 font-medium">
-            <ShieldCheck className="mr-1 h-3.5 w-3.5" /> Admin: {user.name || user.email}
+          <Badge className="border-0 bg-blue-50 text-blue-800 font-semibold text-xs py-1 px-3 border border-blue-200">
+            <ShieldCheck className="mr-1.5 h-3.5 w-3.5 text-blue-600" />
+            {isOwner ? "Super Administrator (Owner)" : `${userAdminRole.replace(/_/g, " ").toUpperCase()}`}: {user.name || user.email}
           </Badge>
           <Link href="/workspace">
             <Button variant="outline" className="rounded-full border-purple-200 bg-purple-50/50 text-purple-700 hover:bg-purple-100/70 font-semibold shadow-xs transition-all hover:scale-[1.02]">
-              <LayoutDashboard className="mr-1.5 h-3.5 w-3.5 text-purple-600" /> Member Dashboard
+              <LayoutDashboard className="mr-1.5 h-3.5 w-3.5 text-purple-600" /> Member Workspace
             </Button>
           </Link>
           <Button
@@ -485,290 +611,333 @@ function AdminHub() {
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-7xl gap-8 p-5 lg:grid-cols-[230px_1fr] lg:p-10">
-        <aside className="space-y-2">
-          <div className="mb-5">
-            <div className="text-xs font-semibold uppercase tracking-[0.18em] text-orange-600">
-              Rox operations
+      <div className="mx-auto grid max-w-7xl gap-8 p-5 lg:grid-cols-[250px_1fr] lg:p-10">
+        <aside className="space-y-4">
+          <div className="mb-3">
+            <div className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-600">
+              Rox Operations
             </div>
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight">Management hub</h1>
-            <p className="mt-1 text-sm leading-6 text-slate-500">
-              One protected place to run the member ecosystem.
+            <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">Admin Control</h1>
+            <p className="mt-1 text-xs leading-5 text-slate-500">
+              Role: <span className="font-semibold text-slate-800 capitalize">{userAdminRole.replace(/_/g, " ")}</span>
             </p>
           </div>
-          {tabs.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.id}
-                onClick={() => setTab(item.id)}
-                className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium transition ${
-                  tab === item.id
-                    ? "bg-[#071b42] text-white shadow-lg shadow-blue-950/15"
-                    : "text-slate-600 hover:bg-white hover:text-slate-950"
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-                {item.label}
-              </button>
-            );
-          })}
+
+          <div className="space-y-3">
+            {authorizedNavSections.map((section) => (
+              <div key={section.title} className="space-y-1">
+                <div className="px-2 pt-2 pb-0.5 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">
+                  {section.title}
+                </div>
+                {section.items.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => setTab(item.id as Tab)}
+                      className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium transition ${
+                        tab === item.id
+                          ? "bg-[#071b42] text-white shadow-md shadow-blue-950/20 font-semibold"
+                          : "text-slate-600 hover:bg-white hover:text-slate-950"
+                      }`}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span className="truncate">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
         </aside>
 
         <main className="space-y-6">
-          {tab === "overview" && <Overview data={data} setTab={setTab} />}
-
-          {tab === "courses" && (
-            <section className="space-y-6">
-              <Header
-                title="Courses"
-                description="Create, publish, and maintain learning paths visible to members."
-                icon={BookOpen}
-              />
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Plus className="h-4 w-4" /> Create course
-                  </CardTitle>
-                  <CardDescription>
-                    New courses are published immediately and can be unpublished from the list below.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="grid gap-4 md:grid-cols-2">
-                  <Field
-                    label="Slug"
-                    value={course.slug}
-                    onChange={(value) => setCourse({ ...course, slug: value })}
-                    placeholder="ai-for-operators"
-                  />
-                  <Field
-                    label="Title"
-                    value={course.title}
-                    onChange={(value) => setCourse({ ...course, title: value })}
-                    placeholder="AI for Operators"
-                  />
-                  <Field
-                    label="Category"
-                    value={course.category}
-                    onChange={(value) => setCourse({ ...course, category: value })}
-                    placeholder="Practical AI"
-                  />
-                  <Field
-                    label="Level"
-                    value={course.level}
-                    onChange={(value) => setCourse({ ...course, level: value })}
-                    placeholder="Beginner"
-                  />
-                  <Field
-                    label="Duration (minutes)"
-                    value={course.durationMinutes}
-                    onChange={(value) => setCourse({ ...course, durationMinutes: value })}
-                  />
-                  <Field
-                    label="Lessons"
-                    value={course.lessonsCount}
-                    onChange={(value) => setCourse({ ...course, lessonsCount: value })}
-                  />
-                  <Field
-                    label="Video link (YouTube, Vimeo, or direct video)"
-                    value={course.videoUrl}
-                    onChange={(value) => setCourse({ ...course, videoUrl: value })}
-                    placeholder="https://www.youtube.com/watch?v=..."
-                  />
-                  <Field
-                    label="Thumbnail override (optional)"
-                    value={course.thumbnailUrl}
-                    onChange={(value) => setCourse({ ...course, thumbnailUrl: value })}
-                    placeholder="Leave blank to auto-use the YouTube thumbnail"
-                  />
-                  <label className="md:col-span-2">
-                    <span className="text-xs font-medium text-slate-600">Description</span>
-                    <Textarea
-                      value={course.description}
-                      onChange={(event) => setCourse({ ...course, description: event.target.value })}
-                      className="mt-1.5 rounded-xl border-slate-200"
-                    />
-                  </label>
-                  <Button
-                    onClick={submitCourse}
-                    disabled={createCourse.isPending}
-                    className="w-fit rounded-xl bg-orange-500 hover:bg-orange-600"
-                  >
-                    <Save className="mr-2 h-4 w-4" />
-                    Create course
-                  </Button>
-                </CardContent>
-              </Card>
-              <div className="grid gap-4">
-                {(data?.courses ?? []).map((item) => (
-                  <CourseMediaRow key={item.id} item={item} updateCourse={updateCourse} />
-                ))}
+          {!hasAccessToCurrentTab ? (
+            <Card className="border-rose-200 bg-rose-50/40 p-8 text-center shadow-xs">
+              <ShieldAlert className="mx-auto h-12 w-12 text-rose-600 mb-3" />
+              <h3 className="text-lg font-bold text-slate-900">Restricted Administrative Area</h3>
+              <p className="mt-1 text-xs text-slate-600 max-w-md mx-auto">
+                Your assigned role ({userAdminRole.replace(/_/g, " ").toUpperCase()}) does not possess granular permissions to access the "{currentModuleId.replace(/_/g, " ")}" module.
+              </p>
+              <div className="mt-4">
+                <Button onClick={() => setTab("overview")} className="rounded-xl bg-[#071b42] text-white text-xs">
+                  Return to Master Dashboard
+                </Button>
               </div>
-            </section>
-          )}
+            </Card>
+          ) : (
+            <>
+              {tab === "overview" && <AdminMasterDashboard onNavigateTab={(t: string) => setTab(t as Tab)} currentUser={user} />}
 
-          {tab === "classes" && (
-            <ClassManagement
-              classes={data?.classes ?? []}
-              onChanged={() => utils.admin.management.invalidate()}
-            />
-          )}
+              {tab === "members" && <AdminMembersManagement currentUser={user} />}
 
-          {tab === "machines" && (
-            <section className="space-y-6">
-              <Header
-                title="Utility machines opportunities"
-                description="Manage machine opportunities, disclosures, assumptions, and application status."
-                icon={Wrench}
-              />
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Plus className="h-4 w-4" /> Add machine opportunity
-                  </CardTitle>
-                  <CardDescription>
-                    Every listing keeps the non-binding expression-of-interest and disclosure language visible to members.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="grid gap-4 md:grid-cols-2">
-                  <Field
-                    label="Name"
-                    value={machine.name}
-                    onChange={(value) => setMachine({ ...machine, name: value })}
-                    placeholder="Lagos water purification unit"
+              {tab === "financial-records" && <AdminFinanceManagement userRole={userAdminRole} isOwner={isOwner} />}
+
+              {tab === "wallet-ledger" && <AdminFinanceManagement userRole={userAdminRole} isOwner={isOwner} />}
+
+              {tab === "payments" && <Payments data={data} updatePlan={updatePlan} />}
+
+              {tab === "rewards" && <AdminRewardsManagement />}
+
+              {tab === "card-orders" && <AdminCardOrdersManagement />}
+
+              {tab === "adverts" && <AdminAdvertManagement />}
+
+              {tab === "opportunities" && <AdminOpportunityManagement user={user} />}
+
+              {tab === "partners" && <AdminPartnersManagement />}
+
+              {tab === "mentors" && <AdminMentorsManagement />}
+
+              {tab === "support" && <AdminSupportCentre currentUser={user} />}
+
+              {tab === "community" && <CommunityManagement threads={data?.community ?? []} />}
+
+              {tab === "announcements" && <AdminAnnouncements />}
+
+              {tab === "analytics" && <AdminReportsCenter />}
+
+              {tab === "audit-logs" && <AdminAuditLogs />}
+
+              {tab === "settings" && <AdminSettings />}
+
+              {tab === "classes" && (
+                <ClassManagement
+                  classes={data?.classes ?? []}
+                  onChanged={() => utils.admin.management.invalidate()}
+                />
+              )}
+
+              {tab === "courses" && (
+                <section className="space-y-6">
+                  <Header
+                    title="Courses"
+                    description="Create, publish, and maintain learning paths visible to members."
+                    icon={BookOpen}
                   />
-                  <Field
-                    label="Category"
-                    value={machine.category}
-                    onChange={(value) => setMachine({ ...machine, category: value })}
-                  />
-                  <Field
-                    label="Location"
-                    value={machine.location}
-                    onChange={(value) => setMachine({ ...machine, location: value })}
-                    placeholder="Lagos, Nigeria"
-                  />
-                  <Field
-                    label="Estimated cost (₦)"
-                    value={machine.estimatedCost}
-                    onChange={(value) => setMachine({ ...machine, estimatedCost: value })}
-                  />
-                  <Field
-                    label="Required funding (₦)"
-                    value={machine.requiredFunding}
-                    onChange={(value) => setMachine({ ...machine, requiredFunding: value })}
-                  />
-                  <Field
-                    label="Minimum participation (₦)"
-                    value={machine.minParticipation}
-                    onChange={(value) => setMachine({ ...machine, minParticipation: value })}
-                  />
-                  <Field
-                    label="Units"
-                    value={machine.participationUnits}
-                    onChange={(value) => setMachine({ ...machine, participationUnits: value })}
-                  />
-                  <Field
-                    label="Summary"
-                    value={machine.summary}
-                    onChange={(value) => setMachine({ ...machine, summary: value })}
-                  />
-                  <label className="md:col-span-2">
-                    <span className="text-xs font-medium text-slate-600">Description</span>
-                    <Textarea
-                      value={machine.description}
-                      onChange={(event) => setMachine({ ...machine, description: event.target.value })}
-                      className="mt-1.5 rounded-xl border-slate-200"
-                    />
-                  </label>
-                  <Field
-                    label="Ownership structure"
-                    value={machine.ownershipStructure}
-                    onChange={(value) => setMachine({ ...machine, ownershipStructure: value })}
-                  />
-                  <Field
-                    label="Operating model"
-                    value={machine.operatingModel}
-                    onChange={(value) => setMachine({ ...machine, operatingModel: value })}
-                  />
-                  <Field
-                    label="Risks"
-                    value={machine.risks}
-                    onChange={(value) => setMachine({ ...machine, risks: value })}
-                  />
-                  <Field
-                    label="Disclosures"
-                    value={machine.disclosures}
-                    onChange={(value) => setMachine({ ...machine, disclosures: value })}
-                  />
-                  <Button
-                    onClick={submitMachine}
-                    disabled={createOpportunity.isPending}
-                    className="w-fit rounded-xl bg-orange-500 hover:bg-orange-600"
-                  >
-                    <Save className="mr-2 h-4 w-4" />
-                    Create opportunity
-                  </Button>
-                </CardContent>
-              </Card>
-              <div className="grid gap-4">
-                {(data?.opportunities ?? []).map((item) => (
-                  <Card key={item.id}>
-                    <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
-                      <div>
-                        <div className="font-semibold">{item.name}</div>
-                        <div className="mt-1 text-sm text-slate-500">
-                          {item.location} · {item.status.replaceAll("_", " ")}
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Badge variant="outline">{item.category}</Badge>
-                        <Button
-                          variant="outline"
-                          className="rounded-xl"
-                          onClick={() =>
-                            updateOpportunity.mutate({
-                              id: item.id,
-                              data: {
-                                status:
-                                  item.status === "open_for_applications"
-                                    ? "paused"
-                                    : "open_for_applications",
-                              },
-                            })
-                          }
-                        >
-                          {item.status === "open_for_applications" ? "Pause" : "Open"}
-                        </Button>
-                        <Button
-                          onClick={() => setSelectedMachine(item.id)}
-                          className="rounded-xl bg-[#071b42] text-white hover:bg-[#0b2554]"
-                        >
-                          Manage group
-                        </Button>
-                      </div>
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <Plus className="h-4 w-4" /> Create course
+                      </CardTitle>
+                      <CardDescription>
+                        New courses are published immediately and can be unpublished from the list below.
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="grid gap-4 md:grid-cols-2">
+                      <Field
+                        label="Slug"
+                        value={course.slug}
+                        onChange={(value) => setCourse({ ...course, slug: value })}
+                        placeholder="ai-for-operators"
+                      />
+                      <Field
+                        label="Title"
+                        value={course.title}
+                        onChange={(value) => setCourse({ ...course, title: value })}
+                        placeholder="AI for Operators"
+                      />
+                      <Field
+                        label="Category"
+                        value={course.category}
+                        onChange={(value) => setCourse({ ...course, category: value })}
+                        placeholder="Practical AI"
+                      />
+                      <Field
+                        label="Level"
+                        value={course.level}
+                        onChange={(value) => setCourse({ ...course, level: value })}
+                        placeholder="Beginner"
+                      />
+                      <Field
+                        label="Duration (minutes)"
+                        value={course.durationMinutes}
+                        onChange={(value) => setCourse({ ...course, durationMinutes: value })}
+                      />
+                      <Field
+                        label="Lessons"
+                        value={course.lessonsCount}
+                        onChange={(value) => setCourse({ ...course, lessonsCount: value })}
+                      />
+                      <Field
+                        label="Video link (YouTube, Vimeo, or direct video)"
+                        value={course.videoUrl}
+                        onChange={(value) => setCourse({ ...course, videoUrl: value })}
+                        placeholder="https://www.youtube.com/watch?v=..."
+                      />
+                      <Field
+                        label="Thumbnail override (optional)"
+                        value={course.thumbnailUrl}
+                        onChange={(value) => setCourse({ ...course, thumbnailUrl: value })}
+                        placeholder="Leave blank to auto-use the YouTube thumbnail"
+                      />
+                      <label className="md:col-span-2">
+                        <span className="text-xs font-medium text-slate-600">Description</span>
+                        <Textarea
+                          value={course.description}
+                          onChange={(event) => setCourse({ ...course, description: event.target.value })}
+                          className="mt-1.5 rounded-xl border-slate-200"
+                        />
+                      </label>
+                      <Button
+                        onClick={submitCourse}
+                        disabled={createCourse.isPending}
+                        className="w-fit rounded-xl bg-orange-500 hover:bg-orange-600"
+                      >
+                        <Save className="mr-2 h-4 w-4" />
+                        Create course
+                      </Button>
                     </CardContent>
                   </Card>
-                ))}
-              </div>
-            </section>
+                  <div className="grid gap-4">
+                    {(data?.courses ?? []).map((item) => (
+                      <CourseMediaRow key={item.id} item={item} updateCourse={updateCourse} />
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {tab === "machines" && (
+                <section className="space-y-6">
+                  <Header
+                    title="Utility machines opportunities"
+                    description="Manage machine opportunities, disclosures, assumptions, and application status."
+                    icon={Wrench}
+                  />
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <Plus className="h-4 w-4" /> Add machine opportunity
+                      </CardTitle>
+                      <CardDescription>
+                        Every listing keeps the non-binding expression-of-interest and disclosure language visible to members.
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="grid gap-4 md:grid-cols-2">
+                      <Field
+                        label="Name"
+                        value={machine.name}
+                        onChange={(value) => setMachine({ ...machine, name: value })}
+                        placeholder="Lagos water purification unit"
+                      />
+                      <Field
+                        label="Category"
+                        value={machine.category}
+                        onChange={(value) => setMachine({ ...machine, category: value })}
+                      />
+                      <Field
+                        label="Location"
+                        value={machine.location}
+                        onChange={(value) => setMachine({ ...machine, location: value })}
+                        placeholder="Lagos, Nigeria"
+                      />
+                      <Field
+                        label="Estimated cost (₦)"
+                        value={machine.estimatedCost}
+                        onChange={(value) => setMachine({ ...machine, estimatedCost: value })}
+                      />
+                      <Field
+                        label="Required funding (₦)"
+                        value={machine.requiredFunding}
+                        onChange={(value) => setMachine({ ...machine, requiredFunding: value })}
+                      />
+                      <Field
+                        label="Minimum participation (₦)"
+                        value={machine.minParticipation}
+                        onChange={(value) => setMachine({ ...machine, minParticipation: value })}
+                      />
+                      <Field
+                        label="Units"
+                        value={machine.participationUnits}
+                        onChange={(value) => setMachine({ ...machine, participationUnits: value })}
+                      />
+                      <Field
+                        label="Summary"
+                        value={machine.summary}
+                        onChange={(value) => setMachine({ ...machine, summary: value })}
+                      />
+                      <label className="md:col-span-2">
+                        <span className="text-xs font-medium text-slate-600">Description</span>
+                        <Textarea
+                          value={machine.description}
+                          onChange={(event) => setMachine({ ...machine, description: event.target.value })}
+                          className="mt-1.5 rounded-xl border-slate-200"
+                        />
+                      </label>
+                      <Field
+                        label="Ownership structure"
+                        value={machine.ownershipStructure}
+                        onChange={(value) => setMachine({ ...machine, ownershipStructure: value })}
+                      />
+                      <Field
+                        label="Operating model"
+                        value={machine.operatingModel}
+                        onChange={(value) => setMachine({ ...machine, operatingModel: value })}
+                      />
+                      <Field
+                        label="Risks"
+                        value={machine.risks}
+                        onChange={(value) => setMachine({ ...machine, risks: value })}
+                      />
+                      <Field
+                        label="Disclosures"
+                        value={machine.disclosures}
+                        onChange={(value) => setMachine({ ...machine, disclosures: value })}
+                      />
+                      <Button
+                        onClick={submitMachine}
+                        disabled={createOpportunity.isPending}
+                        className="w-fit rounded-xl bg-orange-500 hover:bg-orange-600"
+                      >
+                        <Save className="mr-2 h-4 w-4" />
+                        Create opportunity
+                      </Button>
+                    </CardContent>
+                  </Card>
+                  <div className="grid gap-4">
+                    {(data?.opportunities ?? []).map((item) => (
+                      <Card key={item.id}>
+                        <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
+                          <div>
+                            <div className="font-semibold">{item.name}</div>
+                            <div className="mt-1 text-sm text-slate-500">
+                              {item.location} · {item.status.replaceAll("_", " ")}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Badge variant="outline">{item.category}</Badge>
+                            <Button
+                              variant="outline"
+                              className="rounded-xl"
+                              onClick={() =>
+                                updateOpportunity.mutate({
+                                  id: item.id,
+                                  data: {
+                                    status:
+                                      item.status === "open_for_applications"
+                                        ? "paused"
+                                        : "open_for_applications",
+                                  },
+                                })
+                              }
+                            >
+                              {item.status === "open_for_applications" ? "Pause" : "Open"}
+                            </Button>
+                            <Button
+                              onClick={() => setSelectedMachine(item.id)}
+                              className="rounded-xl bg-[#071b42] text-white hover:bg-[#0b2554]"
+                            >
+                              Manage group
+                            </Button>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                </section>
+              )}
+            </>
           )}
-
-          {tab === "opportunities" && <AdminOpportunityManagement user={user} />}
-
-          {tab === "partners" && <AdminPartnersManagement />}
-
-          {tab === "announcements" && <AdminAnnouncements />}
-
-          {tab === "adverts" && <AdminAdvertManagement />}
-
-          {tab === "card-orders" && <AdminCardOrdersManagement />}
-
-          {tab === "community" && <CommunityManagement threads={data?.community ?? []} />}
-
-          {tab === "rewards" && <AdminRewardsManagement />}
-
-          {tab === "payments" && <Payments data={data} updatePlan={updatePlan} />}
         </main>
       </div>
     </div>

@@ -915,6 +915,153 @@ export async function ensureDatabaseSchema(): Promise<void> {
       console.warn("[db-sync] LMS auto-seed note:", e);
     }
 
+    // 29. Ensure Admin Control Centre tables and columns exist
+    await prisma.$executeRawUnsafe(
+      "ALTER TABLE users ADD COLUMN adminRole VARCHAR(64) DEFAULT 'member'"
+    ).catch(() => {});
+
+    await prisma.$executeRawUnsafe(
+      "ALTER TABLE users ADD COLUMN isSuspended TINYINT(1) DEFAULT 0"
+    ).catch(() => {});
+
+    await prisma.$executeRawUnsafe(
+      "ALTER TABLE users ADD COLUMN suspensionReason VARCHAR(255) NULL"
+    ).catch(() => {});
+
+    // Ensure platform owners have super_admin role
+    await prisma.$executeRawUnsafe(
+      "UPDATE users SET role = 'admin', adminRole = 'super_admin', isOpportunityManager = 1 WHERE email IN ('johnosifriday@gmail.com', 'johnfridayosi@gmail.com')"
+    ).catch(() => {});
+
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS admin_audit_logs (
+        id VARCHAR(120) PRIMARY KEY,
+        adminId INT NOT NULL,
+        adminName VARCHAR(255) NOT NULL,
+        adminEmail VARCHAR(255) NOT NULL,
+        actionType VARCHAR(64) NOT NULL,
+        category VARCHAR(64) NOT NULL,
+        targetEntity VARCHAR(255) NOT NULL,
+        details MEDIUMTEXT NOT NULL,
+        ipAddress VARCHAR(120) NULL,
+        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_audit_action (actionType),
+        INDEX idx_audit_admin (adminId),
+        INDEX idx_audit_created (createdAt)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `).catch(() => {});
+
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS support_tickets (
+        id VARCHAR(120) PRIMARY KEY,
+        ticketNumber VARCHAR(64) UNIQUE NOT NULL,
+        userId INT NOT NULL,
+        userName VARCHAR(255) NOT NULL,
+        userEmail VARCHAR(255) NOT NULL,
+        category VARCHAR(64) NOT NULL,
+        priority VARCHAR(32) DEFAULT 'medium',
+        status VARCHAR(32) DEFAULT 'open',
+        subject VARCHAR(255) NOT NULL,
+        message MEDIUMTEXT NOT NULL,
+        assignedToAdminId INT NULL,
+        assignedToAdminName VARCHAR(255) NULL,
+        responsesJson MEDIUMTEXT NULL,
+        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        INDEX idx_ticket_user (userId),
+        INDEX idx_ticket_status (status),
+        INDEX idx_ticket_cat (category)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `).catch(() => {});
+
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS admin_system_settings (
+        settingKey VARCHAR(120) PRIMARY KEY,
+        settingValue MEDIUMTEXT NOT NULL,
+        description VARCHAR(255) NULL,
+        updatedBy VARCHAR(255) NULL,
+        updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `).catch(() => {});
+
+    // Seed default system settings if empty
+    try {
+      const settingCountRes = (await prisma.$queryRawUnsafe(
+        "SELECT COUNT(*) as cnt FROM admin_system_settings"
+      ).catch(() => [])) as any[];
+      if (Number(settingCountRes?.[0]?.cnt || 0) === 0) {
+        const defaultSettings = [
+          { key: "platform_name", value: "Rox Technologies Community (Techperty)", desc: "Public platform brand name" },
+          { key: "maintenance_mode", value: "false", desc: "Global maintenance mode flag" },
+          { key: "default_currency", value: "NGN", desc: "Default operational transaction currency" },
+          { key: "referral_bonus_points", value: "50", desc: "Points awarded to referrer on verified signup" },
+          { key: "card_production_fee", value: "2080", desc: "Fee in NGN for NFC Smart Membership Card" },
+          { key: "payout_schedule", value: "bi-weekly", desc: "Merchant and commission liquidation schedule" },
+          { key: "auto_approve_opportunities", value: "false", desc: "Whether external radar opportunities require manual vetting" },
+        ];
+        for (const s of defaultSettings) {
+          await prisma.$executeRawUnsafe(
+            "INSERT INTO admin_system_settings (settingKey, settingValue, description, updatedBy) VALUES (?, ?, ?, 'System Initialization')",
+            s.key, s.value, s.desc
+          ).catch(() => {});
+        }
+      }
+    } catch (e) {}
+
+    // Seed initial audit log & starter support ticket if empty
+    try {
+      const ticketCountRes = (await prisma.$queryRawUnsafe(
+        "SELECT COUNT(*) as cnt FROM support_tickets"
+      ).catch(() => [])) as any[];
+      if (Number(ticketCountRes?.[0]?.cnt || 0) === 0) {
+        await prisma.$executeRawUnsafe(
+          `INSERT INTO support_tickets (
+            id, ticketNumber, userId, userName, userEmail, category, priority, status, subject, message, responsesJson
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          "tick-init-1",
+          "ROX-TCK-1001",
+          1,
+          "John Friday (Founder)",
+          "johnosifriday@gmail.com",
+          "membership",
+          "high",
+          "resolved",
+          "Smart Membership NFC Card Activation Verification",
+          "Need verification on batch #44 physical smart membership card distribution and NFC serial binding.",
+          JSON.stringify([
+            {
+              id: "resp-1",
+              senderId: 1,
+              senderName: "Operations Desk",
+              senderRole: "Super Administrator",
+              message: "NFC smart cards for batch #44 have been provisioned, encrypted with Rox ID keys, and dispatched.",
+              createdAt: new Date().toISOString(),
+            }
+          ])
+        ).catch(() => {});
+      }
+
+      const auditCountRes = (await prisma.$queryRawUnsafe(
+        "SELECT COUNT(*) as cnt FROM admin_audit_logs"
+      ).catch(() => [])) as any[];
+      if (Number(auditCountRes?.[0]?.cnt || 0) === 0) {
+        await prisma.$executeRawUnsafe(
+          `INSERT INTO admin_audit_logs (
+            id, adminId, adminName, adminEmail, actionType, category, targetEntity, details, ipAddress
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          "audit-init-1",
+          1,
+          "Engr. Osii Friday",
+          "johnosifriday@gmail.com",
+          "system_setting_update",
+          "System Governance",
+          "Unified Control Centre",
+          "Initialized Administrative Control Centre with granular RBAC permissions across all 22 operational modules.",
+          "127.0.0.1"
+        ).catch(() => {});
+      }
+    } catch (e) {}
+
     await prisma.$executeRawUnsafe("SET FOREIGN_KEY_CHECKS = 1;").catch(() => {});
 
     isSynced = true;

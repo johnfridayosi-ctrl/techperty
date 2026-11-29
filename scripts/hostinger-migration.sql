@@ -656,6 +656,58 @@ CREATE TABLE IF NOT EXISTS `lms_mentor_bookings` (
   INDEX `idx_lms_mb_mentor` (`mentorId`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 28. Unified Admin Control Centre (Audit Logs, Support Tickets, System Settings & RBAC)
+ALTER TABLE `users` ADD COLUMN `adminRole` VARCHAR(64) DEFAULT 'member';
+ALTER TABLE `users` ADD COLUMN `isSuspended` TINYINT(1) DEFAULT 0;
+ALTER TABLE `users` ADD COLUMN `suspensionReason` VARCHAR(255) NULL;
+
+UPDATE `users` SET `role` = 'admin', `adminRole` = 'super_admin', `isOpportunityManager` = 1 WHERE `email` IN ('johnosifriday@gmail.com', 'johnfridayosi@gmail.com');
+
+CREATE TABLE IF NOT EXISTS `admin_audit_logs` (
+  `id` VARCHAR(120) PRIMARY KEY,
+  `adminId` INT NOT NULL,
+  `adminName` VARCHAR(255) NOT NULL,
+  `adminEmail` VARCHAR(255) NOT NULL,
+  `actionType` VARCHAR(64) NOT NULL,
+  `category` VARCHAR(64) NOT NULL,
+  `targetEntity` VARCHAR(255) NOT NULL,
+  `details` MEDIUMTEXT NOT NULL,
+  `ipAddress` VARCHAR(120) NULL,
+  `createdAt` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX `idx_audit_action` (`actionType`),
+  INDEX `idx_audit_admin` (`adminId`),
+  INDEX `idx_audit_created` (`createdAt`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `support_tickets` (
+  `id` VARCHAR(120) PRIMARY KEY,
+  `ticketNumber` VARCHAR(64) UNIQUE NOT NULL,
+  `userId` INT NOT NULL,
+  `userName` VARCHAR(255) NOT NULL,
+  `userEmail` VARCHAR(255) NOT NULL,
+  `category` VARCHAR(64) NOT NULL,
+  `priority` VARCHAR(32) DEFAULT 'medium',
+  `status` VARCHAR(32) DEFAULT 'open',
+  `subject` VARCHAR(255) NOT NULL,
+  `message` MEDIUMTEXT NOT NULL,
+  `assignedToAdminId` INT NULL,
+  `assignedToAdminName` VARCHAR(255) NULL,
+  `responsesJson` MEDIUMTEXT NULL,
+  `createdAt` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  `updatedAt` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX `idx_ticket_user` (`userId`),
+  INDEX `idx_ticket_status` (`status`),
+  INDEX `idx_ticket_cat` (`category`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `admin_system_settings` (
+  `settingKey` VARCHAR(120) PRIMARY KEY,
+  `settingValue` MEDIUMTEXT NOT NULL,
+  `description` VARCHAR(255) NULL,
+  `updatedBy` VARCHAR(255) NULL,
+  `updatedAt` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- Finished! All tables, columns, and membership tier prices are now synchronized.

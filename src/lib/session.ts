@@ -8,7 +8,9 @@ export type SessionUser = {
   name: string | null;
   email: string | null;
   role: string;
+  adminRole?: string;
   isOpportunityManager?: boolean;
+  isSuspended?: boolean;
   membershipTier?: string;
   referralCode?: string;
   emailVerified?: boolean;
@@ -71,7 +73,9 @@ export async function getCurrentUser(clientToken?: string): Promise<SessionUser 
     // Check if user is platform owner/super-admin
     const isOwner = user.email === "johnosifriday@gmail.com" || user.email === "johnfridayosi@gmail.com";
     let role = isOwner ? "admin" : user.role;
-    let isOpportunityManager = isOwner || role === "admin";
+    let adminRole = isOwner ? "super_admin" : (role === "admin" ? "admin" : "member");
+    let isOpportunityManager = isOwner || role === "admin" || adminRole === "opportunity_manager";
+    let isSuspended = false;
 
     // Safely query membershipTier & referralCode without crashing if column is missing
     let membershipTier = "free";
@@ -80,7 +84,7 @@ export async function getCurrentUser(clientToken?: string): Promise<SessionUser 
     let phoneVerified = false;
     try {
       const extraRows = await prisma.$queryRawUnsafe<any[]>(
-        "SELECT membershipTier, referralCode, emailVerified, phoneVerified, isOpportunityManager, role FROM users WHERE id = ? LIMIT 1",
+        "SELECT membershipTier, referralCode, emailVerified, phoneVerified, isOpportunityManager, role, adminRole, isSuspended FROM users WHERE id = ? LIMIT 1",
         user.id
       );
       if (extraRows && extraRows[0]) {
@@ -92,6 +96,12 @@ export async function getCurrentUser(clientToken?: string): Promise<SessionUser 
         if (extraRows[0].phoneVerified) phoneVerified = Boolean(extraRows[0].phoneVerified);
         if (extraRows[0].isOpportunityManager !== undefined && extraRows[0].isOpportunityManager !== null) {
           isOpportunityManager = Boolean(extraRows[0].isOpportunityManager) || isOpportunityManager;
+        }
+        if (extraRows[0].adminRole && !isOwner) {
+          adminRole = extraRows[0].adminRole;
+        }
+        if (extraRows[0].isSuspended !== undefined) {
+          isSuspended = Boolean(extraRows[0].isSuspended);
         }
         if (extraRows[0].role && !isOwner) {
           role = extraRows[0].role;
@@ -105,7 +115,9 @@ export async function getCurrentUser(clientToken?: string): Promise<SessionUser 
       name: user.name,
       email: user.email,
       role,
+      adminRole,
       isOpportunityManager,
+      isSuspended,
       membershipTier,
       referralCode,
       emailVerified,
@@ -130,7 +142,9 @@ export async function requireUser(): Promise<SessionUser> {
 
 export async function requireAdmin(): Promise<SessionUser> {
   const user = await requireUser();
-  if (user.role !== "admin") {
+  const isOwner = user.email === "johnosifriday@gmail.com" || user.email === "johnfridayosi@gmail.com";
+  const hasAdminAccess = isOwner || user.role === "admin" || (user.adminRole && user.adminRole !== "member");
+  if (!hasAdminAccess) {
     throw new Error("You do not have required permission (10002)");
   }
   return user;
