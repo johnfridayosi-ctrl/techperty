@@ -247,6 +247,50 @@ export const COURSE_CATEGORIES = [
 
 export type CourseCategoryKey = (typeof COURSE_CATEGORIES)[number]["key"];
 
+export interface CourseCategoryGroup {
+  id: "all" | "business" | "tech_ai" | "automation" | "growth";
+  label: string;
+  shortLabel: string;
+  icon: string;
+  description: string;
+  categoryKeys: CourseCategoryKey[];
+}
+
+export const COURSE_CATEGORY_GROUPS: CourseCategoryGroup[] = [
+  {
+    id: "business",
+    label: "Business & Commerce",
+    shortLabel: "Business",
+    icon: "Briefcase",
+    description: "Commerce, corporate finance, venture building, and business management.",
+    categoryKeys: ["business_management", "financial_literacy", "e_commerce", "entrepreneurship"],
+  },
+  {
+    id: "tech_ai",
+    label: "Technology & AI",
+    shortLabel: "Tech & AI",
+    icon: "BrainCircuit",
+    description: "Artificial intelligence, software engineering, and technological innovation.",
+    categoryKeys: ["ai", "software_dev", "technology_innovation"],
+  },
+  {
+    id: "automation",
+    label: "Automation & Systems",
+    shortLabel: "Automation",
+    icon: "Cpu",
+    description: "Workflow automation, API pipelines, and executive productivity.",
+    categoryKeys: ["business_automation", "productivity"],
+  },
+  {
+    id: "growth",
+    label: "Marketing & Leadership",
+    shortLabel: "Marketing",
+    icon: "Megaphone",
+    description: "High-ROI digital marketing, conversion funnels, and executive team leadership.",
+    categoryKeys: ["digital_marketing", "leadership"],
+  },
+];
+
 export const INITIAL_MENTORS: MentorProfile[] = [
   {
     id: "mentor-1",

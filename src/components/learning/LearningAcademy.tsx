@@ -38,6 +38,8 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import {
   COURSE_CATEGORIES,
+  COURSE_CATEGORY_GROUPS,
+  CourseCategoryGroup,
   CourseCategoryKey,
   LmsCourse,
   LmsEnrollment,
@@ -69,9 +71,18 @@ const CATEGORY_ICONS: Record<string, React.ElementType> = {
   leadership: Crown,
 };
 
+const GROUP_ICONS: Record<string, React.ElementType> = {
+  all: BookOpen,
+  business: Briefcase,
+  tech_ai: BrainCircuit,
+  automation: Cpu,
+  growth: Megaphone,
+};
+
 export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyProps) {
   const [activeTab, setActiveTab] = useState<"catalog" | "enrolled" | "bookmarks" | "mentorship" | "certificates" | "history">("catalog");
-  const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const [selectedGroup, setSelectedGroup] = useState<"all" | "business" | "tech_ai" | "automation" | "growth">("all");
+  const [selectedSubCategory, setSelectedSubCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [courses, setCourses] = useState<LmsCourse[]>([]);
   const [loading, setLoading] = useState(true);
@@ -87,16 +98,12 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
 
   useEffect(() => {
     loadCourses();
-  }, [selectedCategory]);
+  }, []);
 
   const loadCourses = async () => {
     setLoading(true);
     try {
-      const url =
-        selectedCategory === "All"
-          ? "/api/learning?action=courses"
-          : `/api/learning?action=courses&category=${encodeURIComponent(selectedCategory)}`;
-      const res = await fetch(url);
+      const res = await fetch("/api/learning?action=courses");
       const data = await res.json();
       if (data && data.success && data.courses) {
         setCourses(data.courses);
@@ -169,13 +176,46 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
     );
   }
 
-  // Filter courses by search
+  const activeGroupDef = COURSE_CATEGORY_GROUPS.find((g) => g.id === selectedGroup);
+
+  const activeSubCategories =
+    selectedGroup === "all"
+      ? COURSE_CATEGORIES
+      : COURSE_CATEGORIES.filter((c) => activeGroupDef?.categoryKeys.includes(c.key));
+
+  const getGroupCount = (groupId: string) => {
+    if (groupId === "all") return courses.length;
+    const groupDef = COURSE_CATEGORY_GROUPS.find((g) => g.id === groupId);
+    if (!groupDef) return 0;
+    return courses.filter((c) => groupDef.categoryKeys.includes(c.category as any)).length;
+  };
+
+  const getSubCategoryCount = (catKey: string) => {
+    return courses.filter((c) => c.category === catKey).length;
+  };
+
+  // Filter courses by Group, SubCategory, and Search Query
   const filteredCourses = courses.filter((c) => {
-    const matchSearch =
-      c.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      c.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      c.instructor.name.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchSearch;
+    if (selectedGroup !== "all" && activeGroupDef) {
+      if (!activeGroupDef.categoryKeys.includes(c.category as any)) {
+        return false;
+      }
+    }
+    if (selectedSubCategory !== "all") {
+      if (c.category !== selectedSubCategory) {
+        return false;
+      }
+    }
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      const matchSearch =
+        c.title.toLowerCase().includes(q) ||
+        c.description.toLowerCase().includes(q) ||
+        c.instructor.name.toLowerCase().includes(q) ||
+        c.categoryLabel.toLowerCase().includes(q);
+      if (!matchSearch) return false;
+    }
+    return true;
   });
 
   const enrolledCourses = courses.filter((c) => (c as any).userEnrollment);
@@ -346,7 +386,7 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
       {/* Tab 1: Course Catalog */}
       {activeTab === "catalog" && (
         <div className="space-y-6">
-          {/* Search & 11 Categories Ribbon */}
+          {/* Search Bar & Stats */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <div className="relative flex-1 max-w-md">
               <Search className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
@@ -354,48 +394,152 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search courses, instructors, topics..."
-                className="pl-10 h-10 text-xs sm:text-sm rounded-xl border-slate-200"
+                className="pl-10 pr-16 h-10 text-xs sm:text-sm rounded-xl border-slate-200 bg-white"
               />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-3 top-2.5 text-xs text-slate-400 hover:text-slate-600 font-medium"
+                >
+                  Clear
+                </button>
+              )}
             </div>
 
             <div className="text-xs text-slate-500 font-medium">
-              Showing {filteredCourses.length} of {courses.length} master courses
+              Showing <span className="font-bold text-slate-900">{filteredCourses.length}</span> of {courses.length} courses
             </div>
           </div>
 
-          {/* 11 Requested Categories Ribbon */}
-          <div className="flex gap-2 overflow-x-auto pb-1.5 scrollbar-thin">
-            <button
-              type="button"
-              onClick={() => setSelectedCategory("All")}
-              className={`flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
-                selectedCategory === "All"
-                  ? "bg-[#071b42] text-white shadow-sm"
-                  : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-              }`}
-            >
-              All Categories
-            </button>
-
-            {COURSE_CATEGORIES.map((cat) => {
-              const Icon = CATEGORY_ICONS[cat.key] || BookOpen;
-              const isSelected = selectedCategory === cat.key;
-              return (
+          {/* Grouped Major Heading Category Buttons */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                Major Learning Tracks
+              </span>
+              {(selectedGroup !== "all" || selectedSubCategory !== "all" || searchQuery) && (
                 <button
-                  key={cat.key}
                   type="button"
-                  onClick={() => setSelectedCategory(cat.key)}
-                  className={`flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
-                    isSelected
-                      ? "bg-[#071b42] text-white shadow-sm"
-                      : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300"
+                  onClick={() => {
+                    setSelectedGroup("all");
+                    setSelectedSubCategory("all");
+                    setSearchQuery("");
+                  }}
+                  className="text-[11px] font-semibold text-sky-600 hover:text-sky-800"
+                >
+                  Reset all filters
+                </button>
+              )}
+            </div>
+
+            {/* Row of 5 Organized Major Track Buttons */}
+            <div className="flex flex-wrap gap-2.5">
+              {/* All Courses Button */}
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedGroup("all");
+                  setSelectedSubCategory("all");
+                }}
+                className={`flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-bold transition shadow-xs ${
+                  selectedGroup === "all"
+                    ? "bg-[#071b42] text-white shadow-md shadow-[#071b42]/20"
+                    : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300"
+                }`}
+              >
+                <BookOpen className={`h-4 w-4 ${selectedGroup === "all" ? "text-sky-300" : "text-slate-500"}`} />
+                <span>All Courses</span>
+                <span className={`ml-1 rounded-full px-2 py-0.5 text-[10px] ${
+                  selectedGroup === "all" ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
+                }`}>
+                  {getGroupCount("all")}
+                </span>
+              </button>
+
+              {/* Major Group Buttons */}
+              {COURSE_CATEGORY_GROUPS.map((grp) => {
+                const Icon = GROUP_ICONS[grp.id] || Briefcase;
+                const isSelected = selectedGroup === grp.id;
+                const count = getGroupCount(grp.id);
+
+                return (
+                  <button
+                    key={grp.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedGroup(grp.id);
+                      setSelectedSubCategory("all");
+                    }}
+                    className={`flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-bold transition shadow-xs ${
+                      isSelected
+                        ? "bg-[#071b42] text-white shadow-md shadow-[#071b42]/20"
+                        : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300"
+                    }`}
+                  >
+                    <Icon className={`h-4 w-4 ${isSelected ? "text-sky-300" : "text-slate-500"}`} />
+                    <span>{grp.label}</span>
+                    <span className={`ml-1 rounded-full px-2 py-0.5 text-[10px] ${
+                      isSelected ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
+                    }`}>
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Sub-Category Refinement Drawer / Bar */}
+            <div className="rounded-2xl border border-slate-200/80 bg-gradient-to-r from-slate-50 via-slate-50/70 to-sky-50/30 p-3.5 space-y-2">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
+                <span className="font-semibold text-slate-700 flex items-center gap-1.5">
+                  <Filter className="h-3.5 w-3.5 text-slate-400" />
+                  {selectedGroup === "all" ? "Filter by Specific Topic:" : `${activeGroupDef?.label} Specializations:`}
+                </span>
+                <span className="text-[11px] text-slate-500">
+                  {selectedGroup !== "all" && activeGroupDef?.description}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setSelectedSubCategory("all")}
+                  className={`rounded-xl px-3 py-1.5 text-xs font-medium transition ${
+                    selectedSubCategory === "all"
+                      ? "bg-sky-600 text-white font-semibold shadow-xs"
+                      : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" />
-                  <span>{cat.label}</span>
+                  All {selectedGroup === "all" ? "Topics" : activeGroupDef?.shortLabel} ({getGroupCount(selectedGroup)})
                 </button>
-              );
-            })}
+
+                {activeSubCategories.map((sub) => {
+                  const SubIcon = CATEGORY_ICONS[sub.key] || BookOpen;
+                  const isSubSelected = selectedSubCategory === sub.key;
+                  const subCount = getSubCategoryCount(sub.key);
+
+                  return (
+                    <button
+                      key={sub.key}
+                      type="button"
+                      onClick={() => setSelectedSubCategory(isSubSelected ? "all" : sub.key)}
+                      className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs transition ${
+                        isSubSelected
+                          ? "bg-sky-600 text-white font-semibold shadow-xs"
+                          : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                      }`}
+                    >
+                      <SubIcon className="h-3 w-3" />
+                      <span>{sub.label}</span>
+                      <span className={`text-[10px] ml-0.5 ${isSubSelected ? "text-white/80" : "text-slate-400"}`}>
+                        ({subCount})
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
 
           {/* Course Grid */}
@@ -410,7 +554,15 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
               <p className="text-xs text-slate-500">
                 Try selecting another category or clearing your search term.
               </p>
-              <Button onClick={() => { setSelectedCategory("All"); setSearchQuery(""); }} variant="outline" className="rounded-xl text-xs">
+              <Button
+                onClick={() => {
+                  setSelectedGroup("all");
+                  setSelectedSubCategory("all");
+                  setSearchQuery("");
+                }}
+                variant="outline"
+                className="rounded-xl text-xs"
+              >
                 Reset Filters
               </Button>
             </Card>
