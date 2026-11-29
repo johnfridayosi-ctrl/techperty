@@ -472,6 +472,43 @@ CREATE TABLE IF NOT EXISTS `opportunity_trackers` (
   INDEX `idx_tracker_status` (`status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 24. Ensure `isOpportunityManager` column exists on `users`
+ALTER TABLE `users` ADD COLUMN `isOpportunityManager` TINYINT(1) DEFAULT 0;
+
+-- 25. Create `radar_opportunities` table
+CREATE TABLE IF NOT EXISTS `radar_opportunities` (
+  `id` VARCHAR(120) PRIMARY KEY,
+  `title` VARCHAR(255) NOT NULL,
+  `description` TEXT NOT NULL,
+  `organization` VARCHAR(255) NOT NULL,
+  `category` VARCHAR(64) NOT NULL,
+  `categoryLabel` VARCHAR(120) NOT NULL,
+  `location` VARCHAR(120) NOT NULL,
+  `isRemote` TINYINT(1) DEFAULT 0,
+  `eligibility` TEXT NOT NULL,
+  `requiredQualifications` TEXT NOT NULL,
+  `financialValue` VARCHAR(120) NULL,
+  `applicationFee` VARCHAR(120) NULL,
+  `deadline` VARCHAR(64) NOT NULL,
+  `closingDate` VARCHAR(64) NOT NULL,
+  `publicationDate` VARCHAR(64) NOT NULL,
+  `requiredDocuments` TEXT NOT NULL,
+  `applicationInstructions` TEXT NOT NULL,
+  `officialUrl` VARCHAR(500) NULL,
+  `contactDetails` VARCHAR(255) NULL,
+  `verificationStatus` VARCHAR(64) NOT NULL DEFAULT 'platform_verified',
+  `applyType` VARCHAR(32) NOT NULL DEFAULT 'both',
+  `featured` TINYINT(1) DEFAULT 0,
+  `skills` TEXT NULL,
+  `status` VARCHAR(32) DEFAULT 'active',
+  `createdBy` VARCHAR(120) NULL,
+  `createdAt` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  `updatedAt` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX `idx_radar_cat` (`category`),
+  INDEX `idx_radar_status` (`status`),
+  INDEX `idx_radar_feat` (`featured`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- Finished! All tables, columns, and membership tier prices are now synchronized.

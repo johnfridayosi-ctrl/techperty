@@ -72,6 +72,7 @@ import {
   type OpportunityTrackerRecord,
   type ApplicationDocument,
 } from "@/lib/opportunity-constants";
+import AdminOpportunityManagement from "@/components/AdminOpportunityManagement";
 
 interface OpportunityRadarProps {
   opportunities?: any[];
@@ -124,6 +125,31 @@ export function OpportunityRadar({
   const [participationUnits, setParticipationUnits] = useState("1");
   const [pledgeMessage, setPledgeMessage] = useState("");
 
+  // Opportunity Manager Desk & Dynamic DB Opportunities
+  const isManager = Boolean(
+    user?.role === "admin" ||
+    user?.role === "super_admin" ||
+    user?.role === "opportunity_manager" ||
+    user?.isOpportunityManager
+  );
+  const [showManagerConsole, setShowManagerConsole] = useState(false);
+  const [dbOpportunities, setDbOpportunities] = useState<OpportunityItem[]>([]);
+
+  // Load Opportunities from MySQL Database
+  const loadDbOpportunities = async () => {
+    try {
+      const res = await fetch("/api/opportunities?action=public_list");
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success && Array.isArray(data.opportunities) && data.opportunities.length > 0) {
+          setDbOpportunities(data.opportunities);
+        }
+      }
+    } catch (e) {
+      console.warn("Failed to fetch opportunities from API:", e);
+    }
+  };
+
   // Load User Trackers & Saved Items from API and LocalStorage
   const loadTrackingData = async () => {
     try {
@@ -158,8 +184,9 @@ export function OpportunityRadar({
       if (saved) setSavedIds(JSON.parse(saved));
     } catch (e) {}
 
-    // 2. Fetch authenticated trackers
+    // 2. Fetch authenticated trackers & published database opportunities
     loadTrackingData();
+    loadDbOpportunities();
   }, []);
 
   // Prevent background scroll when any modal is open
@@ -229,8 +256,9 @@ export function OpportunityRadar({
       };
     });
 
-    return [...utilityOpps, ...SEEDED_OPPORTUNITIES];
-  }, [opportunities]);
+    const activeList = dbOpportunities.length > 0 ? dbOpportunities : SEEDED_OPPORTUNITIES;
+    return [...utilityOpps, ...activeList];
+  }, [opportunities, dbOpportunities]);
 
   // Bookmark / Save Toggle Handler
   const toggleSave = async (oppId: string, e?: React.MouseEvent) => {
@@ -528,9 +556,40 @@ export function OpportunityRadar({
                 </span>
               )}
             </button>
+
+            {isManager && (
+              <button
+                type="button"
+                onClick={() => setShowManagerConsole(!showManagerConsole)}
+                className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  showManagerConsole
+                    ? "bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 shadow-md ring-2 ring-emerald-300"
+                    : "bg-gradient-to-r from-sky-400 to-cyan-400 text-slate-950 hover:brightness-110 shadow-md"
+                }`}
+              >
+                <ShieldCheck className="h-3.5 w-3.5 text-slate-950" />
+                <span>{showManagerConsole ? "Exit Manager Desk" : "Opportunity Manager Desk"}</span>
+                <span className="ml-1 px-1.5 py-0.2 bg-slate-950/20 text-[9px] rounded-full uppercase font-mono font-bold">
+                  Manager
+                </span>
+              </button>
+            )}
           </div>
         </div>
       </div>
+
+      {/* Embedded Full Manager Console */}
+      {showManagerConsole && isManager && (
+        <div className="rounded-3xl border-2 border-sky-400/80 bg-white p-4 sm:p-6 shadow-xl animate-in fade-in duration-200">
+          <AdminOpportunityManagement
+            user={user}
+            onClose={() => {
+              setShowManagerConsole(false);
+              loadDbOpportunities();
+            }}
+          />
+        </div>
+      )}
 
       {/* Main Search & Multi-Filter Toolbar */}
       <div className="rounded-2xl border border-purple-200/80 bg-white p-4 sm:p-5 shadow-xs space-y-4">

@@ -18,6 +18,7 @@ import {
   CalendarDays,
   CheckCircle2,
   CircleDollarSign,
+  Compass,
   CreditCard,
   ExternalLink,
   Eye,
@@ -53,9 +54,11 @@ import AdminAnnouncements from "./AdminAnnouncements";
 import AdminAdvertManagement from "./AdminAdvertManagement";
 import { AdminCardOrdersManagement } from "./AdminCardOrdersManagement";
 import AdminPartnersManagement from "@/components/AdminPartnersManagement";
+import AdminOpportunityManagement from "@/components/AdminOpportunityManagement";
 
 const tabs = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "opportunities", label: "Opportunity Radar", icon: Compass },
   { id: "partners", label: "Partners & Benefits", icon: Building2 },
   { id: "announcements", label: "Community News & Blog", icon: Newspaper },
   { id: "adverts", label: "Advert Board (Max 21)", icon: Sparkles },
@@ -155,8 +158,14 @@ function AdminAuthScreen({
         return;
       }
       const loggedUser = res.user || res;
-      if (loggedUser.role !== "admin") {
-        setError("This account is not registered as an administrator in MySQL.");
+      const isManagerOrAdmin =
+        loggedUser.role === "admin" ||
+        loggedUser.role === "super_admin" ||
+        loggedUser.role === "opportunity_manager" ||
+        Boolean(loggedUser.isOpportunityManager);
+
+      if (!isManagerOrAdmin) {
+        setError("This account is not authorized as an administrator or opportunity manager.");
         setIsSubmitting(false);
         return;
       }
@@ -385,8 +394,14 @@ function AdminHub() {
     );
   }
 
-  // If unauthenticated or not an admin, render the dedicated Admin Auth Screen
-  if (!user || user.role !== "admin") {
+  // If unauthenticated or not an admin / opportunity manager, render the dedicated Admin Auth Screen
+  const isManagerOrAdmin =
+    user?.role === "admin" ||
+    user?.role === "super_admin" ||
+    user?.role === "opportunity_manager" ||
+    Boolean((user as any)?.isOpportunityManager);
+
+  if (!user || !isManagerOrAdmin) {
     return (
       <AdminAuthScreen
         user={user}
@@ -738,6 +753,8 @@ function AdminHub() {
               </div>
             </section>
           )}
+
+          {tab === "opportunities" && <AdminOpportunityManagement user={user} />}
 
           {tab === "partners" && <AdminPartnersManagement />}
 

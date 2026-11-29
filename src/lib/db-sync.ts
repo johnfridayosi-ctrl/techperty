@@ -1,4 +1,5 @@
 import { prisma } from "./prisma";
+import { SEEDED_OPPORTUNITIES } from "./opportunity-constants";
 
 let isSynced = false;
 let syncInProgress: Promise<void> | null = null;
@@ -549,6 +550,95 @@ export async function ensureDatabaseSchema(): Promise<void> {
         INDEX idx_tracker_status (status)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `).catch(() => {});
+
+    // 25. Ensure isOpportunityManager column exists on users table
+    await prisma.$executeRawUnsafe(
+      "ALTER TABLE users ADD COLUMN isOpportunityManager TINYINT(1) DEFAULT 0"
+    ).catch(() => {});
+
+    // 26. Ensure radar_opportunities table exists
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS radar_opportunities (
+        id VARCHAR(120) PRIMARY KEY,
+        title VARCHAR(255) NOT NULL,
+        description TEXT NOT NULL,
+        organization VARCHAR(255) NOT NULL,
+        category VARCHAR(64) NOT NULL,
+        categoryLabel VARCHAR(120) NOT NULL,
+        location VARCHAR(120) NOT NULL,
+        isRemote TINYINT(1) DEFAULT 0,
+        eligibility TEXT NOT NULL,
+        requiredQualifications TEXT NOT NULL,
+        financialValue VARCHAR(120) NULL,
+        applicationFee VARCHAR(120) NULL,
+        deadline VARCHAR(64) NOT NULL,
+        closingDate VARCHAR(64) NOT NULL,
+        publicationDate VARCHAR(64) NOT NULL,
+        requiredDocuments TEXT NOT NULL,
+        applicationInstructions TEXT NOT NULL,
+        officialUrl VARCHAR(500) NULL,
+        contactDetails VARCHAR(255) NULL,
+        verificationStatus VARCHAR(64) NOT NULL DEFAULT 'platform_verified',
+        applyType VARCHAR(32) NOT NULL DEFAULT 'both',
+        featured TINYINT(1) DEFAULT 0,
+        skills TEXT NULL,
+        status VARCHAR(32) DEFAULT 'active',
+        createdBy VARCHAR(120) NULL,
+        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        INDEX idx_radar_cat (category),
+        INDEX idx_radar_status (status),
+        INDEX idx_radar_feat (featured)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `).catch(() => {});
+
+    // Auto-seed radar_opportunities if empty
+    try {
+      const existingOpps = (await prisma.$queryRawUnsafe(
+        "SELECT COUNT(*) as count FROM radar_opportunities"
+      ).catch(() => [])) as any[];
+      const oppCount = Number(existingOpps?.[0]?.count ?? 0);
+      if (oppCount === 0) {
+        for (const opp of SEEDED_OPPORTUNITIES) {
+          await prisma.$executeRawUnsafe(
+            `INSERT INTO radar_opportunities (
+              id, title, description, organization, category, categoryLabel, location, isRemote,
+              eligibility, requiredQualifications, financialValue, applicationFee, deadline,
+              closingDate, publicationDate, requiredDocuments, applicationInstructions, officialUrl,
+              contactDetails, verificationStatus, applyType, featured, skills, status, createdBy
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE updatedAt = updatedAt`,
+            String(opp.id),
+            opp.title,
+            opp.description,
+            opp.organization,
+            opp.category,
+            opp.categoryLabel,
+            opp.location,
+            opp.isRemote ? 1 : 0,
+            JSON.stringify(opp.eligibility || []),
+            JSON.stringify(opp.requiredQualifications || []),
+            opp.financialValue || "",
+            opp.applicationFee || "",
+            opp.deadline || "",
+            opp.closingDate || "",
+            opp.publicationDate || "",
+            JSON.stringify(opp.requiredDocuments || []),
+            opp.applicationInstructions || "",
+            opp.officialUrl || "",
+            opp.contactDetails || "",
+            opp.verificationStatus || "platform_verified",
+            opp.applyType || "both",
+            opp.featured ? 1 : 0,
+            JSON.stringify(opp.skills || []),
+            "active",
+            "Rox Tech Opportunity Desk"
+          ).catch(() => {});
+        }
+      }
+    } catch (e) {
+      console.warn("[db-sync] radar_opportunities auto-seed note:", e);
+    }
 
     await prisma.$executeRawUnsafe("SET FOREIGN_KEY_CHECKS = 1;").catch(() => {});
 
