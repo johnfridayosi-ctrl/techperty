@@ -54,7 +54,7 @@ async function runAuditSuite() {
 
     // 3. Partner QR HMAC Signing & Redemption Protection
     console.log("\n[3] Cryptographic Signing & QR Protection");
-    const rawQrString = generateQrPayload("VCH-AUDIT-TEST", 1, 1, 1001, "ROX-1001");
+    const rawQrString = await generateQrPayload("VCH-AUDIT-TEST", 1, 1, 1001, "ROX-1001");
     const parsedQr = JSON.parse(rawQrString);
     assert(Boolean(parsedQr.d && parsedQr.s), "HMAC-SHA256 signature generated for Partner QR payload");
     assert(typeof parsedQr.s === "string" && parsedQr.s.length === 16, "QR signature is valid HMAC digest slice");

@@ -730,7 +730,7 @@ export async function togglePartnerFavorite(partnerId: number) {
 /**
  * Generates an encrypted/verifiable QR payload
  */
-export function generateQrPayload(voucherCode: string, partnerId: number, offerId: number, userId: number, roxId: string) {
+export async function generateQrPayload(voucherCode: string, partnerId: number, offerId: number, userId: number, roxId: string) {
   const data = JSON.stringify({
     code: voucherCode,
     ptn: partnerId,
@@ -817,7 +817,7 @@ export async function claimPartnerOffer(offerId: number) {
   const voucherCode = `ROX-PTN-${codeSuffix}`;
   const roxId = user.referralCode || `ROX-${1000 + user.id}`;
 
-  const qrPayload = generateQrPayload(voucherCode, offer.partnerId, offer.id, user.id, roxId);
+  const qrPayload = await generateQrPayload(voucherCode, offer.partnerId, offer.id, user.id, roxId);
 
   // Generate QR Code data URL
   const qrDataUrl = await QRCode.toDataURL(

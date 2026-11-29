@@ -22,8 +22,14 @@ export type SessionUser = {
 
 export async function getCurrentUser(clientToken?: string): Promise<SessionUser | null> {
   try {
-    const cookieStore = await cookies();
-    let rawToken = cookieStore.get(COOKIE_NAME)?.value || clientToken;
+    let rawToken = clientToken;
+    let cookieStore: any = null;
+    try {
+      cookieStore = await cookies();
+      rawToken = cookieStore?.get(COOKIE_NAME)?.value || rawToken;
+    } catch {
+      // In asynchronous context outside request store or behind certain proxy environments
+    }
 
     if (!rawToken) {
       return null;
@@ -58,7 +64,7 @@ export async function getCurrentUser(clientToken?: string): Promise<SessionUser 
     if (!user) return null;
 
     // If session was recovered from clientToken and cookie was missing, re-persist cookie safely
-    if (!cookieStore.get(COOKIE_NAME)?.value && user.openId) {
+    if (cookieStore && !cookieStore.get(COOKIE_NAME)?.value && user.openId) {
       try {
         cookieStore.set(COOKIE_NAME, user.openId, {
           maxAge: ONE_YEAR_MS / 1000,

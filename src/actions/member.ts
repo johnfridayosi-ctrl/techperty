@@ -860,6 +860,7 @@ export async function initializePaystack(input: {
   planSlug?: string;
   billingPeriod: "monthly" | "annual";
   callbackUrl: string;
+  clientToken?: string;
 }): Promise<{
   success: boolean;
   authorization_url?: string;
@@ -869,7 +870,7 @@ export async function initializePaystack(input: {
   needLogin?: boolean;
 }> {
   try {
-    const user = await getCurrentUser();
+    const user = await getCurrentUser(input.clientToken);
     if (!user) {
       return {
         success: false,
@@ -878,7 +879,8 @@ export async function initializePaystack(input: {
       };
     }
 
-    if (!user.email) {
+    const userEmail = (user.email || "").trim().toLowerCase();
+    if (!userEmail || !userEmail.includes("@")) {
       return {
         success: false,
         error: "A valid email address on your member profile is required for Paystack checkout.",
@@ -930,11 +932,7 @@ export async function initializePaystack(input: {
         }
       }
     } catch (dbErr: any) {
-      console.error("[Paystack] Database error querying plan:", dbErr);
-      return {
-        success: false,
-        error: "Database connection failed. Please ensure MySQL is running.",
-      };
+      console.warn("[Paystack] Plan query notice (will resolve via plan fallback):", dbErr?.message);
     }
 
     // Determine whether this checkout is for PRO or STANDARD
@@ -1059,7 +1057,7 @@ export async function initializePaystack(input: {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        email: user.email,
+        email: userEmail,
         amount: amountInKobo,
         currency: "NGN",
         reference,
@@ -1280,6 +1278,15 @@ export async function verifyPaystack(reference: string) {
       }
     }
 
+    if (!targetPlanId || isNaN(targetPlanId)) {
+      const isPro = metaPlanSlug === "pro" || metaPlanSlug === "core" || (data.amount && data.amount >= 300000);
+      const standardOrPro = await prisma.membershipPlan.findFirst({
+        where: { slug: isPro ? { in: ["pro", "core"] } : "standard" },
+      }).catch(() => null);
+      targetPlanId = standardOrPro?.id || (isPro ? 3 : 2);
+    }
+
+    let planName = "Standard";
     if (targetUserId && targetPlanId) {
       await handleSuccessfulPlanPayment({
         userId: targetUserId,
@@ -1290,8 +1297,8 @@ export async function verifyPaystack(reference: string) {
         authorization: data.authorization,
       });
 
-      const targetPlan = await prisma.membershipPlan.findUnique({ where: { id: targetPlanId } });
-      const planName = targetPlan?.name || "Standard";
+      const targetPlan = await prisma.membershipPlan.findUnique({ where: { id: targetPlanId } }).catch(() => null);
+      planName = targetPlan?.name || (targetPlanId === 3 || metaPlanSlug === "pro" || metaPlanSlug === "core" ? "Pro" : "Standard");
 
       // Store in-app notification
       try {
@@ -1307,6 +1314,13 @@ export async function verifyPaystack(reference: string) {
         console.warn("[Paystack Verification] Notification write skipped:", err);
       }
     }
+
+    return {
+      status: "success",
+      success: true,
+      plan: { name: planName, id: targetPlanId },
+      data,
+    };
   }
 
   return data;

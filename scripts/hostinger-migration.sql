@@ -192,7 +192,100 @@ CREATE TABLE IF NOT EXISTS `user_task_submissions` (
   CONSTRAINT `fk_sub_task` FOREIGN KEY (`taskId`) REFERENCES `reward_tasks`(`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 11. Ensure Standard and Pro membership plan prices are updated
+-- 11. Ensure Membership Plans, Subscriptions, Payments, Cards, and Invoices tables exist
+CREATE TABLE IF NOT EXISTS `membership_plans` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `slug` VARCHAR(40) NOT NULL UNIQUE,
+  `name` VARCHAR(80) NOT NULL,
+  `subtitle` VARCHAR(180) NOT NULL,
+  `priceMonthly` INT NOT NULL,
+  `priceAnnual` INT NOT NULL,
+  `entitlements` TEXT NOT NULL,
+  `accent` VARCHAR(24) NOT NULL DEFAULT 'blue',
+  `featured` BOOLEAN NOT NULL DEFAULT FALSE,
+  `active` BOOLEAN NOT NULL DEFAULT TRUE,
+  `isStarter` BOOLEAN NOT NULL DEFAULT TRUE,
+  `createdAt` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX `idx_plans_active` (`active`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `subscriptions` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `userId` INT NOT NULL,
+  `planId` INT NOT NULL,
+  `status` VARCHAR(32) NOT NULL DEFAULT 'trialing',
+  `billingPeriod` VARCHAR(16) NOT NULL DEFAULT 'monthly',
+  `mode` VARCHAR(24) NOT NULL DEFAULT 'test',
+  `startedAt` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  `renewsAt` DATETIME NULL,
+  `canceledAt` DATETIME NULL,
+  INDEX `idx_sub_user_status` (`userId`, `status`),
+  CONSTRAINT `fk_sub_user_account` FOREIGN KEY (`userId`) REFERENCES `users`(`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_sub_plan` FOREIGN KEY (`planId`) REFERENCES `membership_plans`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `payments` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `userId` INT NOT NULL,
+  `subscriptionId` INT NULL,
+  `amount` INT NOT NULL,
+  `currency` VARCHAR(8) NOT NULL DEFAULT 'NGN',
+  `status` VARCHAR(24) NOT NULL DEFAULT 'test_success',
+  `provider` VARCHAR(32) NOT NULL DEFAULT 'mock',
+  `idempotencyKey` VARCHAR(120) NOT NULL UNIQUE,
+  `createdAt` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX `idx_payments_user` (`userId`),
+  CONSTRAINT `fk_payment_user` FOREIGN KEY (`userId`) REFERENCES `users`(`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_payment_sub` FOREIGN KEY (`subscriptionId`) REFERENCES `subscriptions`(`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `saved_cards` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `userId` INT NOT NULL,
+  `authorizationCode` VARCHAR(120) NOT NULL,
+  `bin` VARCHAR(16) NULL,
+  `last4` VARCHAR(8) NOT NULL,
+  `expMonth` VARCHAR(4) NOT NULL,
+  `expYear` VARCHAR(6) NOT NULL,
+  `cardType` VARCHAR(32) NULL,
+  `bank` VARCHAR(80) NULL,
+  `brand` VARCHAR(32) NULL,
+  `signature` VARCHAR(120) NULL,
+  `reusable` BOOLEAN NOT NULL DEFAULT TRUE,
+  `isDefault` BOOLEAN NOT NULL DEFAULT TRUE,
+  `createdAt` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  `updatedAt` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX `idx_cards_user` (`userId`),
+  CONSTRAINT `fk_card_user` FOREIGN KEY (`userId`) REFERENCES `users`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `invoices` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `invoiceNumber` VARCHAR(64) NOT NULL UNIQUE,
+  `userId` INT NOT NULL,
+  `subscriptionId` INT NULL,
+  `amount` INT NOT NULL,
+  `currency` VARCHAR(8) NOT NULL DEFAULT 'NGN',
+  `status` VARCHAR(24) NOT NULL DEFAULT 'paid',
+  `billingPeriod` VARCHAR(16) NOT NULL DEFAULT 'monthly',
+  `planName` VARCHAR(80) NOT NULL,
+  `dueDate` DATETIME NOT NULL,
+  `paidAt` DATETIME NULL,
+  `sentAt` DATETIME NULL,
+  `paymentReference` VARCHAR(120) NULL,
+  `createdAt` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX `idx_invoices_user` (`userId`),
+  CONSTRAINT `fk_invoice_user` FOREIGN KEY (`userId`) REFERENCES `users`(`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_invoice_sub` FOREIGN KEY (`subscriptionId`) REFERENCES `subscriptions`(`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO `membership_plans` (`id`, `slug`, `name`, `subtitle`, `priceMonthly`, `priceAnnual`, `entitlements`, `accent`, `featured`, `active`, `isStarter`)
+VALUES
+(1, 'free', 'Free', 'A simple starting point for curious builders.', 0, 0, '["Community announcements","Selected technology insights","Public starter content","Basic member profile"]', 'slate', 0, 1, 1),
+(2, 'standard', 'Standard', 'A focused starting point for curious builders.', 1700, 17000, '["Selected technology insights","Community announcements","Free starter classes","Basic member profile","Utility machine co-ownership opportunities","1.80% monthly commission on direct referrals for 12 months"]', 'emerald', 0, 1, 1),
+(3, 'core', 'Pro', 'The practical path from ideas to systems.', 3750, 37500, '["Everything in Standard tier","Core AI learning library & advanced classes","Live workshops & mastermind sessions","Business growth challenges","Utility machine co-ownership opportunities","Grand Champion podium & leaderboard eligibility"]', 'blue', 1, 1, 1);
+
+-- Ensure Standard and Pro membership plan prices are updated
 UPDATE `membership_plans` SET `priceMonthly` = 1700, `priceAnnual` = 17000, `name` = 'Standard' WHERE `slug` = 'standard';
 UPDATE `membership_plans` SET `priceMonthly` = 3750, `priceAnnual` = 37500, `name` = 'Pro' WHERE `slug` IN ('pro', 'core') OR `name` = 'Pro';
 

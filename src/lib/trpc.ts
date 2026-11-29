@@ -300,14 +300,53 @@ export const trpc = {
       ),
     },
     initializePaystack: {
-      useMutation: createMutationHook(["member.home"], async (input: { planId?: number; planSlug?: string; billingPeriod: "monthly" | "annual"; callbackUrl: string }) => {
-        const res = await memberActions.initializePaystack(input);
+      useMutation: createMutationHook(["member.home"], async (input: { planId?: number; planSlug?: string; billingPeriod: "monthly" | "annual"; callbackUrl: string; clientToken?: string }) => {
+        let token = input.clientToken;
+        if (!token && typeof window !== "undefined") {
+          token = localStorage.getItem("app_session_id") || undefined;
+        }
+
+        let res: any = null;
+        try {
+          res = await memberActions.initializePaystack({ ...input, clientToken: token });
+        } catch (serverErr) {
+          console.warn("[TRPC] Server action initializePaystack failed, attempting REST API fallback:", serverErr);
+        }
+
+        if (!res || !res.authorization_url) {
+          try {
+            const apiRes = await fetch("/api/paystack/checkout", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                ...(token ? { Authorization: `Bearer ${token}` } : {}),
+              },
+              body: JSON.stringify({
+                action: "initialize",
+                planId: input.planId,
+                planSlug: input.planSlug,
+                billingPeriod: input.billingPeriod,
+                callbackUrl: input.callbackUrl,
+                clientToken: token,
+              }),
+            });
+            res = await apiRes.json().catch(() => null);
+          } catch (fetchErr) {
+            console.error("[TRPC] REST API checkout fallback error:", fetchErr);
+          }
+        }
+
         if (res && res.success === false) {
           if (res.needLogin) {
             window.dispatchEvent(new CustomEvent("open-auth-modal", { detail: { mode: "signin" } }));
           }
           throw new Error(res.error || "Could not initialize Paystack checkout.");
         }
+
+        if (!res || !res.authorization_url) {
+          throw new Error("Paystack could not create checkout URL. Please try again.");
+        }
+
         return res;
       }),
     },
@@ -324,9 +363,36 @@ export const trpc = {
       }),
     },
     verifyPaystack: {
-      useMutation: createMutationHook(["member.home", "auth.me", "member.billingDetails"], (input: { reference: string }) =>
-        memberActions.verifyPaystack(input.reference)
-      ),
+      useMutation: createMutationHook(["member.home", "auth.me", "member.billingDetails"], async (input: { reference: string }) => {
+        let res: any = null;
+        try {
+          res = await memberActions.verifyPaystack(input.reference);
+        } catch (serverErr) {
+          console.warn("[TRPC] Server action verifyPaystack failed, attempting REST API fallback:", serverErr);
+        }
+
+        if (!res || (!res.status && !res.data && !res.success)) {
+          try {
+            const apiRes = await fetch("/api/paystack/checkout", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                action: "verify",
+                reference: input.reference,
+              }),
+            });
+            res = await apiRes.json().catch(() => null);
+          } catch (fetchErr) {
+            console.error("[TRPC] REST API verification fallback error:", fetchErr);
+          }
+        }
+
+        if (!res || (res.status !== "success" && !res.success && res.data?.status !== "success")) {
+          throw new Error(res?.message || res?.error || "Paystack could not verify transaction");
+        }
+
+        return res;
+      }),
     },
     syncLatestPayment: {
       useMutation: createMutationHook(["member.home", "auth.me", "member.billingDetails"], () =>
