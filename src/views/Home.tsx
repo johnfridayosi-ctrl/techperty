@@ -828,19 +828,34 @@ function Workspace({ preview }: { preview: any }) {
               <Menu className="h-5 w-5" />
             </Button>
 
-            {/* Back Button (Mobile & Desktop) */}
-            {active !== "overview" && (
+            {/* Device Back & Forward Navigation Controls */}
+            <div className="flex items-center gap-1 shrink-0">
+              {active !== "overview" && (
+                <button
+                  type="button"
+                  onClick={goBack}
+                  className="group inline-flex items-center gap-1 sm:gap-1.5 rounded-xl border border-purple-200/90 bg-purple-50/90 hover:bg-purple-100/90 px-2.5 py-1.5 text-xs font-bold text-purple-800 transition-all shadow-2xs hover:scale-[1.02] active:scale-[0.98] shrink-0 cursor-pointer"
+                  title="Navigate Back (Device / Browser Back)"
+                  aria-label="Navigate Back"
+                >
+                  <ChevronLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5 text-purple-700" />
+                  <span className="text-xs">Back</span>
+                </button>
+              )}
               <button
                 type="button"
-                onClick={goBack}
-                className="group inline-flex items-center gap-1 sm:gap-1.5 rounded-xl border border-purple-200/90 bg-purple-50/90 hover:bg-purple-100/90 px-2.5 py-1.5 text-xs font-bold text-purple-800 transition-all shadow-2xs hover:scale-[1.02] active:scale-[0.98] shrink-0 cursor-pointer"
-                title="Go back to previous page"
-                aria-label="Go back to previous page"
+                onClick={() => {
+                  if (typeof window !== "undefined") {
+                    window.history.forward();
+                  }
+                }}
+                className="inline-flex items-center justify-center h-8 w-8 rounded-xl border border-purple-200/90 bg-purple-50/90 hover:bg-purple-100/90 text-purple-800 transition-all shadow-2xs hover:scale-[1.02] active:scale-[0.98] shrink-0 cursor-pointer"
+                title="Navigate Forward (Device / Browser Forward)"
+                aria-label="Navigate Forward"
               >
-                <ChevronLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5 text-purple-700" />
-                <span className="text-xs">Back</span>
+                <ChevronRight className="h-4 w-4 text-purple-700" />
               </button>
-            )}
+            </div>
 
             {/* Mobile View: Logo + Page Title */}
             <div className="flex items-center gap-2 lg:hidden min-w-0">

@@ -18,6 +18,8 @@ import {
   Building2,
   CalendarDays,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   CircleDollarSign,
   Compass,
   CreditCard,
@@ -48,7 +50,7 @@ import {
   Wallet,
   Wrench,
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { toast } from "sonner";
 import MachineManagement from "./MachineManagement";
@@ -401,10 +403,85 @@ function AdminAuthScreen({
 
 function AdminHub() {
   const { user, loading, logout } = useAuth();
-  const [tab, setTab] = useState<Tab>("overview");
+  const [tab, setTab] = useState<Tab>(() => {
+    if (typeof window !== "undefined") {
+      const p = new URLSearchParams(window.location.search).get("tab");
+      if (p) return p as Tab;
+    }
+    return "overview";
+  });
   const [selectedMachine, setSelectedMachine] = useState<number | null>(null);
   const management = trpc.admin.management.useQuery(undefined, { enabled: user?.role === "admin" });
   const utils = trpc.useUtils();
+
+  // Navigate to tab and synchronize with browser history
+  const navigateToTab = (newTab: Tab, replace = false) => {
+    if (newTab === tab && !selectedMachine) return;
+    if (selectedMachine !== null) {
+      setSelectedMachine(null);
+    }
+
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (newTab === "overview") {
+        url.searchParams.delete("tab");
+      } else {
+        url.searchParams.set("tab", newTab);
+      }
+
+      if (replace) {
+        window.history.replaceState({ tab: newTab, isInitial: false }, "", url.toString());
+      } else {
+        window.history.pushState({ tab: newTab, isInitial: false }, "", url.toString());
+      }
+    }
+
+    setTab(newTab);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  // Device Back & Forward Navigation handlers
+  const handleDeviceBack = () => {
+    if (selectedMachine !== null) {
+      setSelectedMachine(null);
+      return;
+    }
+    if (typeof window !== "undefined" && window.history.length > 1) {
+      window.history.back();
+    } else {
+      navigateToTab("overview");
+    }
+  };
+
+  const handleDeviceForward = () => {
+    if (typeof window !== "undefined") {
+      window.history.forward();
+    }
+  };
+
+  // Browser History & Popstate integration (Handles device back/forward buttons, swipe gestures)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const currentParams = new URLSearchParams(window.location.search);
+    const initialTab = (currentParams.get("tab") as Tab) || "overview";
+
+    if (!window.history.state || typeof window.history.state.tab !== "string") {
+      window.history.replaceState({ tab: initialTab, isInitial: true }, "", window.location.href);
+    }
+
+    const handlePopState = (event: PopStateEvent) => {
+      const searchParams = new URLSearchParams(window.location.search);
+      const targetTab = (event.state?.tab || searchParams.get("tab") || "overview") as Tab;
+      if (selectedMachine !== null) {
+        setSelectedMachine(null);
+      }
+      setTab(targetTab);
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [selectedMachine]);
 
   const createCourse = trpc.admin.createCourse.useMutation({
     onSuccess: () => {
@@ -543,7 +620,38 @@ function AdminHub() {
     return (
       <div className="min-h-screen bg-[#ede3f8] text-slate-900">
         <header className="flex min-h-20 flex-wrap items-center justify-between gap-4 border-b border-purple-100 bg-white px-5 py-4 lg:px-10">
-          <Brand />
+          <div className="flex items-center gap-3 sm:gap-4">
+            <Brand />
+            {/* Device Back & Forward Navigation Controls */}
+            <div className="flex items-center gap-1 rounded-xl bg-slate-100/90 p-1 border border-slate-200/80 shadow-2xs">
+              <button
+                type="button"
+                onClick={handleDeviceBack}
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 hover:bg-white hover:text-slate-900 transition cursor-pointer shadow-2xs active:scale-95"
+                title="Navigate Back on Device (Browser Back)"
+                aria-label="Navigate Back"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={handleDeviceForward}
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 hover:bg-white hover:text-slate-900 transition cursor-pointer shadow-2xs active:scale-95"
+                title="Navigate Forward on Device (Browser Forward)"
+                aria-label="Navigate Forward"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setSelectedMachine(null)}
+              className="rounded-xl border-purple-200 bg-purple-50 text-purple-700 text-xs font-semibold"
+            >
+              <ChevronLeft className="mr-1 h-3.5 w-3.5" /> Back to Machine Opportunities
+            </Button>
+          </div>
           <div className="flex items-center gap-3">
             <Badge className="border-0 bg-blue-50 text-blue-800 font-semibold text-xs border border-blue-200">
               Admin: {user.name || user.email}
@@ -586,7 +694,39 @@ function AdminHub() {
   return (
     <div className="min-h-screen bg-[#ede3f8] text-slate-900">
       <header className="flex min-h-20 flex-wrap items-center justify-between gap-4 border-b border-purple-100 bg-white px-5 py-4 lg:px-10">
-        <Brand />
+        <div className="flex items-center gap-3 sm:gap-4">
+          <Brand />
+
+          {/* Device Hardware & Browser Back/Forward Navigation Controls */}
+          <div className="flex items-center gap-1 rounded-xl bg-slate-100/90 p-1 border border-slate-200/80 shadow-2xs">
+            <button
+              type="button"
+              onClick={handleDeviceBack}
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 hover:bg-white hover:text-slate-900 transition cursor-pointer shadow-2xs active:scale-95"
+              title="Navigate Back on Device (Browser Back)"
+              aria-label="Navigate Back"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={handleDeviceForward}
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 hover:bg-white hover:text-slate-900 transition cursor-pointer shadow-2xs active:scale-95"
+              title="Navigate Forward on Device (Browser Forward)"
+              aria-label="Navigate Forward"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div className="hidden md:flex items-center gap-1.5 text-xs text-slate-500 font-medium">
+            <span className="text-slate-300">/</span>
+            <span className="capitalize text-slate-800 font-bold bg-slate-100 px-2.5 py-0.5 rounded-md">
+              {tab.replace(/-/g, " ")}
+            </span>
+          </div>
+        </div>
+
         <div className="flex items-center gap-3">
           <Badge className="border-0 bg-blue-50 text-blue-800 font-semibold text-xs py-1 px-3 border border-blue-200">
             <ShieldCheck className="mr-1.5 h-3.5 w-3.5 text-blue-600" />
@@ -634,7 +774,7 @@ function AdminHub() {
                   return (
                     <button
                       key={item.id}
-                      onClick={() => setTab(item.id as Tab)}
+                      onClick={() => navigateToTab(item.id as Tab)}
                       className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium transition ${
                         tab === item.id
                           ? "bg-[#071b42] text-white shadow-md shadow-blue-950/20 font-semibold"
@@ -660,14 +800,14 @@ function AdminHub() {
                 Your assigned role ({userAdminRole.replace(/_/g, " ").toUpperCase()}) does not possess granular permissions to access the "{currentModuleId.replace(/_/g, " ")}" module.
               </p>
               <div className="mt-4">
-                <Button onClick={() => setTab("overview")} className="rounded-xl bg-[#071b42] text-white text-xs">
+                <Button onClick={() => navigateToTab("overview")} className="rounded-xl bg-[#071b42] text-white text-xs">
                   Return to Master Dashboard
                 </Button>
               </div>
             </Card>
           ) : (
             <>
-              {tab === "overview" && <AdminMasterDashboard onNavigateTab={(t: string) => setTab(t as Tab)} currentUser={user} />}
+              {tab === "overview" && <AdminMasterDashboard onNavigateTab={(t: string) => navigateToTab(t as Tab)} currentUser={user} />}
 
               {tab === "members" && <AdminMembersManagement currentUser={user} />}
 

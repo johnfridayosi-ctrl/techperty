@@ -75,6 +75,19 @@ export const ADMIN_ROLES = [
 
 export type AdminRoleKey = (typeof ADMIN_ROLES)[number]["key"];
 
+export const STANDARD_MEMBER_ROLE = {
+  key: "member" as const,
+  label: "Standard Member",
+  badge: "bg-slate-100 text-slate-700",
+  description: "Standard registered member with regular community and workspace access.",
+  level: 0,
+};
+
+export const ALL_ROLES_WITH_MEMBER = [
+  ...ADMIN_ROLES,
+  STANDARD_MEMBER_ROLE,
+] as const;
+
 // Granular Permission Matrix for all 22 Admin Modules
 export type AdminModuleKey =
   | "overview"

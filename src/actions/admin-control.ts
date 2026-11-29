@@ -9,6 +9,7 @@ import {
   SupportTicketResponse,
   AdminAuditLog,
   AdminRoleKey,
+  ADMIN_ROLES,
   canAccessModule,
 } from "@/lib/admin-constants";
 import { revalidatePath } from "next/cache";
@@ -321,45 +322,56 @@ export async function getAdminMembersList(params?: {
   }
 }
 
-// 4. Update Member Admin Role (RBAC)
-export async function updateMemberRole(userId: number, newRole: AdminRoleKey) {
+// 4. Update Member Admin Role (RBAC) - Assign and save manager at every level
+export async function updateMemberRole(userId: number, newRole: AdminRoleKey | "member", notes?: string) {
   await ensureDatabaseSchema();
   const admin = await requireAdmin();
 
-  // Only super_admin or platform admin can change roles
+  // Only super_admin, platform admin, or platform owner can modify role assignments
   const isOwner = admin.email === "johnosifriday@gmail.com" || admin.email === "johnfridayosi@gmail.com";
   if (!isOwner && admin.adminRole !== "super_admin" && admin.role !== "admin") {
-    return { success: false, error: "Only Super Administrators can modify role assignments." };
+    return { success: false, error: "Only Super Administrators can assign or modify manager roles." };
   }
 
   try {
     const userRows = (await prisma.$queryRawUnsafe(
-      "SELECT name, email, adminRole FROM users WHERE id = ? LIMIT 1",
+      "SELECT id, name, email, adminRole, role FROM users WHERE id = ? LIMIT 1",
       userId
     ).catch(() => [])) as any[];
 
     if (!userRows || userRows.length === 0) {
-      return { success: false, error: "Target user not found." };
+      return { success: false, error: "Target member not found." };
     }
 
     const prevRole = userRows[0].adminRole || "member";
+    const targetUser = userRows[0];
+
+    // Determine system role flag and opportunity manager flag
+    const isSuperOrPlatformAdmin = newRole === "super_admin" || newRole === "admin";
+    const isOppManager = newRole === "opportunity_manager";
+    const sysRole = isSuperOrPlatformAdmin ? "admin" : (isOppManager ? "opportunity_manager" : "user");
 
     await prisma.$executeRawUnsafe(
-      "UPDATE users SET adminRole = ?, role = ? WHERE id = ?",
+      "UPDATE users SET adminRole = ?, role = ?, isOpportunityManager = ? WHERE id = ?",
       newRole,
-      newRole === "super_admin" || newRole === "admin" ? "admin" : "user",
+      sysRole,
+      isOppManager ? 1 : 0,
       userId
     );
+
+    // Get human readable label
+    const roleDef = ADMIN_ROLES.find((r) => r.key === newRole);
+    const roleLabel = roleDef ? `${roleDef.label} (Level ${roleDef.level})` : "Standard Member";
 
     await recordAuditLog({
       actionType: "permission_change",
       category: "Access Governance",
-      targetEntity: `User #${userId} (${userRows[0].email})`,
-      details: `Role updated from '${prevRole}' to '${newRole}'.`,
+      targetEntity: `User #${userId} (${targetUser.name || targetUser.email})`,
+      details: `Manager level updated from '${prevRole}' to '${roleLabel}'. Authorizer: ${admin.name || admin.email}. Notes: ${notes || "None"}.`,
     });
 
     revalidatePath("/admin");
-    return { success: true, message: `Role updated to ${newRole} successfully.` };
+    return { success: true, message: `Manager assignment saved: ${targetUser.name || targetUser.email} is now assigned as ${roleLabel}.` };
   } catch (err: any) {
     console.error("[updateMemberRole error]", err);
     return { success: false, error: err.message || "Failed to update member role." };

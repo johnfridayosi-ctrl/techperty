@@ -88,8 +88,8 @@ export async function POST(request: NextRequest) {
     const { action } = body;
 
     if (action === "update-role") {
-      const { userId, newRole } = body;
-      const res = await updateMemberRole(userId, newRole);
+      const { userId, newRole, notes } = body;
+      const res = await updateMemberRole(userId, newRole, notes);
       return NextResponse.json(res, { status: res.success ? 200 : 400 });
     }
 
