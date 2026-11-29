@@ -6,13 +6,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { loginAction, signUpAction } from "@/actions/auth";
+import { loginAction, signUpAction, requestPasswordResetAction, resetPasswordAction } from "@/actions/auth";
 import { trpc } from "@/lib/trpc";
 import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail, Sparkles, User } from "lucide-react";
 
 export function AuthModal() {
   const [isOpen, setIsOpen] = useState(false);
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [mode, setMode] = useState<"signin" | "signup" | "forgot">("signin");
+  const [resetStep, setResetStep] = useState<"request" | "verify">("request");
+  const [resetCode, setResetCode] = useState("");
+  const [newPassword, setNewPassword] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -54,7 +57,80 @@ export function AuthModal() {
     setIsPending(true);
 
     try {
-      if (mode === "signup") {
+      if (mode === "forgot") {
+        if (resetStep === "request") {
+          if (!email.trim()) {
+            setErrorMessage("Please enter your email address");
+            setIsPending(false);
+            return;
+          }
+          let res: any = null;
+          try {
+            res = await requestPasswordResetAction({ email: email.trim() });
+          } catch {
+            const apiRes = await fetch("/api/auth", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action: "recover-password", email: email.trim() }),
+            });
+            res = await apiRes.json().catch(() => ({ success: false, error: "Network error occurred." }));
+          }
+
+          if (!res.success) {
+            setErrorMessage(res.error || "Failed to send reset code.");
+            setIsPending(false);
+            return;
+          }
+          toast.success(res.message || "Verification code sent to your email.");
+          setResetStep("verify");
+          setIsPending(false);
+          return;
+        } else {
+          if (!resetCode.trim()) {
+            setErrorMessage("Please enter the 6-digit verification code");
+            setIsPending(false);
+            return;
+          }
+          if (!newPassword || newPassword.length < 6) {
+            setErrorMessage("New password must be at least 6 characters");
+            setIsPending(false);
+            return;
+          }
+          let res: any = null;
+          try {
+            res = await resetPasswordAction({
+              email: email.trim(),
+              code: resetCode.trim(),
+              newPassword,
+            });
+          } catch {
+            const apiRes = await fetch("/api/auth", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                action: "reset-password",
+                email: email.trim(),
+                code: resetCode.trim(),
+                newPassword,
+              }),
+            });
+            res = await apiRes.json().catch(() => ({ success: false, error: "Network error occurred." }));
+          }
+
+          if (!res.success) {
+            setErrorMessage(res.error || "Failed to reset password.");
+            setIsPending(false);
+            return;
+          }
+          toast.success(res.message || "Password updated! You can now sign in.");
+          setPassword("");
+          setResetCode("");
+          setNewPassword("");
+          setMode("signin");
+          setIsPending(false);
+          return;
+        }
+      } else if (mode === "signup") {
         if (!name.trim()) {
           setErrorMessage("Please enter your name");
           setIsPending(false);
@@ -210,48 +286,76 @@ export function AuthModal() {
                 Techperty Identity
               </div>
               <DialogTitle className="text-xl font-semibold tracking-tight text-slate-950">
-                {mode === "signin" ? "Sign in to Techperty" : "Create your account"}
+                {mode === "forgot"
+                  ? resetStep === "request"
+                    ? "Reset your password"
+                    : "Enter verification code"
+                  : mode === "signin"
+                  ? "Sign in to Techperty"
+                  : "Create your account"}
               </DialogTitle>
             </div>
           </div>
           <DialogDescription className="text-xs text-slate-500">
-            {mode === "signin"
+            {mode === "forgot"
+              ? resetStep === "request"
+                ? "Enter your email address and we'll send a 6-digit code to reset your password."
+                : `Enter the 6-digit code sent to ${email} and choose your new password.`
+              : mode === "signin"
               ? "Access your learning progress, classes, and member ecosystem."
               : "Join the tech and business growth community. All data is saved in MySQL."}
           </DialogDescription>
         </DialogHeader>
 
         {/* Tab Switcher */}
-        <div className="mt-2 grid grid-cols-2 rounded-2xl bg-slate-100 p-1 text-xs font-medium text-slate-600">
-          <button
-            type="button"
-            onClick={() => {
-              setMode("signin");
-              setErrorMessage(null);
-            }}
-            className={`rounded-xl py-2 transition ${
-              mode === "signin"
-                ? "bg-white font-semibold text-slate-950 shadow-sm"
-                : "hover:text-slate-950"
-            }`}
-          >
-            Sign in
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMode("signup");
-              setErrorMessage(null);
-            }}
-            className={`rounded-xl py-2 transition ${
-              mode === "signup"
-                ? "bg-white font-semibold text-slate-950 shadow-sm"
-                : "hover:text-slate-950"
-            }`}
-          >
-            Create account
-          </button>
-        </div>
+        {mode === "forgot" ? (
+          <div className="mt-2 flex items-center justify-between rounded-2xl bg-slate-100 p-1 text-xs">
+            <button
+              type="button"
+              onClick={() => {
+                setMode("signin");
+                setErrorMessage(null);
+              }}
+              className="rounded-xl px-3 py-1.5 font-medium text-slate-700 hover:text-slate-950 cursor-pointer transition"
+            >
+              ← Back to Sign in
+            </button>
+            <span className="pr-3 text-[11px] font-semibold text-purple-700 uppercase tracking-wider">
+              {resetStep === "request" ? "Step 1: Request Code" : "Step 2: Set Password"}
+            </span>
+          </div>
+        ) : (
+          <div className="mt-2 grid grid-cols-2 rounded-2xl bg-slate-100 p-1 text-xs font-medium text-slate-600">
+            <button
+              type="button"
+              onClick={() => {
+                setMode("signin");
+                setErrorMessage(null);
+              }}
+              className={`rounded-xl py-2 transition ${
+                mode === "signin"
+                  ? "bg-white font-semibold text-slate-950 shadow-sm"
+                  : "hover:text-slate-950"
+              }`}
+            >
+              Sign in
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode("signup");
+                setErrorMessage(null);
+              }}
+              className={`rounded-xl py-2 transition ${
+                mode === "signup"
+                  ? "bg-white font-semibold text-slate-950 shadow-sm"
+                  : "hover:text-slate-950"
+              }`}
+            >
+              Create account
+            </button>
+          </div>
+        )}
 
         {errorMessage && (
           <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
@@ -284,78 +388,163 @@ export function AuthModal() {
         )}
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-          {mode === "signup" && (
-            <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-slate-700">Full Name</Label>
-              <div className="relative">
-                <User className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
-                <Input
-                  type="text"
-                  placeholder="e.g. John Doe"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="rounded-xl border-slate-200 pl-9"
-                  required
-                />
+          {mode === "forgot" ? (
+            resetStep === "request" ? (
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-slate-700">Your Registered Email</Label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                  <Input
+                    type="email"
+                    placeholder="name@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="rounded-xl border-slate-200 pl-9"
+                    required
+                  />
+                </div>
               </div>
-            </div>
-          )}
+            ) : (
+              <>
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-xs font-medium text-slate-700">6-Digit Verification Code</Label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setResetStep("request");
+                        setErrorMessage(null);
+                      }}
+                      className="text-[11px] text-purple-600 hover:text-purple-800 cursor-pointer"
+                    >
+                      Resend / Change Email
+                    </button>
+                  </div>
+                  <Input
+                    type="text"
+                    maxLength={6}
+                    placeholder="e.g. 582194"
+                    value={resetCode}
+                    onChange={(e) => setResetCode(e.target.value.replace(/\D/g, ""))}
+                    className="rounded-xl border-slate-200 font-mono tracking-widest text-center text-lg font-bold"
+                    required
+                  />
+                </div>
 
-          <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-slate-700">Email Address</Label>
-            <div className="relative">
-              <Mail className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
-              <Input
-                type="email"
-                placeholder="name@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="rounded-xl border-slate-200 pl-9"
-                required
-              />
-            </div>
-          </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-medium text-slate-700">New Password</Label>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                    <Input
+                      type={showPassword ? "text" : "password"}
+                      placeholder="At least 6 characters"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="rounded-xl border-slate-200 pl-9 pr-10"
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-2.5 top-2.5 rounded-lg p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+              </>
+            )
+          ) : (
+            <>
+              {mode === "signup" && (
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-medium text-slate-700">Full Name</Label>
+                  <div className="relative">
+                    <User className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                    <Input
+                      type="text"
+                      placeholder="e.g. John Doe"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      className="rounded-xl border-slate-200 pl-9"
+                      required
+                    />
+                  </div>
+                </div>
+              )}
 
-          <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-slate-700">Password</Label>
-            <div className="relative">
-              <Lock className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
-              <Input
-                type={showPassword ? "text" : "password"}
-                placeholder={mode === "signup" ? "At least 6 characters" : "••••••••"}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="rounded-xl border-slate-200 pl-9 pr-10"
-                required
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-2.5 top-2.5 rounded-lg p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                title={showPassword ? "Hide password" : "Show password"}
-              >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
-          </div>
-
-          {mode === "signup" && (
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <Label className="text-xs font-medium text-slate-700">Referral Code (Optional)</Label>
-                {referralCode && (
-                  <span className="text-[10px] font-bold text-emerald-600">Referral Applied ✓</span>
-                )}
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-slate-700">Email Address</Label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                  <Input
+                    type="email"
+                    placeholder="name@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="rounded-xl border-slate-200 pl-9"
+                    required
+                  />
+                </div>
               </div>
-              <Input
-                type="text"
-                placeholder="e.g. ROX-1001 or Member #"
-                value={referralCode}
-                onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
-                className="rounded-xl border-slate-200 uppercase font-mono text-xs"
-              />
-            </div>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <Label className="text-xs font-medium text-slate-700">Password</Label>
+                  {mode === "signin" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMode("forgot");
+                        setResetStep("request");
+                        setErrorMessage(null);
+                      }}
+                      className="text-[11px] font-medium text-purple-600 hover:text-purple-800 cursor-pointer"
+                    >
+                      Forgot password?
+                    </button>
+                  )}
+                </div>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                  <Input
+                    type={showPassword ? "text" : "password"}
+                    placeholder={mode === "signup" ? "At least 6 characters" : "••••••••"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="rounded-xl border-slate-200 pl-9 pr-10"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-2.5 top-2.5 rounded-lg p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    title={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {mode === "signup" && (
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-xs font-medium text-slate-700">Referral Code (Optional)</Label>
+                    {referralCode && (
+                      <span className="text-[10px] font-bold text-emerald-600">Referral Applied ✓</span>
+                    )}
+                  </div>
+                  <Input
+                    type="text"
+                    placeholder="e.g. ROX-1001 or Member #"
+                    value={referralCode}
+                    onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
+                    className="rounded-xl border-slate-200 uppercase font-mono text-xs"
+                  />
+                </div>
+              )}
+            </>
           )}
 
           <Button
@@ -366,6 +555,11 @@ export function AuthModal() {
             {isPending ? (
               <span className="flex items-center gap-2">
                 <Loader2 className="h-4 w-4 animate-spin" /> Processing…
+              </span>
+            ) : mode === "forgot" ? (
+              <span className="flex items-center gap-2">
+                {resetStep === "request" ? "Send Recovery Code" : "Confirm & Set Password"}{" "}
+                <ArrowRight className="h-4 w-4" />
               </span>
             ) : mode === "signin" ? (
               <span className="flex items-center gap-2">

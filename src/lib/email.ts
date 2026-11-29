@@ -140,3 +140,112 @@ export async function sendWelcomeEmail(user: { name?: string | null; email: stri
     html,
   });
 }
+
+/**
+ * Password reset email template with secure 6-digit OTP code
+ */
+export async function sendPasswordResetEmail(user: { name?: string | null; email: string; code: string }) {
+  const recipientName = user.name || "Techperty Member";
+  const subject = "Reset Your Techperty Password — Security Code";
+
+  const html = `
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <meta charset="utf-8">
+        <style>
+          body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; margin: 0; padding: 24px; color: #0f172a; }
+          .container { max-width: 540px; margin: 0 auto; background: #ffffff; border-radius: 20px; border: 1px solid #e2e8f0; padding: 36px; box-shadow: 0 10px 25px rgba(0, 145, 255, 0.05); }
+          .header { display: flex; align-items: center; margin-bottom: 24px; }
+          .logo { background: linear-gradient(135deg, #0091ff, #00d2ff); color: #ffffff; width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-weight: bold; font-size: 20px; }
+          .brand-text { margin-left: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #0091ff; font-size: 16px; }
+          h1 { font-size: 22px; font-weight: 700; color: #0f172a; margin-top: 16px; margin-bottom: 12px; }
+          p { font-size: 14px; line-height: 1.6; color: #475569; margin: 12px 0; }
+          .otp-box { background: #f0f9ff; border: 2px dashed #0091ff; border-radius: 14px; padding: 20px; text-align: center; margin: 24px 0; }
+          .otp-code { font-family: 'Courier New', monospace; font-size: 32px; font-weight: 800; letter-spacing: 8px; color: #0091ff; margin: 0; }
+          .expiry-note { font-size: 12px; color: #64748b; margin-top: 8px; }
+          .footer { margin-top: 32px; font-size: 12px; color: #94a3b8; border-top: 1px solid #f1f5f9; padding-top: 16px; }
+        </style>
+      </head>
+      <body>
+        <div class="container">
+          <div class="header">
+            <div class="logo">R</div>
+            <div class="brand-text">ROX TECH • TECHPERTY</div>
+          </div>
+          <h1>Password Reset Request</h1>
+          <p>Hello ${recipientName},</p>
+          <p>We received a request to reset your Techperty password. Enter this verification code to confirm your identity and set a new password:</p>
+          <div class="otp-box">
+            <div class="otp-code">${user.code}</div>
+            <div class="expiry-note">This code expires in 30 minutes. Do not share it with anyone.</div>
+          </div>
+          <p>If you did not request this password reset, you can safely ignore this email. Your current password remains secure.</p>
+          <div class="footer">
+            © ${new Date().getFullYear()} Rox Tech • Rox Technologies Limited. All rights reserved.
+          </div>
+        </div>
+      </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: user.email,
+    subject,
+    html,
+  });
+}
+
+/**
+ * Email verification code template
+ */
+export async function sendEmailVerificationOtp(user: { name?: string | null; email: string; code: string }) {
+  const recipientName = user.name || "Techperty Member";
+  const subject = "Verify Your Email Address — Techperty Identity";
+
+  const html = `
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <meta charset="utf-8">
+        <style>
+          body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; margin: 0; padding: 24px; color: #0f172a; }
+          .container { max-width: 540px; margin: 0 auto; background: #ffffff; border-radius: 20px; border: 1px solid #e2e8f0; padding: 36px; box-shadow: 0 10px 25px rgba(0, 145, 255, 0.05); }
+          .header { display: flex; align-items: center; margin-bottom: 24px; }
+          .logo { background: linear-gradient(135deg, #0091ff, #00d2ff); color: #ffffff; width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-weight: bold; font-size: 20px; }
+          .brand-text { margin-left: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #0091ff; font-size: 16px; }
+          h1 { font-size: 22px; font-weight: 700; color: #0f172a; margin-top: 16px; margin-bottom: 12px; }
+          p { font-size: 14px; line-height: 1.6; color: #475569; margin: 12px 0; }
+          .otp-box { background: #f0fdf4; border: 2px dashed #16a34a; border-radius: 14px; padding: 20px; text-align: center; margin: 24px 0; }
+          .otp-code { font-family: 'Courier New', monospace; font-size: 32px; font-weight: 800; letter-spacing: 8px; color: #16a34a; margin: 0; }
+          .expiry-note { font-size: 12px; color: #64748b; margin-top: 8px; }
+          .footer { margin-top: 32px; font-size: 12px; color: #94a3b8; border-top: 1px solid #f1f5f9; padding-top: 16px; }
+        </style>
+      </head>
+      <body>
+        <div class="container">
+          <div class="header">
+            <div class="logo">R</div>
+            <div class="brand-text">ROX TECH • TECHPERTY</div>
+          </div>
+          <h1>Verify Your Email Address</h1>
+          <p>Hello ${recipientName},</p>
+          <p>To verify your email address and activate all member benefits on your Rox ID, please enter this code:</p>
+          <div class="otp-box">
+            <div class="otp-code">${user.code}</div>
+            <div class="expiry-note">This code expires in 15 minutes.</div>
+          </div>
+          <div class="footer">
+            © ${new Date().getFullYear()} Rox Tech • Rox Technologies Limited. All rights reserved.
+          </div>
+        </div>
+      </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: user.email,
+    subject,
+    html,
+  });
+}

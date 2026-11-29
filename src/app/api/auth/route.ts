@@ -1,5 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { loginAction, signUpAction, logoutAction, getCurrentUserAction } from "@/actions/auth";
+import {
+  loginAction,
+  signUpAction,
+  logoutAction,
+  getCurrentUserAction,
+  requestPasswordResetAction,
+  resetPasswordAction,
+  requestEmailVerificationAction,
+  verifyEmailAction,
+} from "@/actions/auth";
 import { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
 
 export async function GET(request: NextRequest) {
@@ -14,7 +23,31 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json().catch(() => ({}));
-    const { action = "login", email, password, name, referredByCode } = body;
+    const { action = "login", email, password, name, referredByCode, code, newPassword } = body;
+
+    if (action === "recover-password" || action === "forgot-password") {
+      const result = await requestPasswordResetAction({ email });
+      return NextResponse.json(result, { status: result.success ? 200 : 400 });
+    }
+
+    if (action === "reset-password") {
+      const result = await resetPasswordAction({
+        email,
+        code,
+        newPassword: newPassword || password,
+      });
+      return NextResponse.json(result, { status: result.success ? 200 : 400 });
+    }
+
+    if (action === "request-verify-email") {
+      const result = await requestEmailVerificationAction({ email });
+      return NextResponse.json(result, { status: result.success ? 200 : 400 });
+    }
+
+    if (action === "verify-email") {
+      const result = await verifyEmailAction({ email, code });
+      return NextResponse.json(result, { status: result.success ? 200 : 400 });
+    }
 
     if (action === "logout") {
       await logoutAction();

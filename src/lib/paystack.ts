@@ -138,6 +138,21 @@ export async function handleSuccessfulPlanPayment(input: {
 }) {
   const { userId, planId, billingPeriod, reference, authorization } = input;
 
+  // Idempotency check: prevent duplicate billing or processing if webhook fires multiple times
+  const existingPayment = await prisma.payment.findFirst({
+    where: { idempotencyKey: reference },
+    include: { subscription: true },
+  });
+  if (existingPayment) {
+    console.log(`[Paystack] Idempotent hit: payment for reference ${reference} already processed.`);
+    return {
+      success: true,
+      duplicate: true,
+      paymentId: existingPayment.id,
+      subscriptionId: existingPayment.subscriptionId,
+    };
+  }
+
   const user = await prisma.user.findUnique({
     where: { id: userId },
     include: { profile: true },

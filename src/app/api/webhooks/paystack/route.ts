@@ -96,6 +96,32 @@ export async function POST(req: NextRequest) {
           }
         }
       }
+    } else if (event.event === "charge.failed" || event.event === "invoice.payment_failed") {
+      const data = event.data;
+      const metadata = data.metadata || {};
+      const reference = data.reference;
+
+      console.warn(`[Paystack Webhook] Payment failed for reference ${reference}: ${data.gateway_response || data.message || "Failed"}`);
+
+      if (metadata.userId && reference) {
+        const userId = Number(metadata.userId);
+        const existing = await prisma.payment.findFirst({
+          where: { idempotencyKey: reference },
+        });
+
+        if (!existing) {
+          await prisma.payment.create({
+            data: {
+              userId,
+              amount: data.amount ? data.amount / 100 : 0,
+              currency: data.currency || "NGN",
+              status: "failed",
+              provider: "paystack",
+              idempotencyKey: reference,
+            },
+          }).catch((err) => console.error("[Paystack Webhook] Failed to record failed payment:", err));
+        }
+      }
     }
 
     return NextResponse.json({ status: "success" }, { status: 200 });

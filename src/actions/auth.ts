@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 import { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
 import { hashPassword, verifyPassword } from "@/lib/auth-crypto";
-import { sendWelcomeEmail } from "@/lib/email";
+import { sendWelcomeEmail, sendPasswordResetEmail, sendEmailVerificationOtp } from "@/lib/email";
 import { awardPointsWithGrandChampionCheck, ensureUserLoyaltyAccount } from "./rewards";
 import { REFERRAL_BONUS_POINTS } from "@shared/rewards";
 import { revalidatePath } from "next/cache";
@@ -614,4 +614,230 @@ export async function logoutAction() {
     secure: false,
   });
   return { success: true };
+}
+
+/**
+ * Requests a password reset verification code sent to the member's email
+ */
+export async function requestPasswordResetAction(input: {
+  email: string;
+}): Promise<{ success: boolean; message?: string; error?: string }> {
+  try {
+    const normalizedEmail = (input?.email || "").trim().toLowerCase();
+    if (!normalizedEmail || !normalizedEmail.includes("@")) {
+      return { success: false, error: "Please provide a valid email address." };
+    }
+
+    await ensureDatabaseSchema();
+
+    const user = await prisma.user.findFirst({
+      where: { email: normalizedEmail },
+      select: { id: true, name: true, email: true },
+    });
+
+    if (!user) {
+      // Return success generic response to prevent account enumeration
+      return {
+        success: true,
+        message: "If an account exists with this email, a verification code has been sent.",
+      };
+    }
+
+    // Generate 6-digit verification code
+    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    const expiresAt = new Date(Date.now() + 30 * 60 * 1000); // 30 mins
+
+    await prisma.$executeRawUnsafe(
+      "UPDATE users SET verificationCode = ?, verificationExpiresAt = ? WHERE id = ?",
+      code,
+      expiresAt,
+      user.id
+    ).catch(() => {});
+
+    // Send email asynchronously
+    sendPasswordResetEmail({
+      email: user.email!,
+      name: user.name,
+      code,
+    }).catch((err) => console.error("[Auth] Password reset email error:", err));
+
+    return {
+      success: true,
+      message: "A 6-digit verification code has been sent to your email address.",
+    };
+  } catch (err: any) {
+    console.error("[Auth] requestPasswordResetAction error:", err);
+    return { success: false, error: err?.message || "Failed to initiate password reset." };
+  }
+}
+
+/**
+ * Resets member password using the 6-digit verification code
+ */
+export async function resetPasswordAction(input: {
+  email: string;
+  code: string;
+  newPassword: string;
+}): Promise<{ success: boolean; message?: string; error?: string }> {
+  try {
+    const normalizedEmail = (input?.email || "").trim().toLowerCase();
+    const code = (input?.code || "").trim();
+    const newPassword = input?.newPassword || "";
+
+    if (!normalizedEmail || !code) {
+      return { success: false, error: "Email and verification code are required." };
+    }
+    if (!newPassword || newPassword.length < 6) {
+      return { success: false, error: "Password must be at least 6 characters long." };
+    }
+
+    await ensureDatabaseSchema();
+
+    const user = await prisma.user.findFirst({
+      where: { email: normalizedEmail },
+      select: {
+        id: true,
+        verificationCode: true,
+        verificationExpiresAt: true,
+      },
+    });
+
+    if (!user) {
+      return { success: false, error: "Invalid email or verification code." };
+    }
+
+    if (!user.verificationCode || user.verificationCode.trim() !== code) {
+      return { success: false, error: "Invalid verification code. Please check and try again." };
+    }
+
+    if (user.verificationExpiresAt && new Date(user.verificationExpiresAt) < new Date()) {
+      return { success: false, error: "Verification code has expired. Please request a new code." };
+    }
+
+    const hashedPassword = hashPassword(newPassword);
+
+    await prisma.$executeRawUnsafe(
+      "UPDATE users SET password = ?, verificationCode = NULL, verificationExpiresAt = NULL WHERE id = ?",
+      hashedPassword,
+      user.id
+    ).catch(() => {});
+
+    return {
+      success: true,
+      message: "Password reset successful! You can now sign in with your new password.",
+    };
+  } catch (err: any) {
+    console.error("[Auth] resetPasswordAction error:", err);
+    return { success: false, error: err?.message || "Failed to reset password." };
+  }
+}
+
+/**
+ * Requests an email verification code
+ */
+export async function requestEmailVerificationAction(input: {
+  email: string;
+}): Promise<{ success: boolean; message?: string; error?: string }> {
+  try {
+    const normalizedEmail = (input?.email || "").trim().toLowerCase();
+    if (!normalizedEmail || !normalizedEmail.includes("@")) {
+      return { success: false, error: "Please provide a valid email address." };
+    }
+
+    await ensureDatabaseSchema();
+
+    const user = await prisma.user.findFirst({
+      where: { email: normalizedEmail },
+      select: { id: true, name: true, email: true, emailVerified: true },
+    });
+
+    if (!user) {
+      return { success: false, error: "User account not found." };
+    }
+    if (user.emailVerified) {
+      return { success: true, message: "Email is already verified." };
+    }
+
+    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 mins
+
+    await prisma.$executeRawUnsafe(
+      "UPDATE users SET verificationCode = ?, verificationExpiresAt = ? WHERE id = ?",
+      code,
+      expiresAt,
+      user.id
+    ).catch(() => {});
+
+    sendEmailVerificationOtp({
+      email: user.email!,
+      name: user.name,
+      code,
+    }).catch((err) => console.error("[Auth] Email verification code send error:", err));
+
+    return {
+      success: true,
+      message: "A 6-digit verification code has been dispatched to your email address.",
+    };
+  } catch (err: any) {
+    console.error("[Auth] requestEmailVerificationAction error:", err);
+    return { success: false, error: err?.message || "Failed to request email verification." };
+  }
+}
+
+/**
+ * Verifies email using the 6-digit verification code
+ */
+export async function verifyEmailAction(input: {
+  email: string;
+  code: string;
+}): Promise<{ success: boolean; message?: string; error?: string }> {
+  try {
+    const normalizedEmail = (input?.email || "").trim().toLowerCase();
+    const code = (input?.code || "").trim();
+
+    if (!normalizedEmail || !code) {
+      return { success: false, error: "Email and verification code are required." };
+    }
+
+    await ensureDatabaseSchema();
+
+    const user = await prisma.user.findFirst({
+      where: { email: normalizedEmail },
+      select: {
+        id: true,
+        verificationCode: true,
+        verificationExpiresAt: true,
+        emailVerified: true,
+      },
+    });
+
+    if (!user) {
+      return { success: false, error: "Invalid email or verification code." };
+    }
+
+    if (user.emailVerified) {
+      return { success: true, message: "Email is already verified." };
+    }
+
+    if (!user.verificationCode || user.verificationCode.trim() !== code) {
+      return { success: false, error: "Invalid verification code. Please check and try again." };
+    }
+
+    if (user.verificationExpiresAt && new Date(user.verificationExpiresAt) < new Date()) {
+      return { success: false, error: "Verification code has expired. Please request a new code." };
+    }
+
+    await prisma.$executeRawUnsafe(
+      "UPDATE users SET emailVerified = 1, verificationCode = NULL, verificationExpiresAt = NULL WHERE id = ?",
+      user.id
+    ).catch(() => {});
+
+    return {
+      success: true,
+      message: "Email verified successfully! Your Rox ID status is now verified.",
+    };
+  } catch (err: any) {
+    console.error("[Auth] verifyEmailAction error:", err);
+    return { success: false, error: err?.message || "Failed to verify email." };
+  }
 }
