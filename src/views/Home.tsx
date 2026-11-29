@@ -114,6 +114,7 @@ export interface NavSubItem {
   icon: any;
   badge?: string;
   badgeColor?: string;
+  adminOnly?: boolean;
 }
 
 export interface NavGroup {
@@ -149,7 +150,6 @@ export const navGroups: NavGroup[] = [
       { id: "opportunities", label: "Opportunity Radar", icon: Compass, badge: "Radar", badgeColor: "bg-emerald-50 text-emerald-700" },
       { id: "machines", label: "Machine Opportunities", icon: Wrench, badge: "Standard & Pro", badgeColor: "bg-amber-100 text-amber-900 border border-amber-300" },
       { id: "partners", label: "Partner Perks", icon: Building2, badge: "Perks", badgeColor: "bg-purple-100 text-purple-800" },
-      { id: "partner-portal", label: "Partner Portal", icon: QrCode, badge: "Merchants", badgeColor: "bg-cyan-100 text-cyan-800" },
       { id: "missions", label: "Daily Missions", icon: Target, badge: "Daily", badgeColor: "bg-amber-100 text-amber-900" },
     ],
   },
@@ -160,7 +160,7 @@ export const navGroups: NavGroup[] = [
     defaultId: "community",
     sublinks: [
       { id: "community", label: "Community Forum", icon: MessageCircle },
-      { id: "directory", label: "Member Directory", icon: Users },
+      { id: "directory", label: "Member Directory", icon: Users, badge: "Admin", badgeColor: "bg-purple-100 text-purple-800", adminOnly: true },
       { id: "collaborators", label: "Find Collaborator", icon: Handshake },
     ],
   },
@@ -432,6 +432,26 @@ function Workspace({ preview }: { preview: any }) {
   const title = demoMode ? "Demo workspace" : `Greetings, ${(displayUser?.name || "builder").split(" ")[0]}`;
   const userTier = (displayUser?.membershipTier || "").toLowerCase();
   const isPaidTier = !demoMode && (userTier === "standard" || userTier === "pro" || userTier === "core" || displayUser?.role === "admin");
+  const isAdmin = Boolean(
+    !demoMode && (
+      displayUser?.role === "admin" ||
+      displayUser?.role === "super_admin" ||
+      displayUser?.adminRole === "admin" ||
+      displayUser?.adminRole === "super_admin" ||
+      user?.role === "admin" ||
+      user?.role === "super_admin" ||
+      displayUser?.email === "admin@techperty.org" ||
+      displayUser?.email === "admin@roxtech.org"
+    )
+  );
+
+  const visibleNavGroups = useMemo(() => {
+    return navGroups.map((group) => ({
+      ...group,
+      sublinks: group.sublinks.filter((sub) => !sub.adminOnly || isAdmin),
+    }));
+  }, [isAdmin]);
+
   const hideDonation = ["opportunities", "machines", "contact", "growth", "rewards", "membership", "partners", "partner-portal", "missions", "collaborators", "directory"].includes(active);
   const profile = member?.profile;
   const points = member?.points?.balance ?? (demoMode ? 2400 : 0);
@@ -523,17 +543,17 @@ function Workspace({ preview }: { preview: any }) {
 
   // Collapsible Nav Groups State (Max 5 top-level items)
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
-    const parent = navGroups.find((g) => g.sublinks.some((s) => s.id === "overview"));
+    const parent = visibleNavGroups.find((g) => g.sublinks.some((s) => s.id === "overview"));
     return { [parent?.id || "dashboard"]: true };
   });
 
   // Keep active group expanded when tab changes
   useEffect(() => {
-    const parent = navGroups.find((g) => g.sublinks.some((s) => s.id === active));
+    const parent = visibleNavGroups.find((g) => g.sublinks.some((s) => s.id === active));
     if (parent) {
       setOpenGroups((prev) => ({ ...prev, [parent.id]: true }));
     }
-  }, [active]);
+  }, [active, visibleNavGroups]);
 
   const toggleGroup = (groupId: string) => {
     setOpenGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
@@ -553,7 +573,7 @@ function Workspace({ preview }: { preview: any }) {
     }
   };
 
-  const currentTabLabel = navGroups.flatMap((g) => g.sublinks).find((s) => s.id === active)?.label || "Dashboard";
+  const currentTabLabel = visibleNavGroups.flatMap((g) => g.sublinks).find((s) => s.id === active)?.label || (active === "directory" ? "Member Directory" : "Dashboard");
 
   const go = (id: string, replace = false) => {
     let target = id;
@@ -635,7 +655,7 @@ function Workspace({ preview }: { preview: any }) {
         {/* Collapsible 5-Group Navigation Tray */}
         <div className="flex-1 overflow-y-auto px-3 py-4">
           <nav className="space-y-1.5">
-            {navGroups.map((group) => {
+            {visibleNavGroups.map((group) => {
               const GroupIcon = group.icon;
               const isGroupOpen = Boolean(openGroups[group.id]);
               const isChildActive = group.sublinks.some((s) => s.id === active);
@@ -928,12 +948,52 @@ function Workspace({ preview }: { preview: any }) {
           </button>
         )}</div></header><main className="mx-auto max-w-[1500px] p-5 lg:p-9 pb-24 lg:pb-9">{demoMode && <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><CircleDollarSign className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /><div><span className="font-semibold">Starter preview:</span> Content is real seeded demo data. Sign in to create posts, save learning progress, register for classes, earn points, and submit expressions of interest.</div></div>}{active === "overview" && <Overview data={{ ...preview, member, courses, classes, posts, opportunities, points, demoMode, user: displayUser }} onNavigate={go} onOpenDonation={() => setShowDonation(true)} onOpenPassport={() => setShowPassport(true)} />}
 {(active === "membership" || active === "cards") && <Membership plans={preview?.plans || []} demoMode={demoMode} user={displayUser} onOpenPassport={() => setShowPassport(true)} />}
-{active === "notifications" && <NotificationsPage user={displayUser} demoMode={demoMode} onNavigate={go} />}{active === "learn" && <LearningAcademy user={displayUser} demoMode={demoMode} invalidate={invalidate} />}{active === "community" && <Community posts={posts} demoMode={demoMode} invalidate={invalidate} onNavigate={go} />}{active === "classes" && <Classes classes={classes} registrations={currentRegistrations} demoMode={demoMode} invalidate={invalidate} />}{active === "opportunities" && <OpportunityRadar opportunities={opportunities} user={displayUser} demoMode={demoMode} invalidate={invalidate} />}{active === "machines" && (isPaidTier ? <Opportunities opportunities={opportunities} demoMode={demoMode} invalidate={invalidate} /> : <LockedOpportunitiesGate onUpgrade={() => go("membership")} />)}
-{active === "partners" && <PartnerAccessNetwork user={displayUser} demoMode={demoMode} onNavigateToPortal={() => go("partner-portal")} />}
-{active === "partner-portal" && <PartnerPortal user={displayUser} demoMode={demoMode} />}
+{active === "notifications" && <NotificationsPage user={displayUser} demoMode={demoMode} onNavigate={go} />}{active === "learn" && <LearningAcademy user={displayUser} demoMode={demoMode} invalidate={invalidate} />}{active === "community" && <Community posts={posts} demoMode={demoMode} invalidate={invalidate} onNavigate={go} isAdmin={isAdmin} />}{active === "classes" && <Classes classes={classes} registrations={currentRegistrations} demoMode={demoMode} invalidate={invalidate} />}{active === "opportunities" && <OpportunityRadar opportunities={opportunities} user={displayUser} demoMode={demoMode} invalidate={invalidate} />}{active === "machines" && (isPaidTier ? <Opportunities opportunities={opportunities} demoMode={demoMode} invalidate={invalidate} /> : <LockedOpportunitiesGate onUpgrade={() => go("membership")} />)}
+{active === "partners" && <PartnerAccessNetwork user={displayUser} demoMode={demoMode} onNavigateToPortal={() => { window.location.href = "/partners"; }} />}
+{active === "partner-portal" && (
+  <div className="mx-auto max-w-lg py-16 text-center">
+    <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-cyan-100 text-cyan-800 shadow-xs">
+      <QrCode className="h-7 w-7 text-cyan-800" />
+    </div>
+    <h2 className="text-xl font-bold tracking-tight text-slate-900">Partner & Merchant Portal</h2>
+    <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+      The Partner Portal is accessible via its dedicated standalone merchant portal link.
+    </p>
+    <div className="mt-6">
+      <a
+        href="/partners"
+        className="inline-flex items-center gap-2 rounded-xl bg-cyan-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-cyan-700 transition"
+      >
+        Open Partner Portal (/partners) →
+      </a>
+    </div>
+  </div>
+)}
 {active === "missions" && <DailyMissionControl user={displayUser} points={points} demoMode={demoMode} onNavigate={go} invalidate={invalidate} />}
 {active === "collaborators" && <FindCollaboratorBoard user={displayUser} demoMode={demoMode} onOpenPassportModal={() => setShowPassport(true)} />}
-{active === "directory" && <MemberDirectory currentUser={displayUser} demoMode={demoMode} onViewPassport={() => setShowPassport(true)} />}
+{active === "directory" && (
+  isAdmin ? (
+    <MemberDirectory currentUser={displayUser} demoMode={demoMode} onViewPassport={() => setShowPassport(true)} />
+  ) : (
+    <div className="mx-auto max-w-xl py-16 text-center">
+      <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-100 text-purple-700 shadow-xs">
+        <ShieldCheck className="h-7 w-7 text-purple-700" />
+      </div>
+      <h2 className="text-xl font-bold tracking-tight text-slate-900">Member Directory Restricted</h2>
+      <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+        The full Member Directory is currently restricted to administrators for privacy and member verification.
+      </p>
+      <div className="mt-6 flex justify-center gap-3">
+        <Button onClick={() => go("community")} className="rounded-xl bg-purple-700 text-white hover:bg-purple-800">
+          Go to Community Forum
+        </Button>
+        <Button variant="outline" onClick={() => go("collaborators")} className="rounded-xl border-purple-200 hover:bg-purple-50">
+          Find a Collaborator
+        </Button>
+      </div>
+    </div>
+  )
+)}
 {active === "profile" && <ComprehensiveMemberProfile user={displayUser} profile={profile} subscription={member?.subscription} invalidate={invalidate} />}
 {active === "rewards" && <RewardsPlatform demoMode={demoMode} invalidate={invalidate} user={displayUser} />}{(active === "contact" || active === "growth") && <ContactAdmin user={displayUser} demoMode={demoMode} />}{showProfile && <ComprehensiveMemberProfile user={displayUser} profile={profile} subscription={member?.subscription} onClose={() => setShowProfile(false)} invalidate={invalidate} isModal={true} />}{!hideDonation && <CharityDonationBox onOpenDonation={() => setShowDonation(true)} className="mt-10" />}<footer className="mt-6 pt-6 border-t border-slate-200/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400"><div>© 2026 Rox Technologies Limited · Learn · Build · Connect</div>{!hideDonation && <button type="button" onClick={() => setShowDonation(true)} className="flex items-center gap-1.5 text-slate-400 hover:text-rose-600 transition cursor-pointer"><Heart className="h-3.5 w-3.5 text-rose-500 fill-current" />Donate to charity</button>}</footer></main></div>
       <MobileBottomNav
@@ -1977,7 +2037,7 @@ function Learn({ courses, enrollments, demoMode, invalidate }: any) {
     </div>
   );
 }
-function Community({ posts, demoMode, invalidate, onNavigate }: any) {
+function Community({ posts, demoMode, invalidate, onNavigate, isAdmin }: any) {
   const [channel, setChannel] = useState("All discussions");
   const [sort, setSort] = useState<"latest" | "popular">("latest");
   const [showComposer, setShowComposer] = useState(false);
@@ -2061,7 +2121,7 @@ function Community({ posts, demoMode, invalidate, onNavigate }: any) {
         </button>
       }
       title="Build in public, thoughtfully."
-      description="A focused discussion board for useful questions, practical discoveries, and honest operator conversations." action={<div className="flex flex-wrap items-center gap-2">{onNavigate && <Button variant="outline" onClick={() => onNavigate("collaborators")} className="rounded-full border-purple-200 text-purple-900 hover:bg-purple-50"><Handshake className="mr-2 h-4 w-4 text-purple-600" /> Find a Collaborator</Button>}{onNavigate && <Button variant="outline" onClick={() => onNavigate("directory")} className="rounded-full border-purple-200 text-purple-900 hover:bg-purple-50"><Users className="mr-2 h-4 w-4 text-purple-600" /> Member Directory</Button>}<Button onClick={() => setShowComposer(!showComposer)} className="rounded-full bg-purple-700 hover:bg-purple-800 text-white"><Plus className="mr-2 h-4 w-4" /> New conversation</Button></div>} />
+      description="A focused discussion board for useful questions, practical discoveries, and honest operator conversations." action={<div className="flex flex-wrap items-center gap-2">{onNavigate && <Button variant="outline" onClick={() => onNavigate("collaborators")} className="rounded-full border-purple-200 text-purple-900 hover:bg-purple-50"><Handshake className="mr-2 h-4 w-4 text-purple-600" /> Find a Collaborator</Button>}{onNavigate && isAdmin && <Button variant="outline" onClick={() => onNavigate("directory")} className="rounded-full border-purple-200 text-purple-900 hover:bg-purple-50"><Users className="mr-2 h-4 w-4 text-purple-600" /> Member Directory</Button>}<Button onClick={() => setShowComposer(!showComposer)} className="rounded-full bg-purple-700 hover:bg-purple-800 text-white"><Plus className="mr-2 h-4 w-4" /> New conversation</Button></div>} />
     <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex gap-2 overflow-x-auto pb-1">{channels.map((item) => <button key={item} onClick={() => setChannel(item)} className={`whitespace-nowrap rounded-full px-4 py-2 text-sm transition ${channel === item ? "bg-[#071b42] text-white" : "border border-slate-200 bg-white text-slate-600 hover:border-orange-200"}`}>{item}</button>)}</div><div className="flex items-center gap-2 text-sm"><span className="text-slate-500">Sort</span><button onClick={() => setSort("latest")} className={`rounded-full px-3 py-1.5 ${sort === "latest" ? "bg-orange-50 font-semibold text-orange-700" : "text-slate-500"}`}>Latest</button><button onClick={() => setSort("popular")} className={`rounded-full px-3 py-1.5 ${sort === "popular" ? "bg-orange-50 font-semibold text-orange-700" : "text-slate-500"}`}>Popular</button></div></div>
     {showComposer && <Card className="border-orange-200 bg-orange-50/40"><CardHeader><CardTitle className="text-lg">Start a conversation</CardTitle><CardDescription>Members earn 5 Techperty Points for each new conversation they start. Use @mentions after you sign in to bring another member into the discussion.</CardDescription></CardHeader><CardContent className="space-y-3"><Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Give your conversation a clear title" className="bg-white" /><Textarea value={body} onChange={(e) => setBody(e.target.value)} placeholder="What would be useful for the community to know?" className="min-h-28 bg-white" /><div className="flex gap-2"><Button disabled={demoMode || create.isPending || title.trim().length < 4 || body.trim().length < 10} onClick={submitPost}>{demoMode ? "Sign in to post" : "Start conversation"}</Button><Button variant="ghost" onClick={() => setShowComposer(false)}>Cancel</Button></div></CardContent></Card>}
     {selectedThreadId !== null && <div className="grid gap-5 lg:grid-cols-[1fr_300px]"><div className="min-w-0"><Card className="border-blue-200 bg-white shadow-sm"><CardContent className="p-5 sm:p-7">{threadQuery.isLoading ? <div className="text-sm text-slate-500">Loading conversation…</div> : selected ? <><div className="flex flex-wrap items-start justify-between gap-4"><div><button onClick={closeThread} className="mb-4 flex items-center gap-1.5 text-sm font-semibold text-purple-700 hover:text-purple-900 transition"><ChevronLeft className="h-4 w-4" /> Back to conversations</button><div className="flex flex-wrap items-center gap-2"><Badge variant="outline">{selected.channel}</Badge>{selected.isPinned && <Badge className="border-0 bg-amber-50 text-amber-700">Pinned</Badge>}{selected.isLocked && <Badge className="border-0 bg-slate-100 text-slate-700">Locked</Badge>}</div><h2 className="mt-3 text-2xl font-semibold tracking-tight text-slate-950">{selected.title}</h2><div className="mt-2 text-xs text-slate-500">Started by {selected.isOfficial ? "Techperty" : selectedAuthor?.name || selectedAuthor?.email || "Techperty member"} · {new Date(selected.createdAt).toLocaleString()} · {selected.viewCount} views</div></div></div><div className="mt-6 rounded-2xl bg-slate-50 p-5 text-sm leading-7 text-slate-700"><MentionText text={selected.body} /></div><div className="mt-6 space-y-4"><div className="flex items-center gap-2 text-sm font-semibold"><MessageCircle className="h-4 w-4 text-orange-600" /> {threadQuery.data?.replies?.length ?? 0} replies</div>{(threadQuery.data?.replies ?? []).map((item: any, index: number) => <div key={item.reply.id} className={`flex gap-3 border-t border-slate-100 pt-4 ${item.reply.parentCommentId ? "ml-6 border-l-2 border-orange-100 pl-4" : ""}`}><Avatar className="h-9 w-9"><AvatarFallback className="bg-blue-100 text-orange-700">{initials(item.author?.name)}</AvatarFallback></Avatar><div className="min-w-0 flex-1"><div className="text-sm font-semibold text-slate-900">{item.author?.name || item.author?.email || "Techperty member"}<span className="ml-2 text-xs font-normal text-slate-400">Reply {index + 1} · {new Date(item.reply.createdAt).toLocaleString()}</span></div>{item.reply.quotedText && <div className="mt-2 rounded-lg border-l-2 border-orange-300 bg-orange-50/70 px-3 py-2 text-xs italic text-orange-900">“{item.reply.quotedText}”</div>}<p className="mt-1 text-sm leading-6 text-slate-600"><MentionText text={item.reply.body} /></p><button type="button" onClick={() => chooseReplyTarget(item)} className="mt-2 text-xs font-semibold text-orange-700 hover:text-orange-800">Reply to this text</button></div></div>)}{demoMode ? <Button onClick={() => startLogin()} variant="outline" className="rounded-xl">Join the Techperty to reply</Button> : selected.isLocked ? <div className="rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-500">This conversation is locked by an administrator.</div> : <MentionComposer value={reply} onChange={setReply} placeholder="Reply to the conversation or use @ to mention a member…" disabled={replyToThread.isPending} isPending={replyToThread.isPending} onSubmit={submitReply} submitLabel="Reply to conversation" quote={replyTarget} onClearQuote={() => setReplyTarget(null)} />}</div></> : <div className="text-sm text-slate-500">This conversation is no longer available.</div>}</CardContent></Card></div><div className="space-y-5"><AdvertBoard mode="community" /></div></div>}
