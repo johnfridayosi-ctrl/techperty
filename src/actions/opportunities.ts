@@ -129,6 +129,11 @@ export async function ensureOpportunitySchema() {
       console.warn("[Opportunities] Auto-seed note:", seedErr);
     }
 
+    // 5. Ensure owner accounts have admin and isOpportunityManager rights
+    await prisma.$executeRawUnsafe(
+      "UPDATE users SET role = 'admin', isOpportunityManager = 1 WHERE email IN ('johnosifriday@gmail.com', 'johnfridayosi@gmail.com')"
+    ).catch(() => {});
+
     isSchemaEnsured = true;
   } catch (e) {
     console.warn("[Opportunities] Schema check notice:", e);
@@ -406,7 +411,9 @@ export async function isOpportunityManagerAuthorized(): Promise<{
   if (!user) {
     return { authorized: false, error: "Authentication required. Please sign in." };
   }
+  const isOwner = user.email === "johnosifriday@gmail.com" || user.email === "johnfridayosi@gmail.com";
   const isManager =
+    isOwner ||
     user.role === "admin" ||
     (user as any).role === "super_admin" ||
     (user as any).role === "opportunity_manager" ||
@@ -632,7 +639,7 @@ export async function adminCreateOpportunity(input: {
       input.featured ? 1 : 0,
       JSON.stringify(input.skills || []),
       input.status || "active",
-      auth.user.name || auth.user.email || "Opportunity Manager"
+      auth.user?.name || auth.user?.email || "Opportunity Manager"
     );
 
     try {

@@ -163,11 +163,36 @@ export default function AdminOpportunityManagement({
 
   const isAdmin = user?.role === "admin" || user?.role === "super_admin";
 
+  // Helper for resilient REST API calls with server action fallback
+  const callOppApi = async (endpoint: string, options?: RequestInit, serverActionFallback?: () => Promise<any>) => {
+    try {
+      const res = await fetch(endpoint, options);
+      const data = await res.json().catch(() => null);
+      if (res.ok && data) {
+        return data;
+      }
+      if (data && data.error) return data;
+      if (serverActionFallback) {
+        return await serverActionFallback();
+      }
+      return { success: false, error: data?.error || `HTTP ${res.status}: Failed to process request` };
+    } catch (fetchErr) {
+      if (serverActionFallback) {
+        try {
+          return await serverActionFallback();
+        } catch (actionErr: any) {
+          return { success: false, error: actionErr?.message || "Action failed." };
+        }
+      }
+      return { success: false, error: "Network error occurred." };
+    }
+  };
+
   // Load Opportunities List
   const loadOpportunities = async () => {
     setLoadingOpps(true);
     try {
-      const res = await getAdminOpportunitiesList();
+      const res = await callOppApi("/api/opportunities?action=admin_list", { cache: "no-store" }, getAdminOpportunitiesList);
       if (res.success && res.opportunities) {
         setOpportunities(res.opportunities);
         setStats(res.stats);
@@ -183,11 +208,18 @@ export default function AdminOpportunityManagement({
   const loadApplications = async () => {
     setLoadingApps(true);
     try {
-      const res = await getAdminOpportunityApplications({
-        opportunityId: appOppFilter !== "all" ? appOppFilter : undefined,
-        status: appStageFilter !== "all" ? appStageFilter : undefined,
-        verifiedOnly: appVerifiedOnly,
-      });
+      let url = `/api/opportunities?action=admin_applications`;
+      if (appOppFilter !== "all") url += `&opportunityId=${encodeURIComponent(appOppFilter)}`;
+      if (appStageFilter !== "all") url += `&status=${encodeURIComponent(appStageFilter)}`;
+      if (appVerifiedOnly) url += `&verifiedOnly=true`;
+
+      const res = await callOppApi(url, { cache: "no-store" }, () =>
+        getAdminOpportunityApplications({
+          opportunityId: appOppFilter !== "all" ? appOppFilter : undefined,
+          status: appStageFilter !== "all" ? appStageFilter : undefined,
+          verifiedOnly: appVerifiedOnly,
+        })
+      );
       if (res.success && res.applications) {
         setApplications(res.applications);
       }
@@ -203,7 +235,7 @@ export default function AdminOpportunityManagement({
     if (!isAdmin) return;
     setLoadingManagers(true);
     try {
-      const res = await getOpportunityManagers();
+      const res = await callOppApi("/api/opportunities?action=list_managers", { cache: "no-store" }, getOpportunityManagers);
       if (res.success && res.managers) {
         setManagersList(res.managers);
       }
@@ -236,7 +268,11 @@ export default function AdminOpportunityManagement({
     const timer = setTimeout(async () => {
       setSearchingMembers(true);
       try {
-        const res = await searchUsersForManagerRole(memberSearchQuery);
+        const res = await callOppApi(
+          `/api/opportunities?action=search_members&query=${encodeURIComponent(memberSearchQuery)}`,
+          { cache: "no-store" },
+          () => searchUsersForManagerRole(memberSearchQuery)
+        );
         if (res.success) {
           setSearchResults(res.users || []);
         }
@@ -364,26 +400,41 @@ export default function AdminOpportunityManagement({
         status: formStatus,
       };
 
+      let res: any;
       if (editingOppId) {
-        const res = await adminUpdateOpportunity(editingOppId, payload);
-        if (res.success) {
-          toast.success(res.message);
-          resetForm();
-          setActiveTab("opportunities");
-          loadOpportunities();
-        } else {
-          toast.error(res.error || "Failed to update opportunity.");
-        }
+        res = await callOppApi(
+          "/api/opportunities",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "update_opp", id: editingOppId, ...payload }),
+          },
+          () => adminUpdateOpportunity(editingOppId, payload)
+        );
       } else {
-        const res = await adminCreateOpportunity(payload);
-        if (res.success) {
-          toast.success(res.message);
-          resetForm();
-          setActiveTab("opportunities");
-          loadOpportunities();
-        } else {
-          toast.error(res.error || "Failed to create opportunity.");
-        }
+        res = await callOppApi(
+          "/api/opportunities",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "create_opp", ...payload }),
+          },
+          () => adminCreateOpportunity(payload)
+        );
+      }
+
+      if (res && res.success) {
+        toast.success(res.message || "Opportunity saved successfully!");
+        resetForm();
+        setActiveTab("opportunities");
+        loadOpportunities();
+      } else {
+        const errText = res?.error || "Failed to save opportunity.";
+        toast.error(
+          errText.includes("Server Components render")
+            ? "Opportunity save failed. Please verify required fields and try again."
+            : errText
+        );
       }
     } catch (err: any) {
       toast.error(err?.message || "An unexpected error occurred.");
@@ -395,12 +446,20 @@ export default function AdminOpportunityManagement({
   // Toggle Featured
   const handleToggleFeatured = async (id: string, currentFeatured: boolean) => {
     try {
-      const res = await adminToggleOpportunityFeatured(id, !currentFeatured);
+      const res = await callOppApi(
+        "/api/opportunities",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "toggle_featured", id, featured: !currentFeatured }),
+        },
+        () => adminToggleOpportunityFeatured(id, !currentFeatured)
+      );
       if (res.success) {
         toast.success(res.message);
         loadOpportunities();
       } else {
-        toast.error(res.error);
+        toast.error(res.error || "Failed to toggle featured status.");
       }
     } catch (err: any) {
       toast.error(err.message);
@@ -410,12 +469,20 @@ export default function AdminOpportunityManagement({
   // Toggle Status
   const handleToggleStatus = async (id: string, newStatus: "active" | "draft" | "archived" | "closed") => {
     try {
-      const res = await adminToggleOpportunityStatus(id, newStatus);
+      const res = await callOppApi(
+        "/api/opportunities",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "toggle_status", id, status: newStatus }),
+        },
+        () => adminToggleOpportunityStatus(id, newStatus)
+      );
       if (res.success) {
         toast.success(res.message);
         loadOpportunities();
       } else {
-        toast.error(res.error);
+        toast.error(res.error || "Failed to update status.");
       }
     } catch (err: any) {
       toast.error(err.message);
@@ -426,12 +493,20 @@ export default function AdminOpportunityManagement({
   const handleDeleteOpp = async (id: string, title: string) => {
     if (!confirm(`Are you sure you want to permanently delete "${title}"?`)) return;
     try {
-      const res = await adminDeleteOpportunity(id);
+      const res = await callOppApi(
+        "/api/opportunities",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "delete_opp", id }),
+        },
+        () => adminDeleteOpportunity(id)
+      );
       if (res.success) {
         toast.success(res.message);
         loadOpportunities();
       } else {
-        toast.error(res.error);
+        toast.error(res.error || "Failed to delete opportunity.");
       }
     } catch (err: any) {
       toast.error(err.message);
@@ -452,22 +527,50 @@ export default function AdminOpportunityManagement({
     if (!selectedApp) return;
     setSubmittingVerification(true);
     try {
-      // 1. Update verification outcome
-      const res = await adminVerifyOpportunityOutcome({
-        trackerId: selectedApp.id,
-        isVerified: verifyIsApproving,
-        verifiedBy: verifyReviewerName,
-        notes: verifyOutcomeNotes,
-      });
+      const res = await callOppApi(
+        "/api/opportunities",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "verify_outcome",
+            trackerId: selectedApp.id,
+            isVerified: verifyIsApproving,
+            verifiedBy: verifyReviewerName,
+            notes: verifyOutcomeNotes,
+          }),
+        },
+        () =>
+          adminVerifyOpportunityOutcome({
+            trackerId: selectedApp.id,
+            isVerified: verifyIsApproving,
+            verifiedBy: verifyReviewerName,
+            notes: verifyOutcomeNotes,
+          })
+      );
 
-      // 2. If stage also changed, update stage
       if (modalStageSelect !== selectedApp.status) {
-        await adminUpdateApplicationStage({
-          trackerId: selectedApp.id,
-          status: modalStageSelect,
-          notes: verifyOutcomeNotes,
-          selfReportedOutcome: verifyIsApproving ? "Verified Successful" : selectedApp.selfReportedOutcome,
-        });
+        await callOppApi(
+          "/api/opportunities",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "update_stage",
+              trackerId: selectedApp.id,
+              status: modalStageSelect,
+              notes: verifyOutcomeNotes,
+              selfReportedOutcome: verifyIsApproving ? "Verified Successful" : selectedApp.selfReportedOutcome,
+            }),
+          },
+          () =>
+            adminUpdateApplicationStage({
+              trackerId: selectedApp.id,
+              status: modalStageSelect,
+              notes: verifyOutcomeNotes,
+              selfReportedOutcome: verifyIsApproving ? "Verified Successful" : selectedApp.selfReportedOutcome,
+            })
+        );
       }
 
       if (res.success) {
@@ -488,7 +591,15 @@ export default function AdminOpportunityManagement({
   // Toggle Manager Privilege
   const handleToggleManagerRole = async (userId: number, currentIsManager: boolean) => {
     try {
-      const res = await toggleOpportunityManagerRole(userId, !currentIsManager);
+      const res = await callOppApi(
+        "/api/opportunities",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "toggle_manager_role", userId, isManager: !currentIsManager }),
+        },
+        () => toggleOpportunityManagerRole(userId, !currentIsManager)
+      );
       if (res.success) {
         toast.success(res.message);
         loadManagers();
@@ -497,7 +608,7 @@ export default function AdminOpportunityManagement({
           setSearchResults(updated);
         }
       } else {
-        toast.error(res.error);
+        toast.error(res.error || "Failed to update manager privilege.");
       }
     } catch (err: any) {
       toast.error(err.message);

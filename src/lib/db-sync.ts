@@ -640,6 +640,11 @@ export async function ensureDatabaseSchema(): Promise<void> {
       console.warn("[db-sync] radar_opportunities auto-seed note:", e);
     }
 
+    // 27. Ensure owner accounts have admin role and isOpportunityManager in MySQL
+    await prisma.$executeRawUnsafe(
+      "UPDATE users SET role = 'admin', isOpportunityManager = 1 WHERE email IN ('johnosifriday@gmail.com', 'johnfridayosi@gmail.com')"
+    ).catch(() => {});
+
     await prisma.$executeRawUnsafe("SET FOREIGN_KEY_CHECKS = 1;").catch(() => {});
 
     isSynced = true;

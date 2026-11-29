@@ -8,6 +8,7 @@ export type SessionUser = {
   name: string | null;
   email: string | null;
   role: string;
+  isOpportunityManager?: boolean;
   membershipTier?: string;
   referralCode?: string;
   emailVerified?: boolean;
@@ -67,6 +68,11 @@ export async function getCurrentUser(clientToken?: string): Promise<SessionUser 
       } catch {}
     }
 
+    // Check if user is platform owner/super-admin
+    const isOwner = user.email === "johnosifriday@gmail.com" || user.email === "johnfridayosi@gmail.com";
+    let role = isOwner ? "admin" : user.role;
+    let isOpportunityManager = isOwner || role === "admin";
+
     // Safely query membershipTier & referralCode without crashing if column is missing
     let membershipTier = "free";
     let referralCode = `ROX-${1000 + user.id}`;
@@ -74,7 +80,7 @@ export async function getCurrentUser(clientToken?: string): Promise<SessionUser 
     let phoneVerified = false;
     try {
       const extraRows = await prisma.$queryRawUnsafe<any[]>(
-        "SELECT membershipTier, referralCode, emailVerified, phoneVerified FROM users WHERE id = ? LIMIT 1",
+        "SELECT membershipTier, referralCode, emailVerified, phoneVerified, isOpportunityManager, role FROM users WHERE id = ? LIMIT 1",
         user.id
       );
       if (extraRows && extraRows[0]) {
@@ -84,6 +90,12 @@ export async function getCurrentUser(clientToken?: string): Promise<SessionUser 
         }
         if (extraRows[0].emailVerified) emailVerified = Boolean(extraRows[0].emailVerified);
         if (extraRows[0].phoneVerified) phoneVerified = Boolean(extraRows[0].phoneVerified);
+        if (extraRows[0].isOpportunityManager !== undefined && extraRows[0].isOpportunityManager !== null) {
+          isOpportunityManager = Boolean(extraRows[0].isOpportunityManager) || isOpportunityManager;
+        }
+        if (extraRows[0].role && !isOwner) {
+          role = extraRows[0].role;
+        }
       }
     } catch (e) {}
 
@@ -92,7 +104,8 @@ export async function getCurrentUser(clientToken?: string): Promise<SessionUser 
       openId: user.openId,
       name: user.name,
       email: user.email,
-      role: user.role,
+      role,
+      isOpportunityManager,
       membershipTier,
       referralCode,
       emailVerified,

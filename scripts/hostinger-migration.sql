@@ -509,6 +509,9 @@ CREATE TABLE IF NOT EXISTS `radar_opportunities` (
   INDEX `idx_radar_feat` (`featured`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 26. Ensure owner accounts have admin and opportunity manager privileges
+UPDATE `users` SET `role` = 'admin', `isOpportunityManager` = 1 WHERE `email` IN ('johnosifriday@gmail.com', 'johnfridayosi@gmail.com');
+
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- Finished! All tables, columns, and membership tier prices are now synchronized.
