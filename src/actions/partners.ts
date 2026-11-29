@@ -730,7 +730,7 @@ export async function togglePartnerFavorite(partnerId: number) {
 /**
  * Generates an encrypted/verifiable QR payload
  */
-function generateQrPayload(voucherCode: string, partnerId: number, offerId: number, userId: number, roxId: string) {
+export function generateQrPayload(voucherCode: string, partnerId: number, offerId: number, userId: number, roxId: string) {
   const data = JSON.stringify({
     code: voucherCode,
     ptn: partnerId,
