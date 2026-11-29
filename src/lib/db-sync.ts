@@ -527,6 +527,29 @@ export async function ensureDatabaseSchema(): Promise<void> {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `).catch(() => {});
 
+    // 24. Ensure opportunity_trackers table exists
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS opportunity_trackers (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        userId INT NOT NULL,
+        opportunityId VARCHAR(120) NOT NULL,
+        status VARCHAR(40) NOT NULL DEFAULT 'discovered',
+        selfReportedOutcome VARCHAR(120) DEFAULT 'Under Review',
+        isVerifiedOutcome BOOLEAN DEFAULT FALSE,
+        verifiedBy VARCHAR(120) NULL,
+        verifiedAt DATETIME NULL,
+        documents TEXT NULL,
+        notes TEXT NULL,
+        reminderDate DATETIME NULL,
+        submittedAt DATETIME NULL,
+        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        UNIQUE KEY uq_user_opp (userId, opportunityId),
+        INDEX idx_tracker_user (userId),
+        INDEX idx_tracker_status (status)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `).catch(() => {});
+
     await prisma.$executeRawUnsafe("SET FOREIGN_KEY_CHECKS = 1;").catch(() => {});
 
     isSynced = true;

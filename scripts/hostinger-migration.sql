@@ -451,6 +451,27 @@ CREATE TABLE IF NOT EXISTS `partner_support_tickets` (
   CONSTRAINT `fk_ticket_partner` FOREIGN KEY (`partnerId`) REFERENCES `partners`(`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 23. Create `opportunity_trackers` table
+CREATE TABLE IF NOT EXISTS `opportunity_trackers` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `userId` INT NOT NULL,
+  `opportunityId` VARCHAR(120) NOT NULL,
+  `status` VARCHAR(40) NOT NULL DEFAULT 'discovered',
+  `selfReportedOutcome` VARCHAR(120) DEFAULT 'Under Review',
+  `isVerifiedOutcome` BOOLEAN DEFAULT FALSE,
+  `verifiedBy` VARCHAR(120) NULL,
+  `verifiedAt` DATETIME NULL,
+  `documents` TEXT NULL,
+  `notes` TEXT NULL,
+  `reminderDate` DATETIME NULL,
+  `submittedAt` DATETIME NULL,
+  `createdAt` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  `updatedAt` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY `uq_user_opp` (`userId`, `opportunityId`),
+  INDEX `idx_tracker_user` (`userId`),
+  INDEX `idx_tracker_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- Finished! All tables, columns, and membership tier prices are now synchronized.
