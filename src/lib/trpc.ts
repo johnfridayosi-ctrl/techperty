@@ -420,8 +420,39 @@ export const trpc = {
       ),
     },
     claimDailyLogin: {
-      useMutation: createMutationHook(["member.rewardsOverview", "member.home"], () =>
-        rewardActions.claimDailyLoginAction()
+      useMutation: createMutationHook(
+        ["member.rewardsOverview", "member.home"],
+        async (input?: { clientToken?: string }) => {
+          let token = input?.clientToken;
+          if (!token && typeof window !== "undefined") {
+            token = localStorage.getItem("app_session_id") || undefined;
+            if (!token) {
+              const match = document.cookie.match(/app_session_id=([^;]+)/);
+              if (match) token = decodeURIComponent(match[1]);
+            }
+          }
+          try {
+            return await rewardActions.claimDailyLoginAction(token);
+          } catch (serverActionErr: any) {
+            console.warn(
+              "[TRPC] Server Action claimDailyLoginAction failed, falling back to /api/rewards:",
+              serverActionErr?.message
+            );
+            const res = await fetch("/api/rewards", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                ...(token ? { Authorization: `Bearer ${token}` } : {}),
+              },
+              body: JSON.stringify({ action: "claimDailyLogin", clientToken: token }),
+            });
+            const json = await res.json();
+            if (!res.ok || json.error) {
+              throw new Error(json.error || "Failed to claim daily reward");
+            }
+            return json;
+          }
+        }
       ),
     },
     claimTask: {
@@ -485,7 +516,41 @@ export const trpc = {
     claimStreakBonus: {
       useMutation: createMutationHook(
         ["member.rewardsOverview", "member.financialCentre", "member.home"],
-        (input: { milestone: 7 | 14 | 30 }) => rewardActions.claimStreakBonusAction(input.milestone)
+        async (input: { milestone: 7 | 14 | 30; clientToken?: string }) => {
+          let token = input?.clientToken;
+          if (!token && typeof window !== "undefined") {
+            token = localStorage.getItem("app_session_id") || undefined;
+            if (!token) {
+              const match = document.cookie.match(/app_session_id=([^;]+)/);
+              if (match) token = decodeURIComponent(match[1]);
+            }
+          }
+          try {
+            return await rewardActions.claimStreakBonusAction(input.milestone, token);
+          } catch (serverActionErr: any) {
+            console.warn(
+              "[TRPC] Server Action claimStreakBonusAction failed, falling back to /api/rewards:",
+              serverActionErr?.message
+            );
+            const res = await fetch("/api/rewards", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                ...(token ? { Authorization: `Bearer ${token}` } : {}),
+              },
+              body: JSON.stringify({
+                action: "claimStreakBonus",
+                milestone: input.milestone,
+                clientToken: token,
+              }),
+            });
+            const json = await res.json();
+            if (!res.ok || json.error) {
+              throw new Error(json.error || "Failed to claim streak milestone");
+            }
+            return json;
+          }
+        }
       ),
     },
     awardCourseCompletion: {

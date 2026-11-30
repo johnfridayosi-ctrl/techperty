@@ -472,11 +472,15 @@ function Workspace({ preview }: { preview: any }) {
   const claimDaily = trpc.member.claimDailyLogin.useMutation({
     onSuccess: (res: any) => {
       playDailyClaimSound();
-      toast.success(res.message || `+${res.pointsAwarded} points awarded!`);
+      if (res?.alreadyClaimed) {
+        toast.info(res.message || "You have already claimed today's daily streak!");
+      } else {
+        toast.success(res.message || `+${res.pointsAwarded} points awarded!`);
+      }
       invalidate.member.home.invalidate();
       invalidate.member.rewardsOverview.invalidate();
     },
-    onError: (err: any) => toast.error(err.message),
+    onError: (err: any) => toast.error(err.message || "Failed to claim daily reward"),
   });
 
   const verifyPaystack = trpc.member.verifyPaystack.useMutation({
@@ -1040,14 +1044,50 @@ function Overview({
   const weekTracker = data.weekTracker ?? rewardsQuery.data?.streakInfo?.weekTracker;
 
   const claimDaily = trpc.member.claimDailyLogin.useMutation({
-    onSuccess: (res) => {
+    onSuccess: (res: any) => {
       playDailyClaimSound();
-      toast.success(res.message || `+${res.pointsAwarded} points awarded!`);
+      if (res?.alreadyClaimed) {
+        toast.info(res.message || "You have already claimed today's daily streak bonus!");
+      } else {
+        toast.success(res.message || `+${res.pointsAwarded} points awarded!`);
+      }
       utils.member.home.invalidate();
       utils.member.rewardsOverview.invalidate();
     },
-    onError: (err) => toast.error(err.message),
+    onError: (err: any) => toast.error(err.message || "Failed to claim daily reward"),
   });
+
+  const claimStreakBonus = trpc.member.claimStreakBonus.useMutation({
+    onSuccess: (res: any) => {
+      playDailyClaimSound();
+      if (res?.alreadyClaimed) {
+        toast.info(res.message);
+      } else {
+        toast.success(res.message || `+${res.pointsAwarded} milestone bonus points awarded!`);
+      }
+      utils.member.home.invalidate();
+      utils.member.rewardsOverview.invalidate();
+    },
+    onError: (err: any) => toast.error(err.message || "Failed to claim milestone bonus"),
+  });
+
+  const handleClaimDaily = async () => {
+    if (demoMode) {
+      toast.info("Please sign in to claim daily streak points and save your progress.");
+      startLogin();
+      return;
+    }
+    await claimDaily.mutateAsync(undefined);
+  };
+
+  const handleClaimMilestone = async (milestone: 7 | 14 | 30) => {
+    if (demoMode) {
+      toast.info("Please sign in to claim streak milestone bonuses.");
+      startLogin();
+      return;
+    }
+    await claimStreakBonus.mutateAsync({ milestone });
+  };
 
   return (
     <div className="space-y-7">
@@ -1059,7 +1099,8 @@ function Overview({
         onOpenPassport={onOpenPassport || (() => onNavigate("passport"))}
         onOpenDonation={onOpenDonation}
         canClaimDaily={canClaimDaily}
-        onClaimDaily={() => claimDaily.mutate(undefined)}
+        onClaimDaily={handleClaimDaily}
+        onClaimMilestone={handleClaimMilestone}
         isClaimingDaily={claimDaily.isPending}
         currentStreak={currentStreak}
         weekTracker={weekTracker}
@@ -1069,7 +1110,8 @@ function Overview({
       <DailyStreakCard
         currentStreak={currentStreak}
         canClaimDaily={canClaimDaily}
-        onClaimDaily={() => claimDaily.mutate(undefined)}
+        onClaimDaily={handleClaimDaily}
+        onClaimMilestone={handleClaimMilestone}
         isClaimingDaily={claimDaily.isPending}
         weekTracker={weekTracker}
         demoMode={demoMode}

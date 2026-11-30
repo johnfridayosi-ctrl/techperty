@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS `points_accounts` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `userId` INT NOT NULL UNIQUE,
   `balance` INT DEFAULT 0,
+  `pendingPoints` INT DEFAULT 0,
   `lifetimeEarned` INT DEFAULT 0,
   `annualPoints` INT DEFAULT 0,
   `programmeYear` INT DEFAULT 2026,
@@ -46,6 +47,7 @@ CREATE TABLE IF NOT EXISTS `points_accounts` (
 
 -- Ensure all columns exist on `points_accounts` if table already exists
 ALTER TABLE `points_accounts`
+  ADD COLUMN IF NOT EXISTS `pendingPoints` INT DEFAULT 0,
   ADD COLUMN IF NOT EXISTS `lastDailyClaimAt` DATETIME NULL,
   ADD COLUMN IF NOT EXISTS `annualPoints` INT DEFAULT 0,
   ADD COLUMN IF NOT EXISTS `programmeYear` INT DEFAULT 2026,
@@ -58,7 +60,12 @@ ALTER TABLE `points_accounts`
 CREATE TABLE IF NOT EXISTS `wallets` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `userId` INT NOT NULL UNIQUE,
+  `cashBalance` DOUBLE DEFAULT 0,
+  `pendingCash` DOUBLE DEFAULT 0,
   `commissionBalance` DOUBLE DEFAULT 0,
+  `pendingCommission` DOUBLE DEFAULT 0,
+  `rewardCreditBalance` DOUBLE DEFAULT 0,
+  `pendingRewardCredit` DOUBLE DEFAULT 0,
   `totalCommissionEarned` DOUBLE DEFAULT 0,
   `totalWithdrawn` DOUBLE DEFAULT 0,
   `pendingWithdrawal` DOUBLE DEFAULT 0,
@@ -71,7 +78,12 @@ CREATE TABLE IF NOT EXISTS `wallets` (
 
 -- Ensure all columns exist on `wallets` if table already exists
 ALTER TABLE `wallets`
+  ADD COLUMN IF NOT EXISTS `cashBalance` DOUBLE DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `pendingCash` DOUBLE DEFAULT 0,
   ADD COLUMN IF NOT EXISTS `commissionBalance` DOUBLE DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `pendingCommission` DOUBLE DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `rewardCreditBalance` DOUBLE DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `pendingRewardCredit` DOUBLE DEFAULT 0,
   ADD COLUMN IF NOT EXISTS `totalCommissionEarned` DOUBLE DEFAULT 0,
   ADD COLUMN IF NOT EXISTS `totalWithdrawn` DOUBLE DEFAULT 0,
   ADD COLUMN IF NOT EXISTS `pendingWithdrawal` DOUBLE DEFAULT 0,

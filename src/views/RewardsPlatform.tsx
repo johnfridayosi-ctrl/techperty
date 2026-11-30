@@ -84,9 +84,13 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
 
   // Mutations
   const claimDailyLogin = trpc.member.claimDailyLogin.useMutation({
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       playDailyClaimSound();
-      toast.success(data.message || `+${data.pointsAwarded} points awarded!`);
+      if (data?.alreadyClaimed) {
+        toast.info(data.message || "You have already claimed today's daily streak bonus!");
+      } else {
+        toast.success(data.message || `+${data.pointsAwarded} points awarded!`);
+      }
       utils.member.rewardsOverview.invalidate();
       if (invalidate?.member?.home) invalidate.member.home.invalidate();
     },
@@ -94,8 +98,13 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
   });
 
   const claimStreakBonus = trpc.member.claimStreakBonus.useMutation({
-    onSuccess: (res) => {
-      toast.success(res.message);
+    onSuccess: (res: any) => {
+      playDailyClaimSound();
+      if (res?.alreadyClaimed) {
+        toast.info(res.message);
+      } else {
+        toast.success(res.message);
+      }
       utils.member.rewardsOverview.invalidate();
       utils.member.financialCentre.invalidate();
       utils.member.financialLedger.invalidate();

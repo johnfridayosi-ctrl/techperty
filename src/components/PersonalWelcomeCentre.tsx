@@ -38,6 +38,7 @@ interface PersonalWelcomeCentreProps {
   onOpenDonation?: () => void;
   canClaimDaily?: boolean;
   onClaimDaily?: () => void;
+  onClaimMilestone?: (milestone: 7 | 14 | 30) => Promise<any> | void;
   isClaimingDaily?: boolean;
   unreadNotificationsCount?: number;
   currentStreak?: number;
@@ -53,6 +54,7 @@ export function PersonalWelcomeCentre({
   onOpenDonation,
   canClaimDaily = false,
   onClaimDaily,
+  onClaimMilestone,
   isClaimingDaily = false,
   unreadNotificationsCount = 2,
   currentStreak = 3,
@@ -128,6 +130,7 @@ export function PersonalWelcomeCentre({
               currentStreak={currentStreak}
               canClaimDaily={canClaimDaily}
               onClaimDaily={onClaimDaily}
+              onClaimMilestone={onClaimMilestone}
               isClaimingDaily={isClaimingDaily}
               weekTracker={weekTracker}
               demoMode={demoMode}

@@ -43,6 +43,7 @@ export interface DailyStreakWidgetProps {
   currentStreak?: number;
   canClaimDaily?: boolean;
   onClaimDaily?: () => Promise<any> | void;
+  onClaimMilestone?: (milestone: 7 | 14 | 30) => Promise<any> | void;
   isClaimingDaily?: boolean;
   weekTracker?: DayProgress[];
   demoMode?: boolean;
@@ -55,6 +56,7 @@ export function FancyLiveDailyStreakButton({
   currentStreak = 3,
   canClaimDaily = true,
   onClaimDaily,
+  onClaimMilestone,
   isClaimingDaily = false,
   weekTracker,
   demoMode = false,
@@ -84,19 +86,25 @@ export function FancyLiveDailyStreakButton({
 
   const handleClaim = async (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
+    if (demoMode) {
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("open-auth-modal", { detail: { mode: "signin" } }));
+      }
+      return;
+    }
     if (!canClaimDaily || isClaimingDaily) return;
 
     try {
-      playDailyClaimSound();
-      setCelebrating(true);
       if (onClaimDaily) {
         await onClaimDaily();
       } else {
         toast.success("🔥 Daily streak continued! +5 points awarded.");
       }
+      playDailyClaimSound();
+      setCelebrating(true);
       setTimeout(() => setCelebrating(false), 2500);
     } catch (err: any) {
-      toast.error(err.message || "Failed to claim daily reward");
+      console.warn("Streak claim error:", err);
     }
   };
 
@@ -152,6 +160,7 @@ export function FancyLiveDailyStreakButton({
           currentStreak={currentStreak}
           canClaimDaily={canClaimDaily}
           onClaimDaily={handleClaim}
+          onClaimMilestone={onClaimMilestone}
           isClaimingDaily={isClaimingDaily}
           days={days}
           demoMode={demoMode}
@@ -195,6 +204,7 @@ export function FancyLiveDailyStreakButton({
         currentStreak={currentStreak}
         canClaimDaily={canClaimDaily}
         onClaimDaily={handleClaim}
+        onClaimMilestone={onClaimMilestone}
         isClaimingDaily={isClaimingDaily}
         days={days}
         demoMode={demoMode}
@@ -209,6 +219,7 @@ export function DailyStreakCard({
   currentStreak = 3,
   canClaimDaily = true,
   onClaimDaily,
+  onClaimMilestone,
   isClaimingDaily = false,
   weekTracker,
   demoMode = false,
@@ -236,18 +247,24 @@ export function DailyStreakCard({
   }, [weekTracker, canClaimDaily]);
 
   const handleClaim = async () => {
+    if (demoMode) {
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("open-auth-modal", { detail: { mode: "signin" } }));
+      }
+      return;
+    }
     if (!canClaimDaily || isClaimingDaily) return;
     try {
-      playDailyClaimSound();
-      setCelebrating(true);
       if (onClaimDaily) {
         await onClaimDaily();
       } else {
         toast.success("🔥 Daily streak kept alive! +5 points awarded.");
       }
+      playDailyClaimSound();
+      setCelebrating(true);
       setTimeout(() => setCelebrating(false), 2500);
     } catch (err: any) {
-      toast.error(err.message || "Failed to claim daily reward");
+      console.warn("Streak claim error:", err);
     }
   };
 
@@ -381,6 +398,7 @@ export function DailyStreakCard({
         currentStreak={currentStreak}
         canClaimDaily={canClaimDaily}
         onClaimDaily={handleClaim}
+        onClaimMilestone={onClaimMilestone}
         isClaimingDaily={isClaimingDaily}
         days={days}
         demoMode={demoMode}
@@ -397,6 +415,7 @@ function DailyStreakModal({
   currentStreak,
   canClaimDaily,
   onClaimDaily,
+  onClaimMilestone,
   isClaimingDaily,
   days,
   demoMode,
@@ -407,11 +426,32 @@ function DailyStreakModal({
   currentStreak: number;
   canClaimDaily: boolean;
   onClaimDaily: () => void;
+  onClaimMilestone?: (milestone: 7 | 14 | 30) => Promise<any> | void;
   isClaimingDaily: boolean;
   days: DayProgress[];
   demoMode: boolean;
   onNavigate?: (tab: string) => void;
 }) {
+  const [claimingMilestone, setClaimingMilestone] = useState<number | null>(null);
+
+  const handleMilestoneClaim = async (milestone: 7 | 14 | 30) => {
+    if (demoMode) {
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("open-auth-modal", { detail: { mode: "signin" } }));
+      }
+      return;
+    }
+    if (!onClaimMilestone) return;
+    try {
+      setClaimingMilestone(milestone);
+      await onClaimMilestone(milestone);
+      playDailyClaimSound();
+    } catch (err: any) {
+      console.warn("Milestone claim error:", err);
+    } finally {
+      setClaimingMilestone(null);
+    }
+  };
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-lg p-0 overflow-hidden rounded-3xl border border-amber-200 bg-white shadow-2xl">
@@ -483,7 +523,20 @@ function DailyStreakModal({
 
           {/* Claim Action Button */}
           <div className="space-y-2">
-            {canClaimDaily ? (
+            {demoMode ? (
+              <Button
+                size="lg"
+                onClick={() => {
+                  if (typeof window !== "undefined") {
+                    window.dispatchEvent(new CustomEvent("open-auth-modal", { detail: { mode: "signin" } }));
+                  }
+                }}
+                className="w-full h-12 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 text-white font-extrabold shadow-lg shadow-orange-500/25 hover:from-amber-600 hover:to-rose-700 cursor-pointer text-sm"
+              >
+                <Flame className="mr-2 h-5 w-5 fill-current animate-pulse" />
+                Sign In to Claim +5 Points
+              </Button>
+            ) : canClaimDaily ? (
               <Button
                 size="lg"
                 disabled={isClaimingDaily}
@@ -509,6 +562,7 @@ function DailyStreakModal({
             </h4>
 
             <div className="grid gap-2 text-xs">
+              {/* 7-Day Milestone */}
               <div className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200/80 bg-slate-50/50">
                 <div className="flex items-center gap-2">
                   <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-100 text-amber-800 font-bold text-[11px]">
@@ -519,11 +573,23 @@ function DailyStreakModal({
                     <div className="text-[10px] text-slate-500">7-day continuous participation</div>
                   </div>
                 </div>
-                <Badge className="bg-amber-100 text-amber-800 border-0 font-bold">
-                  +15 Pts Bonus
-                </Badge>
+                {onClaimMilestone && currentStreak >= 7 ? (
+                  <Button
+                    size="sm"
+                    disabled={claimingMilestone === 7}
+                    onClick={() => handleMilestoneClaim(7)}
+                    className="h-7 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold px-2.5 cursor-pointer shadow-xs"
+                  >
+                    {claimingMilestone === 7 ? "Claiming..." : "Claim +15 Pts"}
+                  </Button>
+                ) : (
+                  <Badge className="bg-amber-100 text-amber-800 border-0 font-bold">
+                    +15 Pts Bonus
+                  </Badge>
+                )}
               </div>
 
+              {/* 14-Day Milestone */}
               <div className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200/80 bg-slate-50/50">
                 <div className="flex items-center gap-2">
                   <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-purple-100 text-purple-800 font-bold text-[11px]">
@@ -534,11 +600,23 @@ function DailyStreakModal({
                     <div className="text-[10px] text-slate-500">Two weeks unbroken check-ins</div>
                   </div>
                 </div>
-                <Badge className="bg-purple-100 text-purple-800 border-0 font-bold">
-                  +30 Pts Bonus
-                </Badge>
+                {onClaimMilestone && currentStreak >= 14 ? (
+                  <Button
+                    size="sm"
+                    disabled={claimingMilestone === 14}
+                    onClick={() => handleMilestoneClaim(14)}
+                    className="h-7 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-bold px-2.5 cursor-pointer shadow-xs"
+                  >
+                    {claimingMilestone === 14 ? "Claiming..." : "Claim +30 Pts"}
+                  </Button>
+                ) : (
+                  <Badge className="bg-purple-100 text-purple-800 border-0 font-bold">
+                    +30 Pts Bonus
+                  </Badge>
+                )}
               </div>
 
+              {/* 30-Day Milestone */}
               <div className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200/80 bg-slate-50/50">
                 <div className="flex items-center gap-2">
                   <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-100 text-rose-800 font-bold text-[11px]">
@@ -549,9 +627,20 @@ function DailyStreakModal({
                     <div className="text-[10px] text-slate-500">Monthly consecutive participation</div>
                   </div>
                 </div>
-                <Badge className="bg-rose-100 text-rose-800 border-0 font-bold">
-                  Exclusive Badge + 100 Pts
-                </Badge>
+                {onClaimMilestone && currentStreak >= 30 ? (
+                  <Button
+                    size="sm"
+                    disabled={claimingMilestone === 30}
+                    onClick={() => handleMilestoneClaim(30)}
+                    className="h-7 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold px-2.5 cursor-pointer shadow-xs"
+                  >
+                    {claimingMilestone === 30 ? "Claiming..." : "Claim +75 Pts"}
+                  </Button>
+                ) : (
+                  <Badge className="bg-rose-100 text-rose-800 border-0 font-bold">
+                    Exclusive Badge + 75 Pts
+                  </Badge>
+                )}
               </div>
             </div>
           </div>

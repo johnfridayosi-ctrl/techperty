@@ -186,6 +186,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
         id INT AUTO_INCREMENT PRIMARY KEY,
         userId INT NOT NULL UNIQUE,
         balance INT DEFAULT 0,
+        pendingPoints INT DEFAULT 0,
         lifetimeEarned INT DEFAULT 0,
         annualPoints INT DEFAULT 0,
         programmeYear INT DEFAULT 2026,
@@ -199,6 +200,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
     `).catch(() => {});
 
     // Ensure all columns exist if table was already created in earlier schema
+    await prisma.$executeRawUnsafe("ALTER TABLE points_accounts ADD COLUMN pendingPoints INT DEFAULT 0").catch(() => {});
     await prisma.$executeRawUnsafe("ALTER TABLE points_accounts ADD COLUMN lastDailyClaimAt DATETIME NULL").catch(() => {});
     await prisma.$executeRawUnsafe("ALTER TABLE points_accounts ADD COLUMN annualPoints INT DEFAULT 0").catch(() => {});
     await prisma.$executeRawUnsafe("ALTER TABLE points_accounts ADD COLUMN programmeYear INT DEFAULT 2026").catch(() => {});
@@ -212,7 +214,12 @@ export async function ensureDatabaseSchema(): Promise<void> {
       CREATE TABLE IF NOT EXISTS wallets (
         id INT AUTO_INCREMENT PRIMARY KEY,
         userId INT NOT NULL UNIQUE,
+        cashBalance DOUBLE DEFAULT 0,
+        pendingCash DOUBLE DEFAULT 0,
         commissionBalance DOUBLE DEFAULT 0,
+        pendingCommission DOUBLE DEFAULT 0,
+        rewardCreditBalance DOUBLE DEFAULT 0,
+        pendingRewardCredit DOUBLE DEFAULT 0,
         totalCommissionEarned DOUBLE DEFAULT 0,
         totalWithdrawn DOUBLE DEFAULT 0,
         pendingWithdrawal DOUBLE DEFAULT 0,
@@ -224,7 +231,12 @@ export async function ensureDatabaseSchema(): Promise<void> {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `).catch(() => {});
 
+    await prisma.$executeRawUnsafe("ALTER TABLE wallets ADD COLUMN cashBalance DOUBLE DEFAULT 0").catch(() => {});
+    await prisma.$executeRawUnsafe("ALTER TABLE wallets ADD COLUMN pendingCash DOUBLE DEFAULT 0").catch(() => {});
     await prisma.$executeRawUnsafe("ALTER TABLE wallets ADD COLUMN commissionBalance DOUBLE DEFAULT 0").catch(() => {});
+    await prisma.$executeRawUnsafe("ALTER TABLE wallets ADD COLUMN pendingCommission DOUBLE DEFAULT 0").catch(() => {});
+    await prisma.$executeRawUnsafe("ALTER TABLE wallets ADD COLUMN rewardCreditBalance DOUBLE DEFAULT 0").catch(() => {});
+    await prisma.$executeRawUnsafe("ALTER TABLE wallets ADD COLUMN pendingRewardCredit DOUBLE DEFAULT 0").catch(() => {});
     await prisma.$executeRawUnsafe("ALTER TABLE wallets ADD COLUMN totalCommissionEarned DOUBLE DEFAULT 0").catch(() => {});
     await prisma.$executeRawUnsafe("ALTER TABLE wallets ADD COLUMN totalWithdrawn DOUBLE DEFAULT 0").catch(() => {});
     await prisma.$executeRawUnsafe("ALTER TABLE wallets ADD COLUMN pendingWithdrawal DOUBLE DEFAULT 0").catch(() => {});

@@ -179,10 +179,25 @@ export async function awardPointsWithGrandChampionCheck(
       const actualAward = Math.max(0, REWARD_CAP - currentAnnual);
       if (actualAward > 0) {
         await prisma.$transaction([
-          prisma.pointsAccount.update({
+          prisma.pointsAccount.upsert({
             where: { userId },
-            data: {
+            create: {
+              userId,
+              balance: actualAward,
+              lifetimeEarned: actualAward,
               annualPoints: REWARD_CAP,
+              programmeYear,
+              isGrandChampion: true,
+              grandChampionRank: userChampionRecord.rank,
+              lastDailyClaimAt: new Date(),
+            },
+            update: {
+              balance: { increment: actualAward },
+              lifetimeEarned: { increment: actualAward },
+              annualPoints: REWARD_CAP,
+              isGrandChampion: true,
+              grandChampionRank: userChampionRecord.rank,
+              lastDailyClaimAt: new Date(),
             },
           }),
           prisma.pointsLedger.create({
@@ -234,12 +249,25 @@ export async function awardPointsWithGrandChampionCheck(
             rewardTitle: `Grand Champion ${programmeYear} - Rank #${rank}`,
           },
         }),
-        prisma.pointsAccount.update({
+        prisma.pointsAccount.upsert({
           where: { userId },
-          data: {
+          create: {
+            userId,
+            balance: actualAward,
+            lifetimeEarned: actualAward,
+            annualPoints: REWARD_CAP,
+            programmeYear,
+            isGrandChampion: true,
+            grandChampionRank: rank,
+            lastDailyClaimAt: new Date(),
+          },
+          update: {
+            balance: { increment: actualAward },
+            lifetimeEarned: { increment: actualAward },
             annualPoints: REWARD_CAP,
             isGrandChampion: true,
             grandChampionRank: rank,
+            lastDailyClaimAt: new Date(),
           },
         }),
         prisma.pointsLedger.create({
@@ -297,10 +325,21 @@ export async function awardPointsWithGrandChampionCheck(
 
       if (actualAward > 0) {
         await prisma.$transaction([
-          prisma.pointsAccount.update({
+          prisma.pointsAccount.upsert({
             where: { userId },
-            data: {
+            create: {
+              userId,
+              balance: actualAward,
+              lifetimeEarned: actualAward,
               annualPoints: ceilingCap,
+              programmeYear,
+              lastDailyClaimAt: new Date(),
+            },
+            update: {
+              balance: { increment: actualAward },
+              lifetimeEarned: { increment: actualAward },
+              annualPoints: ceilingCap,
+              lastDailyClaimAt: new Date(),
             },
           }),
           prisma.pointsLedger.create({
@@ -345,10 +384,21 @@ export async function awardPointsWithGrandChampionCheck(
 
   // Projected annual is below 3,000: award full amount
   await prisma.$transaction([
-    prisma.pointsAccount.update({
+    prisma.pointsAccount.upsert({
       where: { userId },
-      data: {
+      create: {
+        userId,
+        balance: amount,
+        lifetimeEarned: amount,
         annualPoints: projectedAnnual,
+        programmeYear,
+        lastDailyClaimAt: new Date(),
+      },
+      update: {
+        balance: { increment: amount },
+        lifetimeEarned: { increment: amount },
+        annualPoints: projectedAnnual,
+        lastDailyClaimAt: new Date(),
       },
     }),
     prisma.pointsLedger.create({
@@ -385,8 +435,20 @@ export async function awardPointsWithGrandChampionCheck(
 /**
  * Daily login claim action (+5 points per day)
  */
-export async function claimDailyLoginAction() {
-  const user = await requireUser();
+export async function claimDailyLoginAction(clientToken?: string) {
+  let user = clientToken ? await getCurrentUser(clientToken) : null;
+  if (!user) user = await getCurrentUser();
+  if (!user) {
+    try {
+      user = await requireUser();
+    } catch {
+      throw new Error("Please sign in to claim your daily streak points.");
+    }
+  }
+  if (!user) {
+    throw new Error("Please sign in to claim your daily streak points.");
+  }
+
   await ensureDatabaseSchema();
   const { pointsAccount } = await ensureUserLoyaltyAccount(user.id);
 
@@ -405,7 +467,13 @@ export async function claimDailyLoginAction() {
   } catch {}
 
   if (alreadyClaimed) {
-    throw new Error("You have already claimed today's daily 5 points! Come back tomorrow.");
+    return {
+      success: true,
+      alreadyClaimed: true,
+      pointsAwarded: 0,
+      newAnnual: pointsAccount.annualPoints,
+      message: "You have already claimed today's daily 5 points! Next check-in unlocks at midnight.",
+    };
   }
 
   // Update last daily claim timestamp safely in MySQL
@@ -423,7 +491,10 @@ export async function claimDailyLoginAction() {
     sourceKey
   );
 
-  revalidatePath("/workspace");
+  try {
+    revalidatePath("/workspace");
+  } catch {}
+
   return {
     success: true,
     pointsAwarded: result.awarded || DAILY_LOGIN_POINTS,
@@ -1215,8 +1286,20 @@ export async function getGrandChampionsHistoryAction() {
  * Claim Consecutive Login Streak Bonus:
  * 7 Days: +15 PTS | 14 Days: +30 PTS | 30 Days: +75 PTS
  */
-export async function claimStreakBonusAction(milestone: 7 | 14 | 30) {
-  const user = await requireUser();
+export async function claimStreakBonusAction(milestone: 7 | 14 | 30, clientToken?: string) {
+  let user = clientToken ? await getCurrentUser(clientToken) : null;
+  if (!user) user = await getCurrentUser();
+  if (!user) {
+    try {
+      user = await requireUser();
+    } catch {
+      throw new Error("Please sign in to claim your streak milestone bonus.");
+    }
+  }
+  if (!user) {
+    throw new Error("Please sign in to claim your streak milestone bonus.");
+  }
+
   const pointsMap = { 7: 15, 14: 30, 30: 75 };
   const pointsAward = pointsMap[milestone];
   if (!pointsAward) throw new Error("Invalid streak milestone");
@@ -1226,9 +1309,18 @@ export async function claimStreakBonusAction(milestone: 7 | 14 | 30) {
   const weekYear = `${now.getFullYear()}-W${Math.ceil((now.getDate() + now.getDay()) / 7)}`;
   const sourceKey = `streak-bonus:${user.id}:${milestone}:${milestone === 30 ? now.getMonth() : weekYear}`;
 
-  const existing = await prisma.pointsLedger.findUnique({ where: { sourceKey } });
+  let existing = null;
+  try {
+    existing = await prisma.pointsLedger.findUnique({ where: { sourceKey } });
+  } catch {}
+
   if (existing) {
-    throw new Error(`You have already claimed your ${milestone}-day streak bonus for this period.`);
+    return {
+      success: true,
+      alreadyClaimed: true,
+      pointsAwarded: 0,
+      message: `You have already claimed your ${milestone}-day streak bonus for this period.`,
+    };
   }
 
   const result = await awardPointsWithGrandChampionCheck(
@@ -1238,7 +1330,10 @@ export async function claimStreakBonusAction(milestone: 7 | 14 | 30) {
     sourceKey
   );
 
-  revalidatePath("/workspace");
+  try {
+    revalidatePath("/workspace");
+  } catch {}
+
   return {
     success: true,
     pointsAwarded: result.awarded,
