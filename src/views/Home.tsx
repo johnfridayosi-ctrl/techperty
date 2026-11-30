@@ -454,7 +454,6 @@ function Workspace({ preview }: { preview: any }) {
 
   const hideDonation = ["opportunities", "machines", "contact", "growth", "rewards", "membership", "partners", "partner-portal", "missions", "collaborators", "directory"].includes(active);
   const profile = member?.profile;
-  const points = member?.points?.balance ?? (demoMode ? 2400 : 0);
   const courses = preview?.courses || [];
   const classes = preview?.classes || [];
   const posts = member?.posts || preview?.posts || [];
@@ -468,6 +467,18 @@ function Workspace({ preview }: { preview: any }) {
   const canClaimDaily = !demoMode && Boolean(rewardsQuery.data?.pointsAccount?.canClaimDailyLogin);
   const currentStreak = rewardsQuery.data?.streakInfo?.currentStreak ?? (demoMode ? 3 : 1);
   const weekTracker = rewardsQuery.data?.streakInfo?.weekTracker;
+
+  const points = useMemo(() => {
+    if (demoMode) return 2400;
+    const rewardsBal = rewardsQuery.data?.pointsAccount?.balance;
+    const memberBal = member?.points?.balance;
+    if (typeof rewardsBal === "number" && typeof memberBal === "number") {
+      return Math.max(rewardsBal, memberBal);
+    }
+    if (typeof rewardsBal === "number") return rewardsBal;
+    if (typeof memberBal === "number") return memberBal;
+    return 0;
+  }, [demoMode, rewardsQuery.data?.pointsAccount?.balance, member?.points?.balance]);
 
   const claimDaily = trpc.member.claimDailyLogin.useMutation({
     onSuccess: (res: any) => {
@@ -934,7 +945,14 @@ function Workspace({ preview }: { preview: any }) {
             </Button>
           </>
         )}
-        <button onClick={() => go("rewards")} className="hidden items-center gap-2 rounded-full bg-amber-50 px-3 py-2 text-sm font-medium text-amber-700 sm:flex"><Award className="h-4 w-4" />{points.toLocaleString()} points</button>
+        <button
+          type="button"
+          onClick={() => go("rewards")}
+          className="flex items-center gap-1.5 sm:gap-2 rounded-full bg-amber-50 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm font-semibold text-amber-700 hover:bg-amber-100 transition shadow-xs cursor-pointer"
+        >
+          <Award className="h-4 w-4 text-amber-600 shrink-0" />
+          <span>{points.toLocaleString()} points</span>
+        </button>
         <button type="button" onClick={() => go("notifications")} title="Notifications & Announcements" aria-label="Notifications" className={`relative flex h-10 w-10 items-center justify-center rounded-full border transition ${active === "notifications" ? "border-purple-500 bg-purple-50 text-purple-700 ring-2 ring-purple-200" : "border-purple-200 text-slate-500 hover:bg-purple-50 hover:text-purple-900"}`}><Bell className="h-4 w-4" /><span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-purple-500" /></button>{!demoMode && (
           <button
             type="button"
@@ -1034,7 +1052,7 @@ function Overview({
   onOpenDonation?: () => void;
   onOpenPassport?: () => void;
 }) {
-  const { member, courses, classes, posts, opportunities, points, demoMode, user } = data;
+  const { member, courses, classes, posts, opportunities, points: initialPoints, demoMode, user } = data;
   const profilePct = member?.profile?.completionPct ?? (demoMode ? 68 : 20);
   const featuredCourse = courses[0];
   const utils = trpc.useUtils();
@@ -1042,6 +1060,16 @@ function Overview({
   const canClaimDaily = !demoMode && Boolean(rewardsQuery.data?.pointsAccount?.canClaimDailyLogin);
   const currentStreak = data.currentStreak ?? rewardsQuery.data?.streakInfo?.currentStreak ?? (demoMode ? 3 : 1);
   const weekTracker = data.weekTracker ?? rewardsQuery.data?.streakInfo?.weekTracker;
+
+  const points = useMemo(() => {
+    if (demoMode) return 2400;
+    const rewardsBal = rewardsQuery.data?.pointsAccount?.balance;
+    if (typeof rewardsBal === "number" && typeof initialPoints === "number") {
+      return Math.max(rewardsBal, initialPoints);
+    }
+    if (typeof rewardsBal === "number") return rewardsBal;
+    return initialPoints ?? 0;
+  }, [demoMode, rewardsQuery.data?.pointsAccount?.balance, initialPoints]);
 
   const claimDaily = trpc.member.claimDailyLogin.useMutation({
     onSuccess: (res: any) => {

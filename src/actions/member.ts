@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser, requireUser } from "@/lib/session";
 import { awardDailyLogin, awardPointsCapped, POINTS } from "@/lib/points";
 import { ensureStarterContent, withClassCalendarLink } from "@/lib/starter-content";
+import { ensureUserLoyaltyAccount } from "@/actions/rewards";
 import {
   BUSINESS_QUESTIONS,
   DAILY_LOGIN_POINTS,
@@ -49,7 +50,7 @@ export async function getMemberHome() {
         },
       }).catch(() => null),
       prisma.profile.findUnique({ where: { userId: user.id } }).catch(() => null),
-      prisma.pointsAccount.findUnique({ where: { userId: user.id } }).catch(() => null),
+      ensureUserLoyaltyAccount(user.id).then((r) => r.pointsAccount).catch(() => null),
       prisma.subscription.findFirst({
         where: { userId: user.id, status: "active" },
         include: { plan: true },
@@ -617,7 +618,7 @@ export async function getRewardsForUser() {
   const user = await requireUser();
 
   const [account, rewards, ledger, earnedSum] = await Promise.all([
-    prisma.pointsAccount.findUnique({ where: { userId: user.id } }),
+    ensureUserLoyaltyAccount(user.id).then((r) => r.pointsAccount).catch(() => null),
     prisma.reward.findMany({ where: { status: "available" } }),
     prisma.pointsLedger.findMany({
       where: { userId: user.id },
@@ -625,7 +626,7 @@ export async function getRewardsForUser() {
       take: 10,
     }),
     prisma.pointsLedger.aggregate({
-      where: { userId: user.id, amount: { gt: 0 } },
+      where: { userId: user.id },
       _sum: { amount: true },
     }),
   ]);

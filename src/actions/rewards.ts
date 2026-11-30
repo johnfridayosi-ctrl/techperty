@@ -76,6 +76,14 @@ export async function ensureUserLoyaltyAccount(userId: number) {
             programmeYear: currentYear,
           },
         });
+        await prisma.pointsLedger.create({
+          data: {
+            userId,
+            amount: 25,
+            reason: "Welcome registration bonus",
+            sourceKey: `welcome:${userId}`,
+          },
+        }).catch(() => null);
       } catch (err) {
         console.warn("[Rewards] Could not create pointsAccount:", err);
       }
@@ -94,6 +102,39 @@ export async function ensureUserLoyaltyAccount(userId: number) {
       } catch (err) {
         console.warn("[Rewards] Could not update pointsAccount rollover:", err);
       }
+    }
+
+    // Always reconcile with audited pointsLedger to ensure all streak, milestone,
+    // and activity points are fully accounted for
+    try {
+      const ledgerSum = await prisma.pointsLedger.aggregate({
+        where: { userId },
+        _sum: { amount: true },
+      });
+      const netLedger = Number(ledgerSum?._sum?.amount ?? 0);
+      if (pointsAccount) {
+        const curBalance = Number(pointsAccount.balance ?? 0);
+        const resolvedBalance = Math.max(curBalance, netLedger);
+        const resolvedLifetime = Math.max(Number(pointsAccount.lifetimeEarned ?? 0), resolvedBalance);
+        const resolvedAnnual = Math.max(Number(pointsAccount.annualPoints ?? 0), resolvedBalance);
+
+        if (resolvedBalance > curBalance) {
+          pointsAccount = await prisma.pointsAccount.update({
+            where: { userId },
+            data: {
+              balance: resolvedBalance,
+              lifetimeEarned: resolvedLifetime,
+              annualPoints: resolvedAnnual,
+            },
+          }).catch(() => pointsAccount);
+        }
+      } else if (netLedger > 0) {
+        fallbackAccount.balance = Math.max(fallbackAccount.balance, netLedger);
+        fallbackAccount.lifetimeEarned = Math.max(fallbackAccount.lifetimeEarned, netLedger);
+        fallbackAccount.annualPoints = Math.max(fallbackAccount.annualPoints, netLedger);
+      }
+    } catch (e) {
+      console.warn("[Rewards] pointsLedger reconciliation notice:", e);
     }
 
     if (!wallet) {
