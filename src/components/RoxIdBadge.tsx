@@ -60,7 +60,7 @@ export function RoxIdBadge({
         <div className="pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-r from-cyan-500/10 via-purple-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
         <RoxIdEmblem className="h-4.5 w-4.5" glowing />
         <div className="flex items-center gap-2">
-          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-cyan-300">
+          <span className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-300">
             ROX ID
           </span>
           <span className="h-3 w-px bg-white/20" />
@@ -96,7 +96,7 @@ export function RoxIdBadge({
 
       {/* Typography */}
       <div className="flex items-center gap-1.5">
-        <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-cyan-300/90">
+        <span className="text-xs font-mono font-bold uppercase tracking-widest text-cyan-300/90">
           ROX ID
         </span>
         <span className="h-2.5 w-px bg-white/25" />

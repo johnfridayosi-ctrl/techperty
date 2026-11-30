@@ -176,7 +176,7 @@ export function AdminCardOrdersManagement() {
             <div>
               <div className="text-xs font-medium text-slate-500">Total Card Orders</div>
               <div className="text-2xl font-bold text-slate-900 mt-1">{stats.totalOrders}</div>
-              <div className="text-[11px] text-slate-400 mt-0.5">Physical card requests</div>
+              <div className="text-xs text-slate-500 mt-0.5">Physical card requests</div>
             </div>
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-50 text-orange-600">
               <CreditCard className="h-5 w-5" />
@@ -191,7 +191,7 @@ export function AdminCardOrdersManagement() {
               <div className="text-2xl font-bold text-slate-900 mt-1">
                 ₦{stats.totalRevenue.toLocaleString()}
               </div>
-              <div className="text-[11px] text-emerald-600 font-medium mt-0.5">
+              <div className="text-xs text-emerald-600 font-medium mt-0.5">
                 ₦{CARD_PRICE_NAIRA.toLocaleString()} / card
               </div>
             </div>
@@ -208,7 +208,7 @@ export function AdminCardOrdersManagement() {
               <div className="text-2xl font-bold text-amber-600 mt-1">
                 {stats.processingCount}
               </div>
-              <div className="text-[11px] text-amber-700 mt-0.5">Production & preparation</div>
+              <div className="text-xs text-amber-700 mt-0.5">Production & preparation</div>
             </div>
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
               <Package className="h-5 w-5" />
@@ -223,7 +223,7 @@ export function AdminCardOrdersManagement() {
               <div className="text-2xl font-bold text-sky-600 mt-1">
                 {stats.inTransitCount + stats.deliveredCount}
               </div>
-              <div className="text-[11px] text-sky-700 mt-0.5">
+              <div className="text-xs text-sky-700 mt-0.5">
                 {stats.inTransitCount} on the way · {stats.deliveredCount} delivered
               </div>
             </div>
@@ -304,11 +304,11 @@ export function AdminCardOrdersManagement() {
                       <span className="font-mono text-xs font-bold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg">
                         {order.id}
                       </span>
-                      <Badge className="bg-orange-50 text-orange-700 border-orange-200 text-[10px] font-semibold">
+                      <Badge className="bg-orange-50 text-orange-700 border-orange-200 text-xs font-semibold px-2 py-0.5">
                         {order.memberTier.toUpperCase()} MEMBER
                       </Badge>
                       <Badge
-                        className={`text-[10px] font-semibold ${
+                        className={`text-xs font-semibold px-2 py-0.5 ${
                           order.paymentStatus === "paid"
                             ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                             : "bg-amber-50 text-amber-700 border-amber-200"
@@ -317,7 +317,7 @@ export function AdminCardOrdersManagement() {
                         {order.paymentStatus === "paid" ? "✓ Paid ₦2,080" : "Pending Payment"}
                       </Badge>
                       <Badge
-                        className={`text-[10px] font-semibold ${
+                        className={`text-xs font-semibold px-2 py-0.5 ${
                           order.fulfillmentMethod === "delivery"
                             ? "bg-blue-50 text-blue-700 border-blue-200"
                             : "bg-emerald-50 text-emerald-700 border-emerald-200"
@@ -374,7 +374,7 @@ export function AdminCardOrdersManagement() {
                   <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                     {/* Recipient info */}
                     <div className="rounded-2xl bg-slate-50 p-4 border border-slate-100 space-y-2">
-                      <div className="text-[10px] uppercase font-bold tracking-wider text-slate-400">
+                      <div className="text-xs uppercase font-bold tracking-wider text-slate-500">
                         Recipient & Contact
                       </div>
                       <div className="font-semibold text-slate-900 text-base">
@@ -403,7 +403,7 @@ export function AdminCardOrdersManagement() {
 
                     {/* Delivery Address */}
                     <div className="rounded-2xl bg-slate-50 p-4 border border-slate-100 space-y-2">
-                      <div className="text-[10px] uppercase font-bold tracking-wider text-slate-400">
+                      <div className="text-xs uppercase font-bold tracking-wider text-slate-500">
                         Physical Delivery Address
                       </div>
                       <div className="flex items-start gap-2 text-xs text-slate-800 leading-relaxed font-medium">
@@ -416,7 +416,7 @@ export function AdminCardOrdersManagement() {
                         </div>
                       </div>
                       {order.landmark && (
-                        <div className="text-[11px] text-slate-500 italic bg-white/80 px-2 py-1 rounded border border-slate-200/60">
+                        <div className="text-xs text-slate-600 italic bg-white/80 px-2.5 py-1 rounded border border-slate-200/60">
                           Landmark: {order.landmark}
                         </div>
                       )}
@@ -424,7 +424,7 @@ export function AdminCardOrdersManagement() {
 
                     {/* Courier Dispatch & Tracking */}
                     <div className="rounded-2xl bg-slate-50 p-4 border border-slate-100 space-y-2 md:col-span-2 lg:col-span-1">
-                      <div className="text-[10px] uppercase font-bold tracking-wider text-slate-400">
+                      <div className="text-xs uppercase font-bold tracking-wider text-slate-500">
                         Courier & Tracking
                       </div>
                       <div className="flex items-center justify-between text-xs">
@@ -451,12 +451,12 @@ export function AdminCardOrdersManagement() {
                         )}
                       </div>
                       {order.notes && (
-                        <div className="text-[11px] text-slate-600 bg-amber-50/60 p-2 rounded border border-amber-200/40">
+                        <div className="text-xs text-slate-600 bg-amber-50/60 p-2.5 rounded border border-amber-200/40">
                           <strong>Member Note:</strong> {order.notes}
                         </div>
                       )}
                       {order.adminNotes && (
-                        <div className="text-[11px] text-slate-600 bg-sky-50/60 p-2 rounded border border-sky-200/40">
+                        <div className="text-xs text-slate-600 bg-sky-50/60 p-2.5 rounded border border-sky-200/40">
                           <strong>Admin Note:</strong> {order.adminNotes}
                         </div>
                       )}
@@ -561,7 +561,7 @@ export function AdminCardOrdersManagement() {
                   placeholder="e.g. GIG-LG-982341 or DHL-441209"
                   className="rounded-xl border-slate-300 font-mono text-sm"
                 />
-                <span className="text-[10px] text-slate-500 mt-1 block">
+                <span className="text-xs text-slate-500 mt-1 block">
                   The member will see this code on their dashboard and in their notifications.
                 </span>
               </div>

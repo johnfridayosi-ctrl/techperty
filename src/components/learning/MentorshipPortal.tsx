@@ -200,7 +200,7 @@ export function MentorshipPortal({ user }: MentorshipPortalProps) {
                       <CardDescription className="text-xs text-slate-600 font-medium">
                         {mentor.title}
                       </CardDescription>
-                      <div className="text-[11px] font-semibold text-sky-600 mt-0.5">
+                      <div className="text-xs font-semibold text-sky-600 mt-0.5">
                         {mentor.organization}
                       </div>
                     </div>
@@ -222,7 +222,7 @@ export function MentorshipPortal({ user }: MentorshipPortalProps) {
                     <Badge
                       key={i}
                       variant="outline"
-                      className="border-slate-200 bg-slate-50 text-[10px] text-slate-700 font-medium"
+                      className="border-slate-200 bg-slate-50 text-xs text-slate-700 font-medium px-2 py-0.5"
                     >
                       {exp}
                     </Badge>
@@ -236,19 +236,19 @@ export function MentorshipPortal({ user }: MentorshipPortalProps) {
                     <span className="flex items-center gap-1">
                       <Clock className="h-3 w-3 text-slate-400" /> Availability
                     </span>
-                    <span className="font-semibold text-slate-800 text-[11px]">{mentor.availability}</span>
+                    <span className="font-semibold text-slate-800 text-xs">{mentor.availability}</span>
                   </div>
                   <div className="flex items-center justify-between text-slate-500">
                     <span className="flex items-center gap-1">
                       <DollarSign className="h-3 w-3 text-slate-400" /> Pricing
                     </span>
-                    <span className="font-semibold text-emerald-700 text-[11px]">{mentor.pricing}</span>
+                    <span className="font-semibold text-emerald-700 text-xs">{mentor.pricing}</span>
                   </div>
                 </div>
 
                 {/* Services list */}
                 <div className="space-y-1">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
                     Advisory Services
                   </div>
                   {mentor.services.map((srv) => (
@@ -257,7 +257,7 @@ export function MentorshipPortal({ user }: MentorshipPortalProps) {
                       className="flex items-center justify-between rounded-xl border border-slate-100 bg-white p-2 text-xs"
                     >
                       <span className="font-medium text-slate-800 line-clamp-1">{srv.name}</span>
-                      <span className="text-[10px] text-slate-500 shrink-0 font-mono">{srv.duration}</span>
+                      <span className="text-xs text-slate-500 shrink-0 font-mono">{srv.duration}</span>
                     </div>
                   ))}
                 </div>
@@ -295,7 +295,7 @@ export function MentorshipPortal({ user }: MentorshipPortalProps) {
                 <Card key={bk.id} className="border-slate-200/90 shadow-xs space-y-3 p-5">
                   <div className="flex items-start justify-between">
                     <div>
-                      <Badge className="bg-sky-100 text-sky-800 text-[10px] font-semibold border-0">
+                      <Badge className="bg-sky-100 text-sky-800 text-xs font-semibold px-2 py-0.5 border-0">
                         {bk.status.toUpperCase()}
                       </Badge>
                       <h4 className="font-bold text-slate-900 text-sm mt-1">{bk.service}</h4>

@@ -170,7 +170,7 @@ export function MembershipCardOrderModal({
                   <h2 className="text-xl font-bold tracking-tight text-white">
                     Order Physical Smart Membership Card
                   </h2>
-                  <Badge className="bg-purple-500/20 text-purple-200 border-purple-500/40 text-[10px]">
+                  <Badge className="bg-purple-500/20 text-purple-200 border-purple-500/40 text-xs font-semibold px-2 py-0.5">
                     NFC Enabled
                   </Badge>
                 </div>
@@ -272,14 +272,14 @@ export function MembershipCardOrderModal({
                       <span className="text-xs font-bold tracking-widest uppercase text-white">
                         ROX TECH
                       </span>
-                      <span className="block text-[8px] text-purple-300 font-medium tracking-wider">
+                      <span className="block text-xs text-purple-200 font-medium tracking-wider">
                         SMART MEMBERSHIP CARD
                       </span>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <Wifi className="h-4 w-4 text-white/70 rotate-90" />
-                    <Badge className="bg-purple-500/30 text-purple-200 border-purple-400/40 text-[9px] uppercase font-bold tracking-wider">
+                    <Badge className="bg-purple-500/30 text-purple-200 border-purple-400/40 text-xs uppercase font-bold tracking-wider px-2 py-0.5">
                       {memberTier}
                     </Badge>
                   </div>
@@ -290,7 +290,7 @@ export function MembershipCardOrderModal({
                   <div className="h-8 w-11 rounded bg-gradient-to-tr from-amber-400 via-yellow-200 to-amber-500 border border-amber-300/60 shadow-inner flex items-center justify-center opacity-90">
                     <div className="grid grid-cols-2 gap-1 w-7 h-5 opacity-40 border border-amber-800/40 rounded-sm" />
                   </div>
-                  <span className="text-[10px] font-mono tracking-widest text-slate-400">
+                  <span className="text-xs font-mono tracking-widest text-slate-300">
                     NFC · EMV SMART CARD
                   </span>
                 </div>
@@ -298,7 +298,7 @@ export function MembershipCardOrderModal({
                 {/* Card Bottom Row */}
                 <div className="flex items-end justify-between">
                   <div>
-                    <div className="text-[9px] uppercase tracking-wider text-slate-400">
+                    <div className="text-xs uppercase tracking-wider text-purple-200 font-semibold">
                       CARDHOLDER NAME
                     </div>
                     <div className="text-sm font-semibold tracking-wide text-white uppercase truncate max-w-[230px]">
@@ -306,7 +306,7 @@ export function MembershipCardOrderModal({
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-[9px] uppercase tracking-wider text-slate-400">
+                    <div className="text-xs uppercase tracking-wider text-purple-200 font-semibold">
                       FULFILLMENT
                     </div>
                     <div className="text-xs font-semibold text-orange-400">
@@ -363,11 +363,11 @@ export function MembershipCardOrderModal({
                   <div>
                     <div className="flex items-center gap-1.5">
                       <span className="text-xs font-bold text-slate-900">Free Office Pick Up</span>
-                      <Badge className="bg-emerald-100 text-emerald-800 border-0 text-[10px] py-0 px-1.5 font-bold">
+                      <Badge className="bg-emerald-100 text-emerald-800 border-0 text-xs py-0.5 px-2 font-bold">
                         Free
                       </Badge>
                     </div>
-                    <p className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
+                    <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
                       Collect at our Techperty Community Hub desk once produced.
                     </p>
                   </div>
@@ -394,11 +394,11 @@ export function MembershipCardOrderModal({
                   <div>
                     <div className="flex items-center gap-1.5">
                       <span className="text-xs font-bold text-slate-900">Physical Delivery</span>
-                      <Badge className="bg-purple-100 text-purple-800 border-0 text-[10px] py-0 px-1.5 font-bold">
+                      <Badge className="bg-purple-100 text-purple-800 border-0 text-xs py-0.5 px-2 font-bold">
                         Arranged
                       </Badge>
                     </div>
-                    <p className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
+                    <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
                       Physical delivery can be arranged to your physical address across Nigeria.
                     </p>
                   </div>
@@ -429,7 +429,7 @@ export function MembershipCardOrderModal({
                     placeholder="e.g. Adebayo Ogunlesi"
                     className="rounded-xl border-slate-300"
                   />
-                  <span className="text-[10px] text-slate-500 mt-0.5 block">
+                  <span className="text-xs text-slate-500 mt-0.5 block">
                     This exact name will appear on your physical smart membership card.
                   </span>
                 </div>
@@ -446,7 +446,7 @@ export function MembershipCardOrderModal({
                     placeholder="e.g. 0803 123 4567"
                     className="rounded-xl border-slate-300"
                   />
-                  <span className="text-[10px] text-slate-500 mt-0.5 block">
+                  <span className="text-xs text-slate-500 mt-0.5 block">
                     For notifications and pick-up/courier coordination.
                   </span>
                 </div>
@@ -545,7 +545,7 @@ export function MembershipCardOrderModal({
                 <span>Total Amount Due</span>
                 <span className="text-purple-700">₦{CARD_PRICE_NAIRA.toLocaleString()}</span>
               </div>
-              <div className="flex items-center gap-1.5 text-[11px] text-slate-500 pt-1">
+              <div className="flex items-center gap-1.5 text-xs text-slate-500 pt-1">
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
                 <span>
                   Processed securely via Paystack. Free office pick up; physical delivery can be arranged.

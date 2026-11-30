@@ -142,12 +142,12 @@ export function FancyLiveDailyStreakButton({
 
           {/* Live Claim CTA / Active Indicator */}
           {canClaimDaily ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 px-2 py-0.5 text-[10px] font-bold text-white shadow-xs animate-pulse">
+            <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 px-2.5 py-0.5 text-xs font-bold text-white shadow-xs animate-pulse">
               <Zap className="h-3 w-3 fill-current" />
               <span>Claim +5</span>
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/90 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/90 px-2 py-0.5 text-xs font-bold text-emerald-800">
               <CheckCircle2 className="h-3 w-3 text-emerald-600" />
               <span className="hidden md:inline">Done</span>
             </span>
@@ -288,7 +288,7 @@ export function DailyStreakCard({
                   <span className="text-xs font-bold uppercase tracking-wider text-amber-800">
                     Daily Check-in
                   </span>
-                  <Badge className="bg-amber-100 text-amber-900 border-amber-300 text-[10px] font-bold px-2 py-0">
+                  <Badge className="bg-amber-100 text-amber-900 border-amber-300 text-xs font-bold px-2.5 py-0.5">
                     Live
                   </Badge>
                 </div>
@@ -323,7 +323,7 @@ export function DailyStreakCard({
                       : "border-slate-200/80 bg-white/70 text-slate-500 opacity-80"
                   }`}
                 >
-                  <span className="text-[10px] font-bold uppercase tracking-wider">
+                  <span className="text-xs font-bold uppercase tracking-wider">
                     {item.day}
                   </span>
 
@@ -344,7 +344,7 @@ export function DailyStreakCard({
                   </div>
 
                   <span
-                    className={`text-[10px] font-extrabold ${
+                    className={`text-xs font-bold ${
                       item.isClaimed
                         ? "text-emerald-700"
                         : item.isToday
@@ -498,7 +498,7 @@ function DailyStreakModal({
                         : "border-slate-200 bg-slate-50/70 text-slate-400"
                     }`}
                   >
-                    <span className="text-[10px] uppercase font-bold">{item.day}</span>
+                    <span className="text-xs uppercase font-bold">{item.day}</span>
                     <div className="my-1.5 flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold">
                       {item.isClaimed ? (
                         <span className="h-6 w-6 rounded-full bg-emerald-500 text-white flex items-center justify-center">
@@ -512,7 +512,7 @@ function DailyStreakModal({
                         <span className="text-slate-400">{item.dayNumber}</span>
                       )}
                     </div>
-                    <span className="text-[10px] font-extrabold text-slate-600">
+                    <span className="text-xs font-bold text-slate-700">
                       +{item.points}
                     </span>
                   </div>
@@ -565,12 +565,12 @@ function DailyStreakModal({
               {/* 7-Day Milestone */}
               <div className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200/80 bg-slate-50/50">
                 <div className="flex items-center gap-2">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-100 text-amber-800 font-bold text-[11px]">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-100 text-amber-800 font-bold text-xs">
                     7d
                   </div>
                   <div>
                     <div className="font-bold text-slate-900">Weekly Champion</div>
-                    <div className="text-[10px] text-slate-500">7-day continuous participation</div>
+                    <div className="text-xs text-slate-500">7-day continuous participation</div>
                   </div>
                 </div>
                 {onClaimMilestone && currentStreak >= 7 ? (
@@ -578,12 +578,12 @@ function DailyStreakModal({
                     size="sm"
                     disabled={claimingMilestone === 7}
                     onClick={() => handleMilestoneClaim(7)}
-                    className="h-7 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold px-2.5 cursor-pointer shadow-xs"
+                    className="h-7 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 cursor-pointer shadow-xs"
                   >
                     {claimingMilestone === 7 ? "Claiming..." : "Claim +15 Pts"}
                   </Button>
                 ) : (
-                  <Badge className="bg-amber-100 text-amber-800 border-0 font-bold">
+                  <Badge className="bg-amber-100 text-amber-800 border-0 font-bold text-xs">
                     +15 Pts Bonus
                   </Badge>
                 )}
@@ -592,12 +592,12 @@ function DailyStreakModal({
               {/* 14-Day Milestone */}
               <div className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200/80 bg-slate-50/50">
                 <div className="flex items-center gap-2">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-purple-100 text-purple-800 font-bold text-[11px]">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-purple-100 text-purple-800 font-bold text-xs">
                     14d
                   </div>
                   <div>
                     <div className="font-bold text-slate-900">Fortnight Momentum</div>
-                    <div className="text-[10px] text-slate-500">Two weeks unbroken check-ins</div>
+                    <div className="text-xs text-slate-500">Two weeks unbroken check-ins</div>
                   </div>
                 </div>
                 {onClaimMilestone && currentStreak >= 14 ? (
@@ -605,12 +605,12 @@ function DailyStreakModal({
                     size="sm"
                     disabled={claimingMilestone === 14}
                     onClick={() => handleMilestoneClaim(14)}
-                    className="h-7 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-bold px-2.5 cursor-pointer shadow-xs"
+                    className="h-7 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold px-3 cursor-pointer shadow-xs"
                   >
                     {claimingMilestone === 14 ? "Claiming..." : "Claim +30 Pts"}
                   </Button>
                 ) : (
-                  <Badge className="bg-purple-100 text-purple-800 border-0 font-bold">
+                  <Badge className="bg-purple-100 text-purple-800 border-0 font-bold text-xs">
                     +30 Pts Bonus
                   </Badge>
                 )}
@@ -619,12 +619,12 @@ function DailyStreakModal({
               {/* 30-Day Milestone */}
               <div className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200/80 bg-slate-50/50">
                 <div className="flex items-center gap-2">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-100 text-rose-800 font-bold text-[11px]">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-100 text-rose-800 font-bold text-xs">
                     30d
                   </div>
                   <div>
                     <div className="font-bold text-slate-900">Habit Master Pioneer</div>
-                    <div className="text-[10px] text-slate-500">Monthly consecutive participation</div>
+                    <div className="text-xs text-slate-500">Monthly consecutive participation</div>
                   </div>
                 </div>
                 {onClaimMilestone && currentStreak >= 30 ? (
@@ -632,12 +632,12 @@ function DailyStreakModal({
                     size="sm"
                     disabled={claimingMilestone === 30}
                     onClick={() => handleMilestoneClaim(30)}
-                    className="h-7 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold px-2.5 cursor-pointer shadow-xs"
+                    className="h-7 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 cursor-pointer shadow-xs"
                   >
                     {claimingMilestone === 30 ? "Claiming..." : "Claim +75 Pts"}
                   </Button>
                 ) : (
-                  <Badge className="bg-rose-100 text-rose-800 border-0 font-bold">
+                  <Badge className="bg-rose-100 text-rose-800 border-0 font-bold text-xs">
                     Exclusive Badge + 75 Pts
                   </Badge>
                 )}

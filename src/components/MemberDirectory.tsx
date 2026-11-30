@@ -273,7 +273,7 @@ export function MemberDirectory({
               <ShieldCheck className="h-4 w-4 text-purple-600" />
               <span>Privacy-Protected Directory</span>
             </div>
-            <div className="text-[11px] text-slate-500 font-normal">
+            <div className="text-xs text-slate-500 font-normal">
               Private contact details are shielded. Messages route securely through member passports.
             </div>
           </div>
@@ -374,9 +374,9 @@ export function MemberDirectory({
                           <h3 className="font-bold text-sm text-slate-950 truncate max-w-[130px]">
                             {member.name}
                           </h3>
-                          <MembershipTierBadge tier={member.tier} className="text-[10px] py-0 px-1.5" />
+                          <MembershipTierBadge tier={member.tier} className="text-xs py-0.5 px-2" />
                         </div>
-                        <div className="text-[11px] text-purple-700 font-mono font-semibold">
+                        <div className="text-xs text-purple-700 font-mono font-semibold">
                           {member.membershipId}
                         </div>
                       </div>
@@ -407,7 +407,7 @@ export function MemberDirectory({
                   {/* Occupation & Location */}
                   <div>
                     <div className="text-xs font-bold text-slate-900">{member.occupation}</div>
-                    <div className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-500">
+                    <div className="mt-0.5 flex items-center gap-1 text-xs text-slate-500">
                       <MapPin className="h-3 w-3 text-purple-600 shrink-0" />
                       <span>{member.location}</span>
                       <span>·</span>
@@ -421,7 +421,7 @@ export function MemberDirectory({
                   </p>
 
                   {/* Collaboration Status Pill */}
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/70 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800">
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/70 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                     {member.collaborationStatus}
                   </div>
@@ -432,13 +432,13 @@ export function MemberDirectory({
                       {member.skills.slice(0, 4).map((skill) => (
                         <span
                           key={skill}
-                          className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-slate-700"
+                          className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700"
                         >
                           {skill}
                         </span>
                       ))}
                       {member.skills.length > 4 && (
-                        <span className="rounded-lg bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
+                        <span className="rounded-lg bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-500">
                           +{member.skills.length - 4}
                         </span>
                       )}
@@ -446,7 +446,7 @@ export function MemberDirectory({
                   </div>
 
                   {/* Verified Badges Strip */}
-                  <div className="flex items-center gap-1 text-[10px] text-purple-800 font-semibold pt-1">
+                  <div className="flex items-center gap-1 text-xs text-purple-800 font-semibold pt-1">
                     <ShieldCheck className="h-3.5 w-3.5 text-purple-600 shrink-0" />
                     <span className="truncate">{member.verifiedBadges.join(" · ")}</span>
                   </div>

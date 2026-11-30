@@ -251,7 +251,7 @@ export default function AdminPartnersManagement() {
                     <tr key={p.id} className="hover:bg-slate-50/70 transition">
                       <td className="p-4">
                         <div className="font-bold text-slate-900 text-sm">{p.businessName}</div>
-                        <div className="text-[11px] text-slate-500 flex items-center gap-2 mt-0.5">
+                        <div className="text-xs text-slate-500 flex items-center gap-2 mt-0.5">
                           <span>{p.location}</span>
                           {p.manager && (
                             <span className="text-purple-700">
@@ -271,17 +271,17 @@ export default function AdminPartnersManagement() {
                           title="Click to cycle status: Registered -> Featured -> Verified"
                         >
                           {p.verificationStatus === "featured" ? (
-                            <Badge className="bg-gradient-to-r from-amber-500 to-amber-600 text-white border-0 text-[10px] gap-1">
+                            <Badge className="bg-gradient-to-r from-amber-500 to-amber-600 text-white border-0 text-xs px-2 py-0.5 gap-1">
                               <Sparkles className="h-3 w-3" />
                               Featured
                             </Badge>
                           ) : p.verificationStatus === "verified" ? (
-                            <Badge className="bg-gradient-to-r from-cyan-600 to-blue-600 text-white border-0 text-[10px] gap-1">
+                            <Badge className="bg-gradient-to-r from-cyan-600 to-blue-600 text-white border-0 text-xs px-2 py-0.5 gap-1">
                               <CheckCircle2 className="h-3 w-3" />
                               Verified
                             </Badge>
                           ) : (
-                            <Badge variant="outline" className="border-slate-300 text-slate-600 text-[10px]">
+                            <Badge variant="outline" className="border-slate-300 text-slate-600 text-xs px-2 py-0.5">
                               Registered
                             </Badge>
                           )}
@@ -289,7 +289,7 @@ export default function AdminPartnersManagement() {
                       </td>
                       <td className="p-4">
                         <Badge
-                          className={`text-[10px] border-0 ${
+                          className={`text-xs px-2 py-0.5 border-0 font-semibold ${
                             p.status === "active"
                               ? "bg-emerald-100 text-emerald-800"
                               : p.status === "suspended"
@@ -309,7 +309,7 @@ export default function AdminPartnersManagement() {
                             onClick={() => handleUpdateStatus(p.id, "suspended")}
                             size="sm"
                             variant="outline"
-                            className="text-rose-600 hover:bg-rose-50 rounded-xl text-[11px] h-8"
+                            className="text-rose-600 hover:bg-rose-50 rounded-xl text-xs h-8"
                           >
                             Suspend
                           </Button>
@@ -317,7 +317,7 @@ export default function AdminPartnersManagement() {
                           <Button
                             onClick={() => handleUpdateStatus(p.id, "active")}
                             size="sm"
-                            className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[11px] h-8"
+                            className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs h-8"
                           >
                             Activate
                           </Button>
@@ -355,7 +355,7 @@ export default function AdminPartnersManagement() {
                     <td className="p-4 font-semibold text-slate-900">{r.partner?.businessName}</td>
                     <td className="p-4">
                       <div className="font-medium text-slate-800">{r.user?.name || "Member"}</div>
-                      <div className="text-[10px] text-slate-400">{r.user?.referralCode} ({r.user?.membershipTier})</div>
+                      <div className="text-xs text-slate-500">{r.user?.referralCode} ({r.user?.membershipTier})</div>
                     </td>
                     <td className="p-4 text-slate-700">{r.offer?.title}</td>
                     <td className="p-4 font-bold text-emerald-700">₦{(r.savingsAmount || 0).toLocaleString()}</td>
@@ -382,17 +382,17 @@ export default function AdminPartnersManagement() {
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-sm text-slate-900">Partner: {i.partner?.businessName}</span>
-                    <Badge variant={i.status === "pending" ? "destructive" : "default"} className="text-[10px]">
+                    <Badge variant={i.status === "pending" ? "destructive" : "default"} className="text-xs px-2 py-0.5 font-semibold">
                       {i.status}
                     </Badge>
                   </div>
                   <span className="text-xs text-slate-500">Reported by: {i.user?.name} ({i.user?.email})</span>
                 </div>
-                <span className="text-[11px] text-slate-400">{new Date(i.createdAt).toLocaleDateString()}</span>
+                <span className="text-xs text-slate-500">{new Date(i.createdAt).toLocaleDateString()}</span>
               </div>
 
               <div className="p-3 bg-rose-50 rounded-xl border border-rose-200 text-xs text-rose-900">
-                <strong className="block text-[11px] uppercase font-bold text-rose-800 mb-1">
+                <strong className="block text-xs uppercase font-bold text-rose-800 mb-1">
                   Category: {i.issueCategory.replace(/_/g, " ")}
                 </strong>
                 {i.description}
@@ -430,13 +430,13 @@ export default function AdminPartnersManagement() {
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-sm text-slate-900">{t.subject}</span>
-                    <Badge variant="outline" className="text-[10px] capitalize">
+                    <Badge variant="outline" className="text-xs font-semibold px-2 py-0.5 capitalize">
                       {t.status}
                     </Badge>
                   </div>
                   <span className="text-xs text-purple-700 font-medium">Partner: {t.partner?.businessName}</span>
                 </div>
-                <span className="text-[11px] text-slate-400">{new Date(t.createdAt).toLocaleDateString()}</span>
+                <span className="text-xs text-slate-500">{new Date(t.createdAt).toLocaleDateString()}</span>
               </div>
 
               <p className="text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200">
@@ -445,7 +445,7 @@ export default function AdminPartnersManagement() {
 
               {t.adminReply && (
                 <div className="p-3 bg-purple-50 rounded-xl border border-purple-200 text-xs text-purple-900">
-                  <strong className="block text-[11px] text-purple-700 mb-0.5">Response:</strong>
+                  <strong className="block text-xs text-purple-700 mb-0.5">Response:</strong>
                   {t.adminReply}
                 </div>
               )}

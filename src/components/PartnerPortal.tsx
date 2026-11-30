@@ -674,14 +674,14 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
                 ) : (
                   <div className="sm:col-span-2 rounded-2xl bg-purple-50/80 border border-purple-200/90 p-3.5 flex items-center justify-between">
                     <div>
-                      <span className="text-[11px] font-bold text-purple-950 uppercase tracking-wider block">
+                      <span className="text-xs font-bold text-purple-950 uppercase tracking-wider block">
                         Linked Member Account
                       </span>
                       <span className="text-xs text-purple-800 font-medium">
                         {user.name || "Member"} ({user.email})
                       </span>
                     </div>
-                    <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 border border-emerald-300 px-2.5 py-1 rounded-full">
+                    <span className="text-xs font-bold text-emerald-700 bg-emerald-100 border border-emerald-300 px-2.5 py-1 rounded-full">
                       Logged In ✓
                     </span>
                   </div>
@@ -869,7 +869,7 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
             <div className="space-y-2">
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                <Badge className="bg-white/10 text-cyan-300 border-white/20 uppercase tracking-widest text-[10px]">
+                <Badge className="bg-white/10 text-cyan-300 border-white/20 uppercase tracking-widest text-xs font-semibold px-2 py-0.5">
                   {partner.verificationStatus} Partner
                 </Badge>
                 <span className="text-xs text-purple-200 font-medium capitalize">
@@ -1161,7 +1161,7 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
                         <span className="font-bold text-slate-900 text-sm">{offer.title}</span>
                         <Badge
                           variant={offer.isActive ? "default" : "secondary"}
-                          className={`text-[10px] ${offer.isActive ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600"}`}
+                          className={`text-xs font-semibold px-2 py-0.5 ${offer.isActive ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600"}`}
                         >
                           {offer.isActive ? "Active" : "Paused"}
                         </Badge>
@@ -1369,12 +1369,12 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
                         <td className="p-4 font-mono font-bold text-purple-900">{r.voucherCode}</td>
                         <td className="p-4">
                           <div className="font-semibold text-slate-900">{r.user?.name || "Member"}</div>
-                          <div className="text-[11px] text-slate-400">{r.user?.referralCode || `ROX-${r.userId}`}</div>
+                          <div className="text-xs text-slate-500">{r.user?.referralCode || `ROX-${r.userId}`}</div>
                         </td>
                         <td className="p-4 font-medium text-slate-800">{r.offer?.title}</td>
                         <td className="p-4 font-bold text-emerald-700">₦{(r.savingsAmount || 0).toLocaleString()}</td>
                         <td className="p-4">
-                          <Badge className="bg-emerald-100 text-emerald-800 border-0 text-[10px]">
+                          <Badge className="bg-emerald-100 text-emerald-800 border-0 text-xs font-semibold px-2 py-0.5">
                             {r.status}
                           </Badge>
                         </td>
@@ -1466,18 +1466,18 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
                 <Card key={t.id} className="rounded-2xl border-slate-200 bg-white p-5 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-sm text-slate-900">{t.subject}</span>
-                    <Badge variant="outline" className="text-[10px] capitalize">
+                    <Badge variant="outline" className="text-xs font-semibold px-2 py-0.5 capitalize">
                       {t.status}
                     </Badge>
                   </div>
                   <p className="text-xs text-slate-600">{t.message}</p>
                   {t.adminReply && (
                     <div className="p-3 bg-purple-50 rounded-xl border border-purple-200 text-xs text-purple-900 mt-2">
-                      <strong className="block text-[11px] text-purple-700 mb-1">Community Team Reply:</strong>
+                      <strong className="block text-xs text-purple-700 mb-1">Community Team Reply:</strong>
                       {t.adminReply}
                     </div>
                   )}
-                  <span className="text-[10px] text-slate-400 block pt-1">
+                  <span className="text-xs text-slate-500 block pt-1">
                     Submitted on {new Date(t.createdAt).toLocaleDateString()}
                   </span>
                 </Card>

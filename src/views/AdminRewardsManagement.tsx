@@ -417,7 +417,7 @@ export default function AdminRewardsManagement() {
           <Wallet className="h-3.5 w-3.5" />
           Withdrawal Requests
           {pendingWithdrawals.length > 0 && (
-            <Badge className="bg-amber-500 text-white text-[10px] px-1.5 py-0">
+            <Badge className="bg-amber-500 text-white text-xs px-2 py-0.5">
               {pendingWithdrawals.length}
             </Badge>
           )}
@@ -446,7 +446,7 @@ export default function AdminRewardsManagement() {
           <CheckCircle2 className="h-3.5 w-3.5" />
           Proof Submissions
           {pendingSubmissions.length > 0 && (
-            <Badge className="bg-purple-500 text-white text-[10px] px-1.5 py-0">
+            <Badge className="bg-purple-500 text-white text-xs px-2 py-0.5">
               {pendingSubmissions.length}
             </Badge>
           )}
@@ -551,12 +551,12 @@ export default function AdminRewardsManagement() {
                               />
                               <div>
                                 <span className="font-bold text-slate-900 block">{reward.name}</span>
-                                <span className="text-[11px] text-slate-500 line-clamp-1">{reward.description}</span>
+                                <span className="text-xs text-slate-500 line-clamp-1">{reward.description}</span>
                               </div>
                             </div>
                           </td>
                           <td className="py-3 px-4 whitespace-nowrap">
-                            <Badge className="bg-purple-50 text-purple-700 border-purple-200 capitalize text-[10px]">
+                            <Badge className="bg-purple-50 text-purple-700 border-purple-200 capitalize text-xs px-2 py-0.5">
                               {reward.category?.replace(/_/g, " ")}
                             </Badge>
                           </td>
@@ -673,7 +673,7 @@ export default function AdminRewardsManagement() {
                             </td>
                             <td className="py-3 px-4">
                               <span className="font-semibold text-slate-900 block">{rdm.user?.name || "Member"}</span>
-                              <span className="text-[10px] text-slate-400 font-mono">{rdm.user?.referralCode}</span>
+                              <span className="text-xs text-slate-500 font-mono">{rdm.user?.referralCode}</span>
                             </td>
                             <td className="py-3 px-4">
                               <span className="font-medium text-slate-800">{rdm.reward?.name}</span>
@@ -681,7 +681,7 @@ export default function AdminRewardsManagement() {
                             <td className="py-3 px-4 whitespace-nowrap">
                               <span className="text-amber-700 font-bold block">-{rdm.pointsDeducted} PTS</span>
                               {rdm.cashPaid > 0 && (
-                                <span className="text-slate-600 text-[11px] block">-₦{rdm.cashPaid.toLocaleString()}</span>
+                                <span className="text-slate-600 text-xs block">-₦{rdm.cashPaid.toLocaleString()}</span>
                               )}
                             </td>
                             <td className="py-3 px-4 text-xs text-slate-600 max-w-xs truncate" title={rdm.deliveryDetails}>
@@ -812,33 +812,33 @@ export default function AdminRewardsManagement() {
           {auditReportQuery.data && (
             <div className="grid gap-4 sm:grid-cols-4">
               <Card className="p-4 border-slate-200 bg-white">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Recent Audit Records</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Recent Audit Records</span>
                 <p className="text-2xl font-black text-slate-900 mt-1">{auditReportQuery.data.recentLedgerEntries.length}</p>
-                <p className="text-[10px] text-slate-400 mt-0.5">Immutable records</p>
+                <p className="text-xs text-slate-500 mt-0.5">Immutable records</p>
               </Card>
 
               <Card className="p-4 border-slate-200 bg-white">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Total Credits</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">Total Credits</span>
                 <p className="text-2xl font-black text-emerald-700 mt-1">
                   {Object.values(auditReportQuery.data.auditSummary).reduce((acc: number, curr: any) => acc + (curr.credits || 0), 0).toLocaleString()}
                 </p>
-                <p className="text-[10px] text-slate-400 mt-0.5">Points & Naira credited</p>
+                <p className="text-xs text-slate-500 mt-0.5">Points & Naira credited</p>
               </Card>
 
               <Card className="p-4 border-slate-200 bg-white">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-rose-700">Total Debits</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-rose-700">Total Debits</span>
                 <p className="text-2xl font-black text-rose-700 mt-1">
                   {Object.values(auditReportQuery.data.auditSummary).reduce((acc: number, curr: any) => acc + (curr.debits || 0), 0).toLocaleString()}
                 </p>
-                <p className="text-[10px] text-slate-400 mt-0.5">Redemptions & payouts</p>
+                <p className="text-xs text-slate-500 mt-0.5">Redemptions & payouts</p>
               </Card>
 
               <Card className="p-4 border-slate-200 bg-white">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-purple-700">Reversal Entries</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-purple-700">Reversal Entries</span>
                 <p className="text-2xl font-black text-purple-700 mt-1">
                   {auditReportQuery.data.recentLedgerEntries.filter((e: any) => e.isReversal).length}
                 </p>
-                <p className="text-[10px] text-slate-400 mt-0.5">Authorized audit corrections</p>
+                <p className="text-xs text-slate-500 mt-0.5">Authorized audit corrections</p>
               </Card>
             </div>
           )}
@@ -890,7 +890,7 @@ export default function AdminRewardsManagement() {
                             User #{entry.userId}
                           </td>
                           <td className="py-2.5 px-3 whitespace-nowrap">
-                            <Badge variant="outline" className="text-[10px] capitalize">
+                            <Badge variant="outline" className="text-xs px-2 py-0.5 capitalize">
                               {entry.balanceType?.replace(/_/g, " ")}
                             </Badge>
                           </td>
@@ -899,7 +899,7 @@ export default function AdminRewardsManagement() {
                           </td>
                           <td className="py-2.5 px-3 text-slate-600 text-xs max-w-xs truncate" title={entry.description}>
                             {entry.isReversal && (
-                              <Badge variant="destructive" className="mr-1 text-[9px] py-0 px-1">
+                              <Badge variant="destructive" className="mr-1 text-xs py-0.5 px-1.5 font-bold">
                                 REVERSAL
                               </Badge>
                             )}
@@ -919,7 +919,7 @@ export default function AdminRewardsManagement() {
                               : `₦${entry.runningBalance.toLocaleString()}`}
                           </td>
                           <td className="py-2.5 px-3 text-center whitespace-nowrap text-xs">
-                            <Badge className="bg-slate-100 text-slate-700 text-[10px]">
+                            <Badge className="bg-slate-100 text-slate-700 text-xs px-2 py-0.5">
                               {entry.status}
                             </Badge>
                           </td>
@@ -968,7 +968,7 @@ export default function AdminRewardsManagement() {
                             <h4 className="text-sm font-bold text-slate-900">
                               {req.user?.name || req.user?.email}
                             </h4>
-                            <Badge variant="outline" className="text-[10px]">
+                            <Badge variant="outline" className="text-xs px-2 py-0.5">
                               User #{req.userId}
                             </Badge>
                           </div>
@@ -981,7 +981,7 @@ export default function AdminRewardsManagement() {
                           <div className="text-2xl font-black text-emerald-700">
                             ₦{req.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                           </div>
-                          <Badge className="bg-amber-100 text-amber-800 border-amber-200 text-[10px]">
+                          <Badge className="bg-amber-100 text-amber-800 border-amber-200 text-xs px-2 py-0.5">
                             PENDING PAYOUT
                           </Badge>
                         </div>
@@ -1175,12 +1175,12 @@ export default function AdminRewardsManagement() {
                       <tr key={task.id} className="hover:bg-slate-50">
                         <td className="py-3">
                           <div className="font-bold text-slate-900">{task.title}</div>
-                          <div className="text-[11px] text-slate-500 line-clamp-1 max-w-sm">
+                          <div className="text-xs text-slate-500 line-clamp-1 max-w-sm">
                             {task.description}
                           </div>
                         </td>
                         <td className="py-3">
-                          <Badge variant="outline" className="uppercase text-[10px]">
+                          <Badge variant="outline" className="uppercase text-xs px-2 py-0.5">
                             {task.category}
                           </Badge>
                         </td>
@@ -1192,11 +1192,11 @@ export default function AdminRewardsManagement() {
                         </td>
                         <td className="py-3">
                           {task.requiresProof ? (
-                            <Badge className="bg-purple-100 text-purple-800 border-purple-200 text-[10px]">
+                            <Badge className="bg-purple-100 text-purple-800 border-purple-200 text-xs px-2 py-0.5">
                               Requires Proof
                             </Badge>
                           ) : (
-                            <Badge className="bg-slate-100 text-slate-700 text-[10px]">
+                            <Badge className="bg-slate-100 text-slate-700 text-xs px-2 py-0.5">
                               Instant Claim
                             </Badge>
                           )}
@@ -1209,7 +1209,7 @@ export default function AdminRewardsManagement() {
                                 data: { active: !task.active },
                               })
                             }
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                            className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
                               task.active
                                 ? "bg-emerald-100 text-emerald-800"
                                 : "bg-slate-200 text-slate-600"
@@ -1452,10 +1452,10 @@ export default function AdminRewardsManagement() {
                           <div className="font-bold text-slate-900 text-sm">
                             {champ.user?.name || champ.user?.email}
                           </div>
-                          <Badge className="bg-slate-900 text-white text-[10px]">
+                          <Badge className="bg-slate-900 text-white text-xs px-2 py-0.5">
                             3,000 PTS LOCKED
                           </Badge>
-                          <div className="text-[10px] text-slate-400">
+                          <div className="text-xs text-slate-500">
                             Achieved {new Date(champ.achievedAt).toLocaleDateString()}
                           </div>
                         </div>
@@ -1503,11 +1503,11 @@ export default function AdminRewardsManagement() {
                         </td>
                         <td className="py-2.5">
                           {m.isGrandChampion ? (
-                            <Badge className="bg-amber-100 text-amber-900 border-amber-300 text-[10px] font-bold">
+                            <Badge className="bg-amber-100 text-amber-900 border-amber-300 text-xs font-bold px-2 py-0.5">
                               Grand Champion #{m.grandChampionRank}
                             </Badge>
                           ) : m.annualPoints >= 2999 ? (
-                            <Badge variant="outline" className="text-[10px] text-purple-700">
+                            <Badge variant="outline" className="text-xs text-purple-700 px-2 py-0.5">
                               Capped (2,999)
                             </Badge>
                           ) : (
@@ -1562,7 +1562,7 @@ export default function AdminRewardsManagement() {
                     className="mt-1 h-9 rounded-xl text-xs"
                     required
                   />
-                  <span className="text-[10px] text-slate-400 mt-1 block">
+                  <span className="text-xs text-slate-500 mt-1 block">
                     Positive to award, negative to deduct. Respects the 3,000 ceiling.
                   </span>
                 </div>

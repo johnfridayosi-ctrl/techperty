@@ -320,7 +320,7 @@ export function CoursePlayer({ courseId, onBack, user }: CoursePlayerProps) {
 
           <div>
             <div className="flex items-center gap-2">
-              <Badge variant="outline" className="text-[10px] uppercase font-bold text-sky-700 bg-sky-50 border-sky-200">
+              <Badge variant="outline" className="text-xs uppercase font-bold text-sky-700 bg-sky-50 border-sky-200 px-2 py-0.5">
                 {course.categoryLabel}
               </Badge>
               <span className="text-xs text-slate-400 font-medium">· {course.difficultyLevel}</span>
@@ -402,7 +402,7 @@ export function CoursePlayer({ courseId, onBack, user }: CoursePlayerProps) {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <Badge className="bg-sky-100 text-sky-800 text-[10px] font-semibold border-0">
+                      <Badge className="bg-sky-100 text-sky-800 text-xs font-semibold px-2 py-0.5 border-0">
                         Lesson {currentLessonIndex + 1} of {allLessons.length}
                       </Badge>
                       <span className="flex items-center gap-1 text-xs text-slate-500">
@@ -576,7 +576,7 @@ export function CoursePlayer({ courseId, onBack, user }: CoursePlayerProps) {
                                   }}
                                   className={`w-full text-left rounded-xl border p-3 text-xs transition flex items-start gap-2.5 ${optClass}`}
                                 >
-                                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-slate-300 text-[10px] font-bold">
+                                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-slate-300 text-xs font-bold">
                                     {String.fromCharCode(65 + optIndex)}
                                   </span>
                                   <span className="flex-1 mt-0.5">{opt}</span>
@@ -758,7 +758,7 @@ export function CoursePlayer({ courseId, onBack, user }: CoursePlayerProps) {
             <CardHeader className="pb-3 border-b border-slate-100">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-sm font-bold text-slate-900">Course Curriculum</CardTitle>
-                <Badge variant="outline" className="text-[10px]">
+                <Badge variant="outline" className="text-xs font-semibold px-2 py-0.5">
                   {allLessons.length} Lessons
                 </Badge>
               </div>
@@ -768,7 +768,7 @@ export function CoursePlayer({ courseId, onBack, user }: CoursePlayerProps) {
                 <div key={mod.id} className="space-y-1.5">
                   <div className="px-2 py-1 text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center justify-between">
                     <span>{mod.title}</span>
-                    <span className="text-[10px] text-slate-400 font-normal">
+                    <span className="text-xs text-slate-400 font-normal">
                       {mod.lessons.length} topics
                     </span>
                   </div>
@@ -805,7 +805,7 @@ export function CoursePlayer({ courseId, onBack, user }: CoursePlayerProps) {
                             <span className="truncate">{les.title}</span>
                           </div>
 
-                          <div className="flex items-center gap-1 shrink-0 text-[10px]">
+                          <div className="flex items-center gap-1 shrink-0 text-xs font-medium">
                             {les.type === "video" && <Play className="h-3 w-3" />}
                             {les.type === "quiz" && <HelpCircle className="h-3 w-3" />}
                             {les.type === "assignment" && <UploadCloud className="h-3 w-3" />}
@@ -831,7 +831,7 @@ export function CoursePlayer({ courseId, onBack, user }: CoursePlayerProps) {
                 <div>
                   <div className="text-sm font-bold text-slate-900">{course.instructor.name}</div>
                   <div className="text-xs text-slate-500">{course.instructor.title}</div>
-                  <div className="text-[11px] font-medium text-sky-600">{course.instructor.organization}</div>
+                  <div className="text-xs font-medium text-sky-600">{course.instructor.organization}</div>
                 </div>
               </div>
             </CardContent>

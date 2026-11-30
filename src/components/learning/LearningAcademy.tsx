@@ -239,7 +239,7 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
             <span className="text-xs font-bold uppercase tracking-wider text-sky-700">
               Rox Tech Learning Academy
             </span>
-            <Badge className="bg-emerald-500/10 text-emerald-700 border-emerald-200 text-[10px] font-semibold">
+            <Badge className="bg-emerald-500/10 text-emerald-700 border-emerald-200 text-xs font-semibold px-2 py-0.5">
               Live LMS
             </Badge>
           </div>
@@ -277,7 +277,7 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2 max-w-xl">
               <div className="flex items-center gap-2">
-                <Badge className="bg-sky-500/20 text-sky-300 border-sky-400/30 text-[10px] font-semibold">
+                <Badge className="bg-sky-500/20 text-sky-300 border-sky-400/30 text-xs font-semibold px-2 py-0.5">
                   Resume Your Learning Path
                 </Badge>
                 <span className="text-xs text-slate-400">
@@ -415,7 +415,7 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
           {/* Grouped Major Heading Category Buttons */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 Major Learning Tracks
               </span>
               {(selectedGroup !== "all" || selectedSubCategory !== "all" || searchQuery) && (
@@ -426,7 +426,7 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
                     setSelectedSubCategory("all");
                     setSearchQuery("");
                   }}
-                  className="text-[11px] font-semibold text-sky-600 hover:text-sky-800"
+                  className="text-xs font-semibold text-sky-600 hover:text-sky-800"
                 >
                   Reset all filters
                 </button>
@@ -450,7 +450,7 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
               >
                 <BookOpen className={`h-4 w-4 ${selectedGroup === "all" ? "text-sky-300" : "text-slate-500"}`} />
                 <span>All Courses</span>
-                <span className={`ml-1 rounded-full px-2 py-0.5 text-[10px] ${
+                <span className={`ml-1 rounded-full px-2 py-0.5 text-xs font-bold ${
                   selectedGroup === "all" ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
                 }`}>
                   {getGroupCount("all")}
@@ -479,7 +479,7 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
                   >
                     <Icon className={`h-4 w-4 ${isSelected ? "text-sky-300" : "text-slate-500"}`} />
                     <span>{grp.label}</span>
-                    <span className={`ml-1 rounded-full px-2 py-0.5 text-[10px] ${
+                    <span className={`ml-1 rounded-full px-2 py-0.5 text-xs font-bold ${
                       isSelected ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
                     }`}>
                       {count}
@@ -496,7 +496,7 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
                   <Filter className="h-3.5 w-3.5 text-slate-400" />
                   {selectedGroup === "all" ? "Filter by Specific Topic:" : `${activeGroupDef?.label} Specializations:`}
                 </span>
-                <span className="text-[11px] text-slate-500">
+                <span className="text-xs text-slate-500">
                   {selectedGroup !== "all" && activeGroupDef?.description}
                 </span>
               </div>
@@ -532,7 +532,7 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
                     >
                       <SubIcon className="h-3 w-3" />
                       <span>{sub.label}</span>
-                      <span className={`text-[10px] ml-0.5 ${isSubSelected ? "text-white/80" : "text-slate-400"}`}>
+                      <span className={`text-xs ml-0.5 ${isSubSelected ? "text-white/90" : "text-slate-500"}`}>
                         ({subCount})
                       </span>
                     </button>
@@ -589,7 +589,7 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
 
                         {/* Top Overlay Badges */}
                         <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
-                          <Badge className="bg-[#071b42]/90 backdrop-blur-md text-white text-[10px] font-bold border-0">
+                          <Badge className="bg-[#071b42]/90 backdrop-blur-md text-white text-xs font-semibold px-2.5 py-1 border-0">
                             {course.categoryLabel}
                           </Badge>
 
@@ -608,7 +608,7 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
                         </div>
 
                         {/* Bottom Overlay Info */}
-                        <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[11px] text-white/90 font-medium">
+                        <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-xs text-white/90 font-medium">
                           <span className="flex items-center gap-1">
                             <Clock className="h-3.5 w-3.5" /> {course.duration}
                           </span>
@@ -641,7 +641,7 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
                         <div className="flex items-center gap-1 shrink-0">
                           <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                           <span className="font-bold text-slate-900">{course.rating.toFixed(1)}</span>
-                          <span className="text-slate-400 text-[10px]">({course.reviewCount})</span>
+                          <span className="text-slate-400 text-xs">({course.reviewCount})</span>
                         </div>
                       </div>
                     </div>
@@ -650,7 +650,7 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
                     <CardContent className="p-5 pt-3">
                       {enr ? (
                         <div className="space-y-2">
-                          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+                          <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
                             <span>Progress</span>
                             <span>{enr.progressPct}%</span>
                           </div>
@@ -700,7 +700,7 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
                 return (
                   <Card key={course.id} className="border-slate-200 shadow-xs flex flex-col justify-between">
                     <CardHeader className="p-5 pb-3">
-                      <Badge className="w-fit bg-sky-100 text-sky-800 text-[10px] font-semibold border-0">
+                      <Badge className="w-fit bg-sky-100 text-sky-800 text-xs font-semibold px-2 py-0.5 border-0">
                         {course.categoryLabel}
                       </Badge>
                       <CardTitle className="text-base font-bold text-slate-900 mt-2 line-clamp-1">
@@ -748,7 +748,7 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
               {bookmarkedCourses.map((course) => (
                 <Card key={course.id} className="border-slate-200 shadow-xs">
                   <CardHeader className="p-5">
-                    <Badge variant="outline" className="w-fit text-[10px]">
+                    <Badge variant="outline" className="w-fit text-xs font-semibold px-2 py-0.5">
                       {course.categoryLabel}
                     </Badge>
                     <CardTitle className="text-base font-bold text-slate-900 mt-1 line-clamp-2">
@@ -814,7 +814,7 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
               {completedCourses.map((c) => (
                 <Card key={c.id} className="border-slate-200 p-6 space-y-4">
                   <div className="flex items-center justify-between">
-                    <Badge className="bg-emerald-600 text-white text-[10px]">Certified Graduate</Badge>
+                    <Badge className="bg-emerald-600 text-white text-xs font-semibold px-2.5 py-0.5">Certified Graduate</Badge>
                     <span className="text-xs font-mono text-slate-400">100% Mastery</span>
                   </div>
                   <div>

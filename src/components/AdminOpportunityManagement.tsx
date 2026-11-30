@@ -633,7 +633,7 @@ export default function AdminOpportunityManagement({
               <span className="font-mono text-xs font-semibold tracking-wider text-cyan-700 uppercase">
                 Rox Technologies
               </span>
-              <Badge className="bg-sky-50 text-sky-700 border-sky-200 text-[10px] font-mono">
+              <Badge className="bg-sky-50 text-sky-700 border-sky-200 text-xs font-mono px-2 py-0.5">
                 {isAdmin ? "Super Admin Desk" : "Opportunity Manager Desk"}
               </Badge>
             </div>
@@ -681,7 +681,7 @@ export default function AdminOpportunityManagement({
               <Compass className="h-4 w-4 text-sky-500" />
             </div>
             <div className="text-2xl font-bold text-slate-900">{stats?.totalPublished ?? opportunities.length}</div>
-            <p className="text-[11px] text-slate-500 mt-0.5">Across 14 categories</p>
+            <p className="text-xs text-slate-500 mt-0.5">Across 14 categories</p>
           </CardContent>
         </Card>
 
@@ -694,7 +694,7 @@ export default function AdminOpportunityManagement({
             <div className="text-2xl font-bold text-emerald-600">
               {stats?.activeCount ?? opportunities.filter((o) => o.status === "active").length}
             </div>
-            <p className="text-[11px] text-emerald-600/80 mt-0.5">Open for application</p>
+            <p className="text-xs text-emerald-600/80 mt-0.5">Open for application</p>
           </CardContent>
         </Card>
 
@@ -707,7 +707,7 @@ export default function AdminOpportunityManagement({
             <div className="text-2xl font-bold text-amber-600">
               {stats?.featuredCount ?? opportunities.filter((o) => o.featured).length}
             </div>
-            <p className="text-[11px] text-amber-600/80 mt-0.5">Pinned radar highlights</p>
+            <p className="text-xs text-amber-600/80 mt-0.5">Pinned radar highlights</p>
           </CardContent>
         </Card>
 
@@ -718,7 +718,7 @@ export default function AdminOpportunityManagement({
               <FileText className="h-4 w-4 text-purple-500" />
             </div>
             <div className="text-2xl font-bold text-purple-600">{stats?.totalApplications ?? 0}</div>
-            <p className="text-[11px] text-purple-600/80 mt-0.5">Tracked by members</p>
+            <p className="text-xs text-purple-600/80 mt-0.5">Tracked by members</p>
           </CardContent>
         </Card>
 
@@ -729,7 +729,7 @@ export default function AdminOpportunityManagement({
               <CheckCircle2 className="h-4 w-4 text-teal-500" />
             </div>
             <div className="text-2xl font-bold text-teal-600">{stats?.verifiedOutcomes ?? 0}</div>
-            <p className="text-[11px] text-teal-600/80 mt-0.5">Verified Outcomes ✓</p>
+            <p className="text-xs text-teal-600/80 mt-0.5">Verified Outcomes ✓</p>
           </CardContent>
         </Card>
       </div>
@@ -746,7 +746,7 @@ export default function AdminOpportunityManagement({
         >
           <Compass className="h-3.5 w-3.5" />
           Published Opportunities
-          <span className="ml-1 rounded-full bg-white/20 px-1.5 py-0.2 font-mono text-[10px]">
+          <span className="ml-1 rounded-full bg-white/20 px-2 py-0.5 font-mono text-xs">
             {opportunities.length}
           </span>
         </button>
@@ -762,7 +762,7 @@ export default function AdminOpportunityManagement({
           <FileCheck className="h-3.5 w-3.5" />
           Applications & Verification Desk
           {applications.length > 0 && (
-            <span className="ml-1 rounded-full bg-white/20 px-1.5 py-0.2 font-mono text-[10px]">
+            <span className="ml-1 rounded-full bg-white/20 px-2 py-0.5 font-mono text-xs">
               {applications.length}
             </span>
           )}
@@ -794,7 +794,7 @@ export default function AdminOpportunityManagement({
           >
             <Shield className="h-3.5 w-3.5 text-purple-600" />
             Opportunity Managers
-            <span className="ml-1 rounded-full bg-purple-200/60 text-purple-900 px-1.5 py-0.2 font-mono text-[10px]">
+            <span className="ml-1 rounded-full bg-purple-200/60 text-purple-900 px-2 py-0.5 font-mono text-xs">
               {managersList.length}
             </span>
           </button>
@@ -880,11 +880,11 @@ export default function AdminOpportunityManagement({
                   >
                     <div className="space-y-1.5 flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <Badge className={`${catObj?.badgeColor || "bg-slate-100 text-slate-700"} text-[10px]`}>
+                        <Badge className={`${catObj?.badgeColor || "bg-slate-100 text-slate-700"} text-xs px-2 py-0.5`}>
                           {opp.categoryLabel || opp.category}
                         </Badge>
                         {opp.featured && (
-                          <Badge className="bg-amber-100 text-amber-800 border-amber-200 text-[10px] flex items-center gap-1">
+                          <Badge className="bg-amber-100 text-amber-800 border-amber-200 text-xs px-2 py-0.5 flex items-center gap-1">
                             <Star className="h-2.5 w-2.5 fill-amber-700 text-amber-700" /> Featured
                           </Badge>
                         )}
@@ -892,15 +892,15 @@ export default function AdminOpportunityManagement({
                           variant="outline"
                           className={
                             opp.status === "active"
-                              ? "bg-emerald-50 text-emerald-700 border-emerald-200 text-[10px]"
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200 text-xs px-2 py-0.5"
                               : opp.status === "draft"
-                              ? "bg-amber-50 text-amber-700 border-amber-200 text-[10px]"
-                              : "bg-slate-100 text-slate-600 text-[10px]"
+                              ? "bg-amber-50 text-amber-700 border-amber-200 text-xs px-2 py-0.5"
+                              : "bg-slate-100 text-slate-600 text-xs px-2 py-0.5"
                           }
                         >
                           {opp.status?.toUpperCase() || "ACTIVE"}
                         </Badge>
-                        <Badge className="bg-cyan-50 text-cyan-800 border-cyan-200 text-[10px]">
+                        <Badge className="bg-cyan-50 text-cyan-800 border-cyan-200 text-xs px-2 py-0.5">
                           {opp.verificationStatus || "platform_verified"}
                         </Badge>
                       </div>
@@ -929,7 +929,7 @@ export default function AdminOpportunityManagement({
 
                       {/* Application Analytics Pill */}
                       {opp.stats && (
-                        <div className="flex items-center gap-2 pt-1 text-[11px] text-slate-500">
+                        <div className="flex items-center gap-2 pt-1 text-xs text-slate-500">
                           <span className="rounded bg-slate-100 px-1.5 py-0.5 font-medium text-slate-700">
                             {opp.stats.totalApplications} total tracking
                           </span>
@@ -1052,7 +1052,7 @@ export default function AdminOpportunityManagement({
           ) : (
             <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
               <table className="w-full text-left text-xs text-slate-700">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase text-[10px] tracking-wider">
+                <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase text-xs tracking-wider">
                   <tr>
                     <th className="py-3 px-4">Applicant Member</th>
                     <th className="py-3 px-4">Opportunity</th>
@@ -1070,19 +1070,19 @@ export default function AdminOpportunityManagement({
                       <tr key={app.id} className="hover:bg-slate-50/70 transition-colors">
                         <td className="py-3.5 px-4 font-medium text-slate-900">
                           <div>{app.applicantName}</div>
-                          <div className="text-[11px] text-slate-400 font-normal">{app.applicantEmail}</div>
-                          <span className="inline-block mt-0.5 rounded bg-slate-100 px-1 text-[9px] font-mono uppercase text-slate-600">
+                          <div className="text-xs text-slate-500 font-normal">{app.applicantEmail}</div>
+                          <span className="inline-block mt-0.5 rounded bg-slate-100 px-1.5 py-0.2 text-xs font-mono font-semibold uppercase text-slate-700">
                             {app.applicantTier}
                           </span>
                         </td>
 
                         <td className="py-3.5 px-4 max-w-[200px]">
                           <div className="font-medium text-slate-900 truncate">{app.opportunityTitle}</div>
-                          <div className="text-[11px] text-slate-400">{app.opportunityOrg}</div>
+                          <div className="text-xs text-slate-500">{app.opportunityOrg}</div>
                         </td>
 
                         <td className="py-3.5 px-4">
-                          <Badge className={`${stageObj?.color || "bg-slate-100 text-slate-700"} text-[10px]`}>
+                          <Badge className={`${stageObj?.color || "bg-slate-100 text-slate-700"} text-xs px-2 py-0.5`}>
                             {stageObj?.label || app.status}
                           </Badge>
                         </td>
@@ -1092,7 +1092,7 @@ export default function AdminOpportunityManagement({
                             {app.selfReportedOutcome}
                           </span>
                           {app.notes && (
-                            <p className="text-[10px] text-slate-500 italic mt-0.5 max-w-[150px] truncate">
+                            <p className="text-xs text-slate-500 italic mt-0.5 max-w-[150px] truncate">
                               "{app.notes}"
                             </p>
                           )}
@@ -1107,30 +1107,30 @@ export default function AdminOpportunityManagement({
                                   href={doc.fileUrl}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="inline-flex items-center gap-1 rounded bg-sky-50 px-1.5 py-0.5 text-[10px] text-sky-700 hover:bg-sky-100 border border-sky-200"
+                                  className="inline-flex items-center gap-1 rounded bg-sky-50 px-2 py-0.5 text-xs text-sky-700 hover:bg-sky-100 border border-sky-200"
                                 >
-                                  <FileText className="h-2.5 w-2.5" />
+                                  <FileText className="h-3 w-3" />
                                   <span className="truncate max-w-[80px]">{doc.name}</span>
                                 </a>
                               ))}
                             </div>
                           ) : (
-                            <span className="text-slate-400 text-[11px]">No docs attached</span>
+                            <span className="text-slate-400 text-xs">No docs attached</span>
                           )}
                         </td>
 
                         <td className="py-3.5 px-4">
                           {app.isVerifiedOutcome ? (
                             <div>
-                              <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300 text-[10px] flex items-center gap-1">
+                              <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300 text-xs px-2 py-0.5 flex items-center gap-1">
                                 <CheckCircle2 className="h-3 w-3" /> Verified ✓
                               </Badge>
                               {app.verifiedBy && (
-                                <div className="text-[10px] text-slate-400 mt-0.5">by {app.verifiedBy}</div>
+                                <div className="text-xs text-slate-500 mt-0.5">by {app.verifiedBy}</div>
                               )}
                             </div>
                           ) : (
-                            <Badge variant="outline" className="text-amber-700 bg-amber-50 border-amber-200 text-[10px]">
+                            <Badge variant="outline" className="text-amber-700 bg-amber-50 border-amber-200 text-xs px-2 py-0.5">
                               Self-Reported ✎
                             </Badge>
                           )}
@@ -1378,7 +1378,7 @@ export default function AdminOpportunityManagement({
               <div className="space-y-2">
                 <label className="text-xs font-semibold text-slate-700 flex items-center justify-between">
                   <span>Eligibility Criteria Checklist</span>
-                  <span className="text-[10px] text-slate-400">{eligibilityList.length} criteria added</span>
+                  <span className="text-xs text-slate-500">{eligibilityList.length} criteria added</span>
                 </label>
                 <div className="flex gap-2">
                   <Input
@@ -1433,7 +1433,7 @@ export default function AdminOpportunityManagement({
               <div className="space-y-2">
                 <label className="text-xs font-semibold text-slate-700 flex items-center justify-between">
                   <span>Required Qualifications</span>
-                  <span className="text-[10px] text-slate-400">{qualificationsList.length} qualifications</span>
+                  <span className="text-xs text-slate-500">{qualificationsList.length} qualifications</span>
                 </label>
                 <div className="flex gap-2">
                   <Input
@@ -1488,7 +1488,7 @@ export default function AdminOpportunityManagement({
               <div className="space-y-2">
                 <label className="text-xs font-semibold text-slate-700 flex items-center justify-between">
                   <span>Required Application Documents</span>
-                  <span className="text-[10px] text-slate-400">{requiredDocsList.length} documents</span>
+                  <span className="text-xs text-slate-500">{requiredDocsList.length} documents</span>
                 </label>
                 <div className="flex gap-2">
                   <Input
@@ -1543,7 +1543,7 @@ export default function AdminOpportunityManagement({
               <div className="space-y-2">
                 <label className="text-xs font-semibold text-slate-700 flex items-center justify-between">
                   <span>Skills & Keywords</span>
-                  <span className="text-[10px] text-slate-400">{skillsList.length} tags</span>
+                  <span className="text-xs text-slate-500">{skillsList.length} tags</span>
                 </label>
                 <div className="flex gap-2">
                   <Input
@@ -1673,12 +1673,12 @@ export default function AdminOpportunityManagement({
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
                         <span className="font-semibold text-xs text-slate-900 truncate">{mgr.name}</span>
-                        <Badge className="bg-purple-100 text-purple-800 border-purple-200 text-[9px]">
+                        <Badge className="bg-purple-100 text-purple-800 border-purple-200 text-xs px-2 py-0.5">
                           {mgr.role === "admin" ? "Admin" : "Opp Manager"}
                         </Badge>
                       </div>
-                      <div className="text-[11px] text-slate-500 truncate">{mgr.email}</div>
-                      <div className="text-[10px] text-slate-400 mt-0.5 uppercase font-mono">{mgr.tier} tier</div>
+                      <div className="text-xs text-slate-500 truncate">{mgr.email}</div>
+                      <div className="text-xs text-slate-500 mt-0.5 uppercase font-mono">{mgr.tier} tier</div>
                     </div>
 
                     {mgr.role !== "admin" && (
@@ -1686,7 +1686,7 @@ export default function AdminOpportunityManagement({
                         size="sm"
                         variant="outline"
                         onClick={() => handleToggleManagerRole(mgr.id, true)}
-                        className="rounded-lg h-7 px-2 text-[10px] text-rose-600 border-rose-200 hover:bg-rose-50"
+                        className="rounded-lg h-7 px-2.5 text-xs text-rose-600 border-rose-200 hover:bg-rose-50"
                       >
                         Revoke
                       </Button>
@@ -1731,8 +1731,8 @@ export default function AdminOpportunityManagement({
                   <div key={usr.id} className="flex items-center justify-between p-3 bg-white hover:bg-slate-50">
                     <div>
                       <div className="font-semibold text-xs text-slate-900">{usr.name}</div>
-                      <div className="text-[11px] text-slate-500">{usr.email}</div>
-                      <span className="text-[9px] font-mono uppercase bg-slate-100 px-1 rounded text-slate-600">
+                      <div className="text-xs text-slate-500">{usr.email}</div>
+                      <span className="text-xs font-mono font-semibold uppercase bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">
                         {usr.tier}
                       </span>
                     </div>
@@ -1762,11 +1762,11 @@ export default function AdminOpportunityManagement({
           <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl p-6">
             <DialogHeader>
               <div className="flex items-center gap-2">
-                <Badge className="bg-sky-100 text-sky-800 border-sky-200 text-[10px]">
+                <Badge className="bg-sky-100 text-sky-800 border-sky-200 text-xs px-2 py-0.5">
                   Application Verification Desk
                 </Badge>
                 {selectedApp.isVerifiedOutcome && (
-                  <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 text-[10px]">
+                  <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 text-xs px-2 py-0.5">
                     Verified Outcome ✓
                   </Badge>
                 )}
@@ -1783,19 +1783,19 @@ export default function AdminOpportunityManagement({
               {/* Applicant & Opportunity Info */}
               <div className="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
                 <div>
-                  <span className="text-[10px] text-slate-400 font-semibold uppercase">Category</span>
+                  <span className="text-xs text-slate-500 font-semibold uppercase">Category</span>
                   <div className="font-medium text-slate-800">{selectedApp.opportunityCategory}</div>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 font-semibold uppercase">Membership Tier</span>
+                  <span className="text-xs text-slate-500 font-semibold uppercase">Membership Tier</span>
                   <div className="font-medium text-slate-800 uppercase font-mono">{selectedApp.applicantTier}</div>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 font-semibold uppercase">Self-Reported Outcome</span>
+                  <span className="text-xs text-slate-500 font-semibold uppercase">Self-Reported Outcome</span>
                   <div className="font-medium text-amber-800">{selectedApp.selfReportedOutcome}</div>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 font-semibold uppercase">Current Stage</span>
+                  <span className="text-xs text-slate-500 font-semibold uppercase">Current Stage</span>
                   <div className="font-medium text-purple-800 uppercase">{selectedApp.status}</div>
                 </div>
               </div>
@@ -1816,7 +1816,7 @@ export default function AdminOpportunityManagement({
                           <FileText className="h-4 w-4 text-sky-600 shrink-0" />
                           <div className="truncate">
                             <span className="font-medium text-slate-800 block truncate">{doc.name}</span>
-                            <span className="text-[10px] text-slate-400">{doc.fileSize} · Uploaded {doc.uploadedAt}</span>
+                            <span className="text-xs text-slate-400">{doc.fileSize} · Uploaded {doc.uploadedAt}</span>
                           </div>
                         </div>
                         <a
@@ -1838,7 +1838,7 @@ export default function AdminOpportunityManagement({
               {/* Applicant Personal Notes */}
               {selectedApp.notes && (
                 <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-amber-900">
-                  <span className="font-semibold text-[10px] uppercase text-amber-700 block mb-0.5">
+                  <span className="font-semibold text-xs uppercase text-amber-700 block mb-0.5">
                     Applicant's Self-Reported Notes:
                   </span>
                   <p className="text-xs italic">"{selectedApp.notes}"</p>
@@ -1893,7 +1893,7 @@ export default function AdminOpportunityManagement({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="text-[11px] font-semibold text-slate-700">Reviewer Officer Name</label>
+                    <label className="text-xs font-semibold text-slate-700">Reviewer Officer Name</label>
                     <Input
                       value={verifyReviewerName}
                       onChange={(e) => setVerifyReviewerName(e.target.value)}
@@ -1903,7 +1903,7 @@ export default function AdminOpportunityManagement({
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[11px] font-semibold text-slate-700">Official Verification Notes</label>
+                    <label className="text-xs font-semibold text-slate-700">Official Verification Notes</label>
                     <Input
                       value={verifyOutcomeNotes}
                       onChange={(e) => setVerifyOutcomeNotes(e.target.value)}

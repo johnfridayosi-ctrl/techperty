@@ -159,7 +159,7 @@ export function AdminReportsCenter() {
           </div>
           <div>
             <div className="text-xs font-bold text-slate-900">Financial Reconciliation</div>
-            <div className="text-[11px] text-slate-500 mt-0.5">Paystack revenues & refunds ledger</div>
+            <div className="text-xs text-slate-500 mt-0.5">Paystack revenues & refunds ledger</div>
           </div>
         </button>
 
@@ -179,7 +179,7 @@ export function AdminReportsCenter() {
           </div>
           <div>
             <div className="text-xs font-bold text-slate-900">Partner Performance</div>
-            <div className="text-[11px] text-slate-500 mt-0.5">Discounts, redemptions & ratings</div>
+            <div className="text-xs text-slate-500 mt-0.5">Discounts, redemptions & ratings</div>
           </div>
         </button>
 
@@ -199,7 +199,7 @@ export function AdminReportsCenter() {
           </div>
           <div>
             <div className="text-xs font-bold text-slate-900">Membership Growth</div>
-            <div className="text-[11px] text-slate-500 mt-0.5">User registrations, tiers & points</div>
+            <div className="text-xs text-slate-500 mt-0.5">User registrations, tiers & points</div>
           </div>
         </button>
       </div>
@@ -260,7 +260,7 @@ export function AdminReportsCenter() {
             <div className="overflow-x-auto">
               {reportType === "financial" && (
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 text-slate-500 uppercase tracking-wider text-[10px]">
+                  <thead className="bg-slate-50 text-slate-500 uppercase tracking-wider text-xs font-semibold">
                     <tr>
                       <th className="p-3">Payment ID</th>
                       <th className="p-3">Date</th>
@@ -277,13 +277,13 @@ export function AdminReportsCenter() {
                         <td className="p-3 text-slate-600">{row.date ? new Date(row.date).toLocaleDateString() : "—"}</td>
                         <td className="p-3">
                           <div className="font-semibold text-slate-900">{row.userName}</div>
-                          <div className="text-[11px] text-slate-400">{row.userEmail}</div>
+                          <div className="text-xs text-slate-500">{row.userEmail}</div>
                         </td>
-                        <td className="p-3 font-mono text-[11px] text-slate-600">{row.reference}</td>
+                        <td className="p-3 font-mono text-xs text-slate-600">{row.reference}</td>
                         <td className="p-3 text-right font-bold text-slate-900">₦{Number(row.amount).toLocaleString()}</td>
                         <td className="p-3 text-center">
                           <Badge
-                            className={`text-[10px] ${
+                            className={`text-xs font-semibold px-2 py-0.5 ${
                               row.status === "success"
                                 ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                 : row.status === "refunded"
@@ -302,7 +302,7 @@ export function AdminReportsCenter() {
 
               {reportType === "partners" && (
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 text-slate-500 uppercase tracking-wider text-[10px]">
+                  <thead className="bg-slate-50 text-slate-500 uppercase tracking-wider text-xs font-semibold">
                     <tr>
                       <th className="p-3">Partner</th>
                       <th className="p-3">Category</th>
@@ -323,7 +323,7 @@ export function AdminReportsCenter() {
                         <td className="p-3 text-center font-bold text-slate-900">{row.redemptions}</td>
                         <td className="p-3 text-center font-semibold text-amber-600">★ {row.rating}</td>
                         <td className="p-3 text-center">
-                          <Badge className="text-[10px] bg-slate-100 text-slate-700 border-slate-200">
+                          <Badge className="text-xs font-semibold px-2 py-0.5 bg-slate-100 text-slate-700 border-slate-200">
                             {row.status}
                           </Badge>
                         </td>
@@ -335,7 +335,7 @@ export function AdminReportsCenter() {
 
               {reportType === "growth" && (
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 text-slate-500 uppercase tracking-wider text-[10px]">
+                  <thead className="bg-slate-50 text-slate-500 uppercase tracking-wider text-xs font-semibold">
                     <tr>
                       <th className="p-3">Member</th>
                       <th className="p-3">Membership Tier</th>
@@ -350,17 +350,17 @@ export function AdminReportsCenter() {
                       <tr key={row.id} className="hover:bg-slate-50/60">
                         <td className="p-3">
                           <div className="font-semibold text-slate-900">{row.name}</div>
-                          <div className="text-[11px] text-slate-400">{row.email}</div>
+                          <div className="text-xs text-slate-500">{row.email}</div>
                         </td>
                         <td className="p-3">
                           <span className="capitalize font-medium text-slate-700">{row.tier}</span>
                         </td>
-                        <td className="p-3 font-mono text-[11px] text-purple-700">{row.role}</td>
+                        <td className="p-3 font-mono text-xs text-purple-700">{row.role}</td>
                         <td className="p-3 text-center font-bold text-slate-900">{row.points}</td>
                         <td className="p-3 text-slate-500">{row.createdAt ? new Date(row.createdAt).toLocaleDateString() : "—"}</td>
                         <td className="p-3 text-center">
                           <Badge
-                            className={`text-[10px] ${
+                            className={`text-xs font-semibold px-2 py-0.5 ${
                               row.status === "Active"
                                 ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                 : "bg-rose-50 text-rose-700 border-rose-200"

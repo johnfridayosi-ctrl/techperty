@@ -91,7 +91,7 @@ export function PersonalWelcomeCentre({
             <MembershipTierBadge tier={tier} className="text-xs py-0.5 px-3" />
 
             {demoMode && (
-              <span className="inline-flex items-center rounded-full bg-amber-100/90 px-2.5 py-1 text-[11px] font-semibold text-amber-900">
+              <span className="inline-flex items-center rounded-full bg-amber-100/90 px-2.5 py-1 text-xs font-semibold text-amber-900">
                 Preview Mode
               </span>
             )}
@@ -160,9 +160,9 @@ export function PersonalWelcomeCentre({
                 <CreditCard className="h-5 w-5 text-purple-200" />
               </div>
               <div>
-                <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-purple-300">
+                <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-purple-300">
                   <span>Smart Member Card</span>
-                  <span className="rounded-full bg-cyan-400/20 text-cyan-200 border border-cyan-400/30 px-1.5 py-0.2 text-[9px] font-mono">
+                  <span className="rounded-full bg-cyan-400/20 text-cyan-200 border border-cyan-400/30 px-2 py-0.5 text-xs font-mono">
                     ₦2,080
                   </span>
                 </div>
@@ -170,7 +170,7 @@ export function PersonalWelcomeCentre({
                   Card & Digital Passport
                   <ChevronRight className="h-4 w-4 text-purple-400 group-hover:translate-x-0.5 transition-transform" />
                 </div>
-                <div className="text-[11px] text-purple-200/80">
+                <div className="text-xs text-purple-200/90">
                   In Membership & Billing · NFC + Pass
                 </div>
               </div>
@@ -201,7 +201,7 @@ export function PersonalWelcomeCentre({
               <Bell className="mr-1.5 h-3.5 w-3.5 text-purple-600" />
               Notifications
               {unreadNotificationsCount > 0 && (
-                <span className="ml-1.5 rounded-full bg-purple-600 px-1.5 py-0.2 text-[10px] font-bold text-white">
+                <span className="ml-1.5 rounded-full bg-purple-600 px-2 py-0.5 text-xs font-bold text-white">
                   {unreadNotificationsCount}
                 </span>
               )}

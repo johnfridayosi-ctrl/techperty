@@ -77,12 +77,12 @@ export function MobileBottomNav({
                 <Icon className="h-5 w-5" />
               </div>
               {item.badge && (
-                <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-500 px-1 text-[9px] font-bold text-white shadow-xs">
+                <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-500 px-1 text-xs font-bold text-white shadow-xs">
                   {item.badge}
                 </span>
               )}
             </div>
-            <span className={`text-[10px] tracking-tight mt-0.5 ${isActive ? "font-bold text-purple-900" : "font-normal"}`}>
+            <span className={`text-xs tracking-tight mt-0.5 ${isActive ? "font-bold text-purple-900" : "font-medium"}`}>
               {item.label}
             </span>
           </button>

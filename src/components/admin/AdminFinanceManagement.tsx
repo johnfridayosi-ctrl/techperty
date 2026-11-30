@@ -392,7 +392,7 @@ export function AdminFinanceManagement({ userRole, isOwner }: AdminFinanceManage
                         <span className="text-slate-400 text-xs">({p.userEmail})</span>
                         <MembershipTierBadge tier={p.membershipTier} />
                       </div>
-                      <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 font-mono">
+                      <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 font-mono">
                         <span>Ref: {p.reference}</span>
                         <span>·</span>
                         <span>{p.createdAt ? new Date(p.createdAt).toLocaleString() : "Date N/A"}</span>
@@ -405,7 +405,7 @@ export function AdminFinanceManagement({ userRole, isOwner }: AdminFinanceManage
                           ₦{Number(p.amount).toLocaleString()}
                         </div>
                         <Badge
-                          className={`text-[10px] font-semibold uppercase ${
+                          className={`text-xs font-semibold uppercase px-2 py-0.5 ${
                             p.status === "success"
                               ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                               : p.status === "refunded"
@@ -460,11 +460,11 @@ export function AdminFinanceManagement({ userRole, isOwner }: AdminFinanceManage
                       <div className="font-semibold text-slate-900 text-xs flex items-center gap-2">
                         <span>{s.userName}</span>
                         <span className="text-slate-400 font-normal">({s.userEmail})</span>
-                        <Badge variant="outline" className="text-[10px] bg-purple-50 text-purple-700 border-purple-200">
+                        <Badge variant="outline" className="text-xs font-semibold px-2 py-0.5 bg-purple-50 text-purple-700 border-purple-200">
                           {s.planName}
                         </Badge>
                       </div>
-                      <div className="mt-1 text-[11px] text-slate-500 flex items-center gap-2">
+                      <div className="mt-1 text-xs text-slate-500 flex items-center gap-2">
                         <Calendar className="h-3 w-3 text-slate-400" />
                         <span>
                           Period: {s.currentPeriodStart ? new Date(s.currentPeriodStart).toLocaleDateString() : "—"} to{" "}
@@ -478,7 +478,7 @@ export function AdminFinanceManagement({ userRole, isOwner }: AdminFinanceManage
 
                     <div>
                       <Badge
-                        className={`text-[10px] ${
+                        className={`text-xs font-semibold px-2 py-0.5 ${
                           s.status === "active"
                             ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                             : "bg-slate-100 text-slate-600"
@@ -522,14 +522,14 @@ export function AdminFinanceManagement({ userRole, isOwner }: AdminFinanceManage
                         <MembershipTierBadge tier={w.membershipTier} />
                       </div>
                       {w.bankName ? (
-                        <div className="text-[11px] text-slate-500 flex items-center gap-1.5">
+                        <div className="text-xs text-slate-500 flex items-center gap-1.5">
                           <Building2 className="h-3 w-3 text-slate-400" />
                           <span>
                             {w.bankName} · {w.accountNumber} ({w.accountName})
                           </span>
                         </div>
                       ) : (
-                        <div className="text-[11px] text-slate-400 italic">No payout bank details linked</div>
+                        <div className="text-xs text-slate-400 italic">No payout bank details linked</div>
                       )}
                     </div>
 
@@ -539,7 +539,7 @@ export function AdminFinanceManagement({ userRole, isOwner }: AdminFinanceManage
                         <div className="font-bold text-slate-900 text-sm">
                           ₦{Number(w.balance).toLocaleString()}
                         </div>
-                        <div className="text-[10px] text-purple-600">
+                        <div className="text-xs font-medium text-purple-600">
                           Commissions: ₦{Number(w.commissionBalance).toLocaleString()}
                         </div>
                       </div>
@@ -586,7 +586,7 @@ export function AdminFinanceManagement({ userRole, isOwner }: AdminFinanceManage
                       <div className="font-semibold text-slate-900 text-xs">
                         {r.userName} <span className="text-slate-400 font-normal">({r.userEmail})</span>
                       </div>
-                      <div className="text-[11px] text-slate-500 font-mono mt-0.5">
+                      <div className="text-xs text-slate-500 font-mono mt-0.5">
                         Ref: {r.reference} · Payment #{r.id}
                       </div>
                     </div>
@@ -595,7 +595,7 @@ export function AdminFinanceManagement({ userRole, isOwner }: AdminFinanceManage
                       <div className="font-bold text-rose-600 text-sm">
                         -₦{Number(r.amount).toLocaleString()}
                       </div>
-                      <Badge className="text-[10px] bg-rose-50 text-rose-700 border-rose-200">
+                      <Badge className="text-xs font-semibold px-2 py-0.5 bg-rose-50 text-rose-700 border-rose-200">
                         Refunded
                       </Badge>
                     </div>
@@ -633,7 +633,7 @@ export function AdminFinanceManagement({ userRole, isOwner }: AdminFinanceManage
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500">Reference:</span>
-                  <span className="font-mono text-slate-600 text-[10px]">{selectedPayment.reference}</span>
+                  <span className="font-mono text-slate-600 text-xs">{selectedPayment.reference}</span>
                 </div>
               </div>
 

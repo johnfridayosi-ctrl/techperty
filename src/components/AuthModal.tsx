@@ -282,7 +282,7 @@ export function AuthModal() {
               />
             </div>
             <div>
-              <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-orange-600">
+              <div className="text-xs font-semibold uppercase tracking-[0.18em] text-orange-600">
                 Techperty Identity
               </div>
               <DialogTitle className="text-xl font-semibold tracking-tight text-slate-950">
@@ -320,7 +320,7 @@ export function AuthModal() {
             >
               ← Back to Sign in
             </button>
-            <span className="pr-3 text-[11px] font-semibold text-purple-700 uppercase tracking-wider">
+            <span className="pr-3 text-xs font-semibold text-purple-700 uppercase tracking-wider">
               {resetStep === "request" ? "Step 1: Request Code" : "Step 2: Set Password"}
             </span>
           </div>
@@ -415,7 +415,7 @@ export function AuthModal() {
                         setResetStep("request");
                         setErrorMessage(null);
                       }}
-                      className="text-[11px] text-purple-600 hover:text-purple-800 cursor-pointer"
+                      className="text-xs font-medium text-purple-600 hover:text-purple-800 cursor-pointer"
                     >
                       Resend / Change Email
                     </button>
@@ -499,7 +499,7 @@ export function AuthModal() {
                         setResetStep("request");
                         setErrorMessage(null);
                       }}
-                      className="text-[11px] font-medium text-purple-600 hover:text-purple-800 cursor-pointer"
+                      className="text-xs font-medium text-purple-600 hover:text-purple-800 cursor-pointer"
                     >
                       Forgot password?
                     </button>
@@ -532,7 +532,7 @@ export function AuthModal() {
                   <div className="flex items-center justify-between">
                     <Label className="text-xs font-medium text-slate-700">Referral Code (Optional)</Label>
                     {referralCode && (
-                      <span className="text-[10px] font-bold text-emerald-600">Referral Applied ✓</span>
+                      <span className="text-xs font-bold text-emerald-600">Referral Applied ✓</span>
                     )}
                   </div>
                   <Input

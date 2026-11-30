@@ -245,14 +245,14 @@ export function AdminSupportCentre({ currentUser }: AdminSupportCentreProps) {
                       <span className="font-mono text-xs font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">
                         {ticket.ticketNumber}
                       </span>
-                      <Badge className={`border text-[10px] uppercase font-bold ${statusConfig.color}`}>
+                      <Badge className={`border text-xs uppercase font-bold px-2 py-0.5 ${statusConfig.color}`}>
                         {statusConfig.label}
                       </Badge>
-                      <Badge variant="outline" className="text-[10px] border-slate-200 text-slate-600 capitalize">
+                      <Badge variant="outline" className="text-xs border-slate-200 text-slate-600 capitalize px-2 py-0.5 font-medium">
                         {ticket.category.replace("_", " ")}
                       </Badge>
                       {isUrgent && (
-                        <Badge className="bg-rose-500 text-white text-[10px] font-bold">
+                        <Badge className="bg-rose-500 text-white text-xs font-bold px-2 py-0.5">
                           {ticket.priority.toUpperCase()}
                         </Badge>
                       )}
@@ -266,7 +266,7 @@ export function AdminSupportCentre({ currentUser }: AdminSupportCentreProps) {
                       {ticket.message}
                     </p>
 
-                    <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400 pt-1">
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 pt-1">
                       <span>From: <strong className="text-slate-700">{ticket.userName}</strong> ({ticket.userEmail})</span>
                       <span>·</span>
                       <span>Assigned to: <strong className="text-slate-700">{ticket.assignedToAdminName || "Unassigned"}</strong></span>
@@ -298,10 +298,10 @@ export function AdminSupportCentre({ currentUser }: AdminSupportCentreProps) {
                     <span className="font-mono text-xs font-bold text-slate-800 bg-white px-2 py-0.5 rounded border border-slate-200">
                       {activeTicket.ticketNumber}
                     </span>
-                    <Badge className="bg-teal-100 text-teal-800 border-0 text-[10px] capitalize">
+                    <Badge className="bg-teal-100 text-teal-800 border-0 text-xs font-semibold px-2 py-0.5 capitalize">
                       {activeTicket.category.replace("_", " ")}
                     </Badge>
-                    <Badge className="bg-slate-200 text-slate-800 border-0 text-[10px] uppercase font-bold">
+                    <Badge className="bg-slate-200 text-slate-800 border-0 text-xs uppercase font-bold px-2 py-0.5">
                       {activeTicket.status}
                     </Badge>
                   </div>
@@ -363,7 +363,7 @@ export function AdminSupportCentre({ currentUser }: AdminSupportCentreProps) {
             <CardContent className="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
               {/* Original User Message */}
               <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2">
-                <div className="flex items-center justify-between text-slate-400 text-[11px]">
+                <div className="flex items-center justify-between text-slate-500 text-xs">
                   <span className="font-bold text-slate-800">{activeTicket.userName} (Original Inquiry)</span>
                   <span>{new Date(activeTicket.createdAt).toLocaleTimeString()}</span>
                 </div>
@@ -382,7 +382,7 @@ export function AdminSupportCentre({ currentUser }: AdminSupportCentreProps) {
                       : "border border-sky-100 bg-sky-50/60 text-slate-900"
                   }`}
                 >
-                  <div className="flex items-center justify-between text-[11px]">
+                  <div className="flex items-center justify-between text-xs">
                     <span className="font-bold flex items-center gap-1.5">
                       {resp.isInternalNote && <Lock className="h-3 w-3 text-amber-700" />}
                       {resp.senderName} ({resp.senderRole})
@@ -400,7 +400,7 @@ export function AdminSupportCentre({ currentUser }: AdminSupportCentreProps) {
             <div className="border-t border-slate-200 bg-white p-4 space-y-3">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-slate-700">Add Administrative Response:</span>
-                <label className="flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-600">
+                <label className="flex items-center gap-1.5 cursor-pointer text-xs text-slate-600">
                   <input
                     type="checkbox"
                     checked={isInternalNote}

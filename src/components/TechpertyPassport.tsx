@@ -495,7 +495,7 @@ export function TechpertyPassport({
                         />
                       </div>
                       <div>
-                        <div className="text-[10px] font-bold uppercase tracking-[0.25em] text-purple-200">
+                        <div className="text-xs font-bold uppercase tracking-[0.25em] text-purple-200">
                           ROX TECH ECOSYSTEM
                         </div>
                         <div className="text-base sm:text-lg font-black tracking-tight text-white flex items-center gap-2">
@@ -505,7 +505,7 @@ export function TechpertyPassport({
                     </div>
 
                     <div className="flex items-center gap-2 flex-wrap">
-                      <div className="flex items-center gap-1.5 rounded-full bg-amber-400/15 border border-amber-300/30 px-2.5 py-1 text-[10px] font-bold text-amber-200">
+                      <div className="flex items-center gap-1.5 rounded-full bg-amber-400/15 border border-amber-300/30 px-2.5 py-1 text-xs font-bold text-amber-200">
                         <Wifi className="h-3 w-3 text-amber-300 rotate-90" />
                         <span>SMART CARD NFC</span>
                       </div>
@@ -538,7 +538,7 @@ export function TechpertyPassport({
                         </div>
                       </div>
                       <div className="mt-2.5 text-center sm:text-left space-y-0.5">
-                        <span className="block text-[9px] font-bold uppercase tracking-wider text-purple-300">DOC SPEC</span>
+                        <span className="block text-xs font-semibold uppercase tracking-wider text-purple-300">DOC SPEC</span>
                         <span className="block text-xs font-mono font-bold text-cyan-300">P&lt;ROX · NGA</span>
                       </div>
                     </div>
@@ -547,7 +547,7 @@ export function TechpertyPassport({
                     <div className="min-w-0 space-y-3.5">
                       {/* Holder Name & Bio */}
                       <div>
-                        <div className="text-[10px] font-bold uppercase tracking-widest text-purple-300">
+                        <div className="text-xs font-bold uppercase tracking-widest text-purple-300">
                           PASSPORT HOLDER / NOMINAL IDENTIFIER
                         </div>
                         <h3 className="text-xl sm:text-2xl font-black tracking-tight text-white uppercase truncate">
@@ -561,27 +561,27 @@ export function TechpertyPassport({
                       {/* Structured Passport Data Grid */}
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 rounded-2xl bg-white/5 border border-white/10 p-3 sm:p-3.5 backdrop-blur-xs">
                         <div>
-                          <span className="block text-[9px] uppercase tracking-wider text-purple-300">Passport No. / ROX ID</span>
+                          <span className="block text-xs font-semibold uppercase tracking-wider text-purple-300">Passport No. / ROX ID</span>
                           <span className="font-mono font-bold text-xs sm:text-sm text-amber-300">{membershipId}</span>
                         </div>
                         <div>
-                          <span className="block text-[9px] uppercase tracking-wider text-purple-300">Membership Tier</span>
+                          <span className="block text-xs uppercase tracking-wider text-purple-200 font-semibold">Membership Tier</span>
                           <span className="font-bold text-xs sm:text-sm text-emerald-300 uppercase">{tier} Member</span>
                         </div>
                         <div>
-                          <span className="block text-[9px] uppercase tracking-wider text-purple-300">Cohort / Issued</span>
+                          <span className="block text-xs uppercase tracking-wider text-purple-200 font-semibold">Cohort / Issued</span>
                           <span className="font-semibold text-xs sm:text-sm text-white">{joinDate}</span>
                         </div>
                         <div>
-                          <span className="block text-[9px] uppercase tracking-wider text-purple-300">Jurisdiction</span>
+                          <span className="block text-xs uppercase tracking-wider text-purple-200 font-semibold">Jurisdiction</span>
                           <span className="font-semibold text-xs text-purple-100 truncate block">{locationText}</span>
                         </div>
                         <div>
-                          <span className="block text-[9px] uppercase tracking-wider text-purple-300">Rox Loyalty Balance</span>
+                          <span className="block text-xs uppercase tracking-wider text-purple-200 font-semibold">Rox Loyalty Balance</span>
                           <span className="font-bold text-xs sm:text-sm text-amber-300">{points.toLocaleString()} pts</span>
                         </div>
                         <div>
-                          <span className="block text-[9px] uppercase tracking-wider text-purple-300">Security Ledger</span>
+                          <span className="block text-xs uppercase tracking-wider text-purple-200 font-semibold">Security Ledger</span>
                           <span className="font-semibold text-xs text-emerald-400 flex items-center gap-1">
                             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
                             Platform Verified
@@ -591,11 +591,11 @@ export function TechpertyPassport({
 
                       {/* Specializations & Skills */}
                       <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-purple-300 mr-1">Skills:</span>
+                        <span className="text-xs font-bold uppercase tracking-wider text-purple-300 mr-1">Skills:</span>
                         {coreSkills.slice(0, 4).map((skill) => (
                           <span
                             key={skill}
-                            className="rounded-lg border border-purple-300/30 bg-purple-500/15 px-2 py-0.5 text-[10px] font-semibold text-purple-200"
+                            className="rounded-lg border border-purple-300/30 bg-purple-500/15 px-2.5 py-0.5 text-xs font-semibold text-purple-200"
                           >
                             {skill}
                           </span>
@@ -606,10 +606,10 @@ export function TechpertyPassport({
                     {/* Column 3: Verification QR Code & Security Module */}
                     <div className="flex flex-col items-center justify-between rounded-2xl bg-white p-3 shadow-xl shrink-0 self-stretch sm:self-auto border border-purple-100">
                       <div className="text-center pb-1">
-                        <span className="text-[9px] font-extrabold uppercase tracking-widest text-slate-900 block">
+                        <span className="text-xs font-extrabold uppercase tracking-wider text-slate-900 block">
                           Scan to Verify
                         </span>
-                        <span className="text-[8px] text-slate-500 block font-mono">
+                        <span className="text-xs text-slate-500 block font-mono">
                           {membershipId}
                         </span>
                       </div>
@@ -629,7 +629,7 @@ export function TechpertyPassport({
                       <button
                         type="button"
                         onClick={() => setShowVerifyModal(true)}
-                        className="mt-1.5 w-full rounded-lg bg-purple-50 hover:bg-purple-100 text-[10px] font-bold text-purple-800 py-1 px-2 transition text-center cursor-pointer border border-purple-200/60"
+                        className="mt-1.5 w-full rounded-lg bg-purple-50 hover:bg-purple-100 text-xs font-bold text-purple-800 py-1.5 px-2.5 transition text-center cursor-pointer border border-purple-200/60"
                       >
                         Verify Certificate
                       </button>
@@ -638,7 +638,7 @@ export function TechpertyPassport({
 
                   {/* Official Machine Readable Zone (MRZ) Passport Spec */}
                   <div className="relative z-10 mt-5 pt-3 border-t border-white/10">
-                    <div className="rounded-xl bg-black/40 border border-white/10 px-3.5 py-2 font-mono text-[9px] sm:text-[11px] leading-relaxed tracking-[0.18em] text-purple-200/90 select-all overflow-x-auto whitespace-nowrap shadow-inner">
+                    <div className="rounded-xl bg-black/40 border border-white/10 px-3.5 py-2 font-mono text-xs leading-relaxed tracking-[0.18em] text-purple-200/90 select-all overflow-x-auto whitespace-nowrap shadow-inner">
                       <div>{mrzLine1}</div>
                       <div>{mrzLine2}</div>
                     </div>
@@ -648,7 +648,7 @@ export function TechpertyPassport({
                   <div className="relative z-10 mt-3 pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-purple-200">
                     <div className="flex items-center gap-2">
                       <ShieldCheck className="h-4 w-4 text-cyan-400 shrink-0" />
-                      <span className="text-[11px] sm:text-xs">
+                      <span className="text-xs">
                         Official Portable Member Credential · Rox Technologies Limited Ecosystem
                       </span>
                     </div>
@@ -750,7 +750,7 @@ export function TechpertyPassport({
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-1">
                             <h4 className="font-bold text-sm text-slate-900">{ach.title}</h4>
-                            <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-100 rounded-md px-1.5 py-0.2">
+                            <span className="text-xs font-semibold text-emerald-700 bg-emerald-100 rounded-md px-2 py-0.5">
                               {ach.date}
                             </span>
                           </div>
@@ -807,19 +807,19 @@ export function TechpertyPassport({
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
                     <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-center">
                       <div className="text-lg font-bold text-slate-900">{points.toLocaleString()}</div>
-                      <div className="text-[11px] text-slate-500">Points Earned</div>
+                      <div className="text-xs text-slate-500 font-medium">Points Earned</div>
                     </div>
                     <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-center">
                       <div className="text-lg font-bold text-slate-900">{demoMode ? "3 Days" : "12 Days"}</div>
-                      <div className="text-[11px] text-slate-500">Daily Streak</div>
+                      <div className="text-xs text-slate-500 font-medium">Daily Streak</div>
                     </div>
                     <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-center">
                       <div className="text-lg font-bold text-slate-900">4</div>
-                      <div className="text-[11px] text-slate-500">Classes Attended</div>
+                      <div className="text-xs text-slate-500 font-medium">Classes Attended</div>
                     </div>
                     <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-center">
                       <div className="text-lg font-bold text-slate-900">18</div>
-                      <div className="text-[11px] text-slate-500">Discussions & Comments</div>
+                      <div className="text-xs text-slate-500 font-medium">Discussions & Comments</div>
                     </div>
                   </div>
                 </div>
@@ -909,7 +909,7 @@ export function TechpertyPassport({
             <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 space-y-2 text-emerald-950">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-sm">Status: CONFIRMED ACTIVE</span>
-                <span className="rounded-full bg-emerald-200 px-2 py-0.5 text-[10px] font-bold text-emerald-900">
+                <span className="rounded-full bg-emerald-200 px-2.5 py-0.5 text-xs font-bold text-emerald-900">
                   {tier.toUpperCase()} LEVEL
                 </span>
               </div>
@@ -925,7 +925,7 @@ export function TechpertyPassport({
             </div>
 
             {/* Platform Honesty Disclosure Notice */}
-            <div className="rounded-2xl border border-purple-100 bg-purple-50/50 p-4 text-slate-600 leading-relaxed text-[11px] space-y-1">
+            <div className="rounded-2xl border border-purple-100 bg-purple-50/50 p-4 text-slate-600 leading-relaxed text-xs space-y-1">
               <div className="font-bold text-purple-950 flex items-center gap-1.5">
                 <UserCheck className="h-3.5 w-3.5 text-purple-700" />
                 Credential Scope & Verification Notice

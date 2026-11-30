@@ -196,7 +196,7 @@ export function PhysicalMembershipCardWidget({
                     <div className="mx-auto flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500 text-white font-bold text-xs">
                       ✓
                     </div>
-                    <span className="block text-[11px] font-medium text-emerald-300">
+                    <span className="block text-xs font-medium text-emerald-300">
                       Payment Verified
                     </span>
                   </div>
@@ -216,7 +216,7 @@ export function PhysicalMembershipCardWidget({
                         : "2"}
                     </div>
                     <span
-                      className={`block text-[11px] font-medium ${
+                      className={`block text-xs font-medium ${
                         latestOrder.deliveryStatus === "processing"
                           ? "text-amber-300 font-semibold"
                           : "text-slate-300"
@@ -243,7 +243,7 @@ export function PhysicalMembershipCardWidget({
                         : "3"}
                     </div>
                     <span
-                      className={`block text-[11px] font-medium ${
+                      className={`block text-xs font-medium ${
                         latestOrder.deliveryStatus === "delivered"
                           ? "text-emerald-300 font-semibold"
                           : latestOrder.deliveryStatus === "in_transit"
@@ -265,11 +265,11 @@ export function PhysicalMembershipCardWidget({
                     <div>
                       <div className="text-xs font-bold text-white flex items-center gap-1.5">
                         Verified Digital Identity Passport
-                        <Badge className="bg-emerald-500/20 text-emerald-300 text-[10px] px-1.5 py-0 border-0">
+                        <Badge className="bg-emerald-500/20 text-emerald-300 text-xs font-semibold px-2 py-0.5 border-0">
                           Active Feature
                         </Badge>
                       </div>
-                      <p className="text-[11px] text-purple-200/80">
+                      <p className="text-xs text-purple-200/90">
                         Included with your paid smart card. Tap physical card or present your digital QR pass.
                       </p>
                     </div>
@@ -357,14 +357,14 @@ export function PhysicalMembershipCardWidget({
                       <span className="block text-xs font-black tracking-widest uppercase text-white">
                         ROX TECH
                       </span>
-                      <span className="block text-[8px] font-semibold text-purple-300 tracking-wider">
+                      <span className="block text-xs font-medium text-purple-200 tracking-wider">
                         SMART MEMBERSHIP CARD
                       </span>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <Badge className="bg-purple-600 text-white border-0 text-[10px] font-bold tracking-wider uppercase px-2.5 py-0.5 shadow-sm">
+                    <Badge className="bg-purple-600 text-white border-0 text-xs font-bold tracking-wider uppercase px-2.5 py-0.5 shadow-sm">
                       {memberTier}
                     </Badge>
                   </div>
@@ -375,7 +375,7 @@ export function PhysicalMembershipCardWidget({
                   <div className="h-9 w-12 rounded-md bg-gradient-to-tr from-amber-300 via-yellow-100 to-amber-400 border border-amber-400/80 shadow-inner flex items-center justify-center">
                     <div className="grid grid-cols-2 gap-1 w-8 h-6 border border-amber-900/40 rounded-xs opacity-50" />
                   </div>
-                  <div className="flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[9px] text-slate-300 border border-white/15">
+                  <div className="flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-xs text-slate-200 border border-white/15">
                     <Wifi className="h-3 w-3 text-orange-400 rotate-90" />
                     <span>NFC TAP & CONNECT</span>
                   </div>
@@ -384,7 +384,7 @@ export function PhysicalMembershipCardWidget({
                 {/* Bottom: Member Name and Card Details */}
                 <div className="flex items-end justify-between">
                   <div className="min-w-0 pr-2">
-                    <div className="text-[8px] tracking-wider uppercase text-cyan-300 font-mono">
+                    <div className="text-xs tracking-wider uppercase text-cyan-300 font-mono font-bold">
                       ROX ID: {user?.id ? `ROX-${1000 + (Number(user.id) % 9000)}` : "ROX-1001"}
                     </div>
                     <div className="text-sm font-bold tracking-wide text-white uppercase truncate">
@@ -392,7 +392,7 @@ export function PhysicalMembershipCardWidget({
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="text-[8px] tracking-wider uppercase text-slate-400">
+                    <div className="text-xs tracking-wider uppercase text-purple-200 font-semibold">
                       PRICE
                     </div>
                     <div className="text-xs font-mono font-bold text-orange-400">

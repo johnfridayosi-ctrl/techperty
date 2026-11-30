@@ -681,7 +681,7 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
                   <Flame className="h-6 w-6 animate-pulse" />
                 </div>
                 <div>
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <span className="block text-xs font-bold uppercase tracking-wider text-slate-500">
                     Current Streak
                   </span>
                   <span className="text-2xl font-black text-slate-950">
@@ -698,9 +698,9 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-xs font-bold text-slate-800">7-Day Streak</span>
-                    <Badge className="bg-amber-100 text-amber-800 text-[10px]">+35 PTS</Badge>
+                    <Badge className="bg-amber-100 text-amber-800 text-xs px-2 py-0.5 font-bold">+35 PTS</Badge>
                   </div>
-                  <p className="text-[11px] text-slate-500">Log in 7 days consecutively to claim bonus.</p>
+                  <p className="text-xs text-slate-500">Log in 7 days consecutively to claim bonus.</p>
                 </div>
                 <Button
                   size="sm"
@@ -717,9 +717,9 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-xs font-bold text-slate-800">14-Day Streak</span>
-                    <Badge className="bg-amber-100 text-amber-800 text-[10px]">+100 PTS</Badge>
+                    <Badge className="bg-amber-100 text-amber-800 text-xs px-2 py-0.5 font-bold">+100 PTS</Badge>
                   </div>
-                  <p className="text-[11px] text-slate-500">Maintain a 2-week active streak.</p>
+                  <p className="text-xs text-slate-500">Maintain a 2-week active streak.</p>
                 </div>
                 <Button
                   size="sm"
@@ -736,9 +736,9 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-xs font-bold text-slate-800">30-Day Master Streak</span>
-                    <Badge className="bg-amber-100 text-amber-800 text-[10px]">+250 PTS</Badge>
+                    <Badge className="bg-amber-100 text-amber-800 text-xs px-2 py-0.5 font-bold">+250 PTS</Badge>
                   </div>
-                  <p className="text-[11px] text-slate-500">A full month of continuous dedication.</p>
+                  <p className="text-xs text-slate-500">A full month of continuous dedication.</p>
                 </div>
                 <Button
                   size="sm"
@@ -753,7 +753,7 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
 
             {/* 8 Verified Earning Channels Summary */}
             <div className="border-t border-amber-200/60 pt-4">
-              <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2.5">
+              <span className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">
                 8 Integrated Points Earning Channels (Audited & Duplicate Protected)
               </span>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
@@ -798,7 +798,7 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="space-y-2 max-w-xl">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge className="border-0 bg-sky-600 text-white text-[11px] font-bold px-2.5 py-0.5">
+                  <Badge className="border-0 bg-sky-600 text-white text-xs font-bold px-2.5 py-0.5">
                     <Sparkles className="mr-1 h-3 w-3" /> Rox Member Referral Code
                   </Badge>
                   <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
@@ -818,7 +818,7 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
                 {/* Monospace Code Display */}
                 <div className="flex items-center justify-between gap-3 rounded-2xl border-2 border-dashed border-sky-300 bg-white px-4 py-2.5 shadow-sm">
                   <div>
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
                       Your Referral Code
                     </div>
                     <div className="font-mono text-base font-extrabold text-slate-900 tracking-wide">
@@ -913,16 +913,16 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
                         <div className="flex items-start justify-between gap-4">
                           <div>
                             <div className="flex items-center gap-2">
-                              <span className="text-[11px] font-bold uppercase text-purple-700">
+                              <span className="text-xs font-bold uppercase text-purple-700">
                                 Question {idx + 1}
                               </span>
                               {isUnanswered && (
-                                <span className="inline-flex items-center gap-1 rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-700">
+                                <span className="inline-flex items-center gap-1 rounded bg-rose-100 px-2 py-0.5 text-xs font-bold text-rose-700">
                                   <AlertCircle className="h-3 w-3" /> Answer required
                                 </span>
                               )}
                               {isFilled && (
-                                <span className="inline-flex items-center gap-1 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                                <span className="inline-flex items-center gap-1 rounded bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-700">
                                   <Check className="h-3 w-3" /> Answered
                                 </span>
                               )}
@@ -1189,7 +1189,7 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
                 <div className="mt-2 text-3xl font-extrabold text-emerald-700">
                   ₦{wallet.commissionBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </div>
-                <div className="mt-2 text-[11px] text-slate-400">Available for bank withdrawal</div>
+                <div className="mt-2 text-xs text-slate-500">Available for bank withdrawal</div>
               </CardContent>
             </Card>
 
@@ -1199,7 +1199,7 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
                 <div className="mt-2 text-3xl font-extrabold text-slate-900">
                   ₦{wallet.totalCommissionEarned.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </div>
-                <div className="mt-2 text-[11px] text-slate-400">All-time 1.80% referral payouts</div>
+                <div className="mt-2 text-xs text-slate-500">All-time 1.80% referral payouts</div>
               </CardContent>
             </Card>
 
@@ -1209,7 +1209,7 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
                 <div className="mt-2 text-3xl font-extrabold text-amber-600">
                   ₦{wallet.pendingWithdrawal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </div>
-                <div className="mt-2 text-[11px] text-slate-400">Under admin review / transfer</div>
+                <div className="mt-2 text-xs text-slate-500">Under admin review / transfer</div>
               </CardContent>
             </Card>
 
@@ -1219,7 +1219,7 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
                 <div className="mt-2 text-3xl font-extrabold text-slate-800">
                   ₦{wallet.totalWithdrawn.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </div>
-                <div className="mt-2 text-[11px] text-slate-400">Paid out to bank accounts</div>
+                <div className="mt-2 text-xs text-slate-500">Paid out to bank accounts</div>
               </CardContent>
             </Card>
           </div>
@@ -1270,7 +1270,7 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
                               </td>
                               <td className="py-3 text-slate-600">{comm.plan}</td>
                               <td className="py-3">
-                                <Badge variant="outline" className="text-[10px]">
+                                <Badge variant="outline" className="text-xs px-2 py-0.5">
                                   Month {comm.monthNumber}/12
                                 </Badge>
                               </td>
@@ -1326,7 +1326,7 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
                               <td className="py-3 text-slate-600">
                                 {w.bankName} ({w.accountNumber})
                               </td>
-                              <td className="py-3 font-mono text-[10px] text-slate-400">
+                              <td className="py-3 font-mono text-xs text-slate-500">
                                 {w.reference}
                               </td>
                               <td className="py-3 text-right">
@@ -1398,7 +1398,7 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
                         <span className="text-slate-500">Account Name</span>
                         <span className="font-semibold text-slate-900">{wallet.accountName}</span>
                       </div>
-                      <div className="mt-3 pt-2 border-t border-slate-200 flex items-center gap-1.5 text-[11px] text-emerald-600 font-medium">
+                      <div className="mt-3 pt-2 border-t border-slate-200 flex items-center gap-1.5 text-xs text-emerald-600 font-medium">
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         Verified for automatic payout processing
                       </div>
@@ -1657,10 +1657,10 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
               >
                 <CardHeader>
                   <div className="flex items-center justify-between">
-                    <Badge variant="outline" className="text-[10px] uppercase font-bold text-slate-600">
+                    <Badge variant="outline" className="text-xs uppercase font-bold text-slate-600 px-2 py-0.5">
                       {task.category}
                     </Badge>
-                    <Badge className="bg-amber-100 text-amber-800 border-amber-200 font-extrabold">
+                    <Badge className="bg-amber-100 text-amber-800 border-amber-200 font-extrabold text-xs px-2.5 py-0.5">
                       +{task.pointsAward} PTS
                     </Badge>
                   </div>
@@ -1785,10 +1785,10 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
                         <Badge
                           className={
                             champion.user?.membershipTier === "pro"
-                              ? "bg-slate-950 text-white text-[10px]"
+                              ? "bg-slate-950 text-white text-xs px-2 py-0.5"
                               : champion.user?.membershipTier === "standard"
-                              ? "bg-emerald-500 text-white text-[10px]"
-                              : "bg-slate-200 text-slate-700 text-[10px]"
+                              ? "bg-emerald-500 text-white text-xs px-2 py-0.5"
+                              : "bg-slate-200 text-slate-700 text-xs px-2 py-0.5"
                           }
                         >
                           {champion.user?.membershipTier?.toUpperCase() || "MEMBER"}
@@ -1796,7 +1796,7 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
                         <div className="mt-2 rounded-xl bg-amber-50 border border-amber-200 px-3 py-1.5 text-xs font-bold text-amber-900">
                           3,000 Points Locked 🔒
                         </div>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="text-xs text-slate-400">
                           Achieved on {new Date(champion.achievedAt).toLocaleDateString()}
                         </div>
                       </div>
@@ -1869,7 +1869,7 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
                           <td className="py-3 font-medium text-slate-900">
                             {row.user?.name || row.user?.email}
                             {isCurrentUser && (
-                              <Badge className="ml-2 bg-amber-600 text-white text-[9px] px-1.5 py-0">
+                              <Badge className="ml-2 bg-amber-600 text-white text-xs px-2 py-0.5">
                                 YOU
                               </Badge>
                             )}
@@ -1878,10 +1878,10 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
                             <Badge
                               className={
                                 row.user?.membershipTier === "pro"
-                                  ? "bg-slate-950 text-white text-[10px]"
+                                  ? "bg-slate-950 text-white text-xs px-2 py-0.5"
                                   : row.user?.membershipTier === "standard"
-                                  ? "bg-emerald-500 text-white text-[10px]"
-                                  : "bg-slate-100 text-slate-700 text-[10px]"
+                                  ? "bg-emerald-500 text-white text-xs px-2 py-0.5"
+                                  : "bg-slate-100 text-slate-700 text-xs px-2 py-0.5"
                               }
                             >
                               {row.user?.membershipTier?.toUpperCase() || "FREE"}

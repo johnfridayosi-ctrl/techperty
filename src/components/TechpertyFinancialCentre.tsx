@@ -213,7 +213,7 @@ export function TechpertyFinancialCentre({ demoMode = false }: TechpertyFinancia
                 ₦{balances.cash.pending.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </span>
             </div>
-            <p className="text-[11px] text-slate-500 leading-tight">
+            <p className="text-xs text-slate-500 leading-tight">
               Member credits, approved refunds, and manual deposits.
             </p>
           </CardContent>
@@ -245,7 +245,7 @@ export function TechpertyFinancialCentre({ demoMode = false }: TechpertyFinancia
                 {balances.loyaltyPoints.annualEarned.toLocaleString()} / 3,000 pts
               </span>
             </div>
-            <p className="text-[11px] text-slate-500 leading-tight">
+            <p className="text-xs text-slate-500 leading-tight">
               Strict 3,000 pts annual ceiling. Max 3 Grand Champions per year.
             </p>
           </CardContent>
@@ -277,7 +277,7 @@ export function TechpertyFinancialCentre({ demoMode = false }: TechpertyFinancia
                 ₦{balances.commissions.pending.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </span>
             </div>
-            <p className="text-[11px] text-slate-500 leading-tight">
+            <p className="text-xs text-slate-500 leading-tight">
               1.80% monthly affiliate commission for 12 months per verified referral.
             </p>
           </CardContent>
@@ -309,7 +309,7 @@ export function TechpertyFinancialCentre({ demoMode = false }: TechpertyFinancia
                 ₦{balances.redeemableRewards.pending.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </span>
             </div>
-            <p className="text-[11px] text-slate-500 leading-tight">
+            <p className="text-xs text-slate-500 leading-tight">
               Sponsor grants, perks vouchers & partner utility credits.
             </p>
           </CardContent>
@@ -451,7 +451,7 @@ export function TechpertyFinancialCentre({ demoMode = false }: TechpertyFinancia
                         {/* Description */}
                         <td className="py-3 px-4 text-slate-600 max-w-xs truncate" title={txn.description}>
                           {isReversal && (
-                            <Badge variant="destructive" className="mr-1.5 text-[10px] py-0 px-1">
+                            <Badge variant="destructive" className="mr-1.5 text-xs py-0.5 px-1.5 font-bold">
                               REVERSAL
                             </Badge>
                           )}
@@ -543,7 +543,7 @@ export function TechpertyFinancialCentre({ demoMode = false }: TechpertyFinancia
                   </div>
                   <div className="text-left">
                     <span className="block font-black text-sm tracking-wider">ROX TECH</span>
-                    <span className="block text-[10px] tracking-widest text-cyan-300">TECHPERTY ECOSYSTEM</span>
+                    <span className="block text-xs font-semibold tracking-widest text-cyan-300">TECHPERTY ECOSYSTEM</span>
                   </div>
                 </div>
                 <h3 className="text-base font-bold tracking-tight text-white mt-1">
@@ -616,7 +616,7 @@ export function TechpertyFinancialCentre({ demoMode = false }: TechpertyFinancia
                     <ShieldCheck className="h-4 w-4 text-emerald-600" />
                     CRYPTOGRAPHICALLY VERIFIED SERVER TRANSACTION
                   </div>
-                  <p className="text-[10px] font-mono text-emerald-700 truncate">
+                  <p className="text-xs font-mono text-emerald-700 truncate">
                     Seal: {receiptData.issuer?.securitySeal || "VERIFIED_AUDITABLE_LEDGER_HASH"}
                   </p>
                 </div>
@@ -719,11 +719,11 @@ export function TechpertyFinancialCentre({ demoMode = false }: TechpertyFinancia
                         </td>
                         <td className="py-2.5 px-3 text-center">
                           {data.isReconciled ? (
-                            <Badge className="bg-emerald-500/10 text-emerald-700 border-emerald-300 text-[10px]">
+                            <Badge className="bg-emerald-500/10 text-emerald-700 border-emerald-300 text-xs px-2 py-0.5">
                               Reconciled
                             </Badge>
                           ) : (
-                            <Badge variant="destructive" className="text-[10px]">
+                            <Badge variant="destructive" className="text-xs px-2 py-0.5">
                               Discrepancy
                             </Badge>
                           )}
@@ -734,7 +734,7 @@ export function TechpertyFinancialCentre({ demoMode = false }: TechpertyFinancia
                 </table>
               </div>
 
-              <div className="text-[11px] text-slate-500 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <div className="text-xs text-slate-500 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
                 Generated at {new Date(reconciliation.generatedAt).toLocaleString()}. Ledger entries are immutable. Any authorised adjustments must be appended as matching reversal transactions with documented administrative justifications.
               </div>
             </div>

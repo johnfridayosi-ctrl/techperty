@@ -551,7 +551,7 @@ export function OpportunityRadar({
               <FileCheck className="h-3.5 w-3.5" />
               <span>My Application Tracker</span>
               {Object.keys(trackers).length > 0 && (
-                <span className="ml-1 px-1.5 py-0.2 bg-slate-900/40 text-[10px] rounded-full text-white">
+                <span className="ml-1 px-2 py-0.5 bg-slate-900/40 text-xs font-bold rounded-full text-white">
                   {Object.keys(trackers).length}
                 </span>
               )}
@@ -569,7 +569,7 @@ export function OpportunityRadar({
               >
                 <ShieldCheck className="h-3.5 w-3.5 text-slate-950" />
                 <span>{showManagerConsole ? "Exit Manager Desk" : "Opportunity Manager Desk"}</span>
-                <span className="ml-1 px-1.5 py-0.2 bg-slate-950/20 text-[9px] rounded-full uppercase font-mono font-bold">
+                <span className="ml-1 px-2 py-0.5 bg-slate-950/20 text-xs rounded-full uppercase font-mono font-bold">
                   Manager
                 </span>
               </button>
@@ -678,7 +678,7 @@ export function OpportunityRadar({
                   }`}
                 >
                   <span>{cat.label}</span>
-                  <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${isSelected ? "bg-white/20 text-white" : "bg-slate-200 text-slate-700"}`}>
+                  <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${isSelected ? "bg-white/20 text-white" : "bg-slate-200 text-slate-700"}`}>
                     {count}
                   </span>
                 </button>
@@ -704,7 +704,7 @@ export function OpportunityRadar({
             </div>
             <div className="flex items-center gap-2">
               <span className="text-xs text-slate-500 font-medium">Pipeline Stages:</span>
-              <span className="text-[11px] font-bold text-cyan-800 bg-white border border-cyan-200 px-2.5 py-1 rounded-lg">
+              <span className="text-xs font-bold text-cyan-800 bg-white border border-cyan-200 px-2.5 py-1 rounded-lg">
                 Discovered → Saved → Started → Submitted → Under Review → Outcome
               </span>
             </div>
@@ -735,7 +735,7 @@ export function OpportunityRadar({
                       {/* Top Badges */}
                       <div className="flex items-start justify-between gap-2">
                         <div className="space-y-1">
-                          <Badge className="bg-purple-100 text-purple-900 border-purple-200 text-[10px] font-bold uppercase">
+                          <Badge className="bg-purple-100 text-purple-900 border-purple-200 text-xs font-semibold px-2 py-0.5 uppercase">
                             {opp.categoryLabel}
                           </Badge>
                           <h3 className="text-base font-bold text-slate-950 line-clamp-1">{opp.title}</h3>
@@ -744,12 +744,12 @@ export function OpportunityRadar({
 
                         {/* Outcome Verification Marker */}
                         {tracker?.isVerifiedOutcome ? (
-                          <div className="inline-flex items-center gap-1 rounded-full bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-800 shrink-0">
-                            <ShieldCheck className="h-3 w-3 text-emerald-600" />
+                          <div className="inline-flex items-center gap-1 rounded-full bg-emerald-100 border border-emerald-300 px-2.5 py-1 text-xs font-bold text-emerald-800 shrink-0">
+                            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
                             <span>Verified Outcome ✓</span>
                           </div>
                         ) : (
-                          <div className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[10px] font-bold text-amber-800 shrink-0">
+                          <div className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-1 text-xs font-bold text-amber-800 shrink-0">
                             <span>Self-Reported ✎</span>
                           </div>
                         )}
@@ -757,7 +757,7 @@ export function OpportunityRadar({
 
                       {/* 7-Stage Visual Stepper */}
                       <div className="space-y-1.5 pt-2">
-                        <div className="flex justify-between text-[11px] font-bold">
+                        <div className="flex justify-between text-xs font-bold">
                           <span className="text-slate-600">Current Stage:</span>
                           <span className="text-purple-700">{stageInfo?.label || currentStage}</span>
                         </div>
@@ -789,18 +789,18 @@ export function OpportunityRadar({
                       {/* Self-Reported Outcome & Notes Box */}
                       <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3 space-y-1.5 text-xs">
                         <div className="flex items-center justify-between">
-                          <span className="text-[10px] uppercase font-bold text-slate-500">Self-Reported Outcome</span>
+                          <span className="text-xs uppercase font-bold text-slate-500">Self-Reported Outcome</span>
                           <span className={`font-bold text-xs ${tracker?.status === "successful" ? "text-emerald-700" : tracker?.status === "unsuccessful" ? "text-rose-700" : "text-purple-900"}`}>
                             {tracker?.selfReportedOutcome || "Under Review"}
                           </span>
                         </div>
                         {tracker?.notes && (
-                          <p className="text-[11px] text-slate-600 italic line-clamp-2">
+                          <p className="text-xs text-slate-600 italic line-clamp-2">
                             "{tracker.notes}"
                           </p>
                         )}
                         {tracker?.documents && tracker.documents.length > 0 && (
-                          <div className="flex items-center gap-1.5 pt-1 text-[11px] text-purple-700 font-medium">
+                          <div className="flex items-center gap-1.5 pt-1 text-xs text-purple-700 font-medium">
                             <Paperclip className="h-3 w-3" />
                             <span>{tracker.documents.length} document(s) uploaded</span>
                           </div>
@@ -889,12 +889,12 @@ export function OpportunityRadar({
                       <div className="flex items-start justify-between gap-3">
                         <div className="space-y-1">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <Badge variant="outline" className="border-purple-200 bg-purple-50 text-purple-900 text-[10px] font-bold uppercase">
+                            <Badge variant="outline" className="border-purple-200 bg-purple-50 text-purple-900 text-xs font-semibold px-2 py-0.5 uppercase">
                               {opp.categoryLabel}
                             </Badge>
 
                             {/* Verification Badge */}
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-medium text-emerald-800">
                               <ShieldCheck className="h-3 w-3 text-emerald-600" />
                               {opp.verificationStatus === "platform_verified"
                                 ? "Platform Verified"
@@ -904,7 +904,7 @@ export function OpportunityRadar({
                             </span>
 
                             {opp.applicationFee && (
-                              <span className="text-[10px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
+                              <span className="text-xs font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
                                 Fee: {opp.applicationFee}
                               </span>
                             )}
@@ -962,7 +962,7 @@ export function OpportunityRadar({
                       {/* Financial Value & Deadline Box */}
                       <div className="rounded-xl border border-purple-100 bg-purple-50/60 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
                         <div>
-                          <span className="text-[10px] uppercase font-bold text-purple-900/80 block">
+                          <span className="text-xs uppercase font-bold text-purple-900/80 block">
                             Financial Value / Grant / Remuneration
                           </span>
                           <span className="text-sm font-black text-slate-950">
@@ -970,7 +970,7 @@ export function OpportunityRadar({
                           </span>
                         </div>
                         <div className="text-left sm:text-right">
-                          <span className="text-[10px] uppercase text-slate-400 block font-semibold">Closing Deadline</span>
+                          <span className="text-xs uppercase text-slate-500 block font-semibold">Closing Deadline</span>
                           <span className="font-bold text-slate-800 flex items-center gap-1 sm:justify-end">
                             <Clock className="h-3 w-3 text-purple-600" /> {opp.deadline}
                           </span>
@@ -979,10 +979,10 @@ export function OpportunityRadar({
 
                       {/* Required Qualifications & Documents Preview */}
                       <div className="space-y-1.5 text-xs">
-                        <div className="text-[11px] font-bold text-slate-700">Required Qualifications:</div>
+                        <div className="text-xs font-bold text-slate-700">Required Qualifications:</div>
                         <ul className="space-y-1">
                           {opp.requiredQualifications.slice(0, 2).map((q, idx) => (
-                            <li key={idx} className="flex items-start gap-1.5 text-[11px] text-slate-600">
+                            <li key={idx} className="flex items-start gap-1.5 text-xs text-slate-600">
                               <CheckCircle2 className="h-3 w-3 text-emerald-600 shrink-0 mt-0.5" />
                               <span className="line-clamp-1">{q}</span>
                             </li>
@@ -998,16 +998,16 @@ export function OpportunityRadar({
                             <span>Status: {tracker.status.replace(/_/g, " ").toUpperCase()}</span>
                           </div>
                           {tracker.isVerifiedOutcome ? (
-                            <span className="text-[10px] font-bold text-emerald-700">Verified ✓</span>
+                            <span className="text-xs font-bold text-emerald-700">Verified ✓</span>
                           ) : (
-                            <span className="text-[10px] font-medium text-slate-500">{tracker.selfReportedOutcome}</span>
+                            <span className="text-xs font-medium text-slate-500">{tracker.selfReportedOutcome}</span>
                           )}
                         </div>
                       )}
 
                       {/* Card Footer */}
                       <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                        <span className="text-[10px] text-slate-400">Published: {opp.publicationDate}</span>
+                        <span className="text-xs text-slate-500">Published: {opp.publicationDate}</span>
                         <span className="font-bold text-purple-700 group-hover:translate-x-0.5 transition-transform flex items-center gap-1">
                           Review & Apply <ChevronRight className="h-4 w-4" />
                         </span>
@@ -1035,10 +1035,10 @@ export function OpportunityRadar({
             <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-purple-100 bg-white/95 px-5 py-4 sm:px-6 backdrop-blur-md shrink-0">
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <Badge variant="outline" className="border-purple-200 bg-purple-50 text-purple-900 text-[10px] font-bold uppercase">
+                  <Badge variant="outline" className="border-purple-200 bg-purple-50 text-purple-900 text-xs font-semibold px-2 py-0.5 uppercase">
                     {selectedOpp.categoryLabel}
                   </Badge>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-medium text-emerald-800">
                     <ShieldCheck className="h-3 w-3 text-emerald-600" />
                     {selectedOpp.verificationStatus === "platform_verified"
                       ? "Platform Verified"
@@ -1071,15 +1071,15 @@ export function OpportunityRadar({
               {/* Financial Value & Deadlines Banner */}
               <div className="rounded-2xl border border-purple-100 bg-gradient-to-r from-purple-50/70 via-white to-purple-50/70 p-4 grid grid-cols-2 sm:grid-cols-3 gap-3">
                 <div>
-                  <span className="text-[10px] uppercase font-bold text-purple-900 block">Financial Value</span>
+                  <span className="text-xs uppercase font-bold text-purple-900 block">Financial Value</span>
                   <span className="text-sm font-black text-slate-950 block">{selectedOpp.financialValue}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] uppercase text-slate-500 font-semibold block">Application Fee</span>
+                  <span className="text-xs uppercase text-slate-500 font-semibold block">Application Fee</span>
                   <span className="text-xs font-bold text-slate-800 block">{selectedOpp.applicationFee}</span>
                 </div>
                 <div className="col-span-2 sm:col-span-1">
-                  <span className="text-[10px] uppercase text-slate-500 font-semibold block">Closing Deadline</span>
+                  <span className="text-xs uppercase text-slate-500 font-semibold block">Closing Deadline</span>
                   <span className="text-xs font-bold text-purple-900 flex items-center gap-1">
                     <Clock className="h-3 w-3" /> {selectedOpp.deadline}
                   </span>
@@ -1151,12 +1151,12 @@ export function OpportunityRadar({
                       <FileCheck className="h-4 w-4 text-purple-700" />
                       <span>Personal Application Tracker</span>
                     </h4>
-                    <p className="text-[11px] text-purple-800">
+                    <p className="text-xs text-purple-800">
                       Update your stage and self-reported outcomes as your application progresses.
                     </p>
                   </div>
                   {currentTracker?.isVerifiedOutcome && (
-                    <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300 text-[10px]">
+                    <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300 text-xs font-semibold px-2 py-0.5">
                       Verified by Admin Desk ✓
                     </Badge>
                   )}
@@ -1178,7 +1178,7 @@ export function OpportunityRadar({
                             : "bg-white border-slate-200 text-slate-700 hover:bg-purple-100/50 hover:border-purple-300"
                         }`}
                       >
-                        <div className="text-[10px] opacity-75 font-semibold">Stage {s.stepNumber}</div>
+                        <div className="text-xs opacity-75 font-semibold">Stage {s.stepNumber}</div>
                         <div className="text-xs font-bold leading-tight">{s.label}</div>
                       </button>
                     );
@@ -1215,7 +1215,7 @@ export function OpportunityRadar({
                           <div className="flex items-center gap-2 truncate">
                             <Paperclip className="h-3.5 w-3.5 text-purple-600 shrink-0" />
                             <span className="font-semibold text-slate-800 truncate">{doc.name}</span>
-                            <span className="text-[10px] text-slate-400">({doc.fileSize})</span>
+                            <span className="text-xs text-slate-400">({doc.fileSize})</span>
                           </div>
                           <button
                             type="button"
@@ -1228,7 +1228,7 @@ export function OpportunityRadar({
                       ))}
                     </div>
                   ) : (
-                    <p className="text-[11px] text-slate-500 italic">No documents attached yet. Click "Attach Document" to store CV, proposal, or certificates.</p>
+                    <p className="text-xs text-slate-500 italic">No documents attached yet. Click "Attach Document" to store CV, proposal, or certificates.</p>
                   )}
                 </div>
               </div>

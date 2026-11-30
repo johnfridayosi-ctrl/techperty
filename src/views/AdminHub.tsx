@@ -166,7 +166,7 @@ function Brand() {
         <div className="font-bold text-xs uppercase tracking-[0.16em] text-slate-950">
           ROX TECH
         </div>
-        <div className="text-[10px] font-semibold tracking-wider text-[#0091ff] uppercase">
+        <div className="text-xs font-bold tracking-wider text-[#0091ff] uppercase">
           CONTROL CENTRE
         </div>
       </div>
@@ -766,7 +766,7 @@ function AdminHub() {
           <div className="space-y-3">
             {authorizedNavSections.map((section) => (
               <div key={section.title} className="space-y-1">
-                <div className="px-2 pt-2 pb-0.5 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">
+                <div className="px-2 pt-2 pb-0.5 text-xs font-bold uppercase tracking-[0.15em] text-slate-500">
                   {section.title}
                 </div>
                 {section.items.map((item) => {
@@ -1121,16 +1121,16 @@ function LessonEditorRow({
     <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5 transition hover:bg-slate-50">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-semibold text-slate-800">
-          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-orange-100 text-orange-700 font-bold text-[10px]">
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-orange-100 text-orange-700 font-bold text-xs">
             {lesson.orderIndex || 1}
           </span>
           <span>Topic {lesson.orderIndex || 1}</span>
           {lesson.videoUrl ? (
-            <Badge className="border-0 bg-red-50 text-red-700 font-normal text-[10px] py-0 inline-flex items-center gap-1">
+            <Badge className="border-0 bg-red-50 text-red-700 font-medium text-xs py-0.5 px-2 inline-flex items-center gap-1">
               <Play className="h-2.5 w-2.5 fill-current" /> YouTube Video Active
             </Badge>
           ) : (
-            <Badge variant="outline" className="text-[10px] text-slate-400 font-normal py-0">
+            <Badge variant="outline" className="text-xs text-slate-500 font-medium py-0.5 px-2">
               No custom video (uses course video)
             </Badge>
           )}
@@ -1165,7 +1165,7 @@ function LessonEditorRow({
 
       <div className="grid gap-2 sm:grid-cols-[1.5fr_2fr_90px_auto] items-end">
         <div>
-          <label className="text-[10px] font-medium text-slate-500 block mb-0.5">Topic Title</label>
+          <label className="text-xs font-medium text-slate-600 block mb-0.5">Topic Title</label>
           <Input
             value={title}
             onChange={(e) => {
@@ -1177,7 +1177,7 @@ function LessonEditorRow({
           />
         </div>
         <div>
-          <label className="text-[10px] font-medium text-slate-500 block mb-0.5">
+          <label className="text-xs font-medium text-slate-600 block mb-0.5">
             YouTube Video URL (plays on topic click)
           </label>
           <Input
@@ -1191,7 +1191,7 @@ function LessonEditorRow({
           />
         </div>
         <div>
-          <label className="text-[10px] font-medium text-slate-500 block mb-0.5">Mins</label>
+          <label className="text-xs font-medium text-slate-600 block mb-0.5">Mins</label>
           <Input
             type="number"
             value={durationMinutes}
@@ -1306,13 +1306,13 @@ function CourseMediaRow({ item, updateCourse }: { item: any; updateCourse: any }
         <div className="grid gap-3 md:grid-cols-2">
           <div>
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[11px] font-medium text-slate-700">Course YouTube Video link</span>
+              <span className="text-xs font-semibold text-slate-700">Course YouTube Video link</span>
               {videoUrl && (
                 <a
                   href={videoUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-[11px] text-orange-600 hover:text-orange-700 inline-flex items-center gap-1 font-medium"
+                  className="text-xs text-orange-600 hover:text-orange-700 inline-flex items-center gap-1 font-medium"
                 >
                   <ExternalLink className="h-3 w-3" /> Test Video
                 </a>
@@ -1341,7 +1341,7 @@ function CourseMediaRow({ item, updateCourse }: { item: any; updateCourse: any }
             </div>
           </div>
           <div>
-            <span className="text-[11px] font-medium text-slate-700 block mb-1">Thumbnail URL</span>
+            <span className="text-xs font-semibold text-slate-700 block mb-1">Thumbnail URL</span>
             <Input
               value={thumbnailUrl}
               onChange={(event) => setThumbnailUrl(event.target.value)}
@@ -1364,7 +1364,7 @@ function CourseMediaRow({ item, updateCourse }: { item: any; updateCourse: any }
               <span className="text-xs font-semibold text-slate-700">
                 Individual Lesson Topics ({item.lessons?.length || 0})
               </span>
-              <span className="text-[11px] text-slate-400">
+              <span className="text-xs text-slate-500">
                 (Optional fine-grained links)
               </span>
             </div>
@@ -1402,7 +1402,7 @@ function CourseMediaRow({ item, updateCourse }: { item: any; updateCourse: any }
                   </div>
                   <div className="grid gap-2 sm:grid-cols-[1.5fr_2fr_90px_auto] items-end">
                     <div>
-                      <label className="text-[10px] font-medium text-slate-600 block mb-1">
+                      <label className="text-xs font-medium text-slate-600 block mb-1">
                         Topic Title *
                       </label>
                       <Input
@@ -1413,7 +1413,7 @@ function CourseMediaRow({ item, updateCourse }: { item: any; updateCourse: any }
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] font-medium text-slate-600 block mb-1">
+                      <label className="text-xs font-medium text-slate-600 block mb-1">
                         YouTube Video URL
                       </label>
                       <Input
@@ -1424,7 +1424,7 @@ function CourseMediaRow({ item, updateCourse }: { item: any; updateCourse: any }
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] font-medium text-slate-600 block mb-1">
+                      <label className="text-xs font-medium text-slate-600 block mb-1">
                         Duration (mins)
                       </label>
                       <Input

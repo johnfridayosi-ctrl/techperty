@@ -292,21 +292,21 @@ export function PartnerAccessNetwork({ user, demoMode = false, onNavigateToPorta
     switch (status) {
       case "featured":
         return (
-          <Badge className="bg-gradient-to-r from-amber-500 to-amber-600 text-white font-semibold text-[11px] shadow-sm border-0 flex items-center gap-1 px-2.5 py-0.5">
+          <Badge className="bg-gradient-to-r from-amber-500 to-amber-600 text-white font-semibold text-xs shadow-sm border-0 flex items-center gap-1 px-2.5 py-0.5">
             <Sparkles className="h-3 w-3 fill-current" />
             Featured Partner
           </Badge>
         );
       case "verified":
         return (
-          <Badge className="bg-gradient-to-r from-cyan-600 to-blue-600 text-white font-semibold text-[11px] shadow-sm border-0 flex items-center gap-1 px-2.5 py-0.5">
+          <Badge className="bg-gradient-to-r from-cyan-600 to-blue-600 text-white font-semibold text-xs shadow-sm border-0 flex items-center gap-1 px-2.5 py-0.5">
             <CheckCircle2 className="h-3 w-3" />
             Verified Partner
           </Badge>
         );
       default:
         return (
-          <Badge variant="outline" className="border-slate-300 text-slate-700 font-medium text-[11px] px-2 py-0.5">
+          <Badge variant="outline" className="border-slate-300 text-slate-700 font-medium text-xs px-2 py-0.5">
             Registered
           </Badge>
         );
@@ -552,13 +552,13 @@ export function PartnerAccessNetwork({ user, demoMode = false, onNavigateToPorta
 
                   {/* Primary Offer Box */}
                   <div className="px-6 py-3 bg-purple-50/50 border-y border-purple-100/60">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-purple-700 mb-1 flex items-center justify-between">
+                    <div className="text-xs font-bold uppercase tracking-wider text-purple-700 mb-1 flex items-center justify-between">
                       <span className="flex items-center gap-1">
                         <Tag className="h-3 w-3" />
                         Featured Member Benefit
                       </span>
                       {offers.length > 1 && (
-                        <span className="text-[10px] text-purple-600 bg-purple-100/80 px-2 py-0.5 rounded-full font-medium">
+                        <span className="text-xs text-purple-600 bg-purple-100/80 px-2 py-0.5 rounded-full font-medium">
                           +{offers.length - 1} more offers
                         </span>
                       )}
@@ -572,7 +572,7 @@ export function PartnerAccessNetwork({ user, demoMode = false, onNavigateToPorta
                           <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold">
                             {primaryOffer.discountValue}
                           </span>
-                          <span className="text-[11px] text-slate-500">
+                          <span className="text-xs text-slate-500">
                             Tier: <span className="font-semibold capitalize text-purple-900">{primaryOffer.eligibilityTier}</span>
                           </span>
                         </div>
@@ -684,7 +684,7 @@ export function PartnerAccessNetwork({ user, demoMode = false, onNavigateToPorta
               <div>
                 <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center justify-between">
                   <span>Available Member Benefits ({selectedPartner.offers?.length || 0})</span>
-                  <span className="text-[11px] text-purple-700 font-semibold">Show QR code at venue</span>
+                  <span className="text-xs text-purple-700 font-semibold">Show QR code at venue</span>
                 </h4>
 
                 <div className="space-y-3">
@@ -697,13 +697,13 @@ export function PartnerAccessNetwork({ user, demoMode = false, onNavigateToPorta
                         <div className="space-y-1 max-w-md">
                           <div className="flex items-center gap-2">
                             <span className="font-bold text-sm text-slate-900">{offer.title}</span>
-                            <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
                               {offer.discountValue}
                             </span>
                           </div>
                           <p className="text-xs text-slate-600">{offer.description}</p>
                           {offer.terms && (
-                            <p className="text-[11px] text-slate-400 italic">Terms: {offer.terms}</p>
+                            <p className="text-xs text-slate-400 italic">Terms: {offer.terms}</p>
                           )}
                         </div>
 
@@ -755,7 +755,7 @@ export function PartnerAccessNetwork({ user, demoMode = false, onNavigateToPorta
         <Dialog open={Boolean(voucherModal)} onOpenChange={() => setVoucherModal(null)}>
           <DialogContent className="max-w-md p-0 overflow-hidden rounded-3xl border-0 shadow-2xl bg-white">
             <div className="bg-gradient-to-br from-[#1d0d38] via-[#2a1352] to-[#120726] p-6 text-white text-center relative">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-cyan-500/20 px-3 py-1 text-[11px] font-semibold text-cyan-300 mb-2 border border-cyan-400/30">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-cyan-500/20 px-3 py-1 text-xs font-semibold text-cyan-300 mb-2 border border-cyan-400/30">
                 <CheckCircle2 className="h-3 w-3" />
                 <span>Verified Benefit Voucher</span>
               </div>
@@ -777,7 +777,7 @@ export function PartnerAccessNetwork({ user, demoMode = false, onNavigateToPorta
 
               {/* Voucher Code Box */}
               <div className="w-full text-center space-y-1.5">
-                <span className="text-[11px] uppercase tracking-wider font-bold text-slate-400">
+                <span className="text-xs uppercase tracking-wider font-bold text-slate-400">
                   Voucher Reference Code
                 </span>
                 <div className="flex items-center justify-center gap-2">
@@ -857,8 +857,8 @@ export function PartnerAccessNetwork({ user, demoMode = false, onNavigateToPorta
                           <Badge
                             className={
                               isRedeemed
-                                ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-100 border-0 text-[10px]"
-                                : "bg-cyan-100 text-cyan-800 hover:bg-cyan-100 border-0 text-[10px]"
+                                ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-100 border-0 text-xs px-2 py-0.5"
+                                : "bg-cyan-100 text-cyan-800 hover:bg-cyan-100 border-0 text-xs px-2 py-0.5"
                             }
                           >
                             {isRedeemed ? "Redeemed" : "Active Voucher"}
@@ -867,7 +867,7 @@ export function PartnerAccessNetwork({ user, demoMode = false, onNavigateToPorta
                         <div className="text-xs text-slate-500">
                           {item.partner?.businessName} • Code: <strong className="font-mono text-purple-900">{item.voucherCode}</strong>
                         </div>
-                        <div className="text-[11px] text-slate-400">
+                        <div className="text-xs text-slate-500">
                           Claimed: {new Date(item.claimedAt).toLocaleDateString()}
                           {item.redeemedAt && ` • Redeemed: ${new Date(item.redeemedAt).toLocaleDateString()}`}
                         </div>

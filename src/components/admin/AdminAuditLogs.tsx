@@ -72,21 +72,21 @@ export function AdminAuditLogs() {
   const getActionBadge = (actionType: string) => {
     switch (actionType) {
       case "financial_adjustment":
-        return <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 text-[10px]">Financial Adj</Badge>;
+        return <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 text-xs font-semibold px-2 py-0.5">Financial Adj</Badge>;
       case "points_adjustment":
-        return <Badge className="bg-amber-50 text-amber-700 border-amber-200 text-[10px]">Points Adj</Badge>;
+        return <Badge className="bg-amber-50 text-amber-700 border-amber-200 text-xs font-semibold px-2 py-0.5">Points Adj</Badge>;
       case "membership_change":
-        return <Badge className="bg-blue-50 text-blue-700 border-blue-200 text-[10px]">Membership Change</Badge>;
+        return <Badge className="bg-blue-50 text-blue-700 border-blue-200 text-xs font-semibold px-2 py-0.5">Membership Change</Badge>;
       case "account_suspension":
-        return <Badge className="bg-rose-50 text-rose-700 border-rose-200 text-[10px]">Suspension</Badge>;
+        return <Badge className="bg-rose-50 text-rose-700 border-rose-200 text-xs font-semibold px-2 py-0.5">Suspension</Badge>;
       case "permission_change":
-        return <Badge className="bg-purple-50 text-purple-700 border-purple-200 text-[10px]">RBAC Change</Badge>;
+        return <Badge className="bg-purple-50 text-purple-700 border-purple-200 text-xs font-semibold px-2 py-0.5">RBAC Change</Badge>;
       case "partner_approval":
-        return <Badge className="bg-cyan-50 text-cyan-700 border-cyan-200 text-[10px]">Partner Approval</Badge>;
+        return <Badge className="bg-cyan-50 text-cyan-700 border-cyan-200 text-xs font-semibold px-2 py-0.5">Partner Approval</Badge>;
       case "commission_approval":
-        return <Badge className="bg-indigo-50 text-indigo-700 border-indigo-200 text-[10px]">Commission</Badge>;
+        return <Badge className="bg-indigo-50 text-indigo-700 border-indigo-200 text-xs font-semibold px-2 py-0.5">Commission</Badge>;
       default:
-        return <Badge className="bg-slate-100 text-slate-700 border-slate-200 text-[10px]">{actionType}</Badge>;
+        return <Badge className="bg-slate-100 text-slate-700 border-slate-200 text-xs font-semibold px-2 py-0.5">{actionType}</Badge>;
     }
   };
 
@@ -204,15 +204,15 @@ export function AdminAuditLogs() {
                     <div className="flex flex-wrap items-center gap-2">
                       {getActionBadge(log.actionType)}
                       <span className="font-semibold text-slate-900 text-xs">{log.targetEntity}</span>
-                      <span className="text-[11px] text-slate-400">·</span>
-                      <span className="text-[11px] font-medium text-slate-600">{log.category}</span>
+                      <span className="text-xs text-slate-400">·</span>
+                      <span className="text-xs font-medium text-slate-600">{log.category}</span>
                     </div>
 
                     <div className="text-xs text-slate-700 line-clamp-2 max-w-3xl">
                       {log.details}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 font-mono">
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 font-mono">
                       <span className="flex items-center gap-1">
                         <User className="h-3 w-3 text-slate-400" />
                         <strong>{log.adminName}</strong> ({log.adminEmail})
@@ -226,11 +226,11 @@ export function AdminAuditLogs() {
                   </div>
 
                   <div className="text-right shrink-0">
-                    <div className="text-[11px] text-slate-500 font-mono flex items-center gap-1 justify-end">
+                    <div className="text-xs text-slate-500 font-mono flex items-center gap-1 justify-end">
                       <Clock className="h-3 w-3 text-slate-400" />
                       {log.createdAt ? new Date(log.createdAt).toLocaleString() : "Date N/A"}
                     </div>
-                    <Button variant="ghost" size="sm" className="h-7 text-[11px] text-blue-600 mt-1">
+                    <Button variant="ghost" size="sm" className="h-7 text-xs text-blue-600 mt-1">
                       View Audit Details →
                     </Button>
                   </div>
@@ -260,7 +260,7 @@ export function AdminAuditLogs() {
                 <div>
                   <span className="text-slate-500 block">Administrator:</span>
                   <span className="font-semibold text-slate-900">{selectedLog.adminName}</span>
-                  <span className="text-slate-500 text-[11px] block">{selectedLog.adminEmail}</span>
+                  <span className="text-slate-500 text-xs block">{selectedLog.adminEmail}</span>
                 </div>
                 <div>
                   <span className="text-slate-500 block">IP / Network:</span>
@@ -287,7 +287,7 @@ export function AdminAuditLogs() {
 
               <div>
                 <span className="text-slate-600 font-semibold block mb-1">Detailed Change Payload:</span>
-                <div className="rounded-xl border border-slate-200 bg-slate-900 text-slate-100 p-3 font-mono text-[11px] whitespace-pre-wrap leading-relaxed">
+                <div className="rounded-xl border border-slate-200 bg-slate-900 text-slate-100 p-3 font-mono text-xs whitespace-pre-wrap leading-relaxed">
                   {selectedLog.details}
                 </div>
               </div>

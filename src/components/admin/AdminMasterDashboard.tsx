@@ -109,7 +109,7 @@ export function AdminMasterDashboard({ onNavigateTab, currentUser }: AdminMaster
             <span className="text-xs font-bold uppercase tracking-wider text-purple-700">
               Executive Governance
             </span>
-            <Badge className="bg-emerald-100 text-emerald-800 border-0 text-[10px] font-semibold">
+            <Badge className="bg-emerald-100 text-emerald-800 border-0 text-xs font-semibold px-2 py-0.5">
               Live System Active
             </Badge>
           </div>
@@ -272,7 +272,7 @@ export function AdminMasterDashboard({ onNavigateTab, currentUser }: AdminMaster
               <Users className="h-4 w-4 text-purple-600" />
             </div>
             <div className="mt-2 text-2xl font-bold text-slate-900">{k.totalMembers.toLocaleString()}</div>
-            <div className="mt-1 text-[11px] text-slate-400">All registered community accounts</div>
+            <div className="mt-1 text-xs text-slate-500">All registered community accounts</div>
           </div>
 
           {/* 2. Active Members */}
@@ -285,7 +285,7 @@ export function AdminMasterDashboard({ onNavigateTab, currentUser }: AdminMaster
               <UserCheck className="h-4 w-4 text-emerald-600" />
             </div>
             <div className="mt-2 text-2xl font-bold text-emerald-700">{k.activeMembers.toLocaleString()}</div>
-            <div className="mt-1 text-[11px] text-emerald-600 font-semibold">{activePercent}% active last 30d</div>
+            <div className="mt-1 text-xs text-emerald-600 font-semibold">{activePercent}% active last 30d</div>
           </div>
 
           {/* 3. New Registrations */}
@@ -298,7 +298,7 @@ export function AdminMasterDashboard({ onNavigateTab, currentUser }: AdminMaster
               <UserPlus className="h-4 w-4 text-blue-600" />
             </div>
             <div className="mt-2 text-2xl font-bold text-blue-700">{k.newRegistrations.toLocaleString()}</div>
-            <div className="mt-1 text-[11px] text-slate-400">Joined in the last 30 days</div>
+            <div className="mt-1 text-xs text-slate-500">Joined in the last 30 days</div>
           </div>
 
           {/* 4. Membership Distribution */}
@@ -313,7 +313,7 @@ export function AdminMasterDashboard({ onNavigateTab, currentUser }: AdminMaster
             <div className="mt-2 text-xl font-bold text-slate-900">
               {Object.keys(k.membershipDistribution).length} Active Tiers
             </div>
-            <div className="mt-1 text-[11px] text-slate-500 truncate">
+            <div className="mt-1 text-xs text-slate-500 truncate">
               Gold: {k.membershipDistribution["gold"] || 0} · Diamond: {k.membershipDistribution["diamond"] || 0}
             </div>
           </div>
@@ -328,7 +328,7 @@ export function AdminMasterDashboard({ onNavigateTab, currentUser }: AdminMaster
               <CreditCard className="h-4 w-4 text-emerald-600" />
             </div>
             <div className="mt-2 text-2xl font-bold text-emerald-700">{k.paidMemberships.toLocaleString()}</div>
-            <div className="mt-1 text-[11px] text-slate-400">Pioneer, Gold & Diamond active</div>
+            <div className="mt-1 text-xs text-slate-500">Pioneer, Gold & Diamond active</div>
           </div>
 
           {/* 6. Subscription Renewals */}
@@ -341,7 +341,7 @@ export function AdminMasterDashboard({ onNavigateTab, currentUser }: AdminMaster
               <RefreshCw className="h-4 w-4 text-sky-600" />
             </div>
             <div className="mt-2 text-2xl font-bold text-slate-900">{k.subscriptionRenewals.toLocaleString()}</div>
-            <div className="mt-1 text-[11px] text-slate-400">Scheduled auto-rebill pipeline</div>
+            <div className="mt-1 text-xs text-slate-500">Scheduled auto-rebill pipeline</div>
           </div>
 
           {/* 7. Payment Collections */}
@@ -356,7 +356,7 @@ export function AdminMasterDashboard({ onNavigateTab, currentUser }: AdminMaster
             <div className="mt-2 text-2xl font-bold text-emerald-700">
               ₦{k.paymentCollections.toLocaleString()}
             </div>
-            <div className="mt-1 text-[11px] text-emerald-600">Paystack Verified Collections</div>
+            <div className="mt-1 text-xs text-emerald-600 font-medium">Paystack Verified Collections</div>
           </div>
 
           {/* 8. Refunds */}
@@ -371,7 +371,7 @@ export function AdminMasterDashboard({ onNavigateTab, currentUser }: AdminMaster
             <div className="mt-2 text-2xl font-bold text-slate-900">
               ₦{k.refunds.toLocaleString()}
             </div>
-            <div className="mt-1 text-[11px] text-slate-400">{k.refundCount} processed reversals</div>
+            <div className="mt-1 text-xs text-slate-500">{k.refundCount} processed reversals</div>
           </div>
 
           {/* 9. Points Issued */}
@@ -384,7 +384,7 @@ export function AdminMasterDashboard({ onNavigateTab, currentUser }: AdminMaster
               <Coins className="h-4 w-4 text-amber-600" />
             </div>
             <div className="mt-2 text-2xl font-bold text-amber-700">{k.pointsIssued.toLocaleString()} pts</div>
-            <div className="mt-1 text-[11px] text-slate-400">Circulating rewards treasury</div>
+            <div className="mt-1 text-xs text-slate-500">Circulating rewards treasury</div>
           </div>
 
           {/* 10. Rewards Redeemed */}
@@ -397,7 +397,7 @@ export function AdminMasterDashboard({ onNavigateTab, currentUser }: AdminMaster
               <Award className="h-4 w-4 text-orange-600" />
             </div>
             <div className="mt-2 text-2xl font-bold text-slate-900">{k.rewardsRedeemed.toLocaleString()}</div>
-            <div className="mt-1 text-[11px] text-slate-400">Claims & perk redemptions</div>
+            <div className="mt-1 text-xs text-slate-500">Claims & perk redemptions</div>
           </div>
 
           {/* 11. Referral Performance */}
@@ -412,7 +412,7 @@ export function AdminMasterDashboard({ onNavigateTab, currentUser }: AdminMaster
             <div className="mt-2 text-2xl font-bold text-teal-700">
               {k.referralPerformance.totalReferrals.toLocaleString()}
             </div>
-            <div className="mt-1 text-[11px] text-slate-400">Affiliate signups recorded</div>
+            <div className="mt-1 text-xs text-slate-500">Affiliate signups recorded</div>
           </div>
 
           {/* 12. Partner Count */}
@@ -425,7 +425,7 @@ export function AdminMasterDashboard({ onNavigateTab, currentUser }: AdminMaster
               <Building2 className="h-4 w-4 text-cyan-600" />
             </div>
             <div className="mt-2 text-2xl font-bold text-cyan-800">{k.partnerCount.toLocaleString()}</div>
-            <div className="mt-1 text-[11px] text-slate-400">Verified commercial merchants</div>
+            <div className="mt-1 text-xs text-slate-500">Verified commercial merchants</div>
           </div>
 
           {/* 13. Opportunities Published */}
@@ -438,7 +438,7 @@ export function AdminMasterDashboard({ onNavigateTab, currentUser }: AdminMaster
               <Compass className="h-4 w-4 text-amber-600" />
             </div>
             <div className="mt-2 text-2xl font-bold text-slate-900">{k.opportunitiesPublished.toLocaleString()}</div>
-            <div className="mt-1 text-[11px] text-amber-700 font-semibold">Active commercial postings</div>
+            <div className="mt-1 text-xs text-amber-700 font-semibold">Active commercial postings</div>
           </div>
 
           {/* 14. Academy Enrolments */}
@@ -451,7 +451,7 @@ export function AdminMasterDashboard({ onNavigateTab, currentUser }: AdminMaster
               <GraduationCap className="h-4 w-4 text-blue-600" />
             </div>
             <div className="mt-2 text-2xl font-bold text-blue-700">{k.academyEnrolments.toLocaleString()}</div>
-            <div className="mt-1 text-[11px] text-slate-400">Active student curricula</div>
+            <div className="mt-1 text-xs text-slate-500">Active student curricula</div>
           </div>
 
           {/* 15. Event Registrations */}
@@ -464,7 +464,7 @@ export function AdminMasterDashboard({ onNavigateTab, currentUser }: AdminMaster
               <CalendarDays className="h-4 w-4 text-indigo-600" />
             </div>
             <div className="mt-2 text-2xl font-bold text-slate-900">{k.eventRegistrations.toLocaleString()}</div>
-            <div className="mt-1 text-[11px] text-slate-400">Class & webinar attendees</div>
+            <div className="mt-1 text-xs text-slate-500">Class & webinar attendees</div>
           </div>
 
           {/* 16. Marketplace Activity */}
@@ -479,7 +479,7 @@ export function AdminMasterDashboard({ onNavigateTab, currentUser }: AdminMaster
             <div className="mt-2 text-xl font-bold text-slate-900">
               {k.marketplaceActivity.totalAdverts} Ads · {k.marketplaceActivity.cardOrdersCount} Cards
             </div>
-            <div className="mt-1 text-[11px] text-slate-400">
+            <div className="mt-1 text-xs text-slate-500">
               ₦{k.marketplaceActivity.cardOrdersVolume.toLocaleString()} Card Orders Vol
             </div>
           </div>
@@ -496,7 +496,7 @@ export function AdminMasterDashboard({ onNavigateTab, currentUser }: AdminMaster
             <div className="mt-2 text-2xl font-bold text-slate-900">
               {k.supportTickets.open} <span className="text-xs text-slate-400 font-normal">Open</span>
             </div>
-            <div className="mt-1 text-[11px] text-teal-700 font-medium">
+            <div className="mt-1 text-xs text-teal-700 font-medium">
               {k.supportTickets.inProgress} in progress · {k.supportTickets.resolved} resolved
             </div>
           </div>
@@ -555,17 +555,17 @@ export function AdminMasterDashboard({ onNavigateTab, currentUser }: AdminMaster
                   className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-xs"
                 >
                   <div className="flex items-center gap-2.5">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-teal-600 text-white font-bold text-[10px]">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-teal-600 text-white font-bold text-xs">
                       {idx + 1}
                     </span>
                     <div>
                       <div className="font-bold text-slate-900">{ref.name}</div>
-                      <div className="text-[10px] text-slate-500 font-mono">{ref.code}</div>
+                      <div className="text-xs text-slate-500 font-mono">{ref.code}</div>
                     </div>
                   </div>
                   <div className="text-right">
                     <span className="font-bold text-teal-700 text-sm">{ref.count}</span>
-                    <span className="text-[10px] text-slate-400 block">referrals</span>
+                    <span className="text-xs text-slate-500 block font-medium">referrals</span>
                   </div>
                 </div>
               ))
