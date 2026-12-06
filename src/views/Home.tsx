@@ -520,6 +520,35 @@ function Workspace({ preview }: { preview: any }) {
     const ref = searchParams.get("reference") || searchParams.get("trxref");
     if (ref) {
       hasVerifiedRef.current = true;
+      if (ref.startsWith("rox_pool_")) {
+        setActive("opportunities");
+        const token = localStorage.getItem("app_session_id") || undefined;
+        toast.info("Verifying your Community Pool Paystack contribution...");
+        fetch("/api/community-pool", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({ action: "verify", reference: ref, clientToken: token }),
+        })
+          .then((r) => r.json())
+          .then((res) => {
+            if (res?.success) {
+              toast.success("Community Pool contribution confirmed and active!");
+              window.dispatchEvent(new CustomEvent("community-pool-updated"));
+              invalidate.member.home.invalidate();
+            } else {
+              toast.error(res?.error || "Could not verify Community Pool payment yet.");
+            }
+          })
+          .catch(() => {
+            toast.error("Network error verifying Community Pool payment.");
+          });
+        const cleanUrl = `${window.location.pathname}?tab=opportunities&pool=1`;
+        window.history.replaceState({ tab: "opportunities", isInitial: false }, document.title, cleanUrl);
+        return;
+      }
       const cleanUrl = window.location.pathname;
       window.history.replaceState({}, document.title, cleanUrl);
       toast.info("Verifying your Paystack payment...");

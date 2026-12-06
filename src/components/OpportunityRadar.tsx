@@ -73,6 +73,7 @@ import {
   type ApplicationDocument,
 } from "@/lib/opportunity-constants";
 import AdminOpportunityManagement from "@/components/AdminOpportunityManagement";
+import { CommunityPoolPanel } from "@/components/CommunityPoolPanel";
 
 interface OpportunityRadarProps {
   opportunities?: any[];
@@ -88,7 +89,15 @@ export function OpportunityRadar({
   invalidate,
 }: OpportunityRadarProps) {
   // Navigation & View Tabs
-  const [activeTab, setActiveTab] = useState<"all" | "saved" | "tracker">("all");
+  const [activeTab, setActiveTab] = useState<"all" | "pool" | "saved" | "tracker">(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("pool") === "1" || params.get("reference")?.startsWith("rox_pool_")) {
+        return "pool";
+      }
+    }
+    return "all";
+  });
 
   // Search & Filtering States
   const [searchQuery, setSearchQuery] = useState("");
@@ -532,6 +541,19 @@ export function OpportunityRadar({
 
             <button
               type="button"
+              onClick={() => setActiveTab("pool")}
+              className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                activeTab === "pool"
+                  ? "bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 shadow-md"
+                  : "bg-amber-400/20 text-amber-200 border border-amber-300/30 hover:bg-amber-400/30 hover:text-white"
+              }`}
+            >
+              <DollarSign className="h-3.5 w-3.5" />
+              <span>Community Pool (12% / 15%)</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setActiveTab("saved")}
               className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 activeTab === "saved" ? "bg-white text-purple-950 shadow-md" : "text-white/80 hover:text-white hover:bg-white/5"
@@ -591,7 +613,38 @@ export function OpportunityRadar({
         </div>
       )}
 
+      {/* Community Investment Pool Spotlight Banner (shown on Explore All tab) */}
+      {activeTab === "all" && (
+        <div className="rounded-3xl border border-amber-300/80 bg-gradient-to-r from-amber-50 via-white to-purple-50 p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge className="bg-amber-500 text-slate-950 font-bold text-xs px-2.5 py-0.5">
+                Community Pool · Paystack Live
+              </Badge>
+              <Badge variant="outline" className="border-purple-200 text-purple-800 text-xs font-semibold">
+                ₦100 – ₦200,000,000
+              </Badge>
+            </div>
+            <h2 className="text-lg sm:text-xl font-black text-slate-950">
+              Earn 12% (9 Months) or 15% (12 Months) in the Community Pool
+            </h2>
+            <p className="text-xs text-slate-600 max-w-2xl leading-relaxed">
+              Contribute any amount from ₦100 up to ₦200 million via Paystack for a 9-month (12% profit) or 12-month (15% profit) cycle.
+            </p>
+          </div>
+          <Button
+            type="button"
+            onClick={() => setActiveTab("pool")}
+            className="rounded-xl bg-gradient-to-r from-purple-700 to-indigo-700 hover:brightness-110 text-white font-bold text-xs px-5 h-10 shrink-0 shadow-sm cursor-pointer"
+          >
+            Contribute to Community Pool
+            <ArrowRight className="ml-2 h-4 w-4" />
+          </Button>
+        </div>
+      )}
+
       {/* Main Search & Multi-Filter Toolbar */}
+      {activeTab !== "pool" && (
       <div className="rounded-2xl border border-purple-200/80 bg-white p-4 sm:p-5 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
@@ -687,9 +740,12 @@ export function OpportunityRadar({
           </div>
         </div>
       </div>
+      )}
 
-      {/* Main Opportunities Grid or Application Tracker Pipeline */}
-      {activeTab === "tracker" ? (
+      {/* Main Opportunities Grid, Community Pool, or Application Tracker Pipeline */}
+      {activeTab === "pool" ? (
+        <CommunityPoolPanel user={user} demoMode={demoMode} />
+      ) : activeTab === "tracker" ? (
         /* Dedicated Application Tracking Pipeline View */
         <div className="space-y-6">
           <div className="rounded-2xl border border-cyan-200/80 bg-cyan-50/50 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

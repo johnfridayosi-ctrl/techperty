@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "node:crypto";
 import { handleSuccessfulPlanPayment, saveCardAuthorization } from "@/lib/paystack";
+import {
+  confirmCommunityPoolPayment,
+  markCommunityPoolPaymentFailed,
+} from "@/actions/community-pool";
 import { prisma } from "@/lib/prisma";
 
 export async function POST(req: NextRequest) {
@@ -60,6 +64,13 @@ export async function POST(req: NextRequest) {
         });
 
         console.log(`[Paystack Webhook] Processed plan payment for user ${userId}, plan ${planId}`);
+      } else if (metadata.kind === "community_pool") {
+        await confirmCommunityPoolPayment({
+          reference,
+          verifiedAmountNgn: data.amount ? Number(data.amount) / 100 : undefined,
+          authorization,
+        });
+        console.log(`[Paystack Webhook] Processed community pool contribution ${reference}`);
       } else if (metadata.kind === "machine_pledge" && metadata.pledgeId) {
         // Machine opportunity pledge payment
         const pledgeId = Number(metadata.pledgeId);
@@ -102,6 +113,10 @@ export async function POST(req: NextRequest) {
       const reference = data.reference;
 
       console.warn(`[Paystack Webhook] Payment failed for reference ${reference}: ${data.gateway_response || data.message || "Failed"}`);
+
+      if (metadata.kind === "community_pool" && reference) {
+        await markCommunityPoolPaymentFailed(reference);
+      }
 
       if (metadata.userId && reference) {
         const userId = Number(metadata.userId);

@@ -1188,6 +1188,32 @@ export async function ensureDatabaseSchema(): Promise<void> {
       }
     } catch (e) {}
 
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS community_pool_contributions (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        reference VARCHAR(120) NOT NULL UNIQUE,
+        userId INT NOT NULL,
+        memberName VARCHAR(255) NULL,
+        memberEmail VARCHAR(320) NULL,
+        amount DOUBLE NOT NULL,
+        tenorMonths INT NOT NULL,
+        profitRate DOUBLE NOT NULL,
+        expectedProfit DOUBLE NOT NULL,
+        expectedReturn DOUBLE NOT NULL,
+        currency VARCHAR(16) NOT NULL DEFAULT 'NGN',
+        paymentStatus VARCHAR(32) NOT NULL DEFAULT 'pending',
+        poolStatus VARCHAR(32) NOT NULL DEFAULT 'pending',
+        provider VARCHAR(32) NOT NULL DEFAULT 'paystack',
+        paidAt DATETIME NULL,
+        maturesAt DATETIME NULL,
+        notes TEXT NULL,
+        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        INDEX idx_pool_user (userId),
+        INDEX idx_pool_status (poolStatus, paymentStatus)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `).catch(() => {});
+
     await prisma.$executeRawUnsafe("SET FOREIGN_KEY_CHECKS = 1;").catch(() => {});
 
     isSynced = true;
