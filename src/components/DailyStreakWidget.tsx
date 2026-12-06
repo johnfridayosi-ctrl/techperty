@@ -41,6 +41,7 @@ export interface DayProgress {
 
 export interface DailyStreakWidgetProps {
   currentStreak?: number;
+  streakPoints?: number;
   canClaimDaily?: boolean;
   onClaimDaily?: () => Promise<any> | void;
   onClaimMilestone?: (milestone: 7 | 14 | 30) => Promise<any> | void;
@@ -217,6 +218,7 @@ export function FancyLiveDailyStreakButton({
 // 3. Dedicated Dashboard Card Variant
 export function DailyStreakCard({
   currentStreak = 3,
+  streakPoints,
   canClaimDaily = true,
   onClaimDaily,
   onClaimMilestone,
@@ -291,6 +293,11 @@ export function DailyStreakCard({
                   <Badge className="bg-amber-100 text-amber-900 border-amber-300 text-xs font-bold px-2.5 py-0.5">
                     Live
                   </Badge>
+                  {typeof streakPoints === "number" && (
+                    <Badge className="bg-purple-100 text-purple-900 border-purple-200 text-xs font-bold px-2.5 py-0.5">
+                      +{streakPoints.toLocaleString()} pts from streaks
+                    </Badge>
+                  )}
                 </div>
                 <h3 className="text-xl sm:text-2xl font-black tracking-tight text-slate-950 flex items-center gap-2">
                   <span>{currentStreak} Day Streak!</span>

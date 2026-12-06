@@ -110,7 +110,7 @@ export function PersonalWelcomeCentre({
             </h1>
 
             <p className="mt-2 text-sm sm:text-base leading-relaxed text-slate-600 max-w-2xl">
-              Welcome to your Member Dashboard. Connect with fellow founders and professionals, explore verified utility opportunities, and level up your skills in our shared digital economy.
+              Welcome to your Dashboard. Connect with fellow founders and professionals, explore verified utility opportunities, and level up your skills in our shared digital economy.
             </p>
           </div>
 

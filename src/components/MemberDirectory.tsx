@@ -522,7 +522,7 @@ export function MemberDirectory({
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-500 flex items-start gap-2">
                 <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
                 <span>
-                  Your request is securely delivered to their Member Dashboard notifications with your Techperty Identity Passport attached.
+                  Your request is securely delivered to their Dashboard notifications with your Techperty Identity Passport attached.
                 </span>
               </div>
 

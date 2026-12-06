@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { claimDailyLoginAction, claimStreakBonusAction } from "@/actions/rewards";
+import { claimDailyLoginAction, claimStreakBonusAction, claimMissionAction } from "@/actions/rewards";
 import { COOKIE_NAME } from "@shared/const";
 
 export const dynamic = "force-dynamic";
@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}));
-    const { action, milestone, clientToken } = body;
+    const { action, milestone, missionId, clientToken } = body;
 
     // Extract authorization token from multiple layers (Body, Header, Cookie)
     let token = clientToken;
@@ -33,6 +33,17 @@ export async function POST(req: NextRequest) {
         );
       }
       const result = await claimStreakBonusAction(parsedMilestone, token);
+      return NextResponse.json(result);
+    }
+
+    if (action === "claimMission") {
+      if (!missionId || typeof missionId !== "string") {
+        return NextResponse.json(
+          { success: false, error: "Invalid missionId." },
+          { status: 400 }
+        );
+      }
+      const result = await claimMissionAction(missionId, token);
       return NextResponse.json(result);
     }
 

@@ -200,7 +200,7 @@ export default function AdminAnnouncements() {
             Community News & Blogsite Manager
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
-            Publish rich news stories, technical insights, founder spotlights, and video broadcasts that display on the member dashboard newsfeed.
+            Publish rich news stories, technical insights, founder spotlights, and video broadcasts that display on the dashboard newsfeed.
           </p>
         </div>
         <Badge className="border-0 bg-purple-100 text-purple-800 font-semibold px-3 py-1.5 text-sm">
@@ -230,7 +230,7 @@ export default function AdminAnnouncements() {
               )}
             </div>
             <CardDescription>
-              Stories published here will appear on the member dashboard blog section.
+              Stories published here will appear on the dashboard blog section.
             </CardDescription>
           </CardHeader>
           <CardContent>

@@ -53,7 +53,7 @@ const MISSIONS_CATALOG: Mission[] = [
     category: "today",
     categoryLabel: "Today's Missions",
     title: "Daily Ecosystem Check-in",
-    instructions: "Sign into your Member Dashboard, review trending announcements, and verify your account status.",
+    instructions: "Sign into your Dashboard, review trending announcements, and verify your account status.",
     points: 5,
     difficulty: "Starter",
     expiryText: "Resets every 24h at 00:00 UTC",
@@ -208,6 +208,7 @@ export function DailyMissionControl({
   const [selectedCategory, setSelectedCategory] = useState<string>("today");
   const [completedMissionIds, setCompletedMissionIds] = useState<string[]>([]);
   const [celebratingMission, setCelebratingMission] = useState<Mission | null>(null);
+  const claimMissionMutation = trpc.member.claimMission.useMutation();
 
   // Sync completed missions from localStorage
   useEffect(() => {
@@ -219,29 +220,42 @@ export function DailyMissionControl({
     } catch (e) {}
   }, []);
 
-  const completeMission = (mission: Mission) => {
+  const completeMission = async (mission: Mission) => {
     if (completedMissionIds.includes(mission.id)) {
       toast.info("This mission has already been claimed for this period!");
       return;
     }
 
-    playDailyClaimSound();
-    const updated = [...completedMissionIds, mission.id];
-    setCompletedMissionIds(updated);
+    if (demoMode) {
+      toast.info("Sign in to persist mission points to your audited ledger.");
+      return;
+    }
 
     try {
-      localStorage.setItem("techperty_completed_missions", JSON.stringify(updated));
-    } catch (e) {}
+      const res: any = await claimMissionMutation.mutateAsync({ missionId: mission.id });
+      playDailyClaimSound();
 
-    setCelebratingMission(mission);
-    toast.success(`🎉 Mission completed! +${mission.points} points awarded.`);
+      const updated = [...completedMissionIds, mission.id];
+      setCompletedMissionIds(updated);
+      try {
+        localStorage.setItem("techperty_completed_missions", JSON.stringify(updated));
+      } catch (e) {}
 
-    if (invalidate?.member?.home) invalidate.member.home.invalidate();
-    if (invalidate?.member?.rewardsOverview) invalidate.member.rewardsOverview.invalidate();
+      if (res?.alreadyClaimed) {
+        toast.info(res.message || "Already claimed for this period!");
+      } else {
+        setCelebratingMission(mission);
+        toast.success(res?.message || `🎉 Mission completed! +${mission.points} points awarded.`);
+        setTimeout(() => {
+          setCelebratingMission(null);
+        }, 4000);
+      }
 
-    setTimeout(() => {
-      setCelebratingMission(null);
-    }, 4000);
+      if (invalidate?.member?.home) invalidate.member.home.invalidate();
+      if (invalidate?.member?.rewardsOverview) invalidate.member.rewardsOverview.invalidate();
+    } catch (err: any) {
+      toast.error(err?.message || "Could not record mission points.");
+    }
   };
 
   const filteredMissions = useMemo(() => {

@@ -141,19 +141,21 @@ function createMutationHook<TInput, TOutput>(
   };
 }
 
+function getClientSessionToken(): string | undefined {
+  if (typeof window === "undefined") return undefined;
+  let token = localStorage.getItem("app_session_id") || undefined;
+  if (!token) {
+    const match = document.cookie.match(/(?:^|; )app_session_id=([^;]+)/);
+    if (match) token = decodeURIComponent(match[1]);
+  }
+  return token;
+}
+
 export const trpc = {
   auth: {
     me: {
       useQuery: createQueryHook("auth.me", () => {
-        let clientToken: string | undefined;
-        if (typeof window !== "undefined") {
-          clientToken = localStorage.getItem("app_session_id") || undefined;
-          if (!clientToken) {
-            const match = document.cookie.match(/(?:^|; )app_session_id=([^;]+)/);
-            if (match) clientToken = decodeURIComponent(match[1]);
-          }
-        }
-        return authActions.getCurrentUserAction(clientToken);
+        return authActions.getCurrentUserAction(getClientSessionToken());
       }),
     },
     login: {
@@ -206,7 +208,7 @@ export const trpc = {
   },
   member: {
     home: {
-      useQuery: createQueryHook("member.home", () => memberActions.getMemberHome()),
+      useQuery: createQueryHook("member.home", () => memberActions.getMemberHome(getClientSessionToken())),
     },
     saveProfile: {
       useMutation: createMutationHook(["member.home"], (input: Parameters<typeof memberActions.saveProfile>[0]) =>
@@ -416,21 +418,14 @@ export const trpc = {
     },
     rewardsOverview: {
       useQuery: createQueryHook("member.rewardsOverview", () =>
-        rewardActions.getMemberRewardsOverview()
+        rewardActions.getMemberRewardsOverview(getClientSessionToken())
       ),
     },
     claimDailyLogin: {
       useMutation: createMutationHook(
         ["member.rewardsOverview", "member.home"],
         async (input?: { clientToken?: string }) => {
-          let token = input?.clientToken;
-          if (!token && typeof window !== "undefined") {
-            token = localStorage.getItem("app_session_id") || undefined;
-            if (!token) {
-              const match = document.cookie.match(/app_session_id=([^;]+)/);
-              if (match) token = decodeURIComponent(match[1]);
-            }
-          }
+          const token = input?.clientToken || getClientSessionToken();
           try {
             return await rewardActions.claimDailyLoginAction(token);
           } catch (serverActionErr: any) {
@@ -517,14 +512,7 @@ export const trpc = {
       useMutation: createMutationHook(
         ["member.rewardsOverview", "member.financialCentre", "member.home"],
         async (input: { milestone: 7 | 14 | 30; clientToken?: string }) => {
-          let token = input?.clientToken;
-          if (!token && typeof window !== "undefined") {
-            token = localStorage.getItem("app_session_id") || undefined;
-            if (!token) {
-              const match = document.cookie.match(/app_session_id=([^;]+)/);
-              if (match) token = decodeURIComponent(match[1]);
-            }
-          }
+          const token = input?.clientToken || getClientSessionToken();
           try {
             return await rewardActions.claimStreakBonusAction(input.milestone, token);
           } catch (serverActionErr: any) {
@@ -547,6 +535,35 @@ export const trpc = {
             const json = await res.json();
             if (!res.ok || json.error) {
               throw new Error(json.error || "Failed to claim streak milestone");
+            }
+            return json;
+          }
+        }
+      ),
+    },
+    claimMission: {
+      useMutation: createMutationHook(
+        ["member.rewardsOverview", "member.financialCentre", "member.home"],
+        async (input: { missionId: string; clientToken?: string }) => {
+          const token = input?.clientToken || getClientSessionToken();
+          try {
+            return await rewardActions.claimMissionAction(input.missionId, token);
+          } catch (serverActionErr: any) {
+            const res = await fetch("/api/rewards", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                ...(token ? { Authorization: `Bearer ${token}` } : {}),
+              },
+              body: JSON.stringify({
+                action: "claimMission",
+                missionId: input.missionId,
+                clientToken: token,
+              }),
+            });
+            const json = await res.json();
+            if (!res.ok || json.error) {
+              throw new Error(json.error || "Failed to claim mission points");
             }
             return json;
           }

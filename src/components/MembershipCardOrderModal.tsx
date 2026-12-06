@@ -245,7 +245,7 @@ export function MembershipCardOrderModal({
               }}
               className="w-full max-w-md mx-auto rounded-full bg-gradient-to-r from-purple-600 to-violet-600 text-white font-medium hover:from-purple-700 hover:to-violet-700 shadow-md shadow-purple-500/20"
             >
-              Back to Member Dashboard
+              Back to Dashboard
             </Button>
           </div>
         ) : (

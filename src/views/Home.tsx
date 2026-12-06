@@ -134,7 +134,7 @@ export const navGroups: NavGroup[] = [
     icon: LayoutDashboard,
     defaultId: "overview",
     sublinks: [
-      { id: "overview", label: "Member Dashboard", icon: LayoutDashboard },
+      { id: "overview", label: "Dashboard", icon: LayoutDashboard },
       { id: "profile", label: "My Member Profile", icon: UserCheck },
       { id: "notifications", label: "Notifications & Updates", icon: Bell, badge: "Live", badgeColor: "bg-purple-100 text-purple-800" },
     ],
@@ -315,7 +315,7 @@ function Landing({ preview }: { preview: any }) {
             )}
             <Link href="/workspace">
               <Button size="sm" className="rounded-full px-5 bg-gradient-to-r from-purple-600 via-violet-600 to-purple-700 hover:from-purple-700 hover:to-violet-700 text-white font-medium shadow-md shadow-purple-500/20">
-                <LayoutDashboard className="mr-1.5 h-3.5 w-3.5" /> Member Dashboard <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+                <LayoutDashboard className="mr-1.5 h-3.5 w-3.5" /> Dashboard <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
               </Button>
             </Link>
           </div>
@@ -649,7 +649,7 @@ function Workspace({ preview }: { preview: any }) {
             type="button"
             onClick={() => go("overview")}
             className="flex items-center gap-3 text-left hover:opacity-85 transition cursor-pointer"
-            title="Member Dashboard"
+            title="Dashboard"
           >
             <Brand compact />
             <span className="font-extrabold text-sm tracking-wider uppercase text-slate-950 leading-none">
@@ -898,7 +898,7 @@ function Workspace({ preview }: { preview: any }) {
                 type="button"
                 onClick={() => go("overview")}
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-2xs border border-purple-100 overflow-hidden hover:opacity-85 transition cursor-pointer"
-                title="Go to Member Dashboard"
+                title="Go to Dashboard"
               >
                 <img src="/techperty-logo.png" alt="Techperty logo" className="h-full w-full object-contain" />
               </button>
@@ -918,7 +918,7 @@ function Workspace({ preview }: { preview: any }) {
                     onClick={() => go("overview")}
                     className="text-xs font-medium text-slate-500 hover:text-purple-700 hover:underline transition truncate cursor-pointer"
                   >
-                    Member Dashboard
+                    Dashboard
                   </button>
                   <ChevronRight className="h-3.5 w-3.5 text-slate-400 shrink-0" />
                   <span className="font-bold text-sm text-slate-950 truncate">{currentTabLabel}</span>
@@ -1058,7 +1058,7 @@ function Overview({
   const utils = trpc.useUtils();
   const rewardsQuery = trpc.member.rewardsOverview.useQuery(undefined, { enabled: !demoMode });
   const canClaimDaily = !demoMode && Boolean(rewardsQuery.data?.pointsAccount?.canClaimDailyLogin);
-  const currentStreak = data.currentStreak ?? rewardsQuery.data?.streakInfo?.currentStreak ?? (demoMode ? 3 : 1);
+  const currentStreak = data.currentStreak ?? rewardsQuery.data?.streakInfo?.currentStreak ?? (demoMode ? 3 : 0);
   const weekTracker = data.weekTracker ?? rewardsQuery.data?.streakInfo?.weekTracker;
 
   const points = useMemo(() => {
@@ -1070,6 +1070,47 @@ function Overview({
     if (typeof rewardsBal === "number") return rewardsBal;
     return initialPoints ?? 0;
   }, [demoMode, rewardsQuery.data?.pointsAccount?.balance, initialPoints]);
+
+  const pointsBreakdown = useMemo(() => {
+    if (demoMode) {
+      return {
+        streakPoints: 340,
+        streakClaimsCount: 42,
+        missionPoints: 485,
+        learningPoints: 925,
+        communityAndBonusPoints: 650,
+        totalEarned: 2400,
+        totalSpent: 0,
+      };
+    }
+    const src = rewardsQuery.data?.pointsBreakdown ?? member?.pointsBreakdown;
+    if (src) return src;
+    return {
+      streakPoints: 0,
+      streakClaimsCount: 0,
+      missionPoints: 0,
+      learningPoints: 0,
+      communityAndBonusPoints: points,
+      totalEarned: points,
+      totalSpent: 0,
+    };
+  }, [demoMode, rewardsQuery.data?.pointsBreakdown, member?.pointsBreakdown, points]);
+
+  const recentPoints = useMemo(() => {
+    if (demoMode) {
+      return [
+        { id: "demo-1", reason: "Daily login check-in", amount: 5, createdAt: new Date().toISOString() },
+        { id: "demo-2", reason: "7-Day Login Streak Bonus", amount: 15, createdAt: new Date(Date.now() - 86400000).toISOString() },
+        { id: "demo-3", reason: "Mission completed: Daily Insight", amount: 5, createdAt: new Date(Date.now() - 172800000).toISOString() },
+        { id: "demo-4", reason: "Welcome registration bonus", amount: 25, createdAt: new Date(Date.now() - 259200000).toISOString() },
+      ];
+    }
+    const list = rewardsQuery.data?.pointsHistory ?? member?.recentPoints ?? [];
+    return Array.isArray(list) ? list.slice(0, 4) : [];
+  }, [demoMode, rewardsQuery.data?.pointsHistory, member?.recentPoints]);
+
+  const annualPoints = demoMode ? 2400 : (rewardsQuery.data?.pointsAccount?.annualPoints ?? points);
+  const annualCeiling = demoMode ? 3000 : (rewardsQuery.data?.pointsAccount?.annualCeiling ?? 3000);
 
   const claimDaily = trpc.member.claimDailyLogin.useMutation({
     onSuccess: (res: any) => {
@@ -1137,6 +1178,7 @@ function Overview({
       {/* Fancy Live-Daily Streak & Check-in Card */}
       <DailyStreakCard
         currentStreak={currentStreak}
+        streakPoints={pointsBreakdown.streakPoints}
         canClaimDaily={canClaimDaily}
         onClaimDaily={handleClaimDaily}
         onClaimMilestone={handleClaimMilestone}
@@ -1146,11 +1188,131 @@ function Overview({
         onNavigate={onNavigate}
       />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard icon={Zap} label="Reward points" value={points.toLocaleString()} detail="Meaningful activity" tone="blue" onClick={() => onNavigate("rewards")} />
+        <StatCard
+          icon={Zap}
+          label="Reward points"
+          value={points.toLocaleString()}
+          detail={`Streaks: +${pointsBreakdown.streakPoints.toLocaleString()} pts · ${annualPoints.toLocaleString()}/${annualCeiling.toLocaleString()} cap`}
+          tone="blue"
+          onClick={() => onNavigate("rewards")}
+        />
         <StatCard icon={BookOpen} label="Learning progress" value={demoMode ? "64%" : `${member?.enrollments?.[0]?.enrollment?.progressPct ?? 0}%`} detail="Keep the streak alive" tone="indigo" onClick={() => onNavigate("learn")} />
         <StatCard icon={CalendarDays} label="Upcoming class" value={classes[0] ? dateLabel(classes[0].startsAt) : "—"} detail={classes[0]?.title || "Explore classes"} tone="sky" onClick={() => onNavigate("classes")} />
         <StatCard icon={Compass} label="Opportunity Radar" value="5+ Active" detail="Grants, jobs & utility co-ownership" tone="emerald" onClick={() => onNavigate("opportunities")} />
       </div>
+
+      {/* Points Breakdown & Recent Streak/Activity Earnings */}
+      <Card className="border-purple-200/80 bg-white shadow-xs overflow-hidden">
+        <CardHeader className="pb-3 border-b border-purple-100/70 bg-gradient-to-r from-purple-50/60 via-white to-amber-50/40">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <CardTitle className="text-base sm:text-lg font-bold text-slate-950 flex items-center gap-2">
+                <Award className="h-5 w-5 text-amber-600 shrink-0" />
+                <span>Points Breakdown & Streak Earnings</span>
+              </CardTitle>
+              <CardDescription className="text-xs text-slate-600 mt-0.5">
+                Live breakdown of points earned from daily streaks, missions, learning, and community activity ({annualPoints.toLocaleString()} / {annualCeiling.toLocaleString()} annual cap).
+              </CardDescription>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onNavigate("rewards")}
+              className="rounded-xl border-purple-200 text-xs font-semibold text-purple-800 hover:bg-purple-50"
+            >
+              Rewards & Full Ledger <ChevronRight className="ml-1 h-3.5 w-3.5" />
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent className="p-5 space-y-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="rounded-2xl border border-amber-200/80 bg-amber-50/50 p-3.5">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-800">
+                <Flame className="h-3.5 w-3.5 text-amber-600 shrink-0" />
+                <span>Daily Streaks</span>
+              </div>
+              <div className="mt-1.5 text-xl font-extrabold text-slate-950">
+                +{pointsBreakdown.streakPoints.toLocaleString()} <span className="text-xs font-semibold text-amber-700">pts</span>
+              </div>
+              <div className="mt-0.5 text-xs text-slate-500">
+                {pointsBreakdown.streakClaimsCount} check-in{pointsBreakdown.streakClaimsCount === 1 ? "" : "s"} &amp; milestones
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-purple-200/80 bg-purple-50/50 p-3.5">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-purple-800">
+                <Target className="h-3.5 w-3.5 text-purple-600 shrink-0" />
+                <span>Daily Missions</span>
+              </div>
+              <div className="mt-1.5 text-xl font-extrabold text-slate-950">
+                +{pointsBreakdown.missionPoints.toLocaleString()} <span className="text-xs font-semibold text-purple-700">pts</span>
+              </div>
+              <div className="mt-0.5 text-xs text-slate-500">
+                Completed tasks &amp; missions
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-indigo-200/80 bg-indigo-50/50 p-3.5">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-800">
+                <BookOpen className="h-3.5 w-3.5 text-indigo-600 shrink-0" />
+                <span>Learning &amp; Diagnostics</span>
+              </div>
+              <div className="mt-1.5 text-xl font-extrabold text-slate-950">
+                +{pointsBreakdown.learningPoints.toLocaleString()} <span className="text-xs font-semibold text-indigo-700">pts</span>
+              </div>
+              <div className="mt-0.5 text-xs text-slate-500">
+                Courses, classes &amp; checks
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-3.5">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-800">
+                <Sparkles className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                <span>Welcome &amp; Community</span>
+              </div>
+              <div className="mt-1.5 text-xl font-extrabold text-slate-950">
+                +{pointsBreakdown.communityAndBonusPoints.toLocaleString()} <span className="text-xs font-semibold text-emerald-700">pts</span>
+              </div>
+              <div className="mt-0.5 text-xs text-slate-500">
+                Bonus, referrals &amp; posts
+              </div>
+            </div>
+          </div>
+
+          {recentPoints.length > 0 && (
+            <div className="pt-2 border-t border-slate-100 space-y-2">
+              <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+                <span>Recent Points Activity</span>
+                <span className="text-slate-500 font-normal">Total Balance: {points.toLocaleString()} pts</span>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {recentPoints.map((entry: any) => (
+                  <div
+                    key={entry.id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-slate-900 truncate">{entry.reason}</div>
+                      <div className="text-xs text-slate-500">
+                        {entry.createdAt ? new Date(entry.createdAt).toLocaleDateString("en-NG", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "Recent"}
+                      </div>
+                    </div>
+                    <Badge
+                      className={`shrink-0 text-xs font-bold px-2 py-0.5 ${
+                        Number(entry.amount) >= 0
+                          ? "bg-emerald-100 text-emerald-800 border-emerald-200"
+                          : "bg-rose-100 text-rose-800 border-rose-200"
+                      }`}
+                    >
+                      {Number(entry.amount) >= 0 ? `+${entry.amount}` : entry.amount} pts
+                    </Badge>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Quick Launch Strip: Daily Missions, Partner Access, Collaborators & Directory */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -2805,7 +2967,7 @@ function AdminDashboard() {
     ["Utility machines opportunities", data?.opportunities ?? "—", Wrench],
     ["Payment revenue", data ? formatNgn(data.revenue) : "—", Gauge],
   ] as const;
-  return <div className="min-h-screen bg-[#e2d1f4] text-slate-900"><header className="flex h-20 items-center justify-between border-b border-purple-100 bg-white px-5 lg:px-10"><Brand /><div className="flex items-center gap-3"><Badge className="border-0 bg-purple-100 text-purple-800">Protected admin</Badge><Link href="/workspace"><Button variant="outline" className="rounded-full border-purple-200 bg-purple-50/50 text-purple-700 hover:bg-purple-100/70 font-semibold shadow-xs transition-all hover:scale-[1.02]"><LayoutDashboard className="mr-1.5 h-3.5 w-3.5 text-purple-600" /> Member Dashboard</Button></Link></div></header><main className="mx-auto max-w-7xl space-y-8 p-5 lg:p-10"><div><SectionEyebrow>Techperty operations</SectionEyebrow><h1 className="text-4xl font-semibold tracking-[-0.05em]">Admin overview</h1><p className="mt-2 text-sm text-slate-500">Real database metrics and starter-content management surfaces. Payment revenue reflects verified Paystack records.</p></div><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{metrics.map(([label, value, Icon]) => <Card key={label} className="border-purple-100/80 shadow-sm"><CardContent className="flex items-start gap-4 p-5"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-50 text-purple-700"><Icon className="h-4 w-4" /></div><div><div className="text-xs text-slate-500">{label}</div><div className="mt-1 text-2xl font-semibold tracking-tight">{value}</div></div></CardContent></Card>)}</div><div className="grid gap-5 lg:grid-cols-[1.2fr_.8fr]"><Card className="border-purple-100/80 shadow-sm"><CardHeader><CardTitle>Manage the Techperty ecosystem</CardTitle><CardDescription>Core surfaces are connected to database records and ready for deeper CRUD expansion.</CardDescription></CardHeader><CardContent className="grid gap-3 sm:grid-cols-2"><div className="rounded-2xl border border-purple-100 p-4"><div className="font-medium">Members</div><div className="mt-1 text-xs text-slate-500">Search, roles, status, profiles</div></div><div className="rounded-2xl border border-purple-100 p-4"><div className="font-medium">Courses & classes</div><div className="mt-1 text-xs text-slate-500">Content, schedules, attendance</div></div><div className="rounded-2xl border border-purple-100 p-4"><div className="font-medium">Rewards</div><div className="mt-1 text-xs text-slate-500">Point rules, badges, redemptions</div></div><div className="rounded-2xl border border-purple-100 p-4"><div className="font-medium">Opportunities</div><div className="mt-1 text-xs text-slate-500">Disclosures, applications, status</div></div></CardContent></Card><Card className="border-purple-100/80 shadow-sm"><CardHeader><CardTitle>Control notes</CardTitle><CardDescription>Safety and trust defaults for launch readiness.</CardDescription></CardHeader><CardContent className="space-y-4 text-sm text-slate-600"><Norm icon={ShieldCheck} text="Admin procedures are server-side role protected." /><Norm icon={CircleDollarSign} text="Billing is verified through Paystack webhooks." /><Norm icon={FileText} text="Opportunity interest is not investment acceptance." /><Norm icon={Database} text="Metrics use stored records; unavailable values stay unavailable." /></CardContent></Card></div></main></div>;
+  return <div className="min-h-screen bg-[#e2d1f4] text-slate-900"><header className="flex h-20 items-center justify-between border-b border-purple-100 bg-white px-5 lg:px-10"><Brand /><div className="flex items-center gap-3"><Badge className="border-0 bg-purple-100 text-purple-800">Protected admin</Badge><Link href="/workspace"><Button variant="outline" className="rounded-full border-purple-200 bg-purple-50/50 text-purple-700 hover:bg-purple-100/70 font-semibold shadow-xs transition-all hover:scale-[1.02]"><LayoutDashboard className="mr-1.5 h-3.5 w-3.5 text-purple-600" /> Dashboard</Button></Link></div></header><main className="mx-auto max-w-7xl space-y-8 p-5 lg:p-10"><div><SectionEyebrow>Techperty operations</SectionEyebrow><h1 className="text-4xl font-semibold tracking-[-0.05em]">Admin overview</h1><p className="mt-2 text-sm text-slate-500">Real database metrics and starter-content management surfaces. Payment revenue reflects verified Paystack records.</p></div><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{metrics.map(([label, value, Icon]) => <Card key={label} className="border-purple-100/80 shadow-sm"><CardContent className="flex items-start gap-4 p-5"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-50 text-purple-700"><Icon className="h-4 w-4" /></div><div><div className="text-xs text-slate-500">{label}</div><div className="mt-1 text-2xl font-semibold tracking-tight">{value}</div></div></CardContent></Card>)}</div><div className="grid gap-5 lg:grid-cols-[1.2fr_.8fr]"><Card className="border-purple-100/80 shadow-sm"><CardHeader><CardTitle>Manage the Techperty ecosystem</CardTitle><CardDescription>Core surfaces are connected to database records and ready for deeper CRUD expansion.</CardDescription></CardHeader><CardContent className="grid gap-3 sm:grid-cols-2"><div className="rounded-2xl border border-purple-100 p-4"><div className="font-medium">Members</div><div className="mt-1 text-xs text-slate-500">Search, roles, status, profiles</div></div><div className="rounded-2xl border border-purple-100 p-4"><div className="font-medium">Courses & classes</div><div className="mt-1 text-xs text-slate-500">Content, schedules, attendance</div></div><div className="rounded-2xl border border-purple-100 p-4"><div className="font-medium">Rewards</div><div className="mt-1 text-xs text-slate-500">Point rules, badges, redemptions</div></div><div className="rounded-2xl border border-purple-100 p-4"><div className="font-medium">Opportunities</div><div className="mt-1 text-xs text-slate-500">Disclosures, applications, status</div></div></CardContent></Card><Card className="border-purple-100/80 shadow-sm"><CardHeader><CardTitle>Control notes</CardTitle><CardDescription>Safety and trust defaults for launch readiness.</CardDescription></CardHeader><CardContent className="space-y-4 text-sm text-slate-600"><Norm icon={ShieldCheck} text="Admin procedures are server-side role protected." /><Norm icon={CircleDollarSign} text="Billing is verified through Paystack webhooks." /><Norm icon={FileText} text="Opportunity interest is not investment acceptance." /><Norm icon={Database} text="Metrics use stored records; unavailable values stay unavailable." /></CardContent></Card></div></main></div>;
 }
 
 export default function Home() {

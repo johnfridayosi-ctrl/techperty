@@ -216,7 +216,7 @@ export default function AdminAdvertManagement() {
             Advert Board Management
           </h1>
           <p className="mt-2 text-sm text-slate-500 max-w-2xl">
-            Manage partner campaigns, ecosystem adverts, and member deals displayed on the Member Dashboard and Community Forum. Strictly capped at up to 21 active slots.
+            Manage partner campaigns, ecosystem adverts, and member deals displayed on the Dashboard and Community Forum. Strictly capped at up to 21 active slots.
           </p>
         </div>
 
@@ -305,7 +305,7 @@ export default function AdminAdvertManagement() {
             <div>
               <CardTitle className="text-lg">Configured Adverts ({totalCount}/21)</CardTitle>
               <CardDescription>
-                Adverts render on Member Dashboard and Community Forum in order of priority.
+                Adverts render on Dashboard and Community Forum in order of priority.
               </CardDescription>
             </div>
             <Badge variant="outline" className="border-slate-300 text-slate-600">

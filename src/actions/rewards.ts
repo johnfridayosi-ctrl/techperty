@@ -783,8 +783,9 @@ export async function seedStarterRewardTasks() {
 /**
  * Fetch comprehensive rewards & wallet overview for current user
  */
-export async function getMemberRewardsOverview() {
-  const user = await getCurrentUser();
+export async function getMemberRewardsOverview(clientToken?: string) {
+  let user = clientToken ? await getCurrentUser(clientToken) : null;
+  if (!user) user = await getCurrentUser();
   if (!user) return null;
   await ensureDatabaseSchema();
   await seedStarterRewardTasks();
@@ -898,6 +899,9 @@ export async function getMemberRewardsOverview() {
       orderBy: { createdAt: "desc" },
     }),
   ]);
+
+  // Compute user's breakdown across all audited ledger entries
+  const pointsBreakdown = await getUserPointsBreakdown(user.id, pointsAccount);
 
   // Compute user's current ranking in programme year
   const higherPointsCount = await prisma.pointsAccount.count({
@@ -1060,6 +1064,7 @@ export async function getMemberRewardsOverview() {
     })),
     withdrawals,
     pointsHistory,
+    pointsBreakdown,
     latestAssessment,
   };
 }
@@ -1492,6 +1497,197 @@ export async function awardPartnerActivityPointsAction(partnerId: string, partne
     success: true,
     pointsAwarded: result.awarded,
     message: `+${result.awarded} points awarded for activating ${partnerName} perk!`,
+  };
+}
+
+export interface PointsBreakdown {
+  streakPoints: number;
+  streakClaimsCount: number;
+  missionPoints: number;
+  learningPoints: number;
+  communityAndBonusPoints: number;
+  totalEarned: number;
+  totalSpent: number;
+}
+
+/**
+ * Categorizes all pointsLedger entries for dashboard & wallet reporting.
+ */
+export async function getUserPointsBreakdown(
+  userId: number,
+  pointsAccount?: { balance?: number; lifetimeEarned?: number } | null
+): Promise<PointsBreakdown> {
+  const empty: PointsBreakdown = {
+    streakPoints: 0,
+    streakClaimsCount: 0,
+    missionPoints: 0,
+    learningPoints: 0,
+    communityAndBonusPoints: Number(pointsAccount?.lifetimeEarned ?? pointsAccount?.balance ?? 0),
+    totalEarned: Number(pointsAccount?.lifetimeEarned ?? pointsAccount?.balance ?? 0),
+    totalSpent: 0,
+  };
+
+  try {
+    const entries = await prisma.pointsLedger.findMany({
+      where: { userId },
+      select: { amount: true, sourceKey: true, reason: true },
+    });
+
+    let streakPoints = 0;
+    let streakClaimsCount = 0;
+    let missionPoints = 0;
+    let learningPoints = 0;
+    let communityAndBonusPoints = 0;
+    let totalEarned = 0;
+    let totalSpent = 0;
+
+    for (const entry of entries) {
+      const amt = Number(entry.amount ?? 0);
+      if (amt < 0) {
+        totalSpent += Math.abs(amt);
+        continue;
+      }
+      if (amt === 0) continue;
+
+      totalEarned += amt;
+      const key = (entry.sourceKey || "").toLowerCase();
+      const reason = (entry.reason || "").toLowerCase();
+
+      if (
+        key.startsWith("daily-checkin:") ||
+        key.startsWith("daily-login:") ||
+        key.startsWith("streak-bonus:") ||
+        reason.includes("streak") ||
+        reason.includes("daily login") ||
+        reason.includes("daily check-in")
+      ) {
+        streakPoints += amt;
+        if (key.startsWith("daily-checkin:") || key.startsWith("daily-login:")) {
+          streakClaimsCount += 1;
+        }
+      } else if (
+        key.startsWith("mission:") ||
+        key.startsWith("task:") ||
+        key.startsWith("task-") ||
+        reason.includes("mission")
+      ) {
+        missionPoints += amt;
+      } else if (
+        key.startsWith("course") ||
+        key.startsWith("lesson") ||
+        key.startsWith("academy") ||
+        key.startsWith("event-attendance:") ||
+        key.startsWith("assessment") ||
+        reason.includes("course") ||
+        reason.includes("masterclass") ||
+        reason.includes("assessment")
+      ) {
+        learningPoints += amt;
+      } else {
+        communityAndBonusPoints += amt;
+      }
+    }
+
+    const accountLifetime = Number(pointsAccount?.lifetimeEarned ?? pointsAccount?.balance ?? 0);
+    if (accountLifetime > totalEarned) {
+      communityAndBonusPoints += accountLifetime - totalEarned;
+      totalEarned = accountLifetime;
+    }
+
+    return {
+      streakPoints,
+      streakClaimsCount,
+      missionPoints,
+      learningPoints,
+      communityAndBonusPoints,
+      totalEarned,
+      totalSpent,
+    };
+  } catch {
+    return empty;
+  }
+}
+
+const MISSION_REWARDS_CATALOG: Record<
+  string,
+  { title: string; points: number; cadence: "daily" | "weekly" | "once" }
+> = {
+  m_daily_login: { title: "Daily Ecosystem Check-in", points: 5, cadence: "daily" },
+  m_daily_insight: { title: "Review Daily Technology Insight", points: 5, cadence: "daily" },
+  m_weekly_diagnostic: { title: "Business Readiness Diagnostic Review", points: 25, cadence: "weekly" },
+  m_weekly_class: { title: "Attend or Watch a Masterclass Session", points: 20, cadence: "weekly" },
+  m_community_comment: { title: "Contribute One Meaningful Discussion Reply", points: 15, cadence: "weekly" },
+  m_community_intro: { title: "Introduce Yourself & Share Your Specialization", points: 15, cadence: "once" },
+  m_learning_module: { title: "Complete One Practical AI Course Module", points: 30, cadence: "once" },
+  m_referral_share: { title: "Share Your Techperty Identity Passport", points: 15, cadence: "weekly" },
+  m_referral_invite: { title: "Invite a Builder to Techperty", points: 50, cadence: "weekly" },
+  m_campaign_charity: { title: "Support Roxtech Community Charity", points: 25, cadence: "weekly" },
+};
+
+/**
+ * Claim audited points for completing a Daily/Weekly Mission
+ */
+export async function claimMissionAction(missionId: string, clientToken?: string) {
+  if (missionId === "m_daily_login") {
+    return claimDailyLoginAction(clientToken);
+  }
+
+  let user = clientToken ? await getCurrentUser(clientToken) : null;
+  if (!user) user = await getCurrentUser();
+  if (!user) {
+    try {
+      user = await requireUser();
+    } catch {
+      throw new Error("Please sign in to claim mission points.");
+    }
+  }
+  if (!user) {
+    throw new Error("Please sign in to claim mission points.");
+  }
+
+  const mission = MISSION_REWARDS_CATALOG[missionId];
+  if (!mission) {
+    throw new Error("Unknown mission.");
+  }
+
+  await ensureDatabaseSchema();
+  await ensureUserLoyaltyAccount(user.id);
+
+  const now = new Date();
+  const periodKey =
+    mission.cadence === "daily"
+      ? now.toISOString().slice(0, 10)
+      : mission.cadence === "weekly"
+      ? `${now.getFullYear()}-W${Math.ceil((now.getDate() + now.getDay()) / 7)}`
+      : "once";
+
+  const sourceKey = `mission:${user.id}:${missionId}:${periodKey}`;
+  const existing = await prisma.pointsLedger.findUnique({ where: { sourceKey } }).catch(() => null);
+  if (existing) {
+    return {
+      success: true,
+      alreadyClaimed: true,
+      pointsAwarded: 0,
+      message: "You have already claimed points for this mission in the current period.",
+    };
+  }
+
+  const result = await awardPointsWithGrandChampionCheck(
+    user.id,
+    mission.points,
+    `Mission completed: ${mission.title}`,
+    sourceKey
+  );
+
+  try {
+    revalidatePath("/workspace");
+  } catch {}
+
+  return {
+    success: true,
+    alreadyClaimed: false,
+    pointsAwarded: result.awarded,
+    message: `+${result.awarded} points awarded for "${mission.title}"!`,
   };
 }
 

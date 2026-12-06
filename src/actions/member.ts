@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser, requireUser } from "@/lib/session";
 import { awardDailyLogin, awardPointsCapped, POINTS } from "@/lib/points";
 import { ensureStarterContent, withClassCalendarLink } from "@/lib/starter-content";
-import { ensureUserLoyaltyAccount } from "@/actions/rewards";
+import { ensureUserLoyaltyAccount, getUserPointsBreakdown } from "@/actions/rewards";
 import {
   BUSINESS_QUESTIONS,
   DAILY_LOGIN_POINTS,
@@ -17,10 +17,11 @@ import { extractMentionHandles, mentionHandle } from "@/lib/mentions";
 import { handleSuccessfulPlanPayment, unsaveCard, processSubscriptionRenewals } from "@/lib/paystack";
 import { revalidatePath } from "next/cache";
 
-export async function getMemberHome() {
+export async function getMemberHome(clientToken?: string) {
   try {
     await ensureStarterContent();
-    const user = await getCurrentUser();
+    let user = clientToken ? await getCurrentUser(clientToken) : null;
+    if (!user) user = await getCurrentUser();
     if (!user) return null;
 
     const [
@@ -33,6 +34,7 @@ export async function getMemberHome() {
       posts,
       opportunities,
       notifications,
+      recentPoints,
     ] = await Promise.all([
       prisma.user.findUnique({
         where: { id: user.id },
@@ -90,7 +92,14 @@ export async function getMemberHome() {
         orderBy: { createdAt: "desc" },
         take: 5,
       }).catch(() => []),
+      prisma.pointsLedger.findMany({
+        where: { userId: user.id },
+        orderBy: { createdAt: "desc" },
+        take: 6,
+      }).catch(() => []),
     ]);
+
+    const pointsBreakdown = await getUserPointsBreakdown(user.id, pointAccount).catch(() => null);
 
     return {
       user: dbUser ? {
@@ -100,6 +109,8 @@ export async function getMemberHome() {
       } : user,
       profile,
       points: pointAccount ?? { balance: 0, lifetimeEarned: 0 },
+      pointsBreakdown,
+      recentPoints: recentPoints || [],
       subscription: activeSubscription ? { subscription: activeSubscription, plan: activeSubscription.plan } : null,
       enrollments: (enrollmentRows || []).map((e: any) => ({ enrollment: e, course: e.course })),
       registrations: (registrationRows || []).map((r: any) => ({
