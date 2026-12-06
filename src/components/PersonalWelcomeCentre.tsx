@@ -106,7 +106,7 @@ export function PersonalWelcomeCentre({
             </div>
 
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-950 leading-[1.18]">
-              "Your next opportunity could be one comment away."
+              Welcome to the Techperty
             </h1>
 
             <p className="mt-2 text-sm sm:text-base leading-relaxed text-slate-600 max-w-2xl">
