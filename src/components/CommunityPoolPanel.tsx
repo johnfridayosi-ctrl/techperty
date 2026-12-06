@@ -10,13 +10,16 @@ import {
   COMMUNITY_POOL_PLANS,
   MAX_POOL_CONTRIBUTION,
   MIN_POOL_CONTRIBUTION,
+  NIGERIAN_BANKS,
   POOL_PRESET_AMOUNTS,
   calculatePoolProjection,
   formatNaira,
+  type NigerianBankOption,
   type PoolTenorMonths,
 } from "@/lib/community-pool-constants";
 import {
   ArrowRight,
+  Building2,
   Calendar,
   CheckCircle2,
   Clock,
@@ -24,6 +27,7 @@ import {
   Loader2,
   Lock,
   RefreshCw,
+  Save,
   ShieldCheck,
   Sparkles,
   TrendingUp,
@@ -50,7 +54,22 @@ interface PoolContribution {
   paidAt: string | null;
   maturesAt: string | null;
   notes: string | null;
+  payoutReference?: string | null;
+  payoutAmount?: number | null;
+  payoutMethod?: string | null;
+  paidOutAt?: string | null;
   createdAt: string;
+}
+
+interface PayoutAccountInfo {
+  bankCode: string;
+  bankName: string;
+  accountNumber: string;
+  accountName: string;
+  paystackRecipientCode: string | null;
+  autoPayoutEnabled: boolean;
+  verified: boolean;
+  updatedAt: string | null;
 }
 
 function getClientToken(): string | undefined {
@@ -77,6 +96,14 @@ export function CommunityPoolPanel({ user, demoMode = false }: CommunityPoolPane
     activeContributorsCount: 0,
   });
   const [myContributions, setMyContributions] = useState<PoolContribution[]>([]);
+  const [banks, setBanks] = useState<NigerianBankOption[]>(NIGERIAN_BANKS);
+  const [savedPayoutAccount, setSavedPayoutAccount] = useState<PayoutAccountInfo | null>(null);
+  const [bankCode, setBankCode] = useState<string>(NIGERIAN_BANKS[0].code);
+  const [accountNumber, setAccountNumber] = useState<string>("");
+  const [accountName, setAccountName] = useState<string>("");
+  const [autoPayoutEnabled, setAutoPayoutEnabled] = useState<boolean>(true);
+  const [resolvingAccount, setResolvingAccount] = useState<boolean>(false);
+  const [savingAccount, setSavingAccount] = useState<boolean>(false);
 
   const loadPoolData = async () => {
     try {
@@ -89,6 +116,14 @@ export function CommunityPoolPanel({ user, demoMode = false }: CommunityPoolPane
       if (res.ok && data?.success) {
         if (data.poolStats) setPoolStats(data.poolStats);
         if (Array.isArray(data.myContributions)) setMyContributions(data.myContributions);
+        if (Array.isArray(data.banks) && data.banks.length > 0) setBanks(data.banks);
+        if (data.payoutAccount) {
+          setSavedPayoutAccount(data.payoutAccount);
+          if (data.payoutAccount.bankCode) setBankCode(data.payoutAccount.bankCode);
+          if (data.payoutAccount.accountNumber) setAccountNumber(data.payoutAccount.accountNumber);
+          if (data.payoutAccount.accountName) setAccountName(data.payoutAccount.accountName);
+          setAutoPayoutEnabled(Boolean(data.payoutAccount.autoPayoutEnabled));
+        }
       }
     } catch (err) {
       console.warn("[CommunityPoolPanel] Load error:", err);
@@ -218,6 +253,96 @@ export function CommunityPoolPanel({ user, demoMode = false }: CommunityPoolPane
       toast.error("Could not verify transaction.");
     } finally {
       setVerifyingRef(null);
+    }
+  };
+
+  const handleResolveAccount = async () => {
+    if (demoMode || !user) {
+      toast.info("Please sign in to verify your bank account.");
+      window.dispatchEvent(new CustomEvent("open-auth-modal", { detail: { mode: "signin" } }));
+      return;
+    }
+    if (!/^\d{10}$/.test(accountNumber.trim())) {
+      toast.error("Enter a valid 10-digit Nigerian bank account number first.");
+      return;
+    }
+    setResolvingAccount(true);
+    try {
+      const token = getClientToken();
+      const res = await fetch("/api/community-pool", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          action: "resolve_account",
+          bankCode,
+          accountNumber: accountNumber.trim(),
+          clientToken: token,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.success && data.accountName) {
+        setAccountName(data.accountName);
+        toast.success(`Account verified: ${data.accountName}`);
+      } else {
+        toast.info(data?.error || "Could not auto-verify account name; you may enter it manually.");
+      }
+    } catch {
+      toast.error("Network error verifying bank account.");
+    } finally {
+      setResolvingAccount(false);
+    }
+  };
+
+  const handleSavePayoutAccount = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (demoMode || !user) {
+      toast.info("Please sign in to save your payout withdrawal account.");
+      window.dispatchEvent(new CustomEvent("open-auth-modal", { detail: { mode: "signin" } }));
+      return;
+    }
+    if (!/^\d{10}$/.test(accountNumber.trim())) {
+      toast.error("Nigerian bank account number must be exactly 10 digits.");
+      return;
+    }
+    if (!accountName.trim()) {
+      toast.error("Please enter or verify the account holder name.");
+      return;
+    }
+
+    const selectedBank = banks.find((b) => b.code === bankCode) || banks[0];
+    setSavingAccount(true);
+    try {
+      const token = getClientToken();
+      const res = await fetch("/api/community-pool", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          action: "save_payout_account",
+          bankCode: selectedBank.code,
+          bankName: selectedBank.name,
+          accountNumber: accountNumber.trim(),
+          accountName: accountName.trim(),
+          autoPayoutEnabled,
+          clientToken: token,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.success) {
+        toast.success(data.message || "Withdrawal account saved for automatic payouts.");
+        await loadPoolData();
+      } else {
+        toast.error(data?.error || "Could not save withdrawal account.");
+      }
+    } catch {
+      toast.error("Network error saving withdrawal account.");
+    } finally {
+      setSavingAccount(false);
     }
   };
 
@@ -510,6 +635,127 @@ export function CommunityPoolPanel({ user, demoMode = false }: CommunityPoolPane
               </div>
             </CardContent>
           </Card>
+
+          {/* Automatic Payout Withdrawal Account Form */}
+          <Card className="border-purple-200/90 bg-white shadow-xs">
+            <CardHeader className="pb-3 border-b border-slate-100">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <CardTitle className="text-base font-bold text-slate-950 flex items-center gap-2">
+                  <Building2 className="h-4 w-4 text-purple-700 shrink-0" />
+                  <span>Withdrawal Account (Auto-Payout)</span>
+                </CardTitle>
+                {savedPayoutAccount && (
+                  <Badge
+                    className={`text-xs font-bold px-2 py-0.5 ${
+                      savedPayoutAccount.verified
+                        ? "bg-emerald-100 text-emerald-800 border-emerald-200"
+                        : "bg-purple-100 text-purple-800 border-purple-200"
+                    }`}
+                  >
+                    {savedPayoutAccount.verified ? "Paystack Verified" : "Saved"}
+                  </Badge>
+                )}
+              </div>
+              <CardDescription className="text-xs text-slate-600">
+                Add your bank account to receive automatic payouts (principal + 12% or 15% profit) at maturity.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="p-5">
+              <form onSubmit={handleSavePayoutAccount} className="space-y-3.5">
+                <div>
+                  <label htmlFor="pool-bank" className="text-xs font-semibold text-slate-700 block mb-1">
+                    Bank Name
+                  </label>
+                  <select
+                    id="pool-bank"
+                    value={bankCode}
+                    onChange={(e) => setBankCode(e.target.value)}
+                    className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-800 outline-none focus:border-purple-400"
+                  >
+                    {banks.map((b) => (
+                      <option key={b.code} value={b.code}>
+                        {b.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="pool-acct-num" className="text-xs font-semibold text-slate-700 block mb-1">
+                    10-Digit Account Number
+                  </label>
+                  <div className="flex gap-2">
+                    <Input
+                      id="pool-acct-num"
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={10}
+                      value={accountNumber}
+                      onChange={(e) => setAccountNumber(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                      placeholder="0123456789"
+                      className="h-10 rounded-xl border-slate-200 text-xs font-mono font-bold"
+                      required
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={resolvingAccount || accountNumber.length !== 10}
+                      onClick={handleResolveAccount}
+                      className="h-10 rounded-xl border-purple-200 text-xs font-semibold text-purple-800 hover:bg-purple-50 shrink-0"
+                    >
+                      {resolvingAccount ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Verify"}
+                    </Button>
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="pool-acct-name" className="text-xs font-semibold text-slate-700 block mb-1">
+                    Account Holder Name
+                  </label>
+                  <Input
+                    id="pool-acct-name"
+                    type="text"
+                    value={accountName}
+                    onChange={(e) => setAccountName(e.target.value)}
+                    placeholder="Full name on bank account"
+                    className="h-10 rounded-xl border-slate-200 text-xs font-semibold"
+                    required
+                  />
+                </div>
+
+                <label className="flex items-center gap-2.5 rounded-xl border border-purple-100 bg-purple-50/50 p-3 text-xs text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={autoPayoutEnabled}
+                    onChange={(e) => setAutoPayoutEnabled(e.target.checked)}
+                    className="h-4 w-4 rounded border-purple-300 text-purple-700 focus:ring-purple-500"
+                  />
+                  <span className="font-medium">
+                    Enable automatic payout to this account upon investment maturity
+                  </span>
+                </label>
+
+                <Button
+                  type="submit"
+                  disabled={savingAccount}
+                  className="w-full h-10 rounded-xl bg-[#071b42] hover:bg-[#0b2554] text-white text-xs font-bold cursor-pointer"
+                >
+                  {savingAccount ? (
+                    <>
+                      <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                      Saving Account...
+                    </>
+                  ) : (
+                    <>
+                      <Save className="mr-1.5 h-3.5 w-3.5" />
+                      {savedPayoutAccount ? "Update Withdrawal Account" : "Save Withdrawal Account"}
+                    </>
+                  )}
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
         </div>
       </div>
 
@@ -565,6 +811,8 @@ export function CommunityPoolPanel({ user, demoMode = false }: CommunityPoolPane
             <div className="grid gap-3 md:grid-cols-2">
               {myContributions.map((item) => {
                 const isPaid = item.paymentStatus === "paid";
+                const isPaidOut = item.poolStatus === "paid_out";
+                const isMatured = item.poolStatus === "matured";
                 const isPending = item.paymentStatus === "pending";
                 const profitPct = Math.round(item.profitRate * 100);
 
@@ -578,14 +826,26 @@ export function CommunityPoolPanel({ user, demoMode = false }: CommunityPoolPane
                         <div className="flex flex-wrap items-center gap-1.5">
                           <Badge
                             className={`text-xs font-bold px-2.5 py-0.5 ${
-                              isPaid
+                              isPaidOut
+                                ? "bg-indigo-100 text-indigo-800 border-indigo-200"
+                                : isMatured
+                                ? "bg-cyan-100 text-cyan-800 border-cyan-200"
+                                : isPaid
                                 ? "bg-emerald-100 text-emerald-800 border-emerald-200"
                                 : isPending
                                 ? "bg-amber-100 text-amber-800 border-amber-200"
                                 : "bg-rose-100 text-rose-800 border-rose-200"
                             }`}
                           >
-                            {isPaid ? "Active Position" : isPending ? "Pending Paystack" : "Cancelled / Failed"}
+                            {isPaidOut
+                              ? "Paid Out"
+                              : isMatured
+                              ? "Matured · Payout Due"
+                              : isPaid
+                              ? "Active Position"
+                              : isPending
+                              ? "Pending Paystack"
+                              : "Cancelled / Failed"}
                           </Badge>
                           <Badge variant="outline" className="text-xs font-semibold border-purple-200 text-purple-800">
                             {item.tenorMonths} Months · {profitPct}% Profit
@@ -627,6 +887,16 @@ export function CommunityPoolPanel({ user, demoMode = false }: CommunityPoolPane
                         </span>
                       </div>
                     </div>
+
+                    {isPaidOut && item.payoutReference && (
+                      <div className="rounded-xl bg-indigo-50 border border-indigo-200/70 px-3 py-2 text-xs text-indigo-900 flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-semibold">
+                          Disbursed {formatNaira(item.payoutAmount || item.expectedReturn)}
+                          {savedPayoutAccount ? ` to ${savedPayoutAccount.bankName} (${savedPayoutAccount.accountNumber})` : ""}
+                        </span>
+                        <span className="font-mono text-indigo-700">{item.payoutReference}</span>
+                      </div>
+                    )}
 
                     {isPending && (
                       <div className="flex justify-end">

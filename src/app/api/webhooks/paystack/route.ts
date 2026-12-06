@@ -137,6 +137,21 @@ export async function POST(req: NextRequest) {
           }).catch((err) => console.error("[Paystack Webhook] Failed to record failed payment:", err));
         }
       }
+    } else if (event.event === "transfer.failed" || event.event === "transfer.reversed") {
+      const data = event.data;
+      const reference = data?.reference;
+      if (reference && String(reference).startsWith("rox_pool_out_")) {
+        await prisma
+          .$executeRawUnsafe(
+            `UPDATE community_pool_contributions
+             SET poolStatus = 'matured',
+                 adminNotes = ?
+             WHERE payoutReference = ? AND poolStatus = 'paid_out'`,
+            `Paystack transfer ${event.event}: ${data?.reason || data?.status || "Transfer failed"}`,
+            reference
+          )
+          .catch(() => {});
+      }
     }
 
     return NextResponse.json({ status: "success" }, { status: 200 });

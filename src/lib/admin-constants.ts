@@ -96,6 +96,7 @@ export type AdminModuleKey =
   | "subscriptions"
   | "financial_records"
   | "wallet_ledger"
+  | "community_pool"
   | "points"
   | "referrals"
   | "rewards"
@@ -122,6 +123,7 @@ export const ROLE_PERMISSIONS: Record<AdminRoleKey, AdminModuleKey[]> = {
     "subscriptions",
     "financial_records",
     "wallet_ledger",
+    "community_pool",
     "points",
     "referrals",
     "rewards",
@@ -147,6 +149,7 @@ export const ROLE_PERMISSIONS: Record<AdminRoleKey, AdminModuleKey[]> = {
     "subscriptions",
     "financial_records",
     "wallet_ledger",
+    "community_pool",
     "points",
     "referrals",
     "rewards",
@@ -169,6 +172,7 @@ export const ROLE_PERMISSIONS: Record<AdminRoleKey, AdminModuleKey[]> = {
     "overview",
     "financial_records",
     "wallet_ledger",
+    "community_pool",
     "plans",
     "subscriptions",
     "points",

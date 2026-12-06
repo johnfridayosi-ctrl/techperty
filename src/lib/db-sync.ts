@@ -1214,6 +1214,23 @@ export async function ensureDatabaseSchema(): Promise<void> {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `).catch(() => {});
 
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS community_pool_payout_accounts (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        userId INT NOT NULL UNIQUE,
+        bankCode VARCHAR(32) NOT NULL,
+        bankName VARCHAR(160) NOT NULL,
+        accountNumber VARCHAR(20) NOT NULL,
+        accountName VARCHAR(255) NOT NULL,
+        paystackRecipientCode VARCHAR(120) NULL,
+        autoPayoutEnabled TINYINT(1) NOT NULL DEFAULT 1,
+        verified TINYINT(1) NOT NULL DEFAULT 0,
+        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        INDEX idx_pool_payout_user (userId)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `).catch(() => {});
+
     await prisma.$executeRawUnsafe("SET FOREIGN_KEY_CHECKS = 1;").catch(() => {});
 
     isSynced = true;

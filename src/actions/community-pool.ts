@@ -8,10 +8,12 @@ import {
   COMMUNITY_POOL_PLANS,
   MAX_POOL_CONTRIBUTION,
   MIN_POOL_CONTRIBUTION,
+  NIGERIAN_BANKS,
   calculatePoolProjection,
   formatNaira,
   type PoolTenorMonths,
 } from "@/lib/community-pool-constants";
+import { canAccessModule } from "@/lib/admin-constants";
 import { revalidatePath } from "next/cache";
 
 let poolSchemaEnsured = false;
@@ -38,12 +40,46 @@ export async function ensureCommunityPoolSchema(): Promise<void> {
         paidAt DATETIME NULL,
         maturesAt DATETIME NULL,
         notes TEXT NULL,
+        payoutReference VARCHAR(120) NULL,
+        payoutAmount DOUBLE NULL,
+        payoutMethod VARCHAR(64) NULL,
+        paidOutAt DATETIME NULL,
+        adminNotes TEXT NULL,
         createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
         updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         INDEX idx_pool_user (userId),
         INDEX idx_pool_status (poolStatus, paymentStatus)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `);
+
+    const alterCols = [
+      "ALTER TABLE community_pool_contributions ADD COLUMN payoutReference VARCHAR(120) NULL",
+      "ALTER TABLE community_pool_contributions ADD COLUMN payoutAmount DOUBLE NULL",
+      "ALTER TABLE community_pool_contributions ADD COLUMN payoutMethod VARCHAR(64) NULL",
+      "ALTER TABLE community_pool_contributions ADD COLUMN paidOutAt DATETIME NULL",
+      "ALTER TABLE community_pool_contributions ADD COLUMN adminNotes TEXT NULL",
+    ];
+    for (const sql of alterCols) {
+      await prisma.$executeRawUnsafe(sql).catch(() => {});
+    }
+
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS community_pool_payout_accounts (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        userId INT NOT NULL UNIQUE,
+        bankCode VARCHAR(32) NOT NULL,
+        bankName VARCHAR(160) NOT NULL,
+        accountNumber VARCHAR(20) NOT NULL,
+        accountName VARCHAR(255) NOT NULL,
+        paystackRecipientCode VARCHAR(120) NULL,
+        autoPayoutEnabled TINYINT(1) NOT NULL DEFAULT 1,
+        verified TINYINT(1) NOT NULL DEFAULT 0,
+        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        INDEX idx_pool_payout_user (userId)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `);
+
     poolSchemaEnsured = true;
   } catch (err) {
     console.warn("[CommunityPool] Schema sync notice:", err);
@@ -75,20 +111,40 @@ export async function getCommunityPoolOverviewAction(clientToken?: string) {
   };
 
   let myContributions: any[] = [];
+  let payoutAccount: any = null;
   if (user) {
-    const rows = (await prisma
-      .$queryRawUnsafe<any[]>(
-        `SELECT id, reference, userId, amount, tenorMonths, profitRate, expectedProfit, expectedReturn,
-                currency, paymentStatus, poolStatus, provider, paidAt, maturesAt, notes, createdAt
-         FROM community_pool_contributions
-         WHERE userId = ?
-         ORDER BY createdAt DESC
-         LIMIT 50`,
-        user.id
-      )
-      .catch(() => [])) as any[];
+    const [rows, payoutRows, walletRow] = await Promise.all([
+      prisma
+        .$queryRawUnsafe<any[]>(
+          `SELECT id, reference, userId, amount, tenorMonths, profitRate, expectedProfit, expectedReturn,
+                  currency, paymentStatus, poolStatus, provider, paidAt, maturesAt, notes,
+                  payoutReference, payoutAmount, payoutMethod, paidOutAt, adminNotes, createdAt
+           FROM community_pool_contributions
+           WHERE userId = ?
+           ORDER BY createdAt DESC
+           LIMIT 50`,
+          user.id
+        )
+        .catch(() => []),
+      prisma
+        .$queryRawUnsafe<any[]>(
+          `SELECT id, userId, bankCode, bankName, accountNumber, accountName,
+                  paystackRecipientCode, autoPayoutEnabled, verified, updatedAt
+           FROM community_pool_payout_accounts
+           WHERE userId = ?
+           LIMIT 1`,
+          user.id
+        )
+        .catch(() => []),
+      prisma.wallet
+        .findUnique({
+          where: { userId: user.id },
+          select: { bankName: true, accountNumber: true, accountName: true },
+        })
+        .catch(() => null),
+    ]);
 
-    myContributions = (rows || []).map((r) => ({
+    myContributions = (rows || []).map((r: any) => ({
       id: Number(r.id),
       reference: String(r.reference),
       userId: Number(r.userId),
@@ -104,14 +160,49 @@ export async function getCommunityPoolOverviewAction(clientToken?: string) {
       paidAt: r.paidAt ? new Date(r.paidAt).toISOString() : null,
       maturesAt: r.maturesAt ? new Date(r.maturesAt).toISOString() : null,
       notes: r.notes ? String(r.notes) : null,
+      payoutReference: r.payoutReference ? String(r.payoutReference) : null,
+      payoutAmount: r.payoutAmount !== null && r.payoutAmount !== undefined ? Number(r.payoutAmount) : null,
+      payoutMethod: r.payoutMethod ? String(r.payoutMethod) : null,
+      paidOutAt: r.paidOutAt ? new Date(r.paidOutAt).toISOString() : null,
+      adminNotes: r.adminNotes ? String(r.adminNotes) : null,
       createdAt: r.createdAt ? new Date(r.createdAt).toISOString() : new Date().toISOString(),
     }));
+
+    const pa = (payoutRows as any[])?.[0];
+    if (pa) {
+      payoutAccount = {
+        bankCode: String(pa.bankCode),
+        bankName: String(pa.bankName),
+        accountNumber: String(pa.accountNumber),
+        accountName: String(pa.accountName),
+        paystackRecipientCode: pa.paystackRecipientCode ? String(pa.paystackRecipientCode) : null,
+        autoPayoutEnabled: Boolean(pa.autoPayoutEnabled),
+        verified: Boolean(pa.verified),
+        updatedAt: pa.updatedAt ? new Date(pa.updatedAt).toISOString() : null,
+      };
+    } else if (walletRow?.bankName && walletRow?.accountNumber && walletRow?.accountName) {
+      const matchedBank = NIGERIAN_BANKS.find(
+        (b) => b.name.toLowerCase() === walletRow.bankName!.toLowerCase()
+      );
+      payoutAccount = {
+        bankCode: matchedBank?.code || "",
+        bankName: walletRow.bankName,
+        accountNumber: walletRow.accountNumber,
+        accountName: walletRow.accountName,
+        paystackRecipientCode: null,
+        autoPayoutEnabled: true,
+        verified: false,
+        updatedAt: null,
+      };
+    }
   }
 
   return {
     success: true,
     poolStats,
     myContributions,
+    payoutAccount,
+    banks: NIGERIAN_BANKS,
     plans: Object.values(COMMUNITY_POOL_PLANS),
     limits: {
       min: MIN_POOL_CONTRIBUTION,
@@ -500,3 +591,677 @@ export async function verifyCommunityPoolPaymentAction(input: {
     authorization: data.authorization,
   });
 }
+
+/**
+ * Resolve Nigerian Bank Account Name via Paystack Bank Resolve API
+ */
+export async function resolveNigerianBankAccountAction(input: {
+  bankCode: string;
+  accountNumber: string;
+  clientToken?: string;
+}) {
+  const user = await getCurrentUser(input.clientToken);
+  if (!user) {
+    return { success: false, needLogin: true, error: "Please sign in first." };
+  }
+
+  const bankCode = String(input.bankCode || "").trim();
+  const accountNumber = String(input.accountNumber || "").trim();
+  if (!bankCode || !/^\d{10}$/.test(accountNumber)) {
+    return {
+      success: false,
+      error: "Select a bank and enter a valid 10-digit account number.",
+    };
+  }
+
+  const secretKey = process.env.PAYSTACK_SECRET_KEY?.trim();
+  if (!secretKey) {
+    return {
+      success: false,
+      error: "Paystack bank resolution is unavailable without PAYSTACK_SECRET_KEY. Enter your account name manually.",
+    };
+  }
+
+  try {
+    const res = await fetch(
+      `https://api.paystack.co/bank/resolve?account_number=${encodeURIComponent(accountNumber)}&bank_code=${encodeURIComponent(bankCode)}`,
+      { headers: { Authorization: `Bearer ${secretKey}` } }
+    );
+    const json = (await res.json().catch(() => null)) as any;
+    if (!res.ok || !json?.status || !json?.data?.account_name) {
+      return {
+        success: false,
+        error: json?.message || "Could not verify account number with Paystack. Please double-check the bank and account number.",
+      };
+    }
+
+    return {
+      success: true,
+      accountName: String(json.data.account_name),
+      accountNumber: String(json.data.account_number || accountNumber),
+    };
+  } catch (err: any) {
+    return {
+      success: false,
+      error: err?.message || "Network error verifying bank account.",
+    };
+  }
+}
+
+/**
+ * Save Investor Withdrawal Account for Automatic Community Pool Payouts
+ */
+export async function saveCommunityPoolPayoutAccountAction(input: {
+  bankCode: string;
+  bankName: string;
+  accountNumber: string;
+  accountName: string;
+  autoPayoutEnabled?: boolean;
+  clientToken?: string;
+}) {
+  await ensureCommunityPoolSchema();
+  const user = await getCurrentUser(input.clientToken);
+  if (!user) {
+    return { success: false, needLogin: true, error: "Please sign in to save your withdrawal account." };
+  }
+
+  const bankCode = String(input.bankCode || "").trim();
+  const bankName = String(input.bankName || "").trim();
+  const accountNumber = String(input.accountNumber || "").trim();
+  const accountName = String(input.accountName || "").trim();
+  const autoPayoutEnabled = input.autoPayoutEnabled !== false;
+
+  if (!bankCode || !bankName || !accountName) {
+    return { success: false, error: "Bank, account number, and account holder name are all required." };
+  }
+  if (!/^\d{10}$/.test(accountNumber)) {
+    return { success: false, error: "Nigerian bank account number must be exactly 10 digits." };
+  }
+
+  let paystackRecipientCode: string | null = null;
+  let verified = false;
+  let recipientNotice: string | null = null;
+
+  const secretKey = process.env.PAYSTACK_SECRET_KEY?.trim();
+  if (secretKey) {
+    try {
+      const res = await fetch("https://api.paystack.co/transferrecipient", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${secretKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          type: "nuban",
+          name: accountName,
+          account_number: accountNumber,
+          bank_code: bankCode,
+          currency: "NGN",
+        }),
+      });
+      const json = (await res.json().catch(() => null)) as any;
+      if (res.ok && json?.status && json?.data?.recipient_code) {
+        paystackRecipientCode = String(json.data.recipient_code);
+        verified = true;
+      } else if (json?.message) {
+        recipientNotice = json.message;
+      }
+    } catch (err: any) {
+      recipientNotice = err?.message || "Paystack recipient registration deferred.";
+    }
+  }
+
+  await prisma.$executeRawUnsafe(
+    `INSERT INTO community_pool_payout_accounts
+       (userId, bankCode, bankName, accountNumber, accountName, paystackRecipientCode, autoPayoutEnabled, verified)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE
+       bankCode = VALUES(bankCode),
+       bankName = VALUES(bankName),
+       accountNumber = VALUES(accountNumber),
+       accountName = VALUES(accountName),
+       paystackRecipientCode = COALESCE(VALUES(paystackRecipientCode), paystackRecipientCode),
+       autoPayoutEnabled = VALUES(autoPayoutEnabled),
+       verified = VALUES(verified)`,
+    user.id,
+    bankCode,
+    bankName,
+    accountNumber,
+    accountName,
+    paystackRecipientCode,
+    autoPayoutEnabled ? 1 : 0,
+    verified ? 1 : 0
+  );
+
+  // Keep user's wallet withdrawal details synchronized
+  await prisma.wallet
+    .upsert({
+      where: { userId: user.id },
+      update: { bankName, accountNumber, accountName },
+      create: { userId: user.id, bankName, accountNumber, accountName },
+    })
+    .catch(() => {});
+
+  try {
+    revalidatePath("/workspace");
+  } catch {}
+
+  return {
+    success: true,
+    verified,
+    paystackRecipientCode,
+    message: verified
+      ? "Withdrawal account verified & registered for automatic Paystack payouts."
+      : `Withdrawal account saved.${recipientNotice ? ` Note: ${recipientNotice}` : ""}`,
+  };
+}
+
+async function requireCommunityPoolAdmin(clientToken?: string) {
+  const user = await getCurrentUser(clientToken);
+  if (!user) throw new Error("Unauthorized: Please sign in.");
+  const isOwner =
+    user.email === "johnosifriday@gmail.com" || user.email === "johnfridayosi@gmail.com";
+  const allowed =
+    isOwner ||
+    user.role === "admin" ||
+    user.role === "super_admin" ||
+    canAccessModule(user.adminRole, "community_pool", isOwner);
+  if (!allowed) {
+    throw new Error("Access denied: Community Pool administration requires Finance or Platform Administrator privileges.");
+  }
+  return user;
+}
+
+async function recordPoolAdminAudit(
+  admin: { id: number; name?: string | null; email?: string | null },
+  actionType: string,
+  targetEntity: string,
+  details: string
+) {
+  try {
+    const id = `audit-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+    await prisma.$executeRawUnsafe(
+      `INSERT INTO admin_audit_logs (id, adminId, adminName, adminEmail, actionType, category, targetEntity, details, ipAddress)
+       VALUES (?, ?, ?, ?, ?, 'Community Pool', ?, ?, '127.0.0.1')`,
+      id,
+      admin.id,
+      admin.name || "Administrator",
+      admin.email || "admin@roxtech.org",
+      actionType,
+      targetEntity,
+      details
+    );
+  } catch {}
+}
+
+export async function adminGetCommunityPoolInvestorsAction(input?: {
+  status?: string;
+  tenor?: string;
+  search?: string;
+  clientToken?: string;
+}) {
+  await ensureCommunityPoolSchema();
+  await requireCommunityPoolAdmin(input?.clientToken);
+
+  const rows = (await prisma
+    .$queryRawUnsafe<any[]>(
+      `SELECT
+        c.*,
+        u.name AS userName,
+        u.email AS userEmail,
+        u.membershipTier AS userTier,
+        pa.bankCode AS payoutBankCode,
+        pa.bankName AS payoutBankName,
+        pa.accountNumber AS payoutAccountNumber,
+        pa.accountName AS payoutAccountName,
+        pa.paystackRecipientCode AS paystackRecipientCode,
+        pa.autoPayoutEnabled AS autoPayoutEnabled,
+        pa.verified AS payoutAccountVerified,
+        w.bankName AS walletBankName,
+        w.accountNumber AS walletAccountNumber,
+        w.accountName AS walletAccountName
+       FROM community_pool_contributions c
+       LEFT JOIN users u ON u.id = c.userId
+       LEFT JOIN community_pool_payout_accounts pa ON pa.userId = c.userId
+       LEFT JOIN wallets w ON w.userId = c.userId
+       ORDER BY c.createdAt DESC`
+    )
+    .catch(() => [])) as any[];
+
+  const nowMs = Date.now();
+  const mapped = (rows || []).map((r) => {
+    const maturesAtIso = r.maturesAt ? new Date(r.maturesAt).toISOString() : null;
+    const isDueForPayout =
+      r.paymentStatus === "paid" &&
+      (r.poolStatus === "active" || r.poolStatus === "matured") &&
+      Boolean(maturesAtIso && new Date(maturesAtIso).getTime() <= nowMs);
+
+    const bankName = r.payoutBankName || r.walletBankName || null;
+    const accountNumber = r.payoutAccountNumber || r.walletAccountNumber || null;
+    const accountName = r.payoutAccountName || r.walletAccountName || null;
+
+    return {
+      id: Number(r.id),
+      reference: String(r.reference),
+      userId: Number(r.userId),
+      memberName: String(r.userName || r.memberName || "Techperty Member"),
+      memberEmail: String(r.userEmail || r.memberEmail || ""),
+      userTier: String(r.userTier || "free"),
+      amount: Number(r.amount),
+      tenorMonths: Number(r.tenorMonths),
+      profitRate: Number(r.profitRate),
+      expectedProfit: Number(r.expectedProfit),
+      expectedReturn: Number(r.expectedReturn),
+      paymentStatus: String(r.paymentStatus || "pending"),
+      poolStatus: String(r.poolStatus || "pending"),
+      paidAt: r.paidAt ? new Date(r.paidAt).toISOString() : null,
+      maturesAt: maturesAtIso,
+      isDueForPayout,
+      notes: r.notes ? String(r.notes) : null,
+      payoutReference: r.payoutReference ? String(r.payoutReference) : null,
+      payoutAmount: r.payoutAmount !== null && r.payoutAmount !== undefined ? Number(r.payoutAmount) : null,
+      payoutMethod: r.payoutMethod ? String(r.payoutMethod) : null,
+      paidOutAt: r.paidOutAt ? new Date(r.paidOutAt).toISOString() : null,
+      adminNotes: r.adminNotes ? String(r.adminNotes) : null,
+      createdAt: r.createdAt ? new Date(r.createdAt).toISOString() : new Date().toISOString(),
+      payoutAccount: bankName && accountNumber && accountName
+        ? {
+            bankCode: r.payoutBankCode ? String(r.payoutBankCode) : "",
+            bankName: String(bankName),
+            accountNumber: String(accountNumber),
+            accountName: String(accountName),
+            paystackRecipientCode: r.paystackRecipientCode ? String(r.paystackRecipientCode) : null,
+            autoPayoutEnabled: r.autoPayoutEnabled !== undefined && r.autoPayoutEnabled !== null ? Boolean(r.autoPayoutEnabled) : true,
+            verified: Boolean(r.payoutAccountVerified),
+          }
+        : null,
+    };
+  });
+
+  const paidRows = mapped.filter((m) => m.paymentStatus === "paid");
+  const kpis = {
+    totalPrincipal: paidRows.reduce((s, m) => s + m.amount, 0),
+    totalExpectedProfit: paidRows.reduce((s, m) => s + m.expectedProfit, 0),
+    totalExpectedReturn: paidRows.reduce((s, m) => s + m.expectedReturn, 0),
+    paidOutTotal: paidRows
+      .filter((m) => m.poolStatus === "paid_out")
+      .reduce((s, m) => s + (m.payoutAmount ?? m.expectedReturn), 0),
+    activeCount: paidRows.filter((m) => m.poolStatus === "active").length,
+    maturedCount: paidRows.filter((m) => m.poolStatus === "matured").length,
+    paidOutCount: paidRows.filter((m) => m.poolStatus === "paid_out").length,
+    pendingCount: mapped.filter((m) => m.paymentStatus === "pending").length,
+    uniqueInvestorsCount: new Set(paidRows.map((m) => m.userId)).size,
+    dueForAutoPayoutCount: paidRows.filter(
+      (m) => m.isDueForPayout && m.payoutAccount?.autoPayoutEnabled
+    ).length,
+  };
+
+  let filtered = mapped;
+  if (input?.status && input.status !== "all") {
+    if (input.status === "due") {
+      filtered = filtered.filter((m) => m.isDueForPayout);
+    } else if (input.status === "pending" || input.status === "failed") {
+      filtered = filtered.filter((m) => m.paymentStatus === input.status);
+    } else {
+      filtered = filtered.filter((m) => m.poolStatus === input.status);
+    }
+  }
+  if (input?.tenor && input.tenor !== "all") {
+    filtered = filtered.filter((m) => String(m.tenorMonths) === String(input.tenor));
+  }
+  if (input?.search && input.search.trim()) {
+    const q = input.search.trim().toLowerCase();
+    filtered = filtered.filter(
+      (m) =>
+        m.memberName.toLowerCase().includes(q) ||
+        m.memberEmail.toLowerCase().includes(q) ||
+        m.reference.toLowerCase().includes(q) ||
+        (m.payoutAccount?.accountNumber || "").includes(q)
+    );
+  }
+
+  return {
+    success: true,
+    kpis,
+    contributions: filtered,
+  };
+}
+
+export async function adminUpdatePoolContributionAction(input: {
+  contributionId: number;
+  action: "mark_matured" | "cancel" | "save_notes";
+  adminNotes?: string;
+  clientToken?: string;
+}) {
+  await ensureCommunityPoolSchema();
+  const admin = await requireCommunityPoolAdmin(input.clientToken);
+
+  const rows = (await prisma
+    .$queryRawUnsafe<any[]>(
+      `SELECT * FROM community_pool_contributions WHERE id = ? LIMIT 1`,
+      Number(input.contributionId)
+    )
+    .catch(() => [])) as any[];
+  const item = rows?.[0];
+  if (!item) {
+    return { success: false, error: "Community pool contribution not found." };
+  }
+
+  const notesText = input.adminNotes !== undefined ? String(input.adminNotes).trim() : item.adminNotes;
+
+  if (input.action === "save_notes") {
+    await prisma.$executeRawUnsafe(
+      `UPDATE community_pool_contributions SET adminNotes = ? WHERE id = ?`,
+      notesText || null,
+      item.id
+    );
+    await recordPoolAdminAudit(
+      admin,
+      "financial_adjustment",
+      `Pool #${item.id} (${item.reference})`,
+      `Updated admin notes on community pool contribution.`
+    );
+    return { success: true, message: "Admin notes saved." };
+  }
+
+  if (input.action === "mark_matured") {
+    if (item.paymentStatus !== "paid" || item.poolStatus === "paid_out") {
+      return { success: false, error: "Only active paid contributions can be marked as matured." };
+    }
+    await prisma.$executeRawUnsafe(
+      `UPDATE community_pool_contributions SET poolStatus = 'matured', adminNotes = ? WHERE id = ?`,
+      notesText || "Marked as matured by administrator",
+      item.id
+    );
+    await recordPoolAdminAudit(
+      admin,
+      "financial_adjustment",
+      `Pool #${item.id} (${item.reference})`,
+      `Marked community pool investment of ${formatNaira(Number(item.amount))} as matured (payout due: ${formatNaira(Number(item.expectedReturn))}).`
+    );
+    return { success: true, message: "Contribution marked as matured." };
+  }
+
+  if (input.action === "cancel") {
+    if (item.poolStatus === "paid_out") {
+      return { success: false, error: "Cannot cancel a contribution that has already been paid out." };
+    }
+    await prisma.$executeRawUnsafe(
+      `UPDATE community_pool_contributions SET poolStatus = 'cancelled', adminNotes = ? WHERE id = ?`,
+      notesText || "Cancelled by administrator",
+      item.id
+    );
+    await recordPoolAdminAudit(
+      admin,
+      "financial_adjustment",
+      `Pool #${item.id} (${item.reference})`,
+      `Cancelled community pool position ${item.reference}. Reason: ${notesText || "Admin action"}`
+    );
+    return { success: true, message: "Contribution cancelled." };
+  }
+
+  return { success: false, error: "Unsupported action." };
+}
+
+export async function executeCommunityPoolPayout(input: {
+  contributionId: number;
+  mode: "paystack_transfer" | "manual_settlement";
+  manualReference?: string;
+  adminNotes?: string;
+  triggeredByAdmin?: { id: number; name?: string | null; email?: string | null };
+}) {
+  await ensureCommunityPoolSchema();
+
+  const rows = (await prisma
+    .$queryRawUnsafe<any[]>(
+      `SELECT c.*, pa.bankCode, pa.bankName, pa.accountNumber, pa.accountName, pa.paystackRecipientCode,
+              w.bankName AS walletBankName, w.accountNumber AS walletAccountNumber, w.accountName AS walletAccountName
+       FROM community_pool_contributions c
+       LEFT JOIN community_pool_payout_accounts pa ON pa.userId = c.userId
+       LEFT JOIN wallets w ON w.userId = c.userId
+       WHERE c.id = ?
+       LIMIT 1`,
+      Number(input.contributionId)
+    )
+    .catch(() => [])) as any[];
+
+  const c = rows?.[0];
+  if (!c) return { success: false, error: "Contribution not found." };
+  if (c.paymentStatus !== "paid") {
+    return { success: false, error: "Cannot payout an unpaid contribution." };
+  }
+  if (c.poolStatus === "paid_out") {
+    return { success: true, duplicate: true, message: "Contribution already paid out." };
+  }
+
+  const bankName = c.bankName || c.walletBankName;
+  const accountNumber = c.accountNumber || c.walletAccountNumber;
+  const accountName = c.accountName || c.walletAccountName;
+  const bankCode = c.bankCode || NIGERIAN_BANKS.find((b) => b.name === bankName)?.code || "";
+
+  if (!accountNumber || !accountName || !bankName) {
+    return {
+      success: false,
+      error: "Investor has not saved a withdrawal bank account yet.",
+    };
+  }
+
+  const payoutAmount = Math.round(Number(c.expectedReturn) * 100) / 100;
+  let payoutReference =
+    input.manualReference?.trim() ||
+    `rox_pool_out_${c.id}_${Date.now()}`;
+
+  if (input.mode === "paystack_transfer") {
+    const secretKey = process.env.PAYSTACK_SECRET_KEY?.trim();
+    if (!secretKey) {
+      return { success: false, error: "Paystack secret key is not configured for automated transfers." };
+    }
+
+    let recipientCode = c.paystackRecipientCode ? String(c.paystackRecipientCode) : null;
+    if (!recipientCode) {
+      if (!bankCode) {
+        return {
+          success: false,
+          error: "Bank code missing for investor withdrawal account. Ask investor to re-save their bank account.",
+        };
+      }
+      const recRes = await fetch("https://api.paystack.co/transferrecipient", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${secretKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          type: "nuban",
+          name: accountName,
+          account_number: accountNumber,
+          bank_code: bankCode,
+          currency: "NGN",
+        }),
+      });
+      const recJson = (await recRes.json().catch(() => null)) as any;
+      if (!recRes.ok || !recJson?.status || !recJson?.data?.recipient_code) {
+        return {
+          success: false,
+          error: recJson?.message || "Could not create Paystack transfer recipient for investor.",
+        };
+      }
+      recipientCode = String(recJson.data.recipient_code);
+      await prisma
+        .$executeRawUnsafe(
+          `UPDATE community_pool_payout_accounts SET paystackRecipientCode = ?, verified = 1 WHERE userId = ?`,
+          recipientCode,
+          Number(c.userId)
+        )
+        .catch(() => {});
+    }
+
+    const transferRes = await fetch("https://api.paystack.co/transfer", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${secretKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        source: "balance",
+        amount: Math.round(payoutAmount * 100),
+        recipient: recipientCode,
+        reference: payoutReference,
+        reason: `Techperty Community Pool Maturity Payout (${c.tenorMonths}M · ${Math.round(Number(c.profitRate) * 100)}%)`,
+      }),
+    });
+
+    const transferJson = (await transferRes.json().catch(() => null)) as any;
+    if (!transferRes.ok || !transferJson?.status) {
+      const errMsg = transferJson?.message || "Paystack transfer failed.";
+      await prisma
+        .$executeRawUnsafe(
+          `UPDATE community_pool_contributions SET adminNotes = ? WHERE id = ?`,
+          `Auto-payout failed: ${errMsg}`,
+          c.id
+        )
+        .catch(() => {});
+      return { success: false, error: errMsg };
+    }
+    if (transferJson?.data?.reference) {
+      payoutReference = String(transferJson.data.reference);
+    }
+  }
+
+  const paidOutAt = new Date();
+  await prisma.$executeRawUnsafe(
+    `UPDATE community_pool_contributions
+     SET poolStatus = 'paid_out',
+         payoutReference = ?,
+         payoutAmount = ?,
+         payoutMethod = ?,
+         paidOutAt = ?,
+         adminNotes = COALESCE(?, adminNotes)
+     WHERE id = ? AND poolStatus <> 'paid_out'`,
+    payoutReference,
+    payoutAmount,
+    input.mode,
+    paidOutAt,
+    input.adminNotes || null,
+    c.id
+  );
+
+  const userId = Number(c.userId);
+  try {
+    await recordLedgerTransaction({
+      userId,
+      balanceType: "cash",
+      entryType: "debit",
+      amount: payoutAmount,
+      category: "community_pool_payout",
+      description: `Community Pool Payout (${input.mode === "paystack_transfer" ? "Paystack Auto-Transfer" : "Manual Settlement"}) to ${bankName} (${accountNumber})`,
+      sourceKey: `community-pool-payout:${payoutReference}`,
+      metadata: {
+        contributionReference: c.reference,
+        payoutReference,
+        principal: Number(c.amount),
+        profit: Number(c.expectedProfit),
+        payoutAmount,
+        bankName,
+        accountNumber,
+        accountName,
+      },
+    });
+  } catch {}
+
+  await prisma.notification
+    .create({
+      data: {
+        userId,
+        title: `Community Pool Payout Disbursed (${formatNaira(payoutAmount)})`,
+        body: `Your ${c.tenorMonths}-month Community Pool investment (${c.reference}) has matured and ${formatNaira(payoutAmount)} (Principal ${formatNaira(Number(c.amount))} + Profit ${formatNaira(Number(c.expectedProfit))}) has been disbursed to ${bankName} (${accountNumber} · ${accountName}). Ref: ${payoutReference}.`,
+      },
+    })
+    .catch(() => {});
+
+  if (input.triggeredByAdmin) {
+    await recordPoolAdminAudit(
+      input.triggeredByAdmin,
+      "financial_adjustment",
+      `Pool #${c.id} (${c.reference})`,
+      `Disbursed ${formatNaira(payoutAmount)} via ${input.mode} to ${bankName} (${accountNumber}). Payout Ref: ${payoutReference}`
+    );
+  }
+
+  try {
+    revalidatePath("/workspace");
+    revalidatePath("/admin");
+  } catch {}
+
+  return {
+    success: true,
+    payoutReference,
+    payoutAmount,
+    message: `Payout of ${formatNaira(payoutAmount)} processed to ${bankName} (${accountNumber}).`,
+  };
+}
+
+export async function adminExecutePoolPayoutAction(input: {
+  contributionId: number;
+  mode: "paystack_transfer" | "manual_settlement";
+  manualReference?: string;
+  adminNotes?: string;
+  clientToken?: string;
+}) {
+  const admin = await requireCommunityPoolAdmin(input.clientToken);
+  return executeCommunityPoolPayout({
+    contributionId: input.contributionId,
+    mode: input.mode,
+    manualReference: input.manualReference,
+    adminNotes: input.adminNotes,
+    triggeredByAdmin: admin,
+  });
+}
+
+/**
+ * Automatic Maturity Payout Processor (called by Admin batch action or /api/cron/pool-payouts)
+ */
+export async function processMaturedCommunityPoolPayoutsAction(input?: {
+  triggeredByAdmin?: { id: number; name?: string | null; email?: string | null };
+}) {
+  await ensureCommunityPoolSchema();
+
+  const dueRows = (await prisma
+    .$queryRawUnsafe<any[]>(
+      `SELECT c.id, c.reference
+       FROM community_pool_contributions c
+       INNER JOIN community_pool_payout_accounts pa ON pa.userId = c.userId
+       WHERE c.paymentStatus = 'paid'
+         AND c.poolStatus IN ('active', 'matured')
+         AND c.maturesAt IS NOT NULL
+         AND c.maturesAt <= NOW()
+         AND pa.autoPayoutEnabled = 1
+       ORDER BY c.maturesAt ASC`
+    )
+    .catch(() => [])) as any[];
+
+  const results: any[] = [];
+  let succeeded = 0;
+  let failed = 0;
+
+  for (const row of dueRows) {
+    const res = await executeCommunityPoolPayout({
+      contributionId: Number(row.id),
+      mode: "paystack_transfer",
+      adminNotes: "Automatic maturity payout via Paystack",
+      triggeredByAdmin: input?.triggeredByAdmin,
+    });
+    if (res.success) succeeded++;
+    else failed++;
+    results.push({ id: row.id, reference: row.reference, ...res });
+  }
+
+  return {
+    success: true,
+    processed: dueRows.length,
+    succeeded,
+    failed,
+    results,
+  };
+}
+

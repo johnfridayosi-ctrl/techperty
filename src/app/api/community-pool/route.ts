@@ -3,7 +3,15 @@ import {
   getCommunityPoolOverviewAction,
   initializeCommunityPoolContributionAction,
   verifyCommunityPoolPaymentAction,
+  resolveNigerianBankAccountAction,
+  saveCommunityPoolPayoutAccountAction,
+  adminGetCommunityPoolInvestorsAction,
+  adminUpdatePoolContributionAction,
+  adminExecutePoolPayoutAction,
+  processMaturedCommunityPoolPayoutsAction,
 } from "@/actions/community-pool";
+import { getCurrentUser } from "@/lib/session";
+import { canAccessModule } from "@/lib/admin-constants";
 import { COOKIE_NAME } from "@shared/const";
 
 export const dynamic = "force-dynamic";
@@ -20,13 +28,27 @@ function extractToken(req: NextRequest, bodyToken?: string): string | undefined 
 export async function GET(req: NextRequest) {
   try {
     const token = extractToken(req);
+    const { searchParams } = new URL(req.url);
+    const action = searchParams.get("action") || "overview";
+
+    if (action === "admin_list") {
+      const res = await adminGetCommunityPoolInvestorsAction({
+        status: searchParams.get("status") || "all",
+        tenor: searchParams.get("tenor") || "all",
+        search: searchParams.get("search") || "",
+        clientToken: token,
+      });
+      return NextResponse.json(res);
+    }
+
     const overview = await getCommunityPoolOverviewAction(token);
     return NextResponse.json(overview);
   } catch (err: any) {
     console.error("[API /api/community-pool GET] Error:", err);
+    const isAuthErr = err?.message?.includes("Unauthorized") || err?.message?.includes("Access denied");
     return NextResponse.json(
       { success: false, error: err?.message || "Failed to load community pool overview." },
-      { status: 500 }
+      { status: isAuthErr ? 403 : 500 }
     );
   }
 }
@@ -36,6 +58,61 @@ export async function POST(req: NextRequest) {
     const body = await req.json().catch(() => ({}));
     const { action = "initialize", amount, tenorMonths, callbackUrl, notes, reference, clientToken } = body;
     const token = extractToken(req, clientToken);
+
+    if (action === "resolve_account") {
+      const res = await resolveNigerianBankAccountAction({
+        bankCode: body.bankCode,
+        accountNumber: body.accountNumber,
+        clientToken: token,
+      });
+      return NextResponse.json(res, { status: res.success ? 200 : res.needLogin ? 401 : 400 });
+    }
+
+    if (action === "save_payout_account") {
+      const res = await saveCommunityPoolPayoutAccountAction({
+        bankCode: body.bankCode,
+        bankName: body.bankName,
+        accountNumber: body.accountNumber,
+        accountName: body.accountName,
+        autoPayoutEnabled: body.autoPayoutEnabled,
+        clientToken: token,
+      });
+      return NextResponse.json(res, { status: res.success ? 200 : res.needLogin ? 401 : 400 });
+    }
+
+    if (action === "admin_update") {
+      const res = await adminUpdatePoolContributionAction({
+        contributionId: Number(body.contributionId),
+        action: body.updateAction,
+        adminNotes: body.adminNotes,
+        clientToken: token,
+      });
+      return NextResponse.json(res, { status: res.success ? 200 : 400 });
+    }
+
+    if (action === "admin_payout") {
+      const res = await adminExecutePoolPayoutAction({
+        contributionId: Number(body.contributionId),
+        mode: body.mode === "manual_settlement" ? "manual_settlement" : "paystack_transfer",
+        manualReference: body.manualReference,
+        adminNotes: body.adminNotes,
+        clientToken: token,
+      });
+      return NextResponse.json(res, { status: res.success ? 200 : 400 });
+    }
+
+    if (action === "admin_process_matured") {
+      const admin = await getCurrentUser(token);
+      if (!admin) {
+        return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+      }
+      const isOwner = admin.email === "johnosifriday@gmail.com" || admin.email === "johnfridayosi@gmail.com";
+      if (!isOwner && admin.role !== "admin" && !canAccessModule(admin.adminRole, "community_pool", isOwner)) {
+        return NextResponse.json({ success: false, error: "Access denied" }, { status: 403 });
+      }
+      const res = await processMaturedCommunityPoolPayoutsAction({ triggeredByAdmin: admin });
+      return NextResponse.json(res);
+    }
 
     if (action === "verify") {
       if (!reference) {
