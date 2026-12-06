@@ -211,11 +211,11 @@ export function CommunityNewsSection({
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent lg:hidden" />
               <div className="absolute top-4 left-4 flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-purple-700/90 backdrop-blur-md px-3 py-1 text-[11px] font-bold text-white shadow-xs">
+                <span className="rounded-full bg-purple-700/90 backdrop-blur-md px-3 py-1 text-xs font-bold text-white shadow-xs">
                   {featuredArticle.category || "Community News"}
                 </span>
                 {featuredArticle.isPinned && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/90 backdrop-blur-md px-2.5 py-1 text-[11px] font-bold text-white shadow-xs">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/90 backdrop-blur-md px-2.5 py-1 text-xs font-bold text-white shadow-xs">
                     <Sparkles className="h-3 w-3" /> Featured Story
                   </span>
                 )}
@@ -258,7 +258,7 @@ export function CommunityNewsSection({
                     <div className="text-xs font-semibold text-slate-900">
                       {featuredArticle.authorName || "Rox Editorial Desk"}
                     </div>
-                    <div className="text-[11px] text-slate-400">
+                    <div className="text-xs text-slate-400">
                       {featuredArticle.authorRole || "Administrator"}
                     </div>
                   </div>
@@ -298,12 +298,12 @@ export function CommunityNewsSection({
                   alt={article.title}
                   className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
-                <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                  <span className="rounded-full bg-slate-950/80 backdrop-blur-md px-2.5 py-0.5 text-[10px] font-semibold text-white">
+                <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
+                  <span className="rounded-full bg-slate-950/80 backdrop-blur-md px-2.5 py-0.5 text-xs font-semibold text-white">
                     {article.category}
                   </span>
                   {article.isPinned && (
-                    <span className="rounded-full bg-amber-500/90 backdrop-blur-md px-2 py-0.5 text-[10px] font-bold text-white">
+                    <span className="rounded-full bg-amber-500/90 backdrop-blur-md px-2 py-0.5 text-xs font-bold text-white">
                       ★ Pinned
                     </span>
                   )}
@@ -313,7 +313,7 @@ export function CommunityNewsSection({
               {/* Card Body */}
               <CardContent className="flex flex-1 flex-col justify-between p-5">
                 <div>
-                  <div className="flex items-center gap-2 text-[11px] text-slate-400 mb-2">
+                  <div className="flex items-center gap-2 text-xs text-slate-400 mb-2">
                     <span>{formatDate(article.createdAt)}</span>
                     <span>•</span>
                     <span>{article.readTime || "3 min read"}</span>
@@ -334,10 +334,10 @@ export function CommunityNewsSection({
                 {/* Footer */}
                 <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <div className="flex h-6 w-6 items-center justify-center rounded-full bg-purple-100 text-purple-700 text-[10px] font-bold">
+                    <div className="flex h-6 w-6 items-center justify-center rounded-full bg-purple-100 text-purple-700 text-xs font-bold">
                       {(article.authorName || "R")[0]}
                     </div>
-                    <span className="text-[11px] font-medium text-slate-700 truncate max-w-[120px]">
+                    <span className="text-xs font-medium text-slate-700 truncate max-w-[140px]">
                       {article.authorName}
                     </span>
                   </div>

@@ -301,7 +301,7 @@ export function DailyMissionControl({
               <span className="font-bold text-purple-950">{completionPct}%</span>
             </div>
             <Progress value={completionPct} className="h-2 bg-purple-200/60" />
-            <div className="flex justify-between text-[11px] text-slate-500 pt-1">
+            <div className="flex flex-wrap justify-between gap-1 text-xs text-slate-500 pt-1">
               <span>{completedMissionIds.length} of {MISSIONS_CATALOG.length} completed</span>
               <span className="font-semibold text-purple-800">+{totalPointsClaimed} pts earned</span>
             </div>
@@ -374,10 +374,10 @@ export function DailyMissionControl({
               <CardContent className="p-6 space-y-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <Badge
                         variant="outline"
-                        className={`text-[10px] font-semibold ${
+                        className={`text-xs font-semibold ${
                           mission.difficulty === "Starter"
                             ? "border-emerald-200 text-emerald-700 bg-emerald-50"
                             : mission.difficulty === "Intermediate"
@@ -387,7 +387,7 @@ export function DailyMissionControl({
                       >
                         {mission.difficulty}
                       </Badge>
-                      <span className="text-[11px] text-slate-400 font-medium">
+                      <span className="text-xs text-slate-400 font-medium">
                         {mission.expiryText}
                       </span>
                     </div>
@@ -401,7 +401,7 @@ export function DailyMissionControl({
                   </div>
 
                   <div className="rounded-xl border border-amber-200 bg-amber-50 px-2.5 py-1 text-center shrink-0">
-                    <span className="text-[10px] uppercase font-bold text-amber-700 block">Reward</span>
+                    <span className="text-xs uppercase font-bold text-amber-700 block">Reward</span>
                     <span className="font-extrabold text-amber-900 text-sm">+{mission.points} Pts</span>
                   </div>
                 </div>
@@ -410,13 +410,13 @@ export function DailyMissionControl({
                   {mission.instructions}
                 </p>
 
-                <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-[11px] text-slate-500">
+                <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-xs text-slate-500">
                   <span className="font-semibold text-slate-700 block mb-0.5">Completion Criteria:</span>
                   {mission.completionCriteria}
                 </div>
 
-                <div className="pt-2 flex items-center justify-between border-t border-slate-100">
-                  <span className="text-[10px] text-slate-400">
+                <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100">
+                  <span className="text-xs text-slate-400">
                     Audited ledger: Anti-duplicate protected
                   </span>
 

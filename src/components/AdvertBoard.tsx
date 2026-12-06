@@ -159,7 +159,7 @@ export function AdvertBoard({ mode = "dashboard", className = "" }: AdvertBoardP
                 <span className="font-black uppercase tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-white to-purple-200">
                   TOOLS UPDATE
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/25 border border-emerald-400/40 px-2 py-0.5 text-[9px] font-bold text-emerald-300">
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/25 border border-emerald-400/40 px-2 py-0.5 text-xs font-bold text-emerald-300">
                   <span className="relative flex h-1.5 w-1.5">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-80" />
                     <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
@@ -169,7 +169,7 @@ export function AdvertBoard({ mode = "dashboard", className = "" }: AdvertBoardP
               </button>
             </div>
             <div className="flex items-center gap-1.5 text-xs text-slate-400">
-              <span className="text-[10px] font-medium text-slate-500">
+              <span className="text-xs font-medium text-slate-500">
                 {currentIndex + 1}/{total}
               </span>
               <button
@@ -194,10 +194,10 @@ export function AdvertBoard({ mode = "dashboard", className = "" }: AdvertBoardP
           {/* Ad Content */}
           <div className="pt-3.5 space-y-2.5">
             <div className="flex flex-wrap items-center gap-1.5">
-              <Badge className={`border-0 text-[10px] font-semibold py-0.5 px-2 ${styling.badgeBg}`}>
+              <Badge className={`border-0 text-xs font-semibold py-0.5 px-2 ${styling.badgeBg}`}>
                 {ad.badge}
               </Badge>
-              <span className="text-[11px] font-medium text-slate-500">· {ad.sponsorName}</span>
+              <span className="text-xs font-medium text-slate-500">· {ad.sponsorName}</span>
             </div>
 
             <h4 className="text-sm font-bold text-slate-950 leading-snug tracking-tight">
@@ -236,7 +236,7 @@ export function AdvertBoard({ mode = "dashboard", className = "" }: AdvertBoardP
               <button
                 type="button"
                 onClick={() => setShowAllModal(true)}
-                className="text-[11px] font-semibold text-slate-500 hover:text-orange-700 transition"
+                className="text-xs font-semibold text-slate-500 hover:text-orange-700 transition"
               >
                 View all ({total})
               </button>
@@ -298,7 +298,7 @@ export function AdvertBoard({ mode = "dashboard", className = "" }: AdvertBoardP
                     </span>
 
                     {/* High-tech Live Pulse Badge */}
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/25 border border-emerald-400/40 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300 backdrop-blur-xs">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/25 border border-emerald-400/40 px-2.5 py-0.5 text-xs font-bold text-emerald-300 backdrop-blur-xs">
                       <span className="relative flex h-2 w-2">
                         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-80" />
                         <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400 shadow-xs shadow-emerald-300" />
@@ -307,14 +307,14 @@ export function AdvertBoard({ mode = "dashboard", className = "" }: AdvertBoardP
                     </span>
 
                     {/* Micro-callout chip */}
-                    <span className="hidden items-center gap-1 text-[10px] font-medium text-purple-200/80 transition-colors group-hover:text-amber-200 sm:inline-flex pl-1">
+                    <span className="hidden items-center gap-1 text-xs font-medium text-purple-200/80 transition-colors group-hover:text-amber-200 sm:inline-flex pl-1">
                       <span className="font-semibold text-amber-300">⚡ Perks</span>
                       <ChevronRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5 text-amber-300" />
                     </span>
                   </button>
                 </div>
               </div>
-              <p className="mt-1 text-[11px] text-slate-500">
+              <p className="mt-1 text-xs text-slate-500">
                 Official ecosystem deals, partner perks & utility opportunities (Capacity: up to 21)
               </p>
             </div>
@@ -362,17 +362,17 @@ export function AdvertBoard({ mode = "dashboard", className = "" }: AdvertBoardP
                 className={`group relative flex flex-col justify-between rounded-2xl border bg-gradient-to-b ${styling.bg} p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-md ${styling.border} ${styling.glow}`}
               >
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <Badge className={`border-0 text-[10px] font-bold py-0.5 px-2.5 ${styling.badgeBg}`}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Badge className={`border-0 text-xs font-bold py-0.5 px-2.5 ${styling.badgeBg}`}>
                       {ad.badge}
                     </Badge>
-                    <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+                    <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
                       {ad.category}
                     </span>
                   </div>
 
                   <div>
-                    <div className="text-[11px] font-semibold text-slate-500">{ad.sponsorName}</div>
+                    <div className="text-xs font-semibold text-slate-500">{ad.sponsorName}</div>
                     <h3 className="mt-1 text-base font-bold text-slate-950 tracking-tight leading-snug group-hover:text-orange-700 transition-colors line-clamp-1">
                       {ad.title}
                     </h3>
@@ -384,7 +384,7 @@ export function AdvertBoard({ mode = "dashboard", className = "" }: AdvertBoardP
                 </div>
 
                 <div className="mt-5 pt-3 border-t border-slate-200/60 flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-medium text-slate-400">Verified Perk</span>
+                  <span className="text-xs font-medium text-slate-400">Verified Perk</span>
                   {ad.linkUrl.startsWith("/") ? (
                     <Link href={ad.linkUrl}>
                       <button
@@ -486,7 +486,7 @@ function AllAdvertsModal({
                 <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-950 uppercase">
                   TOOLS UPDATE
                 </h2>
-                <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 px-2.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
+                <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 px-2.5 py-0.5 text-xs font-bold text-white shadow-xs">
                   <Sparkles className="h-3 w-3 text-amber-300" />
                   Ecosystem Perks & Deals
                 </span>
@@ -546,17 +546,17 @@ function AllAdvertsModal({
                 className={`flex flex-col justify-between rounded-2xl border bg-gradient-to-b ${styling.bg} p-5 transition-all hover:shadow-md ${styling.border}`}
               >
                 <div className="space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <Badge className={`border-0 text-[10px] font-bold py-0.5 px-2 ${styling.badgeBg}`}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Badge className={`border-0 text-xs font-bold py-0.5 px-2 ${styling.badgeBg}`}>
                       {ad.badge}
                     </Badge>
-                    <span className="text-[10px] font-semibold text-slate-400 uppercase">
+                    <span className="text-xs font-semibold text-slate-400 uppercase">
                       {ad.category}
                     </span>
                   </div>
 
                   <div>
-                    <div className="text-[11px] font-semibold text-slate-500">{ad.sponsorName}</div>
+                    <div className="text-xs font-semibold text-slate-500">{ad.sponsorName}</div>
                     <h3 className="mt-1 text-sm font-bold text-slate-950 leading-snug">
                       {ad.title}
                     </h3>
@@ -568,7 +568,7 @@ function AllAdvertsModal({
                 </div>
 
                 <div className="mt-5 pt-3 border-t border-slate-200/60 flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-medium text-slate-400">{ad.clicks || 0} visits</span>
+                  <span className="text-xs font-medium text-slate-400">{ad.clicks || 0} visits</span>
                   {ad.linkUrl.startsWith("/") ? (
                     <Link href={ad.linkUrl}>
                       <button

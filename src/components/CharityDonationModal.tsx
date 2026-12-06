@@ -248,7 +248,7 @@ export function CharityDonationModal({
                   />
                   <div>
                     <div className="text-xs font-bold text-slate-900">{c.label}</div>
-                    <div className="text-[11px] text-slate-500 leading-tight mt-0.5">{c.desc}</div>
+                    <div className="text-xs text-slate-500 leading-snug mt-0.5">{c.desc}</div>
                   </div>
                 </label>
               ))}
@@ -257,11 +257,11 @@ export function CharityDonationModal({
 
           {/* Amount Selection */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-1">
               <Label className="text-xs font-semibold text-slate-700">
                 Choose or Enter Any Donation Amount
               </Label>
-              <span className="text-[11px] font-medium text-rose-600">
+              <span className="text-xs font-medium text-rose-600">
                 Any amount at all is welcomed
               </span>
             </div>

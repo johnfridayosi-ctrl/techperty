@@ -317,13 +317,13 @@ export default function AdminAnnouncements() {
                   className="rounded-xl border-slate-200 text-xs"
                 />
                 <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                  <span className="text-[10px] text-slate-400 font-medium mr-1">Quick pick:</span>
+                  <span className="text-xs text-slate-400 font-medium mr-1">Quick pick:</span>
                   {PRESET_IMAGES.map((preset) => (
                     <button
                       key={preset.label}
                       type="button"
                       onClick={() => setImageUrl(preset.url)}
-                      className="rounded-md border border-purple-200 bg-purple-50/70 px-2 py-0.5 text-[10px] font-medium text-purple-800 hover:bg-purple-100 transition cursor-pointer"
+                      className="rounded-md border border-purple-200 bg-purple-50/70 px-2 py-0.5 text-xs font-medium text-purple-800 hover:bg-purple-100 transition cursor-pointer"
                     >
                       {preset.label}
                     </button>
@@ -344,7 +344,7 @@ export default function AdminAnnouncements() {
                     Embedded YouTube Video (Optional)
                   </Label>
                   {previewVideoId && (
-                    <span className="text-[11px] font-medium text-emerald-600 flex items-center gap-1">
+                    <span className="text-xs font-medium text-emerald-600 flex items-center gap-1">
                       <CheckCircle2 className="h-3 w-3" /> Valid Link
                     </span>
                   )}
@@ -360,9 +360,9 @@ export default function AdminAnnouncements() {
               </div>
 
               {/* Author & Read Time */}
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div className="space-y-1">
-                  <Label className="text-[11px] font-semibold text-slate-700">Author Name</Label>
+                  <Label className="text-xs font-semibold text-slate-700">Author Name</Label>
                   <Input
                     value={authorName}
                     onChange={(e) => setAuthorName(e.target.value)}
@@ -370,7 +370,7 @@ export default function AdminAnnouncements() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[11px] font-semibold text-slate-700">Author Role</Label>
+                  <Label className="text-xs font-semibold text-slate-700">Author Role</Label>
                   <Input
                     value={authorRole}
                     onChange={(e) => setAuthorRole(e.target.value)}
@@ -378,7 +378,7 @@ export default function AdminAnnouncements() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[11px] font-semibold text-slate-700">Read Time</Label>
+                  <Label className="text-xs font-semibold text-slate-700">Read Time</Label>
                   <Input
                     value={readTime}
                     onChange={(e) => setReadTime(e.target.value)}
@@ -492,18 +492,18 @@ export default function AdminAnnouncements() {
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           {ann.isPinned && (
-                            <Badge className="border-0 bg-amber-100 text-amber-800 font-semibold text-[10px]">
+                            <Badge className="border-0 bg-amber-100 text-amber-800 font-semibold text-xs px-2 py-0.5">
                               <Pin className="mr-1 h-3 w-3" /> Featured Story
                             </Badge>
                           )}
                           <Badge
                             variant="outline"
-                            className="border-purple-200 text-purple-800 text-[10px] font-semibold"
+                            className="border-purple-200 text-purple-800 text-xs font-semibold px-2 py-0.5"
                           >
                             {ann.category}
                           </Badge>
                           {ann.readTime && (
-                            <span className="text-[10px] text-slate-400">{ann.readTime}</span>
+                            <span className="text-xs text-slate-400">{ann.readTime}</span>
                           )}
                         </div>
                         <CardTitle className="text-base font-bold text-slate-900 leading-snug">

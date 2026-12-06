@@ -322,7 +322,7 @@ function OwnerRow({ row, opportunity, updateOwner }: any) {
       {pledge ? (
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
           <label>
-            <span className="text-[11px] font-medium text-slate-500">Interest review</span>
+            <span className="text-xs font-medium text-slate-500">Interest review</span>
             <select
               defaultValue={row.application.status}
               onChange={(event) => updateOwner.mutate({ pledgeId: pledge.id, data: { applicationStatus: event.target.value } })}
@@ -336,7 +336,7 @@ function OwnerRow({ row, opportunity, updateOwner }: any) {
             </select>
           </label>
           <label>
-            <span className="text-[11px] font-medium text-slate-500">Pledge (₦)</span>
+            <span className="text-xs font-medium text-slate-500">Pledge (₦)</span>
             <Input
               defaultValue={pledge.pledgedAmount}
               type="number"
@@ -345,7 +345,7 @@ function OwnerRow({ row, opportunity, updateOwner }: any) {
             />
           </label>
           <label>
-            <span className="text-[11px] font-medium text-slate-500">Paid (₦)</span>
+            <span className="text-xs font-medium text-slate-500">Paid (₦)</span>
             <Input
               defaultValue={pledge.paidAmount}
               type="number"
@@ -354,7 +354,7 @@ function OwnerRow({ row, opportunity, updateOwner }: any) {
             />
           </label>
           <label>
-            <span className="text-[11px] font-medium text-slate-500">Units</span>
+            <span className="text-xs font-medium text-slate-500">Units</span>
             <Input
               defaultValue={pledge.participationUnits}
               type="number"
@@ -363,7 +363,7 @@ function OwnerRow({ row, opportunity, updateOwner }: any) {
             />
           </label>
           <label>
-            <span className="text-[11px] font-medium text-slate-500">Payment state</span>
+            <span className="text-xs font-medium text-slate-500">Payment state</span>
             <select
               defaultValue={pledge.paymentStatus}
               onChange={(event) => updateOwner.mutate({ pledgeId: pledge.id, data: { paymentStatus: event.target.value } })}
@@ -376,7 +376,7 @@ function OwnerRow({ row, opportunity, updateOwner }: any) {
             </select>
           </label>
           <label>
-            <span className="text-[11px] font-medium text-slate-500">Agreement state</span>
+            <span className="text-xs font-medium text-slate-500">Agreement state</span>
             <select
               defaultValue={pledge.agreementStatus}
               onChange={(event) => updateOwner.mutate({ pledgeId: pledge.id, data: { agreementStatus: event.target.value } })}
@@ -390,7 +390,7 @@ function OwnerRow({ row, opportunity, updateOwner }: any) {
             </select>
           </label>
           <label className="sm:col-span-2 lg:col-span-6">
-            <span className="text-[11px] font-medium text-slate-500">Admin notes</span>
+            <span className="text-xs font-medium text-slate-500">Admin notes</span>
             <Input
               defaultValue={pledge.adminNotes || ""}
               placeholder="Follow-up, document status, or owner responsibility"

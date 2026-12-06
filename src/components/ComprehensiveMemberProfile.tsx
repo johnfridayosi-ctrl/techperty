@@ -445,7 +445,7 @@ export function ComprehensiveMemberProfile({
                   <div className="flex items-center gap-2">
                     <RoxIdEmblem className="h-5 w-5" glowing />
                     <div className="text-left">
-                      <div className="text-[9px] font-mono font-bold uppercase tracking-widest text-cyan-300">
+                      <div className="text-xs font-mono font-bold uppercase tracking-widest text-cyan-300">
                         OFFICIAL ROX ID
                       </div>
                       <div className="font-mono font-black text-sm tracking-wider text-white">
@@ -500,7 +500,7 @@ export function ComprehensiveMemberProfile({
 
               <div>
                 {user?.emailVerified ? (
-                  <Badge className="bg-emerald-100 text-emerald-800 border-0 text-[10px] font-bold gap-1 px-2.5 py-1">
+                  <Badge className="bg-emerald-100 text-emerald-800 border-0 text-xs font-bold gap-1 px-2.5 py-1">
                     <CheckCircle2 className="h-3 w-3" />
                     <span>Verified</span>
                   </Badge>
@@ -540,7 +540,7 @@ export function ComprehensiveMemberProfile({
 
               <div>
                 {user?.phoneVerified ? (
-                  <Badge className="bg-emerald-100 text-emerald-800 border-0 text-[10px] font-bold gap-1 px-2.5 py-1">
+                  <Badge className="bg-emerald-100 text-emerald-800 border-0 text-xs font-bold gap-1 px-2.5 py-1">
                     <CheckCircle2 className="h-3 w-3" />
                     <span>Verified</span>
                   </Badge>
@@ -585,14 +585,14 @@ export function ComprehensiveMemberProfile({
                 </div>
                 <div className="text-right">
                   <span className="text-xl font-black text-purple-700">{completionPercentage}%</span>
-                  <span className="block text-[10px] font-medium text-slate-400">Complete</span>
+                  <span className="block text-xs font-medium text-slate-400">Complete</span>
                 </div>
               </div>
             </CardHeader>
             <CardContent className="space-y-3">
               <Progress value={completionPercentage} className="h-2.5 bg-purple-100" />
 
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2 text-[11px]">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2 text-xs">
                 <div
                   className={`flex items-center gap-1.5 p-2 rounded-xl ${
                     formData.fullName ? "bg-emerald-50 text-emerald-700" : "bg-slate-50 text-slate-400"
@@ -724,7 +724,7 @@ export function ComprehensiveMemberProfile({
                   </div>
 
                   <div className="mt-2 flex items-center gap-2 overflow-x-auto pb-1">
-                    <span className="text-[11px] text-slate-400 shrink-0">Quick presets:</span>
+                    <span className="text-xs text-slate-400 shrink-0">Quick presets:</span>
                     {AVATAR_PRESETS.map((preset, idx) => (
                       <button
                         key={idx}
@@ -908,13 +908,13 @@ export function ComprehensiveMemberProfile({
                   </div>
 
                   <div className="mt-2 flex flex-wrap items-center gap-1.5 pt-1">
-                    <span className="text-[11px] text-slate-400">Popular:</span>
+                    <span className="text-xs text-slate-400">Popular:</span>
                     {POPULAR_SKILLS.map((sk) => (
                       <button
                         key={sk}
                         type="button"
                         onClick={() => handleAddSkill(sk)}
-                        className={`rounded-lg px-2 py-0.5 text-[10px] font-medium transition ${
+                        className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
                           formData.skills.includes(sk)
                             ? "bg-purple-200 text-purple-900"
                             : "bg-slate-100 text-slate-600 hover:bg-purple-50 hover:text-purple-700"
@@ -1059,7 +1059,7 @@ export function ComprehensiveMemberProfile({
 
                     <div>
                       <div className="text-slate-400 font-medium">Current Stage</div>
-                      <Badge className="bg-purple-100 text-purple-800 border-0 text-[10px] font-bold mt-1">
+                      <Badge className="bg-purple-100 text-purple-800 border-0 text-xs font-bold mt-1">
                         {formData.businessStage}
                       </Badge>
                     </div>

@@ -259,7 +259,7 @@ export default function AdminAdvertManagement() {
             <div>
               <div className="text-xs font-medium text-slate-500">Active Live Adverts</div>
               <div className="mt-1 text-2xl font-bold text-emerald-600">{activeCount}</div>
-              <div className="mt-1 text-[11px] text-slate-500">Visible on dashboard & forum</div>
+              <div className="mt-1 text-xs text-slate-500">Visible on dashboard & forum</div>
             </div>
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
               <CheckCircle2 className="h-5 w-5" />
@@ -272,7 +272,7 @@ export default function AdminAdvertManagement() {
             <div>
               <div className="text-xs font-medium text-slate-500">Available Slots</div>
               <div className="mt-1 text-2xl font-bold text-blue-600">{remainingSlots}</div>
-              <div className="mt-1 text-[11px] text-slate-500">
+              <div className="mt-1 text-xs text-slate-500">
                 {isFull ? "Board full (remove to add)" : "Slots ready for sponsors"}
               </div>
             </div>
@@ -289,7 +289,7 @@ export default function AdminAdvertManagement() {
               <div className="mt-1 text-2xl font-bold text-purple-600">
                 {adverts.reduce((sum, a) => sum + (a.clicks || 0), 0).toLocaleString()}
               </div>
-              <div className="mt-1 text-[11px] text-slate-500">Direct CTR engagement</div>
+              <div className="mt-1 text-xs text-slate-500">Direct CTR engagement</div>
             </div>
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-50 text-purple-700">
               <MousePointerClick className="h-5 w-5" />
@@ -340,14 +340,14 @@ export default function AdminAdvertManagement() {
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-sm font-bold text-slate-950">{ad.title}</span>
-                        <Badge variant="outline" className="text-[10px] py-0 px-2">
+                        <Badge variant="outline" className="text-xs py-0.5 px-2">
                           {ad.badge}
                         </Badge>
-                        <Badge className="border-0 bg-blue-50 text-blue-700 text-[10px] py-0 px-2">
+                        <Badge className="border-0 bg-blue-50 text-blue-700 text-xs py-0.5 px-2">
                           {ad.category}
                         </Badge>
                         {!ad.isActive && (
-                          <Badge className="border-0 bg-slate-200 text-slate-700 text-[10px]">
+                          <Badge className="border-0 bg-slate-200 text-slate-700 text-xs px-2 py-0.5">
                             Paused
                           </Badge>
                         )}
@@ -358,7 +358,7 @@ export default function AdminAdvertManagement() {
                         {ad.tagline}
                       </p>
 
-                      <div className="flex flex-wrap items-center gap-4 pt-1 text-[11px] text-slate-500">
+                      <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-slate-500">
                         <span className="flex items-center gap-1">
                           <MousePointerClick className="h-3 w-3 text-purple-600" />
                           <strong>{ad.clicks || 0}</strong> clicks

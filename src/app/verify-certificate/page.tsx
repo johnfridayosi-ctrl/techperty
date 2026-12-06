@@ -86,7 +86,7 @@ function VerifyCertificateContent() {
             <div className="text-base font-extrabold tracking-wider text-white">
               ROX TECH
             </div>
-            <div className="text-[10px] font-bold tracking-widest text-sky-400 uppercase">
+            <div className="text-xs font-bold tracking-wider text-sky-400 uppercase">
               Credential Verification Desk
             </div>
           </div>
@@ -156,9 +156,9 @@ function VerifyCertificateContent() {
                         <CheckCircle2 className="h-6 w-6" />
                       </div>
                       <div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span className="text-lg font-bold text-white">Valid & Authentic Credential</span>
-                          <Badge className="bg-emerald-500 text-slate-950 font-bold text-[10px]">
+                          <Badge className="bg-emerald-500 text-slate-950 font-bold text-xs px-2 py-0.5">
                             VERIFIED REGISTRY
                           </Badge>
                         </div>

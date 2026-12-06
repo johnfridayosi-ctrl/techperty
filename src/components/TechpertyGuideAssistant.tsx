@@ -206,11 +206,11 @@ export function TechpertyGuideAssistant({
                 <div>
                   <CardTitle className="text-sm font-bold text-white flex items-center gap-1.5">
                     Techperty Guide
-                    <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[9px] font-bold text-emerald-300 border border-emerald-400/30">
+                    <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-xs font-bold text-emerald-300 border border-emerald-400/30">
                       Online
                     </span>
                   </CardTitle>
-                  <p className="text-[10px] text-purple-200">
+                  <p className="text-xs text-purple-200">
                     Intelligent Assistant · Rox Technologies Ecosystem
                   </p>
                 </div>
@@ -239,7 +239,7 @@ export function TechpertyGuideAssistant({
                 >
                   {msg.role === "assistant" && (
                     <Avatar className="h-7 w-7 shrink-0 rounded-xl border border-purple-200 bg-purple-100">
-                      <AvatarFallback className="bg-purple-700 text-white font-bold text-[10px]">
+                      <AvatarFallback className="bg-purple-700 text-white font-bold text-xs">
                         AI
                       </AvatarFallback>
                     </Avatar>
@@ -266,7 +266,7 @@ export function TechpertyGuideAssistant({
                               setIsOpen(false);
                             }
                           }}
-                          className="h-7 w-full rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-900 font-bold text-[11px] justify-between border border-purple-200"
+                          className="h-8 w-full rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-900 font-bold text-xs justify-between border border-purple-200"
                         >
                           <span>{msg.actionText || "View Section"}</span>
                           <ArrowRight className="h-3 w-3" />
@@ -299,7 +299,7 @@ export function TechpertyGuideAssistant({
                     key={idx}
                     type="button"
                     onClick={() => handleSend(p.query)}
-                    className="whitespace-nowrap rounded-lg border border-purple-100 bg-purple-50/60 px-2.5 py-1 text-[10px] font-semibold text-purple-900 transition hover:bg-purple-100 cursor-pointer"
+                    className="whitespace-nowrap rounded-lg border border-purple-100 bg-purple-50/60 px-2.5 py-1 text-xs font-semibold text-purple-900 transition hover:bg-purple-100 cursor-pointer"
                   >
                     {p.label}
                   </button>

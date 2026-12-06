@@ -346,11 +346,11 @@ export function FindCollaboratorBoard({
                       </AvatarFallback>
                     </Avatar>
                     <div>
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <span className="font-bold text-sm text-slate-950">{post.creatorName}</span>
-                        <MembershipTierBadge tier={post.creatorTier} className="text-[10px] py-0 px-2" />
+                        <MembershipTierBadge tier={post.creatorTier} className="text-xs py-0.5 px-2" />
                       </div>
-                      <div className="text-[11px] text-slate-500 font-medium">
+                      <div className="text-xs text-slate-500 font-medium">
                         {post.creatorOccupation} · {post.creatorId}
                       </div>
                     </div>
@@ -358,7 +358,7 @@ export function FindCollaboratorBoard({
 
                   <Badge
                     variant="outline"
-                    className="border-purple-200 bg-purple-50 text-purple-800 text-[10px] font-semibold shrink-0"
+                    className="border-purple-200 bg-purple-50 text-purple-800 text-xs font-semibold shrink-0"
                   >
                     {post.stage}
                   </Badge>
@@ -376,12 +376,12 @@ export function FindCollaboratorBoard({
 
                 {/* Role & Terms Box */}
                 <div className="rounded-2xl border border-purple-100 bg-purple-50/50 p-3.5 space-y-2 text-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] uppercase font-bold text-purple-800">Looking For</span>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs uppercase font-bold text-purple-800">Looking For</span>
                     <span className="font-extrabold text-slate-900">{post.collaborationType}</span>
                   </div>
-                  <div className="flex items-center justify-between pt-1 border-t border-purple-100/60">
-                    <span className="text-[10px] uppercase font-bold text-slate-500">Arrangement</span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-purple-100/60">
+                    <span className="text-xs uppercase font-bold text-slate-500">Arrangement</span>
                     <span className="font-semibold text-emerald-700">{post.compensationModel}</span>
                   </div>
                 </div>
@@ -389,14 +389,14 @@ export function FindCollaboratorBoard({
                 {/* Skills Needed vs Offered */}
                 <div className="space-y-2 pt-1 text-xs">
                   <div>
-                    <span className="text-[10px] uppercase tracking-wider font-bold text-slate-500 block mb-1">
+                    <span className="text-xs uppercase tracking-wider font-bold text-slate-500 block mb-1">
                       Skills Needed:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                       {post.skillsNeeded.map((skill) => (
                         <span
                           key={skill}
-                          className="rounded-lg border border-purple-200 bg-purple-50 px-2 py-0.5 text-[10px] font-semibold text-purple-900"
+                          className="rounded-lg border border-purple-200 bg-purple-50 px-2 py-0.5 text-xs font-semibold text-purple-900"
                         >
                           {skill}
                         </span>
@@ -405,14 +405,14 @@ export function FindCollaboratorBoard({
                   </div>
 
                   <div>
-                    <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400 block mb-1">
+                    <span className="text-xs uppercase tracking-wider font-bold text-slate-400 block mb-1">
                       Skills Creator Offers:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                       {post.skillsOffered.map((skill) => (
                         <span
                           key={skill}
-                          className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-slate-600"
+                          className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-600"
                         >
                           {skill}
                         </span>
@@ -422,7 +422,7 @@ export function FindCollaboratorBoard({
                 </div>
 
                 {/* Action Bar */}
-                <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-3 text-slate-500">
                     <span className="flex items-center gap-1">
                       <MapPin className="h-3 w-3 text-purple-600" /> {post.location}
@@ -495,7 +495,7 @@ export function FindCollaboratorBoard({
                 />
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-[11px] text-slate-500 flex items-start gap-2">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-500 flex items-start gap-2">
                 <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
                 <span>
                   Your verified Techperty Identity Passport will be attached to this proposal automatically.

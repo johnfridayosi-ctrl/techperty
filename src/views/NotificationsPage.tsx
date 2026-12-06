@@ -105,7 +105,7 @@ export function NotificationsPage({
           >
             {cat}
             {cat === "Account Alerts" && (
-              <span className="ml-1.5 rounded-full bg-blue-500 px-1.5 py-0.2 text-[10px] text-white">
+              <span className="ml-1.5 rounded-full bg-blue-500 px-2 py-0.5 text-xs text-white">
                 {personalNotifications.length}
               </span>
             )}
@@ -218,7 +218,7 @@ export function NotificationsPage({
                     <div className="min-w-0 flex-1">
                       <div className="text-sm font-semibold text-slate-900">{notif.title}</div>
                       <p className="mt-1 text-xs text-slate-600 leading-relaxed">{notif.body}</p>
-                      <div className="mt-2 text-[10px] text-slate-400">
+                      <div className="mt-2 text-xs text-slate-400">
                         {new Date(notif.createdAt).toLocaleDateString()}
                       </div>
                     </div>

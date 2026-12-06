@@ -62,7 +62,7 @@ export function MobileBottomNav({
             key={item.id}
             type="button"
             onClick={item.action}
-            className={`relative flex flex-col items-center justify-center flex-1 py-1 px-1 transition-all duration-150 active:scale-95 cursor-pointer ${
+            className={`relative flex flex-col items-center justify-center flex-1 min-w-0 py-1 px-0.5 transition-all duration-150 active:scale-95 cursor-pointer ${
               isActive ? "text-purple-700 font-semibold" : "text-slate-500 hover:text-slate-800"
             }`}
           >
@@ -82,7 +82,7 @@ export function MobileBottomNav({
                 </span>
               )}
             </div>
-            <span className={`text-xs tracking-tight mt-0.5 ${isActive ? "font-bold text-purple-900" : "font-medium"}`}>
+            <span className={`text-xs tracking-tight mt-0.5 truncate max-w-full ${isActive ? "font-bold text-purple-900" : "font-medium"}`}>
               {item.label}
             </span>
           </button>

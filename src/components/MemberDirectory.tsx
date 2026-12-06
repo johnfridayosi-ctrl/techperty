@@ -501,7 +501,7 @@ export function MemberDirectory({
               <div className="rounded-2xl border border-purple-100 bg-purple-50/50 p-4 space-y-1 text-slate-700">
                 <div className="font-semibold text-purple-950 text-xs">About {connectModalMember.name}</div>
                 <p className="leading-relaxed">{connectModalMember.bio}</p>
-                <div className="pt-2 text-[11px] font-bold text-purple-800">
+                <div className="pt-2 text-xs font-bold text-purple-800">
                   Status: {connectModalMember.collaborationStatus}
                 </div>
               </div>
@@ -519,7 +519,7 @@ export function MemberDirectory({
                 />
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-[11px] text-slate-500 flex items-start gap-2">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-500 flex items-start gap-2">
                 <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
                 <span>
                   Your request is securely delivered to their Member Dashboard notifications with your Techperty Identity Passport attached.

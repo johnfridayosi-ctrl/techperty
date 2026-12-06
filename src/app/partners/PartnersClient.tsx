@@ -45,7 +45,7 @@ function PartnersContent() {
               </div>
               <div>
                 <span className="font-extrabold text-sm tracking-tight text-slate-900 block leading-tight">ROX TECH</span>
-                <span className="text-[10px] font-bold text-purple-700 uppercase tracking-widest block leading-none">
+                <span className="text-xs font-bold text-purple-700 uppercase tracking-wider block leading-tight">
                   Partner Portal
                 </span>
               </div>
@@ -64,7 +64,7 @@ function PartnersContent() {
             {mounted && user && (
               <div className="text-right hidden sm:block pl-2 border-l border-slate-200">
                 <span className="block text-xs font-bold text-slate-900">{user.name || "Partner Manager"}</span>
-                <span className="block text-[10px] text-slate-500">{user.email}</span>
+                <span className="block text-xs text-slate-500">{user.email}</span>
               </div>
             )}
           </div>

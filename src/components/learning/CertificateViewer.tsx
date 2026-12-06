@@ -55,9 +55,9 @@ export function CertificateViewer({ certificate, onClose }: CertificateViewerPro
             <ShieldCheck className="h-5 w-5" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-bold text-slate-900">Official Accredited Credential</span>
-              <Badge className="bg-emerald-600 text-white text-[10px]">Verified & Registered</Badge>
+              <Badge className="bg-emerald-600 text-white text-xs px-2 py-0.5">Verified & Registered</Badge>
             </div>
             <div className="text-xs text-slate-500 font-mono mt-0.5">
               ID: {certificate.certificateId}
@@ -124,7 +124,7 @@ export function CertificateViewer({ certificate, onClose }: CertificateViewerPro
                 <div className="text-sm font-extrabold tracking-widest text-[#071b42]">
                   ROX TECH
                 </div>
-                <div className="text-[10px] font-bold tracking-wider text-sky-600 uppercase">
+                <div className="text-xs font-bold tracking-wider text-sky-600 uppercase">
                   Academy of Advanced Technology
                 </div>
               </div>
@@ -182,17 +182,17 @@ export function CertificateViewer({ certificate, onClose }: CertificateViewerPro
             </div>
             <div className="h-px w-36 mx-auto bg-slate-300" />
             <div className="text-xs font-bold text-slate-900">{certificate.instructorName || "Engr. Osii Friday"}</div>
-            <div className="text-[10px] text-slate-500 uppercase tracking-wider">Chief Systems Architect & Founder</div>
+            <div className="text-xs text-slate-500 uppercase tracking-wider">Chief Systems Architect & Founder</div>
           </div>
 
           {/* Central Gold Seal & 3x3 Hexagon Hologram */}
           <div className="flex flex-col items-center justify-center order-first sm:order-none mb-4 sm:mb-0">
-            <div className="relative flex h-24 w-24 items-center justify-center rounded-full border-4 border-amber-400 bg-gradient-to-tr from-amber-500 via-yellow-400 to-amber-600 text-slate-950 shadow-xl">
+            <div className="relative flex h-28 w-28 items-center justify-center rounded-full border-4 border-amber-400 bg-gradient-to-tr from-amber-500 via-yellow-400 to-amber-600 text-slate-950 shadow-xl">
               <div className="absolute inset-1 rounded-full border border-dashed border-amber-200/80" />
-              <div className="flex flex-col items-center text-center">
-                <Award className="h-8 w-8 text-slate-950" />
-                <span className="text-[9px] font-black tracking-widest uppercase mt-0.5">OFFICIAL SEAL</span>
-                <span className="text-[7px] font-bold text-slate-900">ROX TECH</span>
+              <div className="flex flex-col items-center text-center px-2">
+                <Award className="h-7 w-7 text-slate-950" />
+                <span className="text-xs font-black tracking-wider uppercase mt-0.5 leading-tight">OFFICIAL SEAL</span>
+                <span className="text-xs font-bold text-slate-900 leading-tight">ROX TECH</span>
               </div>
             </div>
           </div>
@@ -204,12 +204,12 @@ export function CertificateViewer({ certificate, onClose }: CertificateViewerPro
             </div>
             <div className="h-px w-36 mx-auto bg-slate-300" />
             <div className="text-xs font-bold text-slate-900">Dr. Evelyn Adebayo</div>
-            <div className="text-[10px] text-slate-500 uppercase tracking-wider">Dean of Learning & Research</div>
+            <div className="text-xs text-slate-500 uppercase tracking-wider">Dean of Learning & Research</div>
           </div>
         </div>
 
         {/* Footer & Cryptographic Verification Bar */}
-        <div className="relative mt-10 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-500">
+        <div className="relative mt-10 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-emerald-600" />
             <span>Issuing Body: {certificate.issuingOrganisation}</span>

@@ -1075,7 +1075,7 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
                           <div className="text-xs font-semibold text-slate-900 line-clamp-1">
                             {item.reason}
                           </div>
-                          <div className="text-[10px] text-slate-400">
+                          <div className="text-xs text-slate-400">
                             {new Date(item.createdAt).toLocaleDateString(undefined, {
                               month: "short",
                               day: "numeric",

@@ -176,7 +176,7 @@ How would you like to level up today?
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-sky-500" />
               </span>
             </div>
-            <div className="text-[11px] text-slate-500 line-clamp-1">
+            <div className="text-xs text-slate-500 line-clamp-1">
               Context: {lessonTitle || courseTitle || "Active Academy Session"}
             </div>
           </div>
@@ -233,14 +233,14 @@ How would you like to level up today?
                 }`}
               >
                 {!isUser && (
-                  <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2 mb-2 text-[11px] text-slate-400">
+                  <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2 mb-2 text-xs text-slate-400">
                     <span className="font-semibold text-sky-600 flex items-center gap-1">
                       <Sparkles className="h-3 w-3" /> Rox AI Tutor
                     </span>
                     <button
                       type="button"
                       onClick={() => handleCopyText(m.id, m.text)}
-                      className="hover:text-slate-600 flex items-center gap-1 text-[10px]"
+                      className="hover:text-slate-600 flex items-center gap-1 text-xs"
                     >
                       {copiedId === m.id ? (
                         <>
@@ -259,7 +259,7 @@ How would you like to level up today?
                   {m.text}
                 </div>
               </div>
-              <span className="text-[10px] text-slate-400 mt-1 px-1">{m.timestamp}</span>
+              <span className="text-xs text-slate-400 mt-1 px-1">{m.timestamp}</span>
             </div>
           );
         })}

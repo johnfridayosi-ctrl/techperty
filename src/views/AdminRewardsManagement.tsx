@@ -1278,7 +1278,7 @@ export default function AdminRewardsManagement() {
                             Task: <strong>{sub.task?.title}</strong> (+{sub.task?.pointsAward} pts)
                           </div>
                         </div>
-                        <Badge className="bg-purple-100 text-purple-800 border-purple-200 text-[10px]">
+                        <Badge className="bg-purple-100 text-purple-800 border-purple-200 text-xs px-2 py-0.5">
                           Submitted {new Date(sub.createdAt).toLocaleString()}
                         </Badge>
                       </div>
@@ -1395,7 +1395,7 @@ export default function AdminRewardsManagement() {
                             ₦{comm.paymentAmount.toLocaleString()}
                           </td>
                           <td className="py-2.5">
-                            <Badge variant="outline" className="text-[10px]">
+                            <Badge variant="outline" className="text-xs px-2 py-0.5">
                               Month {comm.monthNumber}/12
                             </Badge>
                           </td>

@@ -168,7 +168,7 @@ export function AdminSettings() {
             <div className="flex items-center justify-between rounded-xl bg-slate-50 p-3 border border-slate-200/60">
               <div>
                 <div className="text-xs font-semibold text-slate-900">Maintenance Mode</div>
-                <div className="text-[11px] text-slate-500">Prevent non-admin member access for system upgrades</div>
+                <div className="text-xs text-slate-500">Prevent non-admin member access for system upgrades</div>
               </div>
               <button
                 type="button"
@@ -252,7 +252,7 @@ export function AdminSettings() {
             <div className="flex items-center justify-between rounded-xl bg-slate-50 p-3.5 border border-slate-200/60">
               <div>
                 <div className="text-xs font-semibold text-slate-900">Opportunity Verification Gate</div>
-                <div className="text-[11px] text-slate-500">Require administrator approval before listings appear on Radar</div>
+                <div className="text-xs text-slate-500">Require administrator approval before listings appear on Radar</div>
               </div>
               <button
                 type="button"
@@ -276,7 +276,7 @@ export function AdminSettings() {
             <div className="flex items-center justify-between rounded-xl bg-slate-50 p-3.5 border border-slate-200/60">
               <div>
                 <div className="text-xs font-semibold text-slate-900">Auto-Approve Partner Registrations</div>
-                <div className="text-[11px] text-slate-500">Instantly activate new merchant profiles without KYC review</div>
+                <div className="text-xs text-slate-500">Instantly activate new merchant profiles without KYC review</div>
               </div>
               <button
                 type="button"

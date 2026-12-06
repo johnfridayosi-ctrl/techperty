@@ -226,7 +226,7 @@ export function RewardsMarketplace({ demoMode = false }: RewardsMarketplaceProps
           {/* Member Balance Pills */}
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <div className="rounded-2xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 backdrop-blur-md">
-              <span className="block text-[10px] font-bold uppercase tracking-wider text-amber-300">
+              <span className="block text-xs font-bold uppercase tracking-wider text-amber-300">
                 Your Loyalty Points
               </span>
               <span className="text-xl font-extrabold text-amber-200">
@@ -234,7 +234,7 @@ export function RewardsMarketplace({ demoMode = false }: RewardsMarketplaceProps
               </span>
             </div>
             <div className="rounded-2xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-3 backdrop-blur-md">
-              <span className="block text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+              <span className="block text-xs font-bold uppercase tracking-wider text-emerald-300">
                 Cash Balance
               </span>
               <span className="text-xl font-extrabold text-emerald-200">
@@ -268,7 +268,7 @@ export function RewardsMarketplace({ demoMode = false }: RewardsMarketplaceProps
             <PackageCheck className="h-4 w-4 mr-2" />
             My Redemptions
             {myRedemptions.length > 0 && (
-              <span className="ml-1.5 rounded-full bg-purple-600 px-2 py-0.5 text-[10px] font-bold text-white">
+              <span className="ml-1.5 rounded-full bg-purple-600 px-2 py-0.5 text-xs font-bold text-white">
                 {myRedemptions.length}
               </span>
             )}
@@ -348,12 +348,12 @@ export function RewardsMarketplace({ demoMode = false }: RewardsMarketplaceProps
                           alt={reward.name}
                           className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
                         />
-                        <div className="absolute top-3 left-3 flex items-center gap-1.5 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded-lg text-white text-[11px] font-semibold">
+                        <div className="absolute top-3 left-3 flex items-center gap-1.5 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded-lg text-white text-xs font-semibold">
                           {getCategoryIcon(reward.category)}
                           <span className="capitalize">{reward.category.replace(/_/g, " ")}</span>
                         </div>
                         {reward.availability <= 5 && reward.availability > 0 && (
-                          <div className="absolute top-3 right-3 bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">
+                          <div className="absolute top-3 right-3 bg-amber-500 text-white text-xs font-bold px-2 py-0.5 rounded-md">
                             Only {reward.availability} left!
                           </div>
                         )}
@@ -378,7 +378,7 @@ export function RewardsMarketplace({ demoMode = false }: RewardsMarketplaceProps
                         {/* Pricing and points badges */}
                         <div className="flex items-center justify-between rounded-xl bg-slate-50 p-2.5 border border-slate-100">
                           <div>
-                            <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                            <span className="block text-xs font-bold uppercase tracking-wider text-slate-500">
                               Points Required
                             </span>
                             <span className="text-base font-extrabold text-amber-700 flex items-center gap-1">
@@ -387,7 +387,7 @@ export function RewardsMarketplace({ demoMode = false }: RewardsMarketplaceProps
                             </span>
                           </div>
                           <div className="text-right">
-                            <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                            <span className="block text-xs font-bold uppercase tracking-wider text-slate-500">
                               Cash Co-Pay
                             </span>
                             <span className="text-xs font-bold text-slate-800">
@@ -399,7 +399,7 @@ export function RewardsMarketplace({ demoMode = false }: RewardsMarketplaceProps
                         </div>
 
                         {/* Availability and limits */}
-                        <div className="flex items-center justify-between text-[11px] text-slate-500 px-1">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 px-1">
                           <span>Stock: <strong>{reward.availability} units</strong></span>
                           <span>Limit: <strong>{reward.redemptionLimit} per member</strong></span>
                         </div>
@@ -410,13 +410,13 @@ export function RewardsMarketplace({ demoMode = false }: RewardsMarketplaceProps
                             <button
                               type="button"
                               onClick={() => setExpandedTermsId(showTerms ? null : reward.id)}
-                              className="text-[11px] font-medium text-purple-700 hover:text-purple-900 flex items-center gap-1"
+                              className="text-xs font-medium text-purple-700 hover:text-purple-900 flex items-center gap-1"
                             >
                               <Info className="h-3 w-3" />
                               {showTerms ? "Hide Terms" : "View Terms & Conditions"}
                             </button>
                             {showTerms && (
-                              <p className="mt-1.5 text-[11px] text-slate-500 bg-slate-50 p-2 rounded-lg border border-slate-100 leading-relaxed">
+                              <p className="mt-1.5 text-xs text-slate-500 bg-slate-50 p-2 rounded-lg border border-slate-100 leading-relaxed">
                                 {reward.termsAndConditions}
                               </p>
                             )}
@@ -553,7 +553,7 @@ export function RewardsMarketplace({ demoMode = false }: RewardsMarketplaceProps
           {selectedReward && (
             <div className="space-y-5">
               {/* Pipeline header indicator */}
-              <div className="flex items-center justify-between text-[11px] font-semibold text-slate-400 pb-3 border-b border-slate-100">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-400 pb-3 border-b border-slate-100">
                 <span className={redemptionStep === "details" ? "text-purple-600 font-bold" : "text-emerald-600"}>
                   1. Details & Delivery
                 </span>
@@ -578,7 +578,7 @@ export function RewardsMarketplace({ demoMode = false }: RewardsMarketplaceProps
                     />
                     <div>
                       <h4 className="font-bold text-slate-900 text-sm">{selectedReward.name}</h4>
-                      <Badge className="bg-purple-100 text-purple-800 text-[10px] mt-1 capitalize">
+                      <Badge className="bg-purple-100 text-purple-800 text-xs mt-1 capitalize">
                         {selectedReward.category.replace(/_/g, " ")}
                       </Badge>
                       <p className="text-xs text-slate-500 mt-1">{selectedReward.description}</p>
@@ -618,7 +618,7 @@ export function RewardsMarketplace({ demoMode = false }: RewardsMarketplaceProps
                       onChange={(e) => setDeliveryDetails(e.target.value)}
                       className="text-xs h-10 rounded-xl"
                     />
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-xs text-slate-400">
                       Our desk uses this information to deliver electronic vouchers, airtime pins, or physical packages.
                     </p>
                   </div>
@@ -702,7 +702,7 @@ export function RewardsMarketplace({ demoMode = false }: RewardsMarketplaceProps
                   {/* Reference & Voucher Code Box */}
                   <div className="rounded-2xl bg-gradient-to-br from-slate-900 to-purple-950 p-5 text-white text-left space-y-3">
                     <div>
-                      <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      <span className="block text-xs font-bold uppercase tracking-wider text-slate-400">
                         Redemption Reference
                       </span>
                       <span className="font-mono text-sm font-bold text-cyan-300">
@@ -712,7 +712,7 @@ export function RewardsMarketplace({ demoMode = false }: RewardsMarketplaceProps
 
                     {completedRedemption.voucherCode && (
                       <div className="pt-2 border-t border-white/10">
-                        <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        <span className="block text-xs font-bold uppercase tracking-wider text-slate-400">
                           Voucher PIN / Activation Code
                         </span>
                         <div className="flex items-center justify-between mt-1">
@@ -740,7 +740,7 @@ export function RewardsMarketplace({ demoMode = false }: RewardsMarketplaceProps
                     </div>
                   </div>
 
-                  <p className="text-[11px] text-slate-400 text-left">
+                  <p className="text-xs text-slate-400 text-left">
                     You can view this redemption and its progress anytime under the <strong>My Redemptions</strong> tab.
                   </p>
 

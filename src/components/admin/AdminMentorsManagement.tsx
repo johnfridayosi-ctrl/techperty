@@ -170,14 +170,14 @@ export function AdminMentorsManagement() {
                     className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 hover:bg-slate-50/60 transition"
                   >
                     <div className="space-y-1">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="font-semibold text-slate-900 text-xs">{b.memberName}</span>
                         <span className="text-slate-400 text-xs">({b.memberEmail})</span>
                         <span className="text-purple-700 font-medium text-xs">with {b.mentorName}</span>
                       </div>
                       <div className="text-xs text-slate-700 font-medium">{b.service}</div>
-                      <div className="text-[11px] text-slate-500 max-w-xl">{b.agenda}</div>
-                      <div className="flex items-center gap-3 text-[11px] text-slate-500 font-mono">
+                      <div className="text-xs text-slate-500 max-w-xl">{b.agenda}</div>
+                      <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-slate-500 font-mono">
                         <span>Date: {b.date}</span>
                         <span>·</span>
                         <span>Slot: {b.timeSlot}</span>
@@ -186,9 +186,9 @@ export function AdminMentorsManagement() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 self-end sm:self-center">
+                    <div className="flex flex-wrap items-center gap-2 self-end sm:self-center">
                       <Badge
-                        className={`text-[10px] ${
+                        className={`text-xs ${
                           b.status === "confirmed"
                             ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                             : b.status === "completed"
@@ -262,7 +262,7 @@ export function AdminMentorsManagement() {
 
                 <div className="flex flex-wrap gap-1">
                   {(m.expertise || []).map((exp: string, i: number) => (
-                    <Badge key={i} variant="outline" className="text-[10px] bg-slate-50 text-slate-600">
+                    <Badge key={i} variant="outline" className="text-xs bg-slate-50 text-slate-600">
                       {exp}
                     </Badge>
                   ))}
