@@ -1570,9 +1570,9 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
                     onChange={(e) => setOfferEligibilityTier(e.target.value)}
                     className="w-full mt-1 h-10 rounded-xl border border-slate-200 px-3 text-xs bg-white"
                   >
-                    <option value="all">All Members (Free, Standard & Pro)</option>
-                    <option value="standard">Standard & Pro Tiers Only</option>
-                    <option value="pro">Pro Tier Exclusive</option>
+                    <option value="all">All Members (Free, Standard, Pro & Lifetime)</option>
+                    <option value="standard">Standard, Pro & Lifetime Tiers</option>
+                    <option value="pro">Pro & Lifetime Tiers Exclusive</option>
                   </select>
                 </div>
                 <div>

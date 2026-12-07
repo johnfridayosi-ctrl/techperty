@@ -14,7 +14,7 @@ export interface Announcement {
   imageUrl?: string | null;
   youtubeUrl?: string | null;
   category: string; // "Community News" | "Platform Update" | "Workshop" | "General" | "Live Stream" | "Tech Insights" | "Member Spotlight"
-  targetTier: "all" | "free" | "standard" | "pro";
+  targetTier: "all" | "free" | "standard" | "pro" | "lifetime";
   isPinned: boolean;
   authorName: string;
   authorRole: string;
@@ -152,7 +152,7 @@ export async function createAnnouncement(input: {
   imageUrl?: string | null;
   youtubeUrl?: string | null;
   category?: string;
-  targetTier?: "all" | "free" | "standard" | "pro";
+  targetTier?: "all" | "free" | "standard" | "pro" | "lifetime";
   isPinned?: boolean;
   authorName?: string;
   authorRole?: string;
@@ -245,7 +245,7 @@ export async function updateAnnouncement(input: {
   imageUrl?: string | null;
   youtubeUrl?: string | null;
   category?: string;
-  targetTier?: "all" | "free" | "standard" | "pro";
+  targetTier?: "all" | "free" | "standard" | "pro" | "lifetime";
   isPinned?: boolean;
   authorName?: string;
   authorRole?: string;

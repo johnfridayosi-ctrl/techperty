@@ -449,7 +449,7 @@ export function AdminMembersManagement({ currentUser }: AdminMembersManagementPr
                             <Button
                               onClick={() => {
                                 setSelectedUser(m);
-                                setSelectedTier(m.membershipTier || "gold");
+                                setSelectedTier(m.membershipTier || "free");
                                 setActionType("tier");
                               }}
                               variant="ghost"
@@ -685,10 +685,10 @@ export function AdminMembersManagement({ currentUser }: AdminMembersManagementPr
                       onChange={(e) => setSelectedTier(e.target.value)}
                       className="w-full rounded-xl border border-slate-200 p-2 text-xs font-semibold bg-white capitalize"
                     >
-                      <option value="free">Explorer (Free)</option>
-                      <option value="gold">Gold</option>
-                      <option value="diamond">Diamond</option>
-                      <option value="obsidian">Obsidian</option>
+                      <option value="free">Free (Explorer)</option>
+                      <option value="standard">Standard (₦1,700/mo)</option>
+                      <option value="pro">Pro (₦3,750/mo)</option>
+                      <option value="lifetime">Lifetime (₦88,000 One-Time)</option>
                     </select>
                   </div>
 

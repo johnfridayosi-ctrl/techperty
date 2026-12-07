@@ -1,10 +1,28 @@
 import { Badge } from "@/components/ui/badge";
 import { Check, Crown, ShieldCheck, Sparkles, User } from "lucide-react";
 
-export type TierType = "free" | "standard" | "pro" | "core" | string;
+export type TierType = "free" | "standard" | "pro" | "core" | "lifetime" | string;
 
 export function getTierDetails(tier?: string | null) {
   const normalized = (tier || "free").toLowerCase();
+
+  if (normalized === "lifetime") {
+    return {
+      label: "Lifetime",
+      name: "Lifetime Member",
+      badgeClass:
+        "border border-amber-300/60 bg-gradient-to-r from-purple-700 via-violet-700 to-amber-500 text-white font-bold tracking-wide shadow-lg shadow-purple-700/30 px-2.5 py-0.5",
+      pillClass: "bg-gradient-to-r from-purple-700 to-amber-500 text-white font-semibold border border-amber-300/40",
+      cardBorder: "border-purple-600 ring-2 ring-amber-400/40 shadow-2xl",
+      cardHeader: "bg-gradient-to-r from-[#1e0b3b] via-purple-900 to-amber-900 text-white border-b border-amber-300/30",
+      bannerBg: "border-purple-500/40 bg-gradient-to-r from-[#1e0b3b] via-[#2b1055] to-[#17092e] text-white shadow-xl",
+      textColor: "text-purple-700 dark:text-amber-300",
+      accentBg: "bg-purple-950",
+      buttonClass: "bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-500 hover:to-yellow-600 text-slate-950 font-extrabold shadow-xl",
+      Icon: Sparkles,
+      colorName: "royal gold",
+    };
+  }
 
   if (normalized === "standard") {
     return {

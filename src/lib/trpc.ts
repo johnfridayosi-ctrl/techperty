@@ -297,12 +297,12 @@ export const trpc = {
       ),
     },
     activateTestSubscription: {
-      useMutation: createMutationHook(["member.home"], (input: { planId: number; billingPeriod: "monthly" | "annual" }) =>
+      useMutation: createMutationHook(["member.home"], (input: { planId: number; billingPeriod: "monthly" | "annual" | "lifetime" }) =>
         memberActions.activateTestSubscription(input.planId, input.billingPeriod)
       ),
     },
     initializePaystack: {
-      useMutation: createMutationHook(["member.home"], async (input: { planId?: number; planSlug?: string; billingPeriod: "monthly" | "annual"; callbackUrl: string; clientToken?: string }) => {
+      useMutation: createMutationHook(["member.home"], async (input: { planId?: number; planSlug?: string; billingPeriod: "monthly" | "annual" | "lifetime"; callbackUrl: string; clientToken?: string }) => {
         let token = input.clientToken;
         if (!token && typeof window !== "undefined") {
           token = localStorage.getItem("app_session_id") || undefined;

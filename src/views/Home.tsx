@@ -148,7 +148,7 @@ export const navGroups: NavGroup[] = [
     badgeColor: "bg-emerald-50 text-emerald-700 border border-emerald-200",
     sublinks: [
       { id: "opportunities", label: "Opportunity Radar", icon: Compass, badge: "Radar", badgeColor: "bg-emerald-50 text-emerald-700" },
-      { id: "machines", label: "Machine Opportunities", icon: Wrench, badge: "Standard & Pro", badgeColor: "bg-amber-100 text-amber-900 border border-amber-300" },
+      { id: "machines", label: "Machine Opportunities", icon: Wrench, badge: "Paid Tiers", badgeColor: "bg-amber-100 text-amber-900 border border-amber-300" },
       { id: "partners", label: "Partner Perks", icon: Building2, badge: "Perks", badgeColor: "bg-purple-100 text-purple-800" },
       { id: "missions", label: "Daily Missions", icon: Target, badge: "Daily", badgeColor: "bg-amber-100 text-amber-900" },
     ],
@@ -216,6 +216,7 @@ export function ensureAllPlans(rawPlans: any[] = []) {
     const s = (p.slug || "").toLowerCase();
     return s === "pro" || s === "core";
   });
+  const dbLifetime = plans.find((p) => (p.slug || "").toLowerCase() === "lifetime");
 
   const freePlan = dbFree || {
     id: 0,
@@ -292,7 +293,34 @@ export function ensureAllPlans(rawPlans: any[] = []) {
       active: true,
     };
 
-  return [freePlan, standardPlan, proPlan];
+  const lifetimePlan = dbLifetime
+    ? {
+      ...dbLifetime,
+      name: "Lifetime",
+      slug: "lifetime",
+      priceMonthly: 88000,
+      priceAnnual: 88000,
+    }
+    : {
+      id: 4,
+      slug: "lifetime",
+      name: "Lifetime",
+      subtitle: "Pay once for life. Full unlimited access to every feature forever.",
+      priceMonthly: 88000,
+      priceAnnual: 88000,
+      entitlements: JSON.stringify([
+        "Everything in Pro tier — unlocked forever",
+        "One-time ₦88,000 payment (no recurring renewals)",
+        "All AI learning courses, workshops & certifications",
+        "Full utility machine & community pool opportunities",
+        "Priority partner perks & Grand Champion eligibility",
+      ]),
+      accent: "amber",
+      featured: true,
+      active: true,
+    };
+
+  return [freePlan, standardPlan, proPlan, lifetimePlan];
 }
 
 function Landing({ preview }: { preview: any }) {
@@ -356,7 +384,7 @@ function Landing({ preview }: { preview: any }) {
       </section>
       <section id="how-it-works" className="border-y border-purple-100/70 bg-white/70"><div className="mx-auto max-w-7xl px-5 py-16 lg:px-8"><SectionEyebrow>The Techperty rhythm</SectionEyebrow><div className="grid gap-8 md:grid-cols-4">{[{ n: "01", t: "Observe", d: "See your work and your market more clearly." }, { n: "02", t: "Research", d: "Find the signal and test what is actually useful." }, { n: "03", t: "Build", d: "Turn one insight into a practical system or habit." }, { n: "04", t: "Sell", d: "Create more value for customers with less friction." }].map((item) => <div key={item.n} className="group"><div className="text-xs font-semibold text-purple-600">{item.n}</div><div className="mt-5 text-2xl font-semibold tracking-tight text-slate-950 transition group-hover:text-purple-700">{item.t}</div><p className="mt-2 max-w-[220px] text-sm leading-6 text-slate-500">{item.d}</p></div>)}</div></div></section>
       <section id="paths" className="mx-auto max-w-7xl px-5 py-20 lg:px-8"><div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><SectionEyebrow>Built for momentum</SectionEyebrow><h2 className="max-w-2xl text-4xl font-semibold tracking-[-0.04em] text-slate-950">Everything you need to make progress that compounds.</h2></div><Link href="/workspace"><Button variant="outline" className="w-fit rounded-full border-purple-200 hover:bg-purple-50 hover:text-purple-700">See the workspace <ArrowRight className="ml-2 h-4 w-4 text-purple-600" /></Button></Link></div><div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4"><FeatureCard icon={BrainCircuit} title="Learn practical AI" body="Short courses, live classes, and a learning assistant that keeps the next step grounded." tone="blue" /><FeatureCard icon={MessageCircle} title="Build in public" body="Ask better questions, share useful discoveries, and find people working through similar problems." tone="indigo" /><FeatureCard icon={Wrench} title="Improve the system" body="Assess your business, track the basics, and turn scattered work into a clearer operating rhythm." tone="sky" /><FeatureCard icon={Compass} title="Explore transparently" body="Follow utility machines opportunity research with clear assumptions, risks, and approval-based workflows." tone="emerald" /></div></section>
-      <section id="membership" className="bg-gradient-to-br from-[#1b0a38] via-[#2d125e] to-[#6b21a8] py-20 text-white"><div className="mx-auto max-w-7xl px-5 lg:px-8"><div className="max-w-2xl"><SectionEyebrow>Membership, your way</SectionEyebrow><h2 className="text-4xl font-semibold tracking-[-0.04em]">Start where you are. Grow when it is useful.</h2><p className="mt-4 leading-7 text-purple-100">Plans are configurable by Rox Technologies. Members can pay securely through hosted Paystack checkout.</p></div><div className="mt-10 grid gap-4 md:grid-cols-3">{ensureAllPlans(preview?.plans || []).map((plan: any) => { const isPro = (plan.slug || "").toLowerCase() === "pro" || (plan.slug || "").toLowerCase() === "core"; const isStandard = (plan.slug || "").toLowerCase() === "standard"; return <div key={plan.id} className={`rounded-2xl border p-5 ${isPro ? "border-amber-400/50 bg-slate-950/80 ring-1 ring-amber-400/30" : isStandard ? "border-purple-300 bg-white/10 ring-2 ring-purple-400/30" : "border-white/10 bg-white/5"}`}><div className="flex items-start justify-between gap-2"><div><div className="flex items-center gap-2 font-semibold"><span>{plan.name}</span><MembershipTierBadge tier={plan.slug} /></div><div className="mt-1 text-sm text-purple-100">{plan.subtitle}</div></div>{isStandard ? <Badge className="border-0 bg-purple-600 text-white font-bold">Recommended</Badge> : isPro ? <Badge className="border-0 bg-amber-400/20 text-amber-300 font-bold">VIP</Badge> : null}</div><div className="mt-6 text-2xl font-semibold">{formatNgn(plan.priceMonthly)}{plan.priceMonthly > 0 && <span className="text-sm font-normal text-purple-100"> / mo</span>}</div><ul className="mt-5 space-y-3 text-sm text-purple-50">{JSON.parse(plan.entitlements || "[]").slice(0, 5).map((item: string) => <li key={item} className="flex gap-2"><Check className={`mt-0.5 h-4 w-4 shrink-0 ${isPro ? "text-amber-400" : isStandard ? "text-purple-300" : "text-sky-300"}`} />{item}</li>)}</ul><Link href="/workspace?tab=membership"><Button className={`mt-7 w-full rounded-full font-bold ${isPro ? "bg-amber-400 hover:bg-amber-500 text-slate-950" : isStandard ? "bg-purple-600 hover:bg-purple-700 text-white" : "border border-white/15 bg-white/10 text-white hover:bg-white/20"}`}>{isPro ? "Choose Pro" : isStandard ? "Choose Standard" : "Start Free"}</Button></Link></div>; })}</div></div></section>
+      <section id="membership" className="bg-gradient-to-br from-[#1b0a38] via-[#2d125e] to-[#6b21a8] py-20 text-white"><div className="mx-auto max-w-7xl px-5 lg:px-8"><div className="max-w-2xl"><SectionEyebrow>Membership, your way</SectionEyebrow><h2 className="text-4xl font-semibold tracking-[-0.04em]">Start where you are. Grow when it is useful.</h2><p className="mt-4 leading-7 text-purple-100">Plans are configurable by Rox Technologies. Members can pay securely through hosted Paystack checkout.</p></div><div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">{ensureAllPlans(preview?.plans || []).map((plan: any) => { const slug = (plan.slug || "").toLowerCase(); const isLifetime = slug === "lifetime"; const isPro = slug === "pro" || slug === "core"; const isStandard = slug === "standard"; return <div key={plan.id} className={`rounded-2xl border p-5 ${isLifetime ? "border-amber-300 bg-gradient-to-b from-[#230b47] via-[#170733] to-slate-950 ring-2 ring-amber-400/50 shadow-2xl" : isPro ? "border-amber-400/50 bg-slate-950/80 ring-1 ring-amber-400/30" : isStandard ? "border-purple-300 bg-white/10 ring-2 ring-purple-400/30" : "border-white/10 bg-white/5"}`}><div className="flex items-start justify-between gap-2"><div><div className="flex items-center gap-2 font-semibold"><span>{plan.name}</span><MembershipTierBadge tier={plan.slug} /></div><div className="mt-1 text-sm text-purple-100">{plan.subtitle}</div></div>{isLifetime ? <Badge className="border-0 bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-bold">All Access</Badge> : isStandard ? <Badge className="border-0 bg-purple-600 text-white font-bold">Recommended</Badge> : isPro ? <Badge className="border-0 bg-amber-400/20 text-amber-300 font-bold">VIP</Badge> : null}</div><div className="mt-6 text-2xl font-semibold">{formatNgn(plan.priceMonthly)}{isLifetime ? <span className="text-sm font-normal text-amber-200"> one-time · for life</span> : plan.priceMonthly > 0 && <span className="text-sm font-normal text-purple-100"> / mo</span>}</div><ul className="mt-5 space-y-3 text-sm text-purple-50">{JSON.parse(plan.entitlements || "[]").slice(0, 5).map((item: string) => <li key={item} className="flex gap-2"><Check className={`mt-0.5 h-4 w-4 shrink-0 ${isLifetime || isPro ? "text-amber-400" : isStandard ? "text-purple-300" : "text-sky-300"}`} />{item}</li>)}</ul><Link href="/workspace?tab=membership"><Button className={`mt-7 w-full rounded-full font-bold ${isLifetime ? "bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-400 hover:from-amber-500 hover:to-yellow-500 text-slate-950" : isPro ? "bg-amber-400 hover:bg-amber-500 text-slate-950" : isStandard ? "bg-purple-600 hover:bg-purple-700 text-white" : "border border-white/15 bg-white/10 text-white hover:bg-white/20"}`}>{isLifetime ? "Get Lifetime Access" : isPro ? "Choose Pro" : isStandard ? "Choose Standard" : "Start Free"}</Button></Link></div>; })}</div></div></section>
       
       {/* Community News Blog Showcase on Landing */}
       <section className="mx-auto max-w-7xl px-5 py-16 lg:px-8 border-t border-purple-100/70">
@@ -431,7 +459,7 @@ function Workspace({ preview }: { preview: any }) {
   const demoMode = !isAuthenticated;
   const title = demoMode ? "Demo workspace" : `Greetings, ${(displayUser?.name || "builder").split(" ")[0]}`;
   const userTier = (displayUser?.membershipTier || "").toLowerCase();
-  const isPaidTier = !demoMode && (userTier === "standard" || userTier === "pro" || userTier === "core" || displayUser?.role === "admin");
+  const isPaidTier = !demoMode && (userTier === "standard" || userTier === "pro" || userTier === "core" || userTier === "lifetime" || displayUser?.role === "admin");
   const isAdmin = Boolean(
     !demoMode && (
       displayUser?.role === "admin" ||
@@ -1594,12 +1622,16 @@ function Membership({
                 Techperty {currentTierDetails.name}
                 {currentSub && currentPlan && (
                   <span className="text-sm font-normal opacity-75 ml-2">
-                    (₦{currentSub.billingPeriod === "annual" ? currentPlan.priceAnnual.toLocaleString() : currentPlan.priceMonthly.toLocaleString()}/{currentSub.billingPeriod === "annual" ? "yr" : "mo"})
+                    {displayTier === "lifetime" || currentSub.billingPeriod === "lifetime"
+                      ? "(₦88,000 one-time · for life)"
+                      : `(₦${(currentSub.billingPeriod === "annual" ? currentPlan.priceAnnual : currentPlan.priceMonthly).toLocaleString()}/${currentSub.billingPeriod === "annual" ? "yr" : "mo"})`}
                   </span>
                 )}
               </div>
               <p className="text-xs opacity-80">
-                {currentSub?.renewsAt ? (
+                {displayTier === "lifetime" || currentSub?.billingPeriod === "lifetime" ? (
+                  "Founding Lifetime access active forever — zero recurring renewals and full platform entitlements unlocked."
+                ) : currentSub?.renewsAt ? (
                   <>
                     Active billing cycle · Next renewal / expiration:{" "}
                     <strong>
@@ -1660,37 +1692,43 @@ function Membership({
           </span>
         </div>
 
-        <div className="grid gap-5 lg:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
           {plans.map((plan) => {
             const planSlug = (plan.slug || "").toLowerCase();
             const isStandard = planSlug === "standard";
             const isPro = planSlug === "pro" || planSlug === "core";
+            const isLifetime = planSlug === "lifetime";
             const isFree = planSlug === "free";
 
-            // Tier hierarchy: Free (0), Standard (1), Pro (2)
-            const currentTierRank = displayTier === "pro" ? 2 : displayTier === "standard" ? 1 : 0;
-            const planTierRank = isPro ? 2 : isStandard ? 1 : 0;
+            // Tier hierarchy: Free (0), Standard (1), Pro (2), Lifetime (3)
+            const currentTierRank =
+              displayTier === "lifetime" ? 3 : displayTier === "pro" || displayTier === "core" ? 2 : displayTier === "standard" ? 1 : 0;
+            const planTierRank = isLifetime ? 3 : isPro ? 2 : isStandard ? 1 : 0;
 
-            const isCurrent = currentTierRank === planTierRank && (currentTierRank === 0 || currentSub?.status === "active" || Boolean(currentSub));
+            const isCurrent = currentTierRank === planTierRank && (currentTierRank === 0 || currentSub?.status === "active" || Boolean(currentSub) || displayTier === "lifetime");
             const isUpgrade = planTierRank > currentTierRank;
             const isDowngrade = planTierRank < currentTierRank;
 
-            const price = period === "annual" ? plan.priceAnnual : plan.priceMonthly;
+            const price = isLifetime ? 88000 : period === "annual" ? plan.priceAnnual : plan.priceMonthly;
 
             let cardClasses = "border border-slate-200/90 bg-white shadow-sm transition hover:shadow-md hover:border-slate-300";
-            if (isPro) {
+            if (isLifetime) {
+              cardClasses = "border-2 border-amber-400/80 bg-gradient-to-b from-[#1e0b3b] via-[#2b1055] to-slate-950 text-white shadow-2xl ring-2 ring-amber-400/40 transition hover:ring-amber-300";
+            } else if (isPro) {
               cardClasses = "border border-amber-500/40 bg-gradient-to-b from-slate-950 via-[#0a0f1d] to-[#040711] text-white shadow-2xl ring-2 ring-amber-400/30 transition hover:ring-amber-400/60";
             } else if (isStandard) {
               cardClasses = "border-2 border-emerald-500 bg-white ring-4 ring-emerald-500/15 shadow-xl shadow-emerald-500/10 transition hover:shadow-emerald-500/25";
             }
 
+            const isDarkCard = isPro || isLifetime;
+
             let buttonClasses = "mt-6 w-full rounded-xl py-2.5 font-bold transition flex items-center justify-center";
-            if (isCurrent && isFree) {
-              buttonClasses += " bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed";
-            } else if (isDowngrade) {
-              buttonClasses += isPro
-                ? " bg-white/10 text-slate-400 border border-white/10 cursor-not-allowed"
+            if ((isCurrent && (isFree || isLifetime)) || isDowngrade) {
+              buttonClasses += isDarkCard
+                ? " bg-white/10 text-amber-200 border border-white/15 cursor-not-allowed"
                 : " bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed";
+            } else if (isLifetime) {
+              buttonClasses += " bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-500 hover:to-yellow-500 text-slate-950 font-extrabold shadow-xl shadow-amber-500/30 ring-1 ring-amber-200/60";
             } else if (isPro) {
               buttonClasses += " bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-500 hover:to-amber-700 text-slate-950 font-extrabold shadow-xl shadow-amber-500/30 ring-1 ring-amber-300/40";
             } else if (isStandard) {
@@ -1702,7 +1740,7 @@ function Membership({
             const isButtonDisabled =
               plan.priceMonthly === 0 ||
               checkout.isPending ||
-              (isCurrent && isFree) ||
+              (isCurrent && (isFree || isLifetime)) ||
               isDowngrade;
 
             let buttonText = "Upgrade with Paystack";
@@ -1713,6 +1751,8 @@ function Membership({
             } else if (isCurrent) {
               if (isFree) {
                 buttonText = "Current Tier · Included with Account";
+              } else if (isLifetime) {
+                buttonText = "Active for Life · All Features Unlocked";
               } else {
                 const dateStr = currentSub?.renewsAt
                   ? new Date(currentSub.renewsAt).toLocaleDateString("en-NG", { month: "short", day: "numeric" })
@@ -1720,9 +1760,9 @@ function Membership({
                 buttonText = dateStr ? `Active (${dateStr}) · Extend Anytime` : "Active Plan · Extend Anytime";
               }
             } else if (isDowngrade) {
-              buttonText = `Included in your ${displayTier === "pro" ? "Pro" : "current"} Tier`;
+              buttonText = `Included in your ${displayTier === "lifetime" ? "Lifetime" : displayTier === "pro" ? "Pro" : "current"} Tier`;
             } else if (isUpgrade) {
-              buttonText = isPro ? "Upgrade to Pro Anytime" : "Upgrade to Standard";
+              buttonText = isLifetime ? "Get Lifetime Access" : isPro ? "Upgrade to Pro Anytime" : "Upgrade to Standard";
             }
 
             return (
@@ -1731,38 +1771,44 @@ function Membership({
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-2">
-                        <CardTitle className={isPro ? "text-white" : "text-slate-950"}>{plan.name}</CardTitle>
+                        <CardTitle className={isDarkCard ? "text-white" : "text-slate-950"}>{plan.name}</CardTitle>
                         <MembershipTierBadge tier={plan.slug} />
                       </div>
-                      <CardDescription className={`mt-1.5 ${isPro ? "text-slate-300" : "text-slate-500"}`}>
+                      <CardDescription className={`mt-1.5 ${isDarkCard ? "text-slate-300" : "text-slate-500"}`}>
                         {plan.subtitle}
                       </CardDescription>
                     </div>
                     {isCurrent ? (
-                      <Badge className={isPro ? "border-amber-400/40 bg-slate-900 text-amber-300" : isStandard ? "border-0 bg-emerald-100 text-emerald-800 font-bold" : "border-0 bg-slate-100 text-slate-700"}>
+                      <Badge className={isDarkCard ? "border-amber-400/40 bg-slate-900 text-amber-300" : isStandard ? "border-0 bg-emerald-100 text-emerald-800 font-bold" : "border-0 bg-slate-100 text-slate-700"}>
                         Your Plan
                       </Badge>
+                    ) : isLifetime ? (
+                      <Badge className="border-0 bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-bold">Pay Once</Badge>
                     ) : plan.featured ? (
                       <Badge className="border-0 bg-amber-400/20 text-amber-300 font-semibold">Popular</Badge>
                     ) : null}
                   </div>
-                  <div className={`pt-3 text-3xl font-semibold ${isPro ? "text-white" : "text-slate-950"}`}>
+                  <div className={`pt-3 text-3xl font-semibold ${isDarkCard ? "text-white" : "text-slate-950"}`}>
                     {formatNgn(price)}
-                    {price > 0 && (
-                      <span className={`text-sm font-normal ${isPro ? "text-slate-400" : "text-slate-500"}`}>
-                        {" "}
-                        / {period === "annual" ? "year" : "month"}
-                      </span>
+                    {isLifetime ? (
+                      <span className="text-sm font-normal text-amber-300"> one-time · for life</span>
+                    ) : (
+                      price > 0 && (
+                        <span className={`text-sm font-normal ${isDarkCard ? "text-slate-400" : "text-slate-500"}`}>
+                          {" "}
+                          / {period === "annual" ? "year" : "month"}
+                        </span>
+                      )
                     )}
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <ul className={`space-y-3 text-sm ${isPro ? "text-slate-200" : "text-slate-600"}`}>
+                  <ul className={`space-y-3 text-sm ${isDarkCard ? "text-slate-200" : "text-slate-600"}`}>
                     {JSON.parse(plan.entitlements || "[]")
                       .slice(0, 5)
                       .map((item: string) => (
                         <li key={item} className="flex gap-2">
-                          <Check className={`mt-0.5 h-4 w-4 shrink-0 ${isPro ? "text-amber-400" : isStandard ? "text-emerald-500" : "text-slate-500"}`} />
+                          <Check className={`mt-0.5 h-4 w-4 shrink-0 ${isDarkCard ? "text-amber-400" : isStandard ? "text-emerald-500" : "text-slate-500"}`} />
                           {item}
                         </li>
                       ))}
@@ -1778,7 +1824,7 @@ function Membership({
                       checkout.mutate({
                         planId: plan.id,
                         planSlug: plan.slug,
-                        billingPeriod: period,
+                        billingPeriod: isLifetime ? "lifetime" : period,
                         callbackUrl: `${window.location.origin}/workspace?tab=membership`,
                       });
                     }}
@@ -1793,17 +1839,23 @@ function Membership({
                   {/* Active plan status */}
                   {isCurrent && !isFree && (
                     <div className="mt-3 rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-2 text-center text-xs leading-snug text-emerald-700 dark:text-emerald-300">
-                      ✓ Your {plan.name} membership is active until{" "}
-                      <strong>
-                        {currentSub?.renewsAt
-                          ? new Date(currentSub.renewsAt).toLocaleDateString("en-NG", {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                          })
-                          : "next billing cycle"}
-                      </strong>
-                      .{isStandard && " You can upgrade to Pro at anytime!"}
+                      {isLifetime ? (
+                        <>✓ Your Lifetime membership is unlocked forever with all features and zero renewals.</>
+                      ) : (
+                        <>
+                          ✓ Your {plan.name} membership is active until{" "}
+                          <strong>
+                            {currentSub?.renewsAt
+                              ? new Date(currentSub.renewsAt).toLocaleDateString("en-NG", {
+                                month: "short",
+                                day: "numeric",
+                                year: "numeric",
+                              })
+                              : "next billing cycle"}
+                          </strong>
+                          .{isStandard && " You can upgrade to Pro or Lifetime at anytime!"}
+                        </>
+                      )}
                     </div>
                   )}
 
@@ -1811,6 +1863,13 @@ function Membership({
                   {isUpgrade && isPro && currentTierRank === 1 && (
                     <div className="mt-3 rounded-lg border border-amber-400/30 bg-amber-400/10 p-2 text-center text-xs font-medium text-amber-300">
                       ⚡ Upgrade anytime this month to immediately unlock all AI tools & VIP features!
+                    </div>
+                  )}
+
+                  {/* Lifetime value callout */}
+                  {isUpgrade && isLifetime && (
+                    <div className="mt-3 rounded-lg border border-amber-300/30 bg-amber-400/10 p-2 text-center text-xs font-medium text-amber-200">
+                      ♾️ Pay ₦88,000 once — access every Pro & future feature forever.
                     </div>
                   )}
                 </CardContent>
@@ -2402,7 +2461,7 @@ function LockedOpportunitiesGate({ onUpgrade }: { onUpgrade: () => void }) {
     <div className="space-y-7">
       <PageHeading
         eyebrow="Rox Utility Machines Opportunities"
-        title="Exclusive to Standard & Pro Members"
+        title="Exclusive to Standard, Pro & Lifetime Members"
         description="A structured research and due-diligence space for real-world utility machines, local manufacturing, and co-ownership units."
         action={
           <Badge className="border-0 bg-amber-100 text-amber-900 font-bold px-3 py-1.5 gap-1.5">
@@ -2419,13 +2478,13 @@ function LockedOpportunitiesGate({ onUpgrade }: { onUpgrade: () => void }) {
 
           <div className="space-y-2">
             <Badge className="border-0 bg-amber-500 text-slate-950 font-bold text-xs uppercase tracking-wider">
-              Standard & Pro Members Only
+              Standard, Pro & Lifetime Members
             </Badge>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-950">
               Upgrade Your Membership to Access Utility Machine Opportunities
             </h2>
             <p className="text-sm leading-relaxed text-slate-600 max-w-xl mx-auto">
-              Utility machine opportunities provide members with deep due diligence, transparent operational models, machine servicing audits, and co-ownership participation units. These research workspaces and expression-of-interest forms are reserved exclusively for our active Standard and Pro tier members.
+              Utility machine opportunities provide members with deep due diligence, transparent operational models, machine servicing audits, and co-ownership participation units. These research workspaces and expression-of-interest forms are reserved exclusively for our active Standard, Pro, and Lifetime tier members.
             </p>
           </div>
 
@@ -2572,7 +2631,7 @@ function ContactAdmin({ user, demoMode }: { user?: any; demoMode?: boolean }) {
   const faqs = [
     {
       q: "How do I upgrade or change my membership tier?",
-      a: "Go to the Membership tab on the sidebar. You can upgrade to Standard (₦1,700/mo) or Pro (₦3,750/mo) anytime during the month via secure Paystack checkout.",
+      a: "Go to the Membership tab on the sidebar. You can upgrade to Standard (₦1,700/mo), Pro (₦3,750/mo), or unlock Lifetime access once for life (₦88,000 one-time) anytime via secure Paystack checkout.",
     },
     {
       q: "How does the 1.80% monthly referral commission work?",

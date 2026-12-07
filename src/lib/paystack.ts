@@ -131,7 +131,7 @@ export async function unsaveCard(userId: number, cardId: number) {
 export async function handleSuccessfulPlanPayment(input: {
   userId: number;
   planId: number;
-  billingPeriod: "monthly" | "annual";
+  billingPeriod: "monthly" | "annual" | "lifetime";
   reference: string;
   amount?: number;
   authorization?: PaystackAuthorizationData;
@@ -168,6 +168,14 @@ export async function handleSuccessfulPlanPayment(input: {
   }
 
   // If not found by ID or if planId was a temporary fallback, resolve by slug or requested tier
+  if (!plan && billingPeriod === "lifetime") {
+    plan = await prisma.membershipPlan.findFirst({
+      where: {
+        OR: [{ slug: "lifetime" }, { name: "Lifetime" }],
+      },
+    }).catch(() => null);
+  }
+
   if (!plan) {
     plan = await prisma.membershipPlan.findFirst({
       where: {
@@ -188,15 +196,29 @@ export async function handleSuccessfulPlanPayment(input: {
     }).catch(() => null);
   }
 
-  // Guarantee exact pricing rules for Standard and Pro
+  // Guarantee exact pricing rules for Standard, Pro, and Lifetime
   const planSlug = (plan?.slug || "").toLowerCase();
   const planName = (plan?.name || "").toLowerCase();
-  const isPro = planSlug === "pro" || planSlug === "core" || planName.includes("pro");
+  const isLifetime = billingPeriod === "lifetime" || planSlug === "lifetime" || planName.includes("lifetime");
+  const isPro = !isLifetime && (planSlug === "pro" || planSlug === "core" || planName.includes("pro"));
 
   if (!plan) {
     try {
       plan = await prisma.membershipPlan.create({
-        data: isPro
+        data: isLifetime
+          ? {
+              slug: "lifetime",
+              name: "Lifetime",
+              subtitle: "Pay once for life. Full unlimited access to every feature forever.",
+              priceMonthly: 88000,
+              priceAnnual: 88000,
+              entitlements: "[]",
+              accent: "amber",
+              featured: true,
+              active: true,
+              isStarter: true,
+            }
+          : isPro
           ? {
               slug: "core",
               name: "Pro",
@@ -224,17 +246,21 @@ export async function handleSuccessfulPlanPayment(input: {
       });
     } catch {
       plan = {
-        id: isPro ? 3 : 2,
-        slug: isPro ? "core" : "standard",
-        name: isPro ? "Pro" : "Standard",
-        priceMonthly: isPro ? 3750 : 1700,
-        priceAnnual: isPro ? 37500 : 17000,
+        id: isLifetime ? 4 : isPro ? 3 : 2,
+        slug: isLifetime ? "lifetime" : isPro ? "core" : "standard",
+        name: isLifetime ? "Lifetime" : isPro ? "Pro" : "Standard",
+        priceMonthly: isLifetime ? 88000 : isPro ? 3750 : 1700,
+        priceAnnual: isLifetime ? 88000 : isPro ? 37500 : 17000,
         active: true,
       } as any;
     }
   }
 
-  if (isPro) {
+  if (isLifetime) {
+    plan.name = "Lifetime";
+    plan.priceMonthly = 88000;
+    plan.priceAnnual = 88000;
+  } else if (isPro) {
     plan.name = "Pro";
     plan.priceMonthly = 3750;
     plan.priceAnnual = 37500;
@@ -244,27 +270,30 @@ export async function handleSuccessfulPlanPayment(input: {
     plan.priceAnnual = 17000;
   }
 
+  const resolvedBillingPeriod: "monthly" | "annual" | "lifetime" = isLifetime ? "lifetime" : billingPeriod;
   const planCost =
-    input.amount || (billingPeriod === "annual" ? plan.priceAnnual : plan.priceMonthly);
+    input.amount ||
+    (isLifetime ? 88000 : resolvedBillingPeriod === "annual" ? plan.priceAnnual : plan.priceMonthly);
 
-  // Compute next expiration / renewal date:
-  // If member is renewing / extending their existing active plan, extend from current renewsAt!
-  // If member is upgrading to a new tier, the upgrade takes effect immediately from now.
-  const existingActiveSub = await prisma.subscription.findFirst({
-    where: {
-      userId,
-      planId: plan.id,
-      status: "active",
-      renewsAt: { gt: new Date() },
-    },
-  }).catch(() => null);
+  // Compute next expiration / renewal date (null for Lifetime one-time accounts):
+  let renewsAt: Date | null = null;
+  if (!isLifetime) {
+    const existingActiveSub = await prisma.subscription.findFirst({
+      where: {
+        userId,
+        planId: plan.id,
+        status: "active",
+        renewsAt: { gt: new Date() },
+      },
+    }).catch(() => null);
 
-  const baseDate = existingActiveSub && existingActiveSub.renewsAt ? new Date(existingActiveSub.renewsAt) : new Date();
-  const renewsAt = new Date(baseDate);
-  if (billingPeriod === "annual") {
-    renewsAt.setFullYear(renewsAt.getFullYear() + 1);
-  } else {
-    renewsAt.setMonth(renewsAt.getMonth() + 1);
+    const baseDate = existingActiveSub && existingActiveSub.renewsAt ? new Date(existingActiveSub.renewsAt) : new Date();
+    renewsAt = new Date(baseDate);
+    if (resolvedBillingPeriod === "annual") {
+      renewsAt.setFullYear(renewsAt.getFullYear() + 1);
+    } else {
+      renewsAt.setMonth(renewsAt.getMonth() + 1);
+    }
   }
 
   // 1. Cancel previous active subscriptions
@@ -279,7 +308,7 @@ export async function handleSuccessfulPlanPayment(input: {
       userId,
       planId: plan.id,
       status: "active",
-      billingPeriod,
+      billingPeriod: resolvedBillingPeriod,
       mode: process.env.PAYSTACK_SECRET_KEY ? "live" : "test",
       startedAt: new Date(),
       renewsAt,
@@ -307,8 +336,8 @@ export async function handleSuccessfulPlanPayment(input: {
   }
 
   // 4. Update user membership tier & level according to plan
-  // slug can be "standard", "core" (Pro), etc.
-  const tier = isPro ? "pro" : plan.slug === "core" ? "pro" : plan.slug;
+  // slug can be "standard", "core" (Pro), "lifetime", etc.
+  const tier = isLifetime ? "lifetime" : isPro ? "pro" : plan.slug === "core" ? "pro" : plan.slug;
   try {
     await prisma.user.update({
       where: { id: userId },
@@ -343,7 +372,7 @@ export async function handleSuccessfulPlanPayment(input: {
         amount: planCost,
         currency: "NGN",
         status: "paid",
-        billingPeriod,
+        billingPeriod: resolvedBillingPeriod,
         planName: plan.name,
         dueDate: new Date(),
         paidAt: new Date(),
@@ -363,7 +392,7 @@ export async function handleSuccessfulPlanPayment(input: {
       invoiceNumber,
       amount: planCost,
       planName: plan.name,
-      billingPeriod,
+      billingPeriod: resolvedBillingPeriod,
       renewsAt,
       cardLast4: savedCardRecord?.last4 || authorization?.last4,
       cardBrand: savedCardRecord?.brand || authorization?.brand,
@@ -498,11 +527,12 @@ export async function processSubscriptionRenewals() {
     upcomingNotified: 0,
   };
 
-  // 1. Process active subscriptions due for renewal (renewsAt <= now)
+  // 1. Process active recurring subscriptions due for renewal (never renew Lifetime accounts)
   const expiringSubscriptions = await prisma.subscription.findMany({
     where: {
       status: "active",
-      renewsAt: { lte: now },
+      billingPeriod: { not: "lifetime" },
+      renewsAt: { not: null, lte: now },
     },
     include: {
       user: {
@@ -599,7 +629,9 @@ export async function processSubscriptionRenewals() {
   const upcomingSubscriptions = await prisma.subscription.findMany({
     where: {
       status: "active",
+      billingPeriod: { not: "lifetime" },
       renewsAt: {
+        not: null,
         gte: now,
         lte: inThreeDays,
       },
@@ -651,7 +683,7 @@ export async function sendInvoiceEmail(options: {
   amount: number;
   planName: string;
   billingPeriod: string;
-  renewsAt: Date;
+  renewsAt: Date | null;
   cardLast4?: string;
   cardBrand?: string;
   status: string;
@@ -675,11 +707,14 @@ export async function sendInvoiceEmail(options: {
     month: "long",
     day: "numeric",
   });
-  const renewalStr = renewsAt.toLocaleDateString("en-NG", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+  const renewalStr =
+    billingPeriod === "lifetime" || !renewsAt
+      ? "Never (Lifetime Access)"
+      : renewsAt.toLocaleDateString("en-NG", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        });
 
   const html = `
     <!DOCTYPE html>
@@ -757,7 +792,7 @@ export async function sendInvoiceEmail(options: {
             <tbody>
               <tr>
                 <td><strong>Techperty ${planName} Plan</strong><br><span style="font-size: 12px; color: #64748b;">Full platform learning, classes & opportunity access</span></td>
-                <td style="text-transform: capitalize;">${billingPeriod}</td>
+                <td style="text-transform: capitalize;">${billingPeriod === "lifetime" ? "One-Time (Lifetime)" : billingPeriod}</td>
                 <td style="text-align: right; font-weight: 600;">${formattedAmount}</td>
               </tr>
             </tbody>

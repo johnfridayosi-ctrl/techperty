@@ -60,7 +60,7 @@ export default function AdminAnnouncements() {
   const [imageUrl, setImageUrl] = useState("");
   const [youtubeUrl, setYoutubeUrl] = useState("");
   const [category, setCategory] = useState("Community News");
-  const [targetTier, setTargetTier] = useState<"all" | "free" | "standard" | "pro">("all");
+  const [targetTier, setTargetTier] = useState<"all" | "free" | "standard" | "pro" | "lifetime">("all");
   const [authorName, setAuthorName] = useState("Rox Editorial Desk");
   const [authorRole, setAuthorRole] = useState("Ecosystem Operations");
   const [readTime, setReadTime] = useState("3 min read");
@@ -284,6 +284,7 @@ export default function AdminAnnouncements() {
                     <option value="free">Free Tier Only</option>
                     <option value="standard">Standard Tier Only</option>
                     <option value="pro">Pro Tier Only</option>
+                    <option value="lifetime">Lifetime Tier Only</option>
                   </select>
                 </div>
               </div>

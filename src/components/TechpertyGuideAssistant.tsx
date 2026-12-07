@@ -67,7 +67,7 @@ const KNOWLEDGE_RESPONSES: Record<string, { reply: string; actionDestination?: s
     actionText: "Open Collaborator Board",
   },
   tiers: {
-    reply: "Techperty offers three membership levels:\n\n• **Free**: Public discussions, public starter classes, basic member passport, and loyalty points.\n• **Standard (₦1,700/mo)**: Utility machine co-ownership opportunities, partner perks, 1.8% referral commissions, and advanced class archives.\n• **Pro (₦3,750/mo)**: Full AI learning library, mastermind sessions, equipment lending desk access, Grand Champion leaderboard eligibility, and priority partner perks.",
+    reply: "Techperty offers four membership levels:\n\n• **Free**: Public discussions, public starter classes, basic member passport, and loyalty points.\n• **Standard (₦1,700/mo)**: Utility machine co-ownership opportunities, partner perks, 1.8% referral commissions, and advanced class archives.\n• **Pro (₦3,750/mo)**: Full AI learning library, mastermind sessions, equipment lending desk access, Grand Champion leaderboard eligibility, and priority partner perks.\n• **Lifetime (₦88,000 one-time)**: Pay once for life and unlock every Pro and platform feature forever with zero renewals.",
     actionDestination: "membership",
     actionText: "View Membership Plans",
   },

@@ -774,17 +774,17 @@ export async function claimPartnerOffer(offerId: number) {
   const userTier = (user.membershipTier || "free").toLowerCase();
   const requiredTier = (offer.eligibilityTier || "all").toLowerCase();
 
-  if (requiredTier === "pro" && userTier !== "pro") {
+  if (requiredTier === "pro" && userTier !== "pro" && userTier !== "lifetime") {
     return {
       success: false,
-      error: "This benefit is an exclusive perk reserved for Pro tier members.",
+      error: "This benefit is an exclusive perk reserved for Pro and Lifetime tier members.",
     };
   }
 
   if (requiredTier === "standard" && userTier === "free") {
     return {
       success: false,
-      error: "This benefit requires a Standard or Pro membership tier.",
+      error: "This benefit requires a Standard, Pro, or Lifetime membership tier.",
     };
   }
 

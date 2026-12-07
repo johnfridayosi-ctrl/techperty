@@ -1165,7 +1165,7 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
                   </h3>
                 </div>
                 <p className="text-sm text-slate-600 max-w-3xl leading-relaxed">
-                  Every time a direct referral pays for their Rox membership subscription (Standard or Pro), you receive an automated <strong>1.80% monthly cash commission</strong> directly into this wallet for <strong>12 consecutive months</strong>.
+                  Every time a direct referral pays for their Rox membership subscription (Standard, Pro, or Lifetime), you receive an automated <strong>1.80% cash commission</strong> directly into this wallet (for up to 12 months from signup).
                 </p>
               </div>
               <div className="flex items-center gap-3">
@@ -1593,7 +1593,9 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
                           <td className="py-3">
                             <Badge
                               className={
-                                refItem.user?.membershipTier === "pro"
+                                refItem.user?.membershipTier === "lifetime"
+                                  ? "bg-gradient-to-r from-purple-700 to-amber-500 text-white"
+                                  : refItem.user?.membershipTier === "pro"
                                   ? "bg-slate-950 text-white"
                                   : refItem.user?.membershipTier === "standard"
                                   ? "bg-emerald-500 text-white"
@@ -1784,7 +1786,9 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
                         </div>
                         <Badge
                           className={
-                            champion.user?.membershipTier === "pro"
+                            champion.user?.membershipTier === "lifetime"
+                              ? "bg-gradient-to-r from-purple-700 to-amber-500 text-white text-xs px-2 py-0.5"
+                              : champion.user?.membershipTier === "pro"
                               ? "bg-slate-950 text-white text-xs px-2 py-0.5"
                               : champion.user?.membershipTier === "standard"
                               ? "bg-emerald-500 text-white text-xs px-2 py-0.5"
@@ -1877,7 +1881,9 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
                           <td className="py-3">
                             <Badge
                               className={
-                                row.user?.membershipTier === "pro"
+                                row.user?.membershipTier === "lifetime"
+                                  ? "bg-gradient-to-r from-purple-700 to-amber-500 text-white text-xs px-2 py-0.5"
+                                  : row.user?.membershipTier === "pro"
                                   ? "bg-slate-950 text-white text-xs px-2 py-0.5"
                                   : row.user?.membershipTier === "standard"
                                   ? "bg-emerald-500 text-white text-xs px-2 py-0.5"

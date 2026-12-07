@@ -823,7 +823,7 @@ export async function completeAssessment(answers: BusinessAnswers) {
   };
 }
 
-export async function activateTestSubscription(planId: number, billingPeriod: "monthly" | "annual") {
+export async function activateTestSubscription(planId: number, billingPeriod: "monthly" | "annual" | "lifetime") {
   const user = await requireUser();
 
   const plan = await prisma.membershipPlan.findUnique({
@@ -831,8 +831,13 @@ export async function activateTestSubscription(planId: number, billingPeriod: "m
   });
   if (!plan) throw new Error("Plan not found");
 
-  const renewsAt = new Date();
-  renewsAt.setMonth(renewsAt.getMonth() + (billingPeriod === "annual" ? 12 : 1));
+  const isLifetime = billingPeriod === "lifetime" || (plan.slug || "").toLowerCase() === "lifetime";
+  const resolvedPeriod: "monthly" | "annual" | "lifetime" = isLifetime ? "lifetime" : billingPeriod;
+  let renewsAt: Date | null = null;
+  if (!isLifetime) {
+    renewsAt = new Date();
+    renewsAt.setMonth(renewsAt.getMonth() + (resolvedPeriod === "annual" ? 12 : 1));
+  }
 
   // Cancel any active subscriptions
   await prisma.subscription.updateMany({
@@ -845,7 +850,7 @@ export async function activateTestSubscription(planId: number, billingPeriod: "m
       userId: user.id,
       planId,
       status: "active",
-      billingPeriod,
+      billingPeriod: resolvedPeriod,
       mode: "test",
       renewsAt,
     },
@@ -855,11 +860,11 @@ export async function activateTestSubscription(planId: number, billingPeriod: "m
     data: {
       userId: user.id,
       subscriptionId: sub.id,
-      amount: billingPeriod === "annual" ? plan.priceAnnual : plan.priceMonthly,
+      amount: isLifetime ? 88000 : resolvedPeriod === "annual" ? plan.priceAnnual : plan.priceMonthly,
       currency: "NGN",
       status: "test_success",
       provider: "mock",
-      idempotencyKey: `mock:${user.id}:${planId}:${billingPeriod}:${Date.now()}`,
+      idempotencyKey: `mock:${user.id}:${planId}:${resolvedPeriod}:${Date.now()}`,
     },
   });
 
@@ -870,7 +875,7 @@ export async function activateTestSubscription(planId: number, billingPeriod: "m
 export async function initializePaystack(input: {
   planId?: number;
   planSlug?: string;
-  billingPeriod: "monthly" | "annual";
+  billingPeriod: "monthly" | "annual" | "lifetime";
   callbackUrl: string;
   clientToken?: string;
 }): Promise<{
@@ -904,7 +909,16 @@ export async function initializePaystack(input: {
 
     try {
       // 1. Identify intent by requested slug first (prevents any plan ID collision)
-      if (requestedSlug === "pro" || requestedSlug === "core") {
+      if (requestedSlug === "lifetime" || input.billingPeriod === "lifetime") {
+        plan = await prisma.membershipPlan.findFirst({
+          where: { slug: "lifetime", active: true },
+        });
+        if (!plan) {
+          plan = await prisma.membershipPlan.findFirst({
+            where: { slug: "lifetime" },
+          });
+        }
+      } else if (requestedSlug === "pro" || requestedSlug === "core") {
         plan = await prisma.membershipPlan.findFirst({
           where: { slug: { in: ["pro", "core"] }, active: true },
         });
@@ -933,7 +947,11 @@ export async function initializePaystack(input: {
 
       // 3. Fallbacks if still not found
       if (!plan) {
-        if (input.planId === 3 || requestedSlug.includes("pro") || requestedSlug.includes("core")) {
+        if (input.planId === 4 || requestedSlug.includes("lifetime") || input.billingPeriod === "lifetime") {
+          plan = await prisma.membershipPlan.findFirst({
+            where: { slug: "lifetime" },
+          });
+        } else if (input.planId === 3 || requestedSlug.includes("pro") || requestedSlug.includes("core")) {
           plan = await prisma.membershipPlan.findFirst({
             where: { slug: { in: ["pro", "core"] } },
           });
@@ -947,20 +965,45 @@ export async function initializePaystack(input: {
       console.warn("[Paystack] Plan query notice (will resolve via plan fallback):", dbErr?.message);
     }
 
-    // Determine whether this checkout is for PRO or STANDARD
+    // Determine whether this checkout is for LIFETIME, PRO, or STANDARD
     const finalSlug = (plan?.slug || requestedSlug || "").toLowerCase();
+    const isLifetime =
+      finalSlug === "lifetime" ||
+      requestedSlug === "lifetime" ||
+      input.billingPeriod === "lifetime" ||
+      input.planId === 4;
     const isPro =
-      finalSlug === "pro" ||
-      finalSlug === "core" ||
-      requestedSlug === "pro" ||
-      requestedSlug === "core" ||
-      input.planId === 3;
+      !isLifetime &&
+      (finalSlug === "pro" ||
+        finalSlug === "core" ||
+        requestedSlug === "pro" ||
+        requestedSlug === "core" ||
+        input.planId === 3);
 
     if (!plan) {
       // Create plan record in database if missing
       try {
         plan = await prisma.membershipPlan.create({
-          data: isPro
+          data: isLifetime
+            ? {
+                slug: "lifetime",
+                name: "Lifetime",
+                subtitle: "Pay once for life. Full unlimited access to every feature forever.",
+                priceMonthly: 88000,
+                priceAnnual: 88000,
+                entitlements: JSON.stringify([
+                  "Everything in Pro tier — unlocked for life",
+                  "One-time ₦88,000 payment with zero renewals",
+                  "All AI learning courses, workshops & certifications",
+                  "Full utility machine & community pool opportunities",
+                  "Priority partner perks & Grand Champion eligibility",
+                ]),
+                accent: "amber",
+                featured: true,
+                active: true,
+                isStarter: true,
+              }
+            : isPro
             ? {
                 slug: "core",
                 name: "Pro",
@@ -1002,20 +1045,25 @@ export async function initializePaystack(input: {
         });
       } catch {
         plan = {
-          id: isPro ? 3 : 2,
-          slug: isPro ? "core" : "standard",
-          name: isPro ? "Pro" : "Standard",
-          priceMonthly: isPro ? 3750 : 1700,
-          priceAnnual: isPro ? 37500 : 17000,
+          id: isLifetime ? 4 : isPro ? 3 : 2,
+          slug: isLifetime ? "lifetime" : isPro ? "core" : "standard",
+          name: isLifetime ? "Lifetime" : isPro ? "Pro" : "Standard",
+          priceMonthly: isLifetime ? 88000 : isPro ? 3750 : 1700,
+          priceAnnual: isLifetime ? 88000 : isPro ? 37500 : 17000,
           active: true,
         } as any;
       }
     }
 
     // STRICT PRICING ENFORCEMENT:
+    // Lifetime is ALWAYS ₦88,000 one-time.
     // Pro is ALWAYS ₦3,750 monthly / ₦37,500 annual.
     // Standard is ALWAYS ₦1,700 monthly / ₦17,000 annual.
-    if (isPro) {
+    if (isLifetime) {
+      plan.name = "Lifetime";
+      plan.priceMonthly = 88000;
+      plan.priceAnnual = 88000;
+    } else if (isPro) {
       plan.name = "Pro";
       plan.priceMonthly = 3750;
       plan.priceAnnual = 37500;
@@ -1025,7 +1073,8 @@ export async function initializePaystack(input: {
       plan.priceAnnual = 17000;
     }
 
-    const planCost = input.billingPeriod === "annual" ? plan.priceAnnual : plan.priceMonthly;
+    const resolvedBillingPeriod: "monthly" | "annual" | "lifetime" = isLifetime ? "lifetime" : input.billingPeriod;
+    const planCost = isLifetime ? 88000 : resolvedBillingPeriod === "annual" ? plan.priceAnnual : plan.priceMonthly;
     const reference = `rox_${user.id}_${plan.id}_${Date.now()}`;
     const secretKey = process.env.PAYSTACK_SECRET_KEY?.trim();
 
@@ -1035,7 +1084,7 @@ export async function initializePaystack(input: {
         await handleSuccessfulPlanPayment({
           userId: user.id,
           planId: plan.id,
-          billingPeriod: input.billingPeriod,
+          billingPeriod: resolvedBillingPeriod,
           reference,
           amount: planCost,
           authorization: {
@@ -1077,8 +1126,8 @@ export async function initializePaystack(input: {
         metadata: {
           userId: user.id,
           planId: plan.id,
-          planSlug: isPro ? "pro" : "standard",
-          billingPeriod: input.billingPeriod,
+          planSlug: isLifetime ? "lifetime" : isPro ? "pro" : "standard",
+          billingPeriod: resolvedBillingPeriod,
         },
       }),
     });
@@ -1250,7 +1299,7 @@ export async function verifyPaystack(reference: string) {
   if (data.status === "success") {
     let targetUserId = Number(data.metadata?.userId);
     let targetPlanId = Number(data.metadata?.planId);
-    let billingPeriod = (data.metadata?.billingPeriod || "monthly") as "monthly" | "annual";
+    let billingPeriod = (data.metadata?.billingPeriod || "monthly") as "monthly" | "annual" | "lifetime";
     const metaPlanSlug = (data.metadata?.planSlug || "").toLowerCase();
 
     // Fallback: If metadata lacks userId, look up customer by email
@@ -1265,7 +1314,13 @@ export async function verifyPaystack(reference: string) {
     }
 
     // Resolve plan by slug / metadata / amount
-    if (metaPlanSlug === "pro" || metaPlanSlug === "core") {
+    if (metaPlanSlug === "lifetime" || billingPeriod === "lifetime") {
+      billingPeriod = "lifetime";
+      const lifetimePlan = await prisma.membershipPlan.findFirst({
+        where: { slug: "lifetime" },
+      });
+      if (lifetimePlan) targetPlanId = lifetimePlan.id;
+    } else if (metaPlanSlug === "pro" || metaPlanSlug === "core") {
       const proPlan = await prisma.membershipPlan.findFirst({
         where: { slug: { in: ["pro", "core"] } },
       });
@@ -1277,7 +1332,13 @@ export async function verifyPaystack(reference: string) {
       if (standardPlan) targetPlanId = standardPlan.id;
     } else if (!targetPlanId || isNaN(targetPlanId)) {
       const amountNgn = data.amount ? data.amount / 100 : 0;
-      if (amountNgn >= 3000) {
+      if (amountNgn >= 80000) {
+        billingPeriod = "lifetime";
+        const lifetimePlan = await prisma.membershipPlan.findFirst({
+          where: { slug: "lifetime" },
+        });
+        if (lifetimePlan) targetPlanId = lifetimePlan.id;
+      } else if (amountNgn >= 3000) {
         const proPlan = await prisma.membershipPlan.findFirst({
           where: { slug: { in: ["pro", "core"] } },
         });
@@ -1291,11 +1352,12 @@ export async function verifyPaystack(reference: string) {
     }
 
     if (!targetPlanId || isNaN(targetPlanId)) {
-      const isPro = metaPlanSlug === "pro" || metaPlanSlug === "core" || (data.amount && data.amount >= 300000);
-      const standardOrPro = await prisma.membershipPlan.findFirst({
-        where: { slug: isPro ? { in: ["pro", "core"] } : "standard" },
+      const isLifetime = metaPlanSlug === "lifetime" || billingPeriod === "lifetime" || (data.amount && data.amount >= 8000000);
+      const isPro = !isLifetime && (metaPlanSlug === "pro" || metaPlanSlug === "core" || (data.amount && data.amount >= 300000));
+      const matchedPlan = await prisma.membershipPlan.findFirst({
+        where: { slug: isLifetime ? "lifetime" : isPro ? { in: ["pro", "core"] } : "standard" },
       }).catch(() => null);
-      targetPlanId = standardOrPro?.id || (isPro ? 3 : 2);
+      targetPlanId = matchedPlan?.id || (isLifetime ? 4 : isPro ? 3 : 2);
     }
 
     let planName = "Standard";
@@ -1310,7 +1372,13 @@ export async function verifyPaystack(reference: string) {
       });
 
       const targetPlan = await prisma.membershipPlan.findUnique({ where: { id: targetPlanId } }).catch(() => null);
-      planName = targetPlan?.name || (targetPlanId === 3 || metaPlanSlug === "pro" || metaPlanSlug === "core" ? "Pro" : "Standard");
+      planName =
+        targetPlan?.name ||
+        (targetPlanId === 4 || metaPlanSlug === "lifetime" || billingPeriod === "lifetime"
+          ? "Lifetime"
+          : targetPlanId === 3 || metaPlanSlug === "pro" || metaPlanSlug === "core"
+          ? "Pro"
+          : "Standard");
 
       // Store in-app notification
       try {

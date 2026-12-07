@@ -41,8 +41,8 @@ export async function POST(req: NextRequest) {
 
     const result = await initializePaystack({
       planId: planId ? Number(planId) : undefined,
-      planSlug: planSlug || (planId === 3 ? "pro" : "standard"),
-      billingPeriod: billingPeriod as "monthly" | "annual",
+      planSlug: planSlug || (planId === 4 ? "lifetime" : planId === 3 ? "pro" : "standard"),
+      billingPeriod: billingPeriod as "monthly" | "annual" | "lifetime",
       callbackUrl: resolvedCallback,
       clientToken,
     });

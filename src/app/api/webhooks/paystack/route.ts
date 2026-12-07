@@ -39,10 +39,15 @@ export async function POST(req: NextRequest) {
       if (metadata.userId && (metadata.planId || metadata.planSlug)) {
         const userId = Number(metadata.userId);
         let planId = Number(metadata.planId);
-        const billingPeriod = (metadata.billingPeriod || "monthly") as "monthly" | "annual";
+        const billingPeriod = (metadata.billingPeriod || "monthly") as "monthly" | "annual" | "lifetime";
         const metaSlug = (metadata.planSlug || "").toLowerCase();
 
-        if (metaSlug === "pro" || metaSlug === "core") {
+        if (metaSlug === "lifetime" || billingPeriod === "lifetime") {
+          const lifetimePlan = await prisma.membershipPlan.findFirst({
+            where: { slug: "lifetime" },
+          });
+          if (lifetimePlan) planId = lifetimePlan.id;
+        } else if (metaSlug === "pro" || metaSlug === "core") {
           const proPlan = await prisma.membershipPlan.findFirst({
             where: { slug: { in: ["pro", "core"] } },
           });
