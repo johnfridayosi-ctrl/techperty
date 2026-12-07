@@ -170,7 +170,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
       (1, 'free', 'Free', 'A simple starting point for curious builders.', 0, 0, '["Community announcements","Selected technology insights","Public starter content","Basic member profile"]', 'slate', 0, 1, 1),
       (2, 'standard', 'Standard', 'A focused starting point for curious builders.', 1700, 17000, '["Selected technology insights","Community announcements","Free starter classes","Basic member profile","Utility machine co-ownership opportunities","1.80% monthly commission on direct referrals for 12 months"]', 'emerald', 0, 1, 1),
       (3, 'core', 'Pro', 'The practical path from ideas to systems.', 3750, 37500, '["Everything in Standard tier","Core AI learning library & advanced classes","Live workshops & mastermind sessions","Business growth challenges","Utility machine co-ownership opportunities","Grand Champion podium & leaderboard eligibility"]', 'blue', 1, 1, 1),
-      (4, 'lifetime', 'Lifetime', 'Pay once for life. Full unlimited access to every feature forever.', 88000, 88000, '["Everything in Pro tier — unlocked for life","One-time ₦88,000 payment with zero renewals","All AI learning courses, workshops & certifications","Full utility machine & community pool opportunities","Priority partner perks & Grand Champion eligibility","Founding Lifetime status on your Techperty Passport"]', 'amber', 1, 1, 1);
+      (4, 'lifetime', 'Lifetime', 'Pay once for life. Full unlimited access to every feature forever.', 99000, 99000, '["Everything in Pro tier — unlocked for life","One-time ₦99,000 payment with zero renewals","All AI learning courses, workshops & certifications","Full utility machine & community pool opportunities","Priority partner perks & Grand Champion eligibility","Founding Lifetime status on your Techperty Passport"]', 'amber', 1, 1, 1);
     `).catch(() => {});
 
     // Ensure prices are exact
@@ -181,7 +181,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
       "UPDATE membership_plans SET priceMonthly = 3750, priceAnnual = 37500, name = 'Pro' WHERE slug IN ('pro', 'core') OR name = 'Pro'"
     ).catch(() => {});
     await prisma.$executeRawUnsafe(
-      "UPDATE membership_plans SET priceMonthly = 88000, priceAnnual = 88000, name = 'Lifetime', active = 1 WHERE slug = 'lifetime'"
+      `UPDATE membership_plans SET priceMonthly = 99000, priceAnnual = 99000, name = 'Lifetime', active = 1, entitlements = '["Everything in Pro tier — unlocked for life","One-time ₦99,000 payment with zero renewals","All AI learning courses, workshops & certifications","Full utility machine & community pool opportunities","Priority partner perks & Grand Champion eligibility","Founding Lifetime status on your Techperty Passport"]' WHERE slug = 'lifetime'`
     ).catch(() => {});
 
     // 2. Ensure points_accounts table exists and has all required columns
@@ -399,7 +399,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
       "UPDATE membership_plans SET priceMonthly = 3750, priceAnnual = 37500, name = 'Pro' WHERE slug IN ('pro', 'core') OR name = 'Pro'"
     ).catch(() => {});
     await prisma.$executeRawUnsafe(
-      "UPDATE membership_plans SET priceMonthly = 88000, priceAnnual = 88000, name = 'Lifetime' WHERE slug = 'lifetime'"
+      `UPDATE membership_plans SET priceMonthly = 99000, priceAnnual = 99000, name = 'Lifetime', entitlements = '["Everything in Pro tier — unlocked for life","One-time ₦99,000 payment with zero renewals","All AI learning courses, workshops & certifications","Full utility machine & community pool opportunities","Priority partner perks & Grand Champion eligibility","Founding Lifetime status on your Techperty Passport"]' WHERE slug = 'lifetime'`
     ).catch(() => {});
 
     // 13. Ensure profiles table exists and has all Phase 1 columns

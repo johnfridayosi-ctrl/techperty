@@ -210,8 +210,8 @@ export async function handleSuccessfulPlanPayment(input: {
               slug: "lifetime",
               name: "Lifetime",
               subtitle: "Pay once for life. Full unlimited access to every feature forever.",
-              priceMonthly: 88000,
-              priceAnnual: 88000,
+              priceMonthly: 99000,
+              priceAnnual: 99000,
               entitlements: "[]",
               accent: "amber",
               featured: true,
@@ -249,8 +249,8 @@ export async function handleSuccessfulPlanPayment(input: {
         id: isLifetime ? 4 : isPro ? 3 : 2,
         slug: isLifetime ? "lifetime" : isPro ? "core" : "standard",
         name: isLifetime ? "Lifetime" : isPro ? "Pro" : "Standard",
-        priceMonthly: isLifetime ? 88000 : isPro ? 3750 : 1700,
-        priceAnnual: isLifetime ? 88000 : isPro ? 37500 : 17000,
+        priceMonthly: isLifetime ? 99000 : isPro ? 3750 : 1700,
+        priceAnnual: isLifetime ? 99000 : isPro ? 37500 : 17000,
         active: true,
       } as any;
     }
@@ -258,8 +258,8 @@ export async function handleSuccessfulPlanPayment(input: {
 
   if (isLifetime) {
     plan.name = "Lifetime";
-    plan.priceMonthly = 88000;
-    plan.priceAnnual = 88000;
+    plan.priceMonthly = 99000;
+    plan.priceAnnual = 99000;
   } else if (isPro) {
     plan.name = "Pro";
     plan.priceMonthly = 3750;
@@ -273,7 +273,7 @@ export async function handleSuccessfulPlanPayment(input: {
   const resolvedBillingPeriod: "monthly" | "annual" | "lifetime" = isLifetime ? "lifetime" : billingPeriod;
   const planCost =
     input.amount ||
-    (isLifetime ? 88000 : resolvedBillingPeriod === "annual" ? plan.priceAnnual : plan.priceMonthly);
+    (isLifetime ? 99000 : resolvedBillingPeriod === "annual" ? plan.priceAnnual : plan.priceMonthly);
 
   // Compute next expiration / renewal date (null for Lifetime one-time accounts):
   let renewsAt: Date | null = null;

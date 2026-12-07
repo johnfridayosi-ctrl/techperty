@@ -163,11 +163,11 @@ export async function ensureStarterContent() {
               slug: "lifetime",
               name: "Lifetime",
               subtitle: "Pay once for life. Full unlimited access to every feature forever.",
-              priceMonthly: 88000,
-              priceAnnual: 88000,
+              priceMonthly: 99000,
+              priceAnnual: 99000,
               entitlements: JSON.stringify([
                 "Everything in Pro tier — unlocked for life",
-                "One-time ₦88,000 payment with zero renewals",
+                "One-time ₦99,000 payment with zero renewals",
                 "All AI learning courses, workshops & certifications",
                 "Full utility machine & community pool opportunities",
                 "Priority partner perks & Grand Champion eligibility",
@@ -200,13 +200,20 @@ export async function ensureStarterContent() {
         },
       });
 
-      // Ensure Lifetime plan pricing is always maintained at 88,000 one-time
+      // Ensure Lifetime plan pricing is always maintained at 99,000 one-time
       await prisma.membershipPlan.updateMany({
         where: { OR: [{ slug: "lifetime" }, { name: "Lifetime" }] },
         data: {
           name: "Lifetime",
-          priceMonthly: 88000,
-          priceAnnual: 88000,
+          priceMonthly: 99000,
+          priceAnnual: 99000,
+          entitlements: JSON.stringify([
+            "Everything in Pro tier — unlocked for life",
+            "One-time ₦99,000 payment with zero renewals",
+            "All AI learning courses, workshops & certifications",
+            "Full utility machine & community pool opportunities",
+            "Priority partner perks & Grand Champion eligibility",
+          ]),
         },
       });
 

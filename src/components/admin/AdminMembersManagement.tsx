@@ -688,7 +688,7 @@ export function AdminMembersManagement({ currentUser }: AdminMembersManagementPr
                       <option value="free">Free (Explorer)</option>
                       <option value="standard">Standard (₦1,700/mo)</option>
                       <option value="pro">Pro (₦3,750/mo)</option>
-                      <option value="lifetime">Lifetime (₦88,000 One-Time)</option>
+                      <option value="lifetime">Lifetime (₦99,000 One-Time)</option>
                     </select>
                   </div>
 

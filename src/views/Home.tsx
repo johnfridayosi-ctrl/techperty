@@ -298,19 +298,19 @@ export function ensureAllPlans(rawPlans: any[] = []) {
       ...dbLifetime,
       name: "Lifetime",
       slug: "lifetime",
-      priceMonthly: 88000,
-      priceAnnual: 88000,
+      priceMonthly: 99000,
+      priceAnnual: 99000,
     }
     : {
       id: 4,
       slug: "lifetime",
       name: "Lifetime",
       subtitle: "Pay once for life. Full unlimited access to every feature forever.",
-      priceMonthly: 88000,
-      priceAnnual: 88000,
+      priceMonthly: 99000,
+      priceAnnual: 99000,
       entitlements: JSON.stringify([
         "Everything in Pro tier — unlocked forever",
-        "One-time ₦88,000 payment (no recurring renewals)",
+        "One-time ₦99,000 payment (no recurring renewals)",
         "All AI learning courses, workshops & certifications",
         "Full utility machine & community pool opportunities",
         "Priority partner perks & Grand Champion eligibility",
@@ -1623,7 +1623,7 @@ function Membership({
                 {currentSub && currentPlan && (
                   <span className="text-sm font-normal opacity-75 ml-2">
                     {displayTier === "lifetime" || currentSub.billingPeriod === "lifetime"
-                      ? "(₦88,000 one-time · for life)"
+                      ? "(₦99,000 one-time · for life)"
                       : `(₦${(currentSub.billingPeriod === "annual" ? currentPlan.priceAnnual : currentPlan.priceMonthly).toLocaleString()}/${currentSub.billingPeriod === "annual" ? "yr" : "mo"})`}
                   </span>
                 )}
@@ -1709,7 +1709,7 @@ function Membership({
             const isUpgrade = planTierRank > currentTierRank;
             const isDowngrade = planTierRank < currentTierRank;
 
-            const price = isLifetime ? 88000 : period === "annual" ? plan.priceAnnual : plan.priceMonthly;
+            const price = isLifetime ? 99000 : period === "annual" ? plan.priceAnnual : plan.priceMonthly;
 
             let cardClasses = "border border-slate-200/90 bg-white shadow-sm transition hover:shadow-md hover:border-slate-300";
             if (isLifetime) {
@@ -1869,7 +1869,7 @@ function Membership({
                   {/* Lifetime value callout */}
                   {isUpgrade && isLifetime && (
                     <div className="mt-3 rounded-lg border border-amber-300/30 bg-amber-400/10 p-2 text-center text-xs font-medium text-amber-200">
-                      ♾️ Pay ₦88,000 once — access every Pro & future feature forever.
+                      ♾️ Pay ₦99,000 once — access every Pro & future feature forever.
                     </div>
                   )}
                 </CardContent>
@@ -2631,7 +2631,7 @@ function ContactAdmin({ user, demoMode }: { user?: any; demoMode?: boolean }) {
   const faqs = [
     {
       q: "How do I upgrade or change my membership tier?",
-      a: "Go to the Membership tab on the sidebar. You can upgrade to Standard (₦1,700/mo), Pro (₦3,750/mo), or unlock Lifetime access once for life (₦88,000 one-time) anytime via secure Paystack checkout.",
+      a: "Go to the Membership tab on the sidebar. You can upgrade to Standard (₦1,700/mo), Pro (₦3,750/mo), or unlock Lifetime access once for life (₦99,000 one-time) anytime via secure Paystack checkout.",
     },
     {
       q: "How does the 1.80% monthly referral commission work?",

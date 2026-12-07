@@ -860,7 +860,7 @@ export async function activateTestSubscription(planId: number, billingPeriod: "m
     data: {
       userId: user.id,
       subscriptionId: sub.id,
-      amount: isLifetime ? 88000 : resolvedPeriod === "annual" ? plan.priceAnnual : plan.priceMonthly,
+      amount: isLifetime ? 99000 : resolvedPeriod === "annual" ? plan.priceAnnual : plan.priceMonthly,
       currency: "NGN",
       status: "test_success",
       provider: "mock",
@@ -989,11 +989,11 @@ export async function initializePaystack(input: {
                 slug: "lifetime",
                 name: "Lifetime",
                 subtitle: "Pay once for life. Full unlimited access to every feature forever.",
-                priceMonthly: 88000,
-                priceAnnual: 88000,
+                priceMonthly: 99000,
+                priceAnnual: 99000,
                 entitlements: JSON.stringify([
                   "Everything in Pro tier — unlocked for life",
-                  "One-time ₦88,000 payment with zero renewals",
+                  "One-time ₦99,000 payment with zero renewals",
                   "All AI learning courses, workshops & certifications",
                   "Full utility machine & community pool opportunities",
                   "Priority partner perks & Grand Champion eligibility",
@@ -1048,21 +1048,21 @@ export async function initializePaystack(input: {
           id: isLifetime ? 4 : isPro ? 3 : 2,
           slug: isLifetime ? "lifetime" : isPro ? "core" : "standard",
           name: isLifetime ? "Lifetime" : isPro ? "Pro" : "Standard",
-          priceMonthly: isLifetime ? 88000 : isPro ? 3750 : 1700,
-          priceAnnual: isLifetime ? 88000 : isPro ? 37500 : 17000,
+          priceMonthly: isLifetime ? 99000 : isPro ? 3750 : 1700,
+          priceAnnual: isLifetime ? 99000 : isPro ? 37500 : 17000,
           active: true,
         } as any;
       }
     }
 
     // STRICT PRICING ENFORCEMENT:
-    // Lifetime is ALWAYS ₦88,000 one-time.
+    // Lifetime is ALWAYS ₦99,000 one-time.
     // Pro is ALWAYS ₦3,750 monthly / ₦37,500 annual.
     // Standard is ALWAYS ₦1,700 monthly / ₦17,000 annual.
     if (isLifetime) {
       plan.name = "Lifetime";
-      plan.priceMonthly = 88000;
-      plan.priceAnnual = 88000;
+      plan.priceMonthly = 99000;
+      plan.priceAnnual = 99000;
     } else if (isPro) {
       plan.name = "Pro";
       plan.priceMonthly = 3750;
@@ -1074,7 +1074,7 @@ export async function initializePaystack(input: {
     }
 
     const resolvedBillingPeriod: "monthly" | "annual" | "lifetime" = isLifetime ? "lifetime" : input.billingPeriod;
-    const planCost = isLifetime ? 88000 : resolvedBillingPeriod === "annual" ? plan.priceAnnual : plan.priceMonthly;
+    const planCost = isLifetime ? 99000 : resolvedBillingPeriod === "annual" ? plan.priceAnnual : plan.priceMonthly;
     const reference = `rox_${user.id}_${plan.id}_${Date.now()}`;
     const secretKey = process.env.PAYSTACK_SECRET_KEY?.trim();
 
@@ -1332,7 +1332,7 @@ export async function verifyPaystack(reference: string) {
       if (standardPlan) targetPlanId = standardPlan.id;
     } else if (!targetPlanId || isNaN(targetPlanId)) {
       const amountNgn = data.amount ? data.amount / 100 : 0;
-      if (amountNgn >= 80000) {
+      if (amountNgn >= 90000) {
         billingPeriod = "lifetime";
         const lifetimePlan = await prisma.membershipPlan.findFirst({
           where: { slug: "lifetime" },
@@ -1352,7 +1352,7 @@ export async function verifyPaystack(reference: string) {
     }
 
     if (!targetPlanId || isNaN(targetPlanId)) {
-      const isLifetime = metaPlanSlug === "lifetime" || billingPeriod === "lifetime" || (data.amount && data.amount >= 8000000);
+      const isLifetime = metaPlanSlug === "lifetime" || billingPeriod === "lifetime" || (data.amount && data.amount >= 9000000);
       const isPro = !isLifetime && (metaPlanSlug === "pro" || metaPlanSlug === "core" || (data.amount && data.amount >= 300000));
       const matchedPlan = await prisma.membershipPlan.findFirst({
         where: { slug: isLifetime ? "lifetime" : isPro ? { in: ["pro", "core"] } : "standard" },
