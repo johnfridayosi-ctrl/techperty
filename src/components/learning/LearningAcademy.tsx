@@ -251,22 +251,22 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
           <Button
             onClick={() => setShowGlobalAiTutor(true)}
             variant="outline"
-            className="rounded-xl border-sky-300 bg-sky-50 text-sky-800 hover:bg-sky-100 text-xs font-semibold shadow-xs"
+            className="flex-1 sm:flex-initial justify-center rounded-xl border-sky-300 bg-sky-50 text-sky-800 hover:bg-sky-100 text-xs font-semibold shadow-xs whitespace-nowrap"
           >
-            <Sparkles className="mr-1.5 h-3.5 w-3.5 text-sky-600" /> Ask AI Tutor
+            <Sparkles className="mr-1.5 h-3.5 w-3.5 shrink-0 text-sky-600" /> Ask AI Tutor
           </Button>
 
           <a
             href="/verify-certificate"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-xs"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-xs whitespace-nowrap"
           >
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" /> Verify Credential
+            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600" /> Verify Credential
           </a>
         </div>
       </div>
@@ -309,77 +309,83 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
       )}
 
       {/* Main Tabs Ribbon */}
-      <div className="flex gap-2 border-b border-slate-200/80 pb-3 overflow-x-auto text-xs font-semibold">
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 border-b border-slate-200/80 pb-3 text-xs font-semibold">
         <button
           type="button"
           onClick={() => setActiveTab("catalog")}
-          className={`flex items-center gap-2 rounded-xl px-4 py-2 transition ${
+          className={`flex items-center justify-center sm:justify-start gap-2 rounded-xl px-3 py-2.5 sm:px-4 sm:py-2 transition min-w-0 whitespace-nowrap ${
             activeTab === "catalog"
-              ? "bg-[#071b42] text-white shadow-xs"
-              : "text-slate-600 hover:bg-slate-100"
+              ? "bg-[#071b42] border border-[#071b42] text-white shadow-xs"
+              : "border border-slate-200/70 sm:border-transparent bg-white sm:bg-transparent text-slate-600 hover:bg-slate-100"
           }`}
         >
-          <BookOpen className="h-4 w-4" /> All Courses ({courses.length})
+          <BookOpen className="h-4 w-4 shrink-0" />
+          <span className="truncate">All Courses ({courses.length})</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab("enrolled")}
-          className={`flex items-center gap-2 rounded-xl px-4 py-2 transition ${
+          className={`flex items-center justify-center sm:justify-start gap-2 rounded-xl px-3 py-2.5 sm:px-4 sm:py-2 transition min-w-0 whitespace-nowrap ${
             activeTab === "enrolled"
-              ? "bg-[#071b42] text-white shadow-xs"
-              : "text-slate-600 hover:bg-slate-100"
+              ? "bg-[#071b42] border border-[#071b42] text-white shadow-xs"
+              : "border border-slate-200/70 sm:border-transparent bg-white sm:bg-transparent text-slate-600 hover:bg-slate-100"
           }`}
         >
-          <GraduationCap className="h-4 w-4" /> My Enrolled ({enrolledCourses.length})
+          <GraduationCap className="h-4 w-4 shrink-0" />
+          <span className="truncate">My Enrolled ({enrolledCourses.length})</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab("bookmarks")}
-          className={`flex items-center gap-2 rounded-xl px-4 py-2 transition ${
+          className={`flex items-center justify-center sm:justify-start gap-2 rounded-xl px-3 py-2.5 sm:px-4 sm:py-2 transition min-w-0 whitespace-nowrap ${
             activeTab === "bookmarks"
-              ? "bg-[#071b42] text-white shadow-xs"
-              : "text-slate-600 hover:bg-slate-100"
+              ? "bg-[#071b42] border border-[#071b42] text-white shadow-xs"
+              : "border border-slate-200/70 sm:border-transparent bg-white sm:bg-transparent text-slate-600 hover:bg-slate-100"
           }`}
         >
-          <Bookmark className="h-4 w-4" /> Saved Bookmarks ({bookmarkedCourses.length})
+          <Bookmark className="h-4 w-4 shrink-0" />
+          <span className="truncate">Saved Bookmarks ({bookmarkedCourses.length})</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab("mentorship")}
-          className={`flex items-center gap-2 rounded-xl px-4 py-2 transition ${
+          className={`flex items-center justify-center sm:justify-start gap-2 rounded-xl px-3 py-2.5 sm:px-4 sm:py-2 transition min-w-0 whitespace-nowrap ${
             activeTab === "mentorship"
-              ? "bg-[#071b42] text-white shadow-xs"
-              : "text-slate-600 hover:bg-slate-100"
+              ? "bg-[#071b42] border border-[#071b42] text-white shadow-xs"
+              : "border border-slate-200/70 sm:border-transparent bg-white sm:bg-transparent text-slate-600 hover:bg-slate-100"
           }`}
         >
-          <Users className="h-4 w-4" /> 1-on-1 Mentorship
+          <Users className="h-4 w-4 shrink-0" />
+          <span className="truncate">1-on-1 Mentorship</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab("certificates")}
-          className={`flex items-center gap-2 rounded-xl px-4 py-2 transition ${
+          className={`flex items-center justify-center sm:justify-start gap-2 rounded-xl px-3 py-2.5 sm:px-4 sm:py-2 transition min-w-0 whitespace-nowrap ${
             activeTab === "certificates"
-              ? "bg-[#071b42] text-white shadow-xs"
-              : "text-slate-600 hover:bg-slate-100"
+              ? "bg-[#071b42] border border-[#071b42] text-white shadow-xs"
+              : "border border-slate-200/70 sm:border-transparent bg-white sm:bg-transparent text-slate-600 hover:bg-slate-100"
           }`}
         >
-          <Award className="h-4 w-4" /> Certificates ({completedCourses.length})
+          <Award className="h-4 w-4 shrink-0" />
+          <span className="truncate">Certificates ({completedCourses.length})</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab("history")}
-          className={`flex items-center gap-2 rounded-xl px-4 py-2 transition ${
+          className={`flex items-center justify-center sm:justify-start gap-2 rounded-xl px-3 py-2.5 sm:px-4 sm:py-2 transition min-w-0 whitespace-nowrap ${
             activeTab === "history"
-              ? "bg-[#071b42] text-white shadow-xs"
-              : "text-slate-600 hover:bg-slate-100"
+              ? "bg-[#071b42] border border-[#071b42] text-white shadow-xs"
+              : "border border-slate-200/70 sm:border-transparent bg-white sm:bg-transparent text-slate-600 hover:bg-slate-100"
           }`}
         >
-          <History className="h-4 w-4" /> Learning Stats
+          <History className="h-4 w-4 shrink-0" />
+          <span className="truncate">Learning Stats</span>
         </button>
       </div>
 
@@ -434,7 +440,7 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
             </div>
 
             {/* Row of 5 Organized Major Track Buttons */}
-            <div className="flex flex-wrap gap-2.5">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 sm:gap-2.5">
               {/* All Courses Button */}
               <button
                 type="button"
@@ -442,15 +448,17 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
                   setSelectedGroup("all");
                   setSelectedSubCategory("all");
                 }}
-                className={`flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-bold transition shadow-xs ${
+                className={`flex items-center justify-between sm:justify-start gap-2 rounded-2xl px-3 py-2.5 sm:px-4 text-xs font-bold transition shadow-xs min-w-0 ${
                   selectedGroup === "all"
                     ? "bg-[#071b42] text-white shadow-md shadow-[#071b42]/20"
                     : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300"
                 }`}
               >
-                <BookOpen className={`h-4 w-4 ${selectedGroup === "all" ? "text-sky-300" : "text-slate-500"}`} />
-                <span>All Courses</span>
-                <span className={`ml-1 rounded-full px-2 py-0.5 text-xs font-bold ${
+                <span className="flex items-center gap-2 min-w-0">
+                  <BookOpen className={`h-4 w-4 shrink-0 ${selectedGroup === "all" ? "text-sky-300" : "text-slate-500"}`} />
+                  <span className="truncate">All Courses</span>
+                </span>
+                <span className={`ml-1 shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${
                   selectedGroup === "all" ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
                 }`}>
                   {getGroupCount("all")}
@@ -471,15 +479,17 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
                       setSelectedGroup(grp.id);
                       setSelectedSubCategory("all");
                     }}
-                    className={`flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-bold transition shadow-xs ${
+                    className={`flex items-center justify-between sm:justify-start gap-2 rounded-2xl px-3 py-2.5 sm:px-4 text-xs font-bold transition shadow-xs min-w-0 ${
                       isSelected
                         ? "bg-[#071b42] text-white shadow-md shadow-[#071b42]/20"
                         : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300"
                     }`}
                   >
-                    <Icon className={`h-4 w-4 ${isSelected ? "text-sky-300" : "text-slate-500"}`} />
-                    <span>{grp.label}</span>
-                    <span className={`ml-1 rounded-full px-2 py-0.5 text-xs font-bold ${
+                    <span className="flex items-center gap-2 min-w-0">
+                      <Icon className={`h-4 w-4 shrink-0 ${isSelected ? "text-sky-300" : "text-slate-500"}`} />
+                      <span className="truncate">{grp.label}</span>
+                    </span>
+                    <span className={`ml-1 shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${
                       isSelected ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
                     }`}>
                       {count}
@@ -493,7 +503,7 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
             <div className="rounded-2xl border border-slate-200/80 bg-gradient-to-r from-slate-50 via-slate-50/70 to-sky-50/30 p-3.5 space-y-2">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
                 <span className="font-semibold text-slate-700 flex items-center gap-1.5">
-                  <Filter className="h-3.5 w-3.5 text-slate-400" />
+                  <Filter className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                   {selectedGroup === "all" ? "Filter by Specific Topic:" : `${activeGroupDef?.label} Specializations:`}
                 </span>
                 <span className="text-xs text-slate-500">
@@ -505,7 +515,7 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
                 <button
                   type="button"
                   onClick={() => setSelectedSubCategory("all")}
-                  className={`rounded-xl px-3 py-1.5 text-xs font-medium transition ${
+                  className={`rounded-xl px-3 py-1.5 text-xs font-medium whitespace-nowrap transition ${
                     selectedSubCategory === "all"
                       ? "bg-sky-600 text-white font-semibold shadow-xs"
                       : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"
@@ -524,13 +534,13 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
                       key={sub.key}
                       type="button"
                       onClick={() => setSelectedSubCategory(isSubSelected ? "all" : sub.key)}
-                      className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs transition ${
+                      className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs whitespace-nowrap transition ${
                         isSubSelected
                           ? "bg-sky-600 text-white font-semibold shadow-xs"
                           : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                       }`}
                     >
-                      <SubIcon className="h-3 w-3" />
+                      <SubIcon className="h-3.5 w-3.5 shrink-0" />
                       <span>{sub.label}</span>
                       <span className={`text-xs ml-0.5 ${isSubSelected ? "text-white/90" : "text-slate-500"}`}>
                         ({subCount})
@@ -778,7 +788,7 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
         <div className="space-y-6">
           <div className="rounded-3xl border border-amber-200 bg-amber-50/60 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500 text-white shadow-md">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-500 text-white shadow-md">
                 <Award className="h-6 w-6" />
               </div>
               <div>
@@ -795,9 +805,9 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
               href="/verify-certificate"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-white px-4 py-2 text-xs font-bold text-amber-950 shadow-xs hover:bg-amber-100/50"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl border border-amber-300 bg-white px-4 py-2 text-xs font-bold text-amber-950 shadow-xs hover:bg-amber-100/50 whitespace-nowrap"
             >
-              Public Verification Desk <ArrowRight className="h-3.5 w-3.5" />
+              Public Verification Desk <ArrowRight className="h-3.5 w-3.5 shrink-0" />
             </a>
           </div>
 
