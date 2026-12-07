@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { COOKIE_NAME } from "@shared/const";
 import {
+  adminAssignChiefSeatAction,
   adminGetChiefsManagementAction,
   adminReviewChiefInterestAction,
   getChiefsCouncilOverviewAction,
@@ -80,6 +81,16 @@ export async function POST(req: NextRequest) {
         interestId: Number(body.interestId),
         decision: body.decision === "rejected" ? "rejected" : "approved",
         adminNotes: body.adminNotes,
+        clientToken,
+      });
+      return NextResponse.json(res, { status: res.success ? 200 : 400 });
+    }
+
+    if (action === "admin_assign") {
+      const res = await adminAssignChiefSeatAction({
+        seatNumber: Number(body.seatNumber),
+        memberEmail: String(body.memberEmail || ""),
+        pledgeStatement: body.pledgeStatement,
         clientToken,
       });
       return NextResponse.json(res, { status: res.success ? 200 : 400 });

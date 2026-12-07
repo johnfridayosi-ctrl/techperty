@@ -60,6 +60,9 @@ export function AdminChiefsManagement() {
   const [loading, setLoading] = useState(true);
   const [reviewingId, setReviewingId] = useState<number | null>(null);
   const [notesById, setNotesById] = useState<Record<number, string>>({});
+  const [assignSeatNum, setAssignSeatNum] = useState<number>(5);
+  const [assignEmail, setAssignEmail] = useState<string>("");
+  const [assigning, setAssigning] = useState(false);
 
   const getToken = () =>
     typeof window !== "undefined" ? localStorage.getItem("app_session_id") || undefined : undefined;
@@ -124,6 +127,43 @@ export function AdminChiefsManagement() {
       toast.error(err?.message || "Action failed.");
     } finally {
       setReviewingId(null);
+    }
+  };
+
+  const handleAssignSeat = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!assignEmail.trim()) {
+      toast.error("Please enter the member's email address.");
+      return;
+    }
+    setAssigning(true);
+    try {
+      const token = getToken();
+      const res = await fetch("/api/chiefs", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          action: "admin_assign",
+          seatNumber: assignSeatNum,
+          memberEmail: assignEmail.trim(),
+          clientToken: token,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json?.success) {
+        toast.error(json?.error || "Could not assign seat.");
+        return;
+      }
+      toast.success(json.message);
+      setAssignEmail("");
+      await loadData();
+    } catch (err: any) {
+      toast.error(err?.message || "Seat assignment failed.");
+    } finally {
+      setAssigning(false);
     }
   };
 
@@ -317,6 +357,48 @@ export function AdminChiefsManagement() {
               </div>
             ))
           )}
+        </CardContent>
+      </Card>
+
+      {/* Direct Admin Seat Assignment */}
+      <Card className="border-slate-200 shadow-sm">
+        <CardHeader className="border-b border-slate-100 pb-4">
+          <CardTitle className="text-base font-bold text-slate-900">
+            Direct Chair Assignment
+          </CardTitle>
+          <CardDescription className="text-xs text-slate-500">
+            Directly seat a member by email on any of the 12 Council Chairs.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="p-4 sm:p-5">
+          <form onSubmit={handleAssignSeat} className="flex flex-col sm:flex-row gap-3">
+            <select
+              value={assignSeatNum}
+              onChange={(e) => setAssignSeatNum(Number(e.target.value))}
+              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 sm:w-64"
+            >
+              {seats.map((s) => (
+                <option key={`opt-seat-${s.seatNumber}`} value={s.seatNumber}>
+                  Chair {String(s.seatNumber).padStart(2, "0")} · {s.seatTitle}
+                </option>
+              ))}
+            </select>
+            <Input
+              type="email"
+              value={assignEmail}
+              onChange={(e) => setAssignEmail(e.target.value)}
+              placeholder="member@email.com"
+              className="rounded-xl text-xs flex-1"
+            />
+            <Button
+              type="submit"
+              disabled={assigning}
+              className="rounded-xl bg-[#071b42] hover:bg-[#0d2a64] text-white font-bold text-xs whitespace-nowrap"
+            >
+              <Crown className="mr-1.5 h-3.5 w-3.5 text-amber-300" />
+              {assigning ? "Assigning…" : "Assign Seat"}
+            </Button>
+          </form>
         </CardContent>
       </Card>
 

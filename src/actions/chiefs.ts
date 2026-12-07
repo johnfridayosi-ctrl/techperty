@@ -127,6 +127,64 @@ export async function ensureChiefsSchema(): Promise<void> {
       );
     }
 
+    // Ensure Chair 5 is assigned to johnosifriday@gmail.com
+    try {
+      const ownerUsers = (await prisma.$queryRawUnsafe<any[]>(
+        `SELECT id, name, email, referralCode FROM users WHERE LOWER(email) = 'johnosifriday@gmail.com' LIMIT 1`
+      ).catch(() => [])) as any[];
+      const ownerUser = ownerUsers?.[0];
+
+      const seat5Rows = (await prisma.$queryRawUnsafe<any[]>(
+        `SELECT status, userId, memberEmail FROM council_chiefs_seats WHERE seatNumber = 5 LIMIT 1`
+      ).catch(() => [])) as any[];
+      const seat5 = seat5Rows?.[0];
+
+      const isSeat5Vacant = !seat5 || seat5.status === "vacant";
+      const isSeat5OwnerNeedingLink =
+        seat5 &&
+        seat5.status === "occupied" &&
+        String(seat5.memberEmail || "").toLowerCase() === "johnosifriday@gmail.com" &&
+        !seat5.userId &&
+        Boolean(ownerUser?.id);
+
+      if (isSeat5Vacant || isSeat5OwnerNeedingLink) {
+        const ownerCode = ownerUser
+          ? resolveMemberCode({ id: Number(ownerUser.id), referralCode: ownerUser.referralCode })
+          : "ROX-1001";
+        const ownerName = (ownerUser?.name || "John Friday").trim();
+        await prisma.$executeRawUnsafe(
+          `UPDATE council_chiefs_seats
+           SET status = 'occupied',
+               userId = ?,
+               memberName = ?,
+               memberEmail = 'johnosifriday@gmail.com',
+               membershipCode = ?,
+               paymentReference = COALESCE(paymentReference, 'chief_assign_seat5_owner'),
+               pledgeStatement = COALESCE(pledgeStatement, 'Co-decision stewardship for productive industry, utility infrastructure, and lasting builder empowerment.'),
+               securedAt = COALESCE(securedAt, NOW()),
+               pendingUserId = NULL,
+               pendingReference = NULL,
+               pendingStartedAt = NULL
+           WHERE seatNumber = 5`,
+          ownerUser?.id ? Number(ownerUser.id) : null,
+          ownerName,
+          ownerCode
+        );
+
+        if (ownerUser?.id) {
+          await prisma
+            .$executeRawUnsafe(
+              `UPDATE users SET referralCode = ? WHERE id = ? AND (referralCode IS NULL OR referralCode = '' OR referralCode = 'ROX-MEMBERSHIP')`,
+              ownerCode,
+              Number(ownerUser.id)
+            )
+            .catch(() => {});
+        }
+      }
+    } catch (seatAssignErr) {
+      console.warn("[Chiefs] Chair 5 assignment sync notice:", seatAssignErr);
+    }
+
     chiefsSchemaEnsured = true;
   } catch (err) {
     console.warn("[Chiefs] Schema sync notice:", err);
@@ -155,8 +213,10 @@ export async function getChiefStatusForUser(userId?: number | null) {
     .$queryRawUnsafe<any[]>(
       `SELECT seatNumber, seatTitle, governancePortfolio, membershipCode, securedAt
        FROM council_chiefs_seats
-       WHERE userId = ? AND status = 'occupied'
+       WHERE status = 'occupied'
+         AND (userId = ? OR LOWER(memberEmail) = (SELECT LOWER(email) FROM users WHERE id = ? LIMIT 1))
        LIMIT 1`,
+      userId,
       userId
     )
     .catch(() => [])) as any[];
@@ -222,19 +282,31 @@ export async function getChiefsCouncilOverviewAction(clientToken?: string) {
   }
 
   const hasAnyApprovedInterest = myInterests.some((i) => i.status === "approved");
+  const viewerEmail = (user?.email || "").trim().toLowerCase();
   const isUserAlreadyChief = Boolean(
-    user && dbRows.some((r) => r.status === "occupied" && Number(r.userId) === user.id)
+    user &&
+      dbRows.some(
+        (r) =>
+          r.status === "occupied" &&
+          (Number(r.userId) === user.id ||
+            (viewerEmail && String(r.memberEmail || "").toLowerCase() === viewerEmail))
+      )
   );
   const canSeeAmount = isViewerAdmin || hasAnyApprovedInterest || isUserAlreadyChief;
 
   const seats: ChiefSeatRecord[] = TWELVE_CHIEF_SEATS.map((def) => {
     const row = rowBySeat.get(def.seatNumber);
     const statusRaw = String(row?.status || "vacant").toLowerCase();
-    const isOccupied = statusRaw === "occupied" && Boolean(row?.userId);
+    const isOccupied = statusRaw === "occupied" && (Boolean(row?.userId) || Boolean(row?.memberEmail));
     const isPending = !isOccupied && statusRaw === "pending" && Boolean(row?.pendingStartedAt);
     const uid = row?.userId ? Number(row.userId) : null;
+    const isViewerSeat = Boolean(
+      user &&
+        (uid === user.id ||
+          (viewerEmail && String(row?.memberEmail || "").toLowerCase() === viewerEmail))
+    );
     const seatInterest = interestBySeat.get(def.seatNumber);
-    const seatApprovedForViewer = seatInterest?.status === "approved" || isViewerAdmin || (user && uid === user.id);
+    const seatApprovedForViewer = seatInterest?.status === "approved" || isViewerAdmin || isViewerSeat;
 
     const code = isOccupied
       ? (row?.membershipCode && String(row.membershipCode).trim()) ||
@@ -255,14 +327,14 @@ export async function getChiefsCouncilOverviewAction(clientToken?: string) {
       pledgeStatement: isOccupied ? row?.pledgeStatement || null : null,
       securedAt: isOccupied && row?.securedAt ? new Date(row.securedAt).toISOString() : null,
       pendingHoldActive: isPending,
-      isCurrentUser: Boolean(user && uid === user.id),
+      isCurrentUser: isViewerSeat,
       myInterestStatus: seatInterest ? seatInterest.status : "none",
     };
   });
 
   const occupiedCount = seats.filter((s) => s.status === "occupied").length;
   const vacantCount = TWELVE_CHIEF_SEATS.length - occupiedCount;
-  const currentUserSeat = user ? seats.find((s) => s.userId === user.id) || null : null;
+  const currentUserSeat = user ? seats.find((s) => s.isCurrentUser) || null : null;
 
   let currentUserCode: string | null = null;
   if (user) {
@@ -955,7 +1027,9 @@ export async function adminGetChiefsManagementAction(clientToken?: string) {
 
   const seats = TWELVE_CHIEF_SEATS.map((def) => {
     const row = (seatRows as any[]).find((r) => Number(r.seatNumber) === def.seatNumber);
-    const isOccupied = String(row?.status || "").toLowerCase() === "occupied" && Boolean(row?.userId);
+    const isOccupied =
+      String(row?.status || "").toLowerCase() === "occupied" &&
+      (Boolean(row?.userId) || Boolean(row?.memberEmail));
     const uid = row?.userId ? Number(row.userId) : null;
     return {
       seatNumber: def.seatNumber,
@@ -1081,5 +1155,97 @@ export async function adminReviewChiefInterestAction(input: {
       input.decision === "approved"
         ? `Confirmed interest for ${interest.memberName} (${interest.membershipCode}) on Chair ${interest.seatNumber}. Endowment amount is now revealed to this user.`
         : `Declined interest request from ${interest.memberName} for Chair ${interest.seatNumber}.`,
+  };
+}
+
+export async function adminAssignChiefSeatAction(input: {
+  seatNumber: number;
+  memberEmail: string;
+  pledgeStatement?: string;
+  clientToken?: string;
+}) {
+  await ensureChiefsSchema();
+  const admin = await getCurrentUser(input.clientToken);
+  if (!admin || !checkIsAdmin(admin)) {
+    return { success: false, error: "Unauthorized: Administrator permissions required." };
+  }
+
+  const seatNumber = Number(input.seatNumber);
+  if (!Number.isInteger(seatNumber) || seatNumber < 1 || seatNumber > 12) {
+    return { success: false, error: "Please select a valid chair between Chair 01 and Chair 12." };
+  }
+
+  const email = String(input.memberEmail || "").trim().toLowerCase();
+  if (!email || !email.includes("@")) {
+    return { success: false, error: "Please enter a valid member email address." };
+  }
+
+  const matchedUsers = (await prisma
+    .$queryRawUnsafe<any[]>(
+      `SELECT id, name, email, referralCode FROM users WHERE LOWER(email) = ? LIMIT 1`,
+      email
+    )
+    .catch(() => [])) as any[];
+  const targetUser = matchedUsers?.[0];
+  const membershipCode = targetUser
+    ? resolveMemberCode({ id: Number(targetUser.id), referralCode: targetUser.referralCode })
+    : `ROX-10${String(seatNumber).padStart(2, "0")}`;
+  const memberName = (targetUser?.name || email.split("@")[0]).trim();
+  const cleanPledge = input.pledgeStatement
+    ? String(input.pledgeStatement).trim().slice(0, 400)
+    : null;
+
+  await prisma.$executeRawUnsafe(
+    `UPDATE council_chiefs_seats
+     SET status = 'occupied',
+         userId = ?,
+         memberName = ?,
+         memberEmail = ?,
+         membershipCode = ?,
+         paymentReference = ?,
+         pledgeStatement = COALESCE(?, pledgeStatement),
+         securedAt = NOW(),
+         pendingUserId = NULL,
+         pendingReference = NULL,
+         pendingStartedAt = NULL
+     WHERE seatNumber = ?`,
+    targetUser?.id ? Number(targetUser.id) : null,
+    memberName,
+    email,
+    membershipCode,
+    `admin_assign_seat${seatNumber}_${Date.now()}`,
+    cleanPledge,
+    seatNumber
+  );
+
+  if (targetUser?.id) {
+    await prisma
+      .$executeRawUnsafe(
+        `UPDATE users SET referralCode = ? WHERE id = ? AND (referralCode IS NULL OR referralCode = '' OR referralCode = 'ROX-MEMBERSHIP')`,
+        membershipCode,
+        Number(targetUser.id)
+      )
+      .catch(() => {});
+
+    const seatDef = TWELVE_CHIEF_SEATS.find((s) => s.seatNumber === seatNumber);
+    await prisma.notification
+      .create({
+        data: {
+          userId: Number(targetUser.id),
+          title: `Council Chair ${seatNumber} Assigned`,
+          body: `You have been seated as Chief on ${seatDef?.seatTitle || `Chair ${seatNumber}`} with Membership Code ${membershipCode}.`,
+        },
+      })
+      .catch(() => {});
+  }
+
+  try {
+    revalidatePath("/workspace");
+    revalidatePath("/admin");
+  } catch {}
+
+  return {
+    success: true,
+    message: `Chair ${String(seatNumber).padStart(2, "0")} assigned to ${memberName} (${email}) with code ${membershipCode}.`,
   };
 }
