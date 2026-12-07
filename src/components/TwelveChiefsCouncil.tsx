@@ -4,16 +4,15 @@ import React, { useCallback, useEffect, useState } from "react";
 import {
   Award,
   CheckCircle2,
+  Clock,
   Crown,
   Landmark,
   Lock,
   RefreshCw,
   Scale,
   ScrollText,
-  Shield,
+  Send,
   ShieldCheck,
-  Sparkles,
-  Users,
   X,
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,10 +21,10 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import {
-  CHIEFS_DONATION_USD,
   formatNairaWhole,
   formatUsd,
   resolveMemberCode,
+  type ChiefSeatInterestRecord,
   type ChiefSeatRecord,
 } from "@/lib/chiefs-constants";
 
@@ -37,14 +36,16 @@ interface TwelveChiefsCouncilProps {
 
 interface ChiefsOverviewState {
   seats: ChiefSeatRecord[];
+  myInterests: ChiefSeatInterestRecord[];
   summary: {
     totalSeats: number;
     occupiedCount: number;
     vacantCount: number;
-    donationUsd: number;
-    donationNgn: number;
-    fxRate: number;
-    totalEndowmentUsd: number;
+    canSeeAmount: boolean;
+    donationUsd: number | null;
+    donationNgn: number | null;
+    fxRate: number | null;
+    totalEndowmentUsd: number | null;
   };
   currentUserSeat: ChiefSeatRecord | null;
   currentUserCode: string | null;
@@ -59,9 +60,10 @@ export function TwelveChiefsCouncil({
   const [loading, setLoading] = useState(true);
   const [verifying, setVerifying] = useState(false);
 
-  // Modal state for claiming a vacant seat or viewing an occupied Chief dossier
+  // Modal state
   const [selectedSeat, setSelectedSeat] = useState<ChiefSeatRecord | null>(null);
   const [pledgeStatement, setPledgeStatement] = useState("");
+  const [motivationNote, setMotivationNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   const getToken = () =>
@@ -80,6 +82,7 @@ export function TwelveChiefsCouncil({
       if (json?.success && Array.isArray(json.seats)) {
         setData({
           seats: json.seats,
+          myInterests: json.myInterests || [],
           summary: json.summary,
           currentUserSeat: json.currentUserSeat || null,
           currentUserCode: json.currentUserCode || null,
@@ -129,7 +132,7 @@ export function TwelveChiefsCouncil({
             await fetchOverview();
             invalidate?.member?.home?.invalidate?.();
           } else {
-            toast.error(json?.error || "Could not verify Council seat donation.");
+            toast.error(json?.error || "Could not verify Council seat settlement.");
           }
           params.delete("reference");
           params.delete("trxref");
@@ -155,14 +158,63 @@ export function TwelveChiefsCouncil({
   }, [fetchOverview, invalidate]);
 
   const handleOpenSeat = (seat: ChiefSeatRecord) => {
-    setPledgeStatement("");
+    const existingInterest = (data?.myInterests || []).find((i) => i.seatNumber === seat.seatNumber);
+    setPledgeStatement(existingInterest?.pledgeStatement || "");
+    setMotivationNote(existingInterest?.motivationNote || "");
     setSelectedSeat(seat);
+  };
+
+  const handleSubmitInterest = async () => {
+    if (!selectedSeat || selectedSeat.status === "occupied") return;
+    if (demoMode) {
+      toast.info("Please sign in to submit an interest request for a Council seat.");
+      window.dispatchEvent(new CustomEvent("open-auth-modal", { detail: { mode: "signin" } }));
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const token = getToken();
+      const res = await fetch("/api/chiefs", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          action: "express_interest",
+          seatNumber: selectedSeat.seatNumber,
+          pledgeStatement: pledgeStatement.trim() || undefined,
+          motivationNote: motivationNote.trim() || undefined,
+          clientToken: token,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json?.success) {
+        if (json?.needLogin) {
+          window.dispatchEvent(new CustomEvent("open-auth-modal", { detail: { mode: "signin" } }));
+        }
+        toast.error(json?.error || "Unable to submit interest request.");
+        return;
+      }
+
+      toast.success(
+        json.message ||
+          `Interest request submitted for Chair ${selectedSeat.seatNumber}. Endowment terms will be revealed once confirmed by Administration.`
+      );
+      setSelectedSeat(null);
+      await fetchOverview();
+    } catch (err: any) {
+      toast.error(err?.message || "Unexpected error while submitting interest request.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleSecureSeat = async () => {
     if (!selectedSeat || selectedSeat.status === "occupied") return;
     if (demoMode) {
-      toast.info("Please sign in to your member account to take a seat on the Council.");
+      toast.info("Please sign in to complete your Council seat endowment.");
       window.dispatchEvent(new CustomEvent("open-auth-modal", { detail: { mode: "signin" } }));
       return;
     }
@@ -190,36 +242,43 @@ export function TwelveChiefsCouncil({
         if (json?.needLogin) {
           window.dispatchEvent(new CustomEvent("open-auth-modal", { detail: { mode: "signin" } }));
         }
-        toast.error(json?.error || "Unable to initiate $2,000 seat donation.");
+        toast.error(json?.error || "Unable to initiate seat settlement.");
         return;
       }
 
       if (json.authorization_url) {
-        toast.loading("Redirecting to Paystack to complete $2,000 seat endowment…");
+        toast.loading("Redirecting to Paystack to complete seat endowment…");
         window.location.assign(json.authorization_url);
       } else {
         toast.error("Paystack checkout URL was not returned.");
       }
     } catch (err: any) {
-      toast.error(err?.message || "Unexpected error while initiating donation.");
+      toast.error(err?.message || "Unexpected error while initiating settlement.");
     } finally {
       setSubmitting(false);
     }
   };
 
   const seats = data?.seats || [];
+  const myInterests = data?.myInterests || [];
   const summary = data?.summary || {
     totalSeats: 12,
     occupiedCount: 0,
     vacantCount: 12,
-    donationUsd: CHIEFS_DONATION_USD,
-    donationNgn: CHIEFS_DONATION_USD * 1600,
-    fxRate: 1600,
-    totalEndowmentUsd: 0,
+    canSeeAmount: false,
+    donationUsd: null,
+    donationNgn: null,
+    fxRate: null,
+    totalEndowmentUsd: null,
   };
   const currentUserSeat = data?.currentUserSeat || null;
   const memberCodePreview =
     data?.currentUserCode || resolveMemberCode({ id: user?.id, referralCode: user?.referralCode });
+
+  const selectedSeatInterest = selectedSeat
+    ? myInterests.find((i) => i.seatNumber === selectedSeat.seatNumber) || null
+    : null;
+  const approvedInterests = myInterests.filter((i) => i.status === "approved");
 
   return (
     <div className="space-y-8">
@@ -245,13 +304,12 @@ export function TwelveChiefsCouncil({
               The 12 Chiefs sit at the royal council table as esteemed{" "}
               <strong className="text-amber-200">co-decision makers</strong> in the Rox Tech &amp;
               Techperty ecosystem. Honored and respected across the community, each Chair is marked by
-              its holder&apos;s permanent Membership Code and secured through a{" "}
-              <strong className="text-amber-300">{formatUsd(summary.donationUsd)} USD</strong>{" "}
-              stewardship endowment.
+              its holder&apos;s permanent Membership Code and secured through an exclusive
+              stewardship endowment disclosed upon Administration confirmation.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-2 gap-3 shrink-0 w-full lg:w-auto lg:min-w-[340px]">
+          <div className="grid grid-cols-2 gap-3 shrink-0 w-full lg:w-auto lg:min-w-[340px]">
             <div className="rounded-2xl border border-amber-300/30 bg-white/5 p-3.5 backdrop-blur-xs">
               <div className="text-xs font-medium text-amber-200/80">Council Attendance</div>
               <div className="mt-1 text-xl font-extrabold text-white">
@@ -263,13 +321,29 @@ export function TwelveChiefsCouncil({
             </div>
 
             <div className="rounded-2xl border border-amber-300/30 bg-white/5 p-3.5 backdrop-blur-xs">
-              <div className="text-xs font-medium text-amber-200/80">Seat Endowment</div>
-              <div className="mt-1 text-xl font-extrabold text-amber-300">
-                {formatUsd(summary.donationUsd)} USD
+              <div className="text-xs font-medium text-amber-200/80">
+                {summary.canSeeAmount ? "Confirmed Endowment" : "Seat Qualification"}
               </div>
-              <div className="mt-0.5 text-xs text-purple-200/80">
-                ≈ {formatNairaWhole(summary.donationNgn)} via Paystack
-              </div>
+              {summary.canSeeAmount && summary.donationUsd !== null ? (
+                <>
+                  <div className="mt-1 text-xl font-extrabold text-amber-300">
+                    {formatUsd(summary.donationUsd)} USD
+                  </div>
+                  <div className="mt-0.5 text-xs text-purple-200/80">
+                    ≈ {formatNairaWhole(summary.donationNgn || 0)} via Paystack
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="mt-1 text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-1.5">
+                    <Lock className="h-4 w-4 shrink-0" />
+                    <span>By Approval</span>
+                  </div>
+                  <div className="mt-0.5 text-xs text-purple-200/80">
+                    Terms revealed after Admin confirmation
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -296,6 +370,39 @@ export function TwelveChiefsCouncil({
             </Badge>
           </div>
         )}
+
+        {/* Approved Seat Banner revealing endowment terms to confirmed applicants */}
+        {!currentUserSeat && approvedInterests.length > 0 && summary.donationUsd !== null && (
+          <div className="relative z-10 mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-emerald-400/50 bg-emerald-500/15 px-4 py-3">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-400 text-slate-950 shadow-md">
+                <CheckCircle2 className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="text-xs font-bold uppercase tracking-wider text-emerald-200">
+                  Administration Confirmed Your Interest Request
+                </div>
+                <div className="text-sm font-bold text-white">
+                  Chair {String(approvedInterests[0].seatNumber).padStart(2, "0")} approved · Required
+                  Endowment: <span className="text-amber-300">{formatUsd(summary.donationUsd)} USD</span>{" "}
+                  ({formatNairaWhole(summary.donationNgn || 0)})
+                </div>
+              </div>
+            </div>
+            <Button
+              size="sm"
+              onClick={() => {
+                const targetSeat = seats.find(
+                  (s) => s.seatNumber === approvedInterests[0].seatNumber
+                );
+                if (targetSeat) handleOpenSeat(targetSeat);
+              }}
+              className="rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shrink-0"
+            >
+              Complete Seat Endowment
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* Verification indicator */}
@@ -303,7 +410,7 @@ export function TwelveChiefsCouncil({
         <Card className="border-amber-300 bg-amber-50 p-4">
           <div className="flex items-center gap-3 text-sm font-semibold text-amber-950">
             <RefreshCw className="h-4 w-4 animate-spin text-amber-700" />
-            Verifying your $2,000 Council Seat endowment with Paystack…
+            Verifying your Council Seat settlement with Paystack…
           </div>
         </Card>
       )}
@@ -317,8 +424,9 @@ export function TwelveChiefsCouncil({
               <span>The Regal Council Table &amp; 12 Sovereign Seats</span>
             </CardTitle>
             <CardDescription className="text-xs sm:text-sm text-purple-200/80 mt-1">
-              Click any vacant throne to endow {formatUsd(summary.donationUsd)} and engrave your
-              Membership Code, or click a seated Chief&apos;s chair to inspect their dossier.
+              Click any open throne to submit an interest request (endowment details are revealed once
+              Administration confirms your request), or click a seated Chief&apos;s chair to view
+              their dossier.
             </CardDescription>
           </div>
 
@@ -338,7 +446,6 @@ export function TwelveChiefsCouncil({
           {/* DESKTOP / LARGE TABLET INTERACTIVE 12-SEAT POLAR TABLE */}
           <div className="hidden lg:block">
             <div className="relative mx-auto w-full max-w-[1140px] h-[760px] rounded-[36px] border border-amber-400/20 bg-[radial-gradient(circle_at_center,rgba(245,158,11,0.12)_0%,rgba(88,28,135,0.18)_45%,rgba(7,3,17,0.95)_85%)] shadow-inner">
-              {/* Outer Royal Halo Ring */}
               <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[78%] h-[76%] rounded-full border border-dashed border-amber-300/20" />
 
               {/* Spoke Lines from Center to All 12 Seats */}
@@ -375,7 +482,6 @@ export function TwelveChiefsCouncil({
                 <div className="pointer-events-none absolute inset-2.5 rounded-[999px] border border-amber-300/40" />
 
                 <div className="relative z-10 flex flex-col items-center space-y-2">
-                  {/* Brand Logo in High-Contrast Light Crest per Brand Guidelines */}
                   <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/95 p-1.5 shadow-md border border-amber-200">
                     <img
                       src="/rox-tech-logo.png"
@@ -404,6 +510,8 @@ export function TwelveChiefsCouncil({
                 const topPct = 50 + 39 * Math.sin(angle);
                 const isOccupied = seat.status === "occupied";
                 const isPending = seat.status === "pending";
+                const isApprovedForMe = seat.myInterestStatus === "approved";
+                const isInterestPendingForMe = seat.myInterestStatus === "pending";
 
                 return (
                   <button
@@ -416,8 +524,8 @@ export function TwelveChiefsCouncil({
                         ? "border-2 border-amber-300 bg-gradient-to-b from-amber-500/30 via-[#2a124d] to-[#120726] shadow-[0_0_28px_rgba(251,191,36,0.45)]"
                         : isOccupied
                         ? "border-amber-400/80 bg-gradient-to-b from-[#2b1350] via-[#1b0b36] to-[#0e051f] shadow-[0_8px_24px_rgba(245,158,11,0.2)]"
-                        : isPending
-                        ? "border-amber-300/50 bg-[#1a0d33]/90"
+                        : isApprovedForMe
+                        ? "border-2 border-emerald-400 bg-gradient-to-b from-emerald-950/80 via-[#160b33] to-[#0d051f] shadow-[0_0_22px_rgba(16,185,129,0.3)]"
                         : "border-dashed border-amber-300/40 bg-[#14082b]/90 hover:border-amber-300 hover:bg-[#1e0c3f]"
                     }`}
                   >
@@ -435,12 +543,22 @@ export function TwelveChiefsCouncil({
                         className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
                           isOccupied
                             ? "bg-emerald-500/20 text-emerald-200 border border-emerald-400/30"
-                            : isPending
+                            : isApprovedForMe
+                            ? "bg-emerald-400 text-slate-950 font-bold"
+                            : isInterestPendingForMe || isPending
                             ? "bg-amber-500/20 text-amber-200"
                             : "bg-white/10 text-purple-200"
                         }`}
                       >
-                        {isOccupied ? "Seated" : isPending ? "Held" : "Open"}
+                        {isOccupied
+                          ? "Seated"
+                          : isApprovedForMe
+                          ? "Approved"
+                          : isInterestPendingForMe
+                          ? "In Review"
+                          : isPending
+                          ? "Held"
+                          : "Open"}
                       </span>
                     </div>
 
@@ -456,10 +574,18 @@ export function TwelveChiefsCouncil({
                     ) : (
                       <div className="mt-2 space-y-1 text-center">
                         <div className="rounded-lg border border-dashed border-purple-300/30 bg-white/5 px-2 py-1 font-mono text-xs font-semibold text-purple-200/80">
-                          Awaiting Code
+                          {isApprovedForMe && seat.donationUsd
+                            ? `${formatUsd(seat.donationUsd)} Approved`
+                            : "Awaiting Code"}
                         </div>
                         <div className="text-xs font-bold text-amber-300 group-hover:text-amber-200">
-                          {isPending ? "Checkout Active" : `Take Seat · ${formatUsd(summary.donationUsd)}`}
+                          {isApprovedForMe
+                            ? "Complete Endowment"
+                            : isInterestPendingForMe
+                            ? "Awaiting Admin"
+                            : isPending
+                            ? "Checkout Active"
+                            : "Request Seat"}
                         </div>
                       </div>
                     )}
@@ -486,7 +612,8 @@ export function TwelveChiefsCouncil({
                 {summary.occupiedCount} of 12 Sovereign Seats Occupied
               </div>
               <p className="text-xs text-purple-200/80 mt-1">
-                Tap any chair below to inspect a Chief&apos;s membership code or secure an open seat.
+                Tap any chair below to inspect a Chief&apos;s membership code or request an open
+                throne.
               </p>
             </div>
 
@@ -494,6 +621,8 @@ export function TwelveChiefsCouncil({
               {seats.map((seat) => {
                 const isOccupied = seat.status === "occupied";
                 const isPending = seat.status === "pending";
+                const isApprovedForMe = seat.myInterestStatus === "approved";
+                const isInterestPendingForMe = seat.myInterestStatus === "pending";
                 return (
                   <button
                     key={seat.seatNumber}
@@ -504,6 +633,8 @@ export function TwelveChiefsCouncil({
                         ? "border-2 border-amber-300 bg-gradient-to-br from-amber-500/25 via-[#251047] to-[#120726]"
                         : isOccupied
                         ? "border-amber-400/70 bg-gradient-to-br from-[#251047] to-[#120726]"
+                        : isApprovedForMe
+                        ? "border-2 border-emerald-400 bg-gradient-to-br from-emerald-950/70 to-[#120726]"
                         : "border-dashed border-amber-300/40 bg-[#14082b]/90 hover:border-amber-300"
                     }`}
                   >
@@ -516,12 +647,22 @@ export function TwelveChiefsCouncil({
                         className={
                           isOccupied
                             ? "border-0 bg-emerald-500/20 text-emerald-200 text-xs"
-                            : isPending
+                            : isApprovedForMe
+                            ? "border-0 bg-emerald-400 text-slate-950 font-bold text-xs"
+                            : isInterestPendingForMe || isPending
                             ? "border-0 bg-amber-500/20 text-amber-200 text-xs"
                             : "border-0 bg-white/10 text-purple-200 text-xs"
                         }
                       >
-                        {isOccupied ? "Seated" : isPending ? "Held" : "Open Seat"}
+                        {isOccupied
+                          ? "Seated"
+                          : isApprovedForMe
+                          ? "Approved"
+                          : isInterestPendingForMe
+                          ? "In Review"
+                          : isPending
+                          ? "Held"
+                          : "Open Seat"}
                       </Badge>
                     </div>
 
@@ -540,9 +681,17 @@ export function TwelveChiefsCouncil({
                       </div>
                     ) : (
                       <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-dashed border-purple-300/30 bg-white/5 px-3 py-2">
-                        <span className="text-xs text-purple-200/80">Code slot open</span>
+                        <span className="text-xs text-purple-200/80">
+                          {isApprovedForMe && seat.donationUsd
+                            ? `${formatUsd(seat.donationUsd)} Approved`
+                            : "Code slot open"}
+                        </span>
                         <span className="text-xs font-bold text-amber-300 shrink-0">
-                          {formatUsd(summary.donationUsd)} Seat
+                          {isApprovedForMe
+                            ? "Proceed to Pay"
+                            : isInterestPendingForMe
+                            ? "Under Review"
+                            : "Request Seat"}
                         </span>
                       </div>
                     )}
@@ -587,13 +736,11 @@ export function TwelveChiefsCouncil({
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-950 text-amber-300">
               <Award className="h-5 w-5" />
             </div>
-            <h3 className="text-sm font-bold text-slate-950">
-              {formatUsd(summary.donationUsd)} Seat Endowment
-            </h3>
+            <h3 className="text-sm font-bold text-slate-950">Admin-Confirmed Seat Endowment</h3>
             <p className="text-xs leading-relaxed text-slate-600">
-              Securing a vacant throne requires a one-time {formatUsd(summary.donationUsd)} USD (
-              {formatNairaWhole(summary.donationNgn)}) Paystack endowment supporting long-term
-              community infrastructure and stewardship.
+              {summary.canSeeAmount && summary.donationUsd !== null
+                ? `Your request has been confirmed. Securing an approved throne requires a ${formatUsd(summary.donationUsd)} USD (${formatNairaWhole(summary.donationNgn || 0)}) Paystack endowment.`
+                : "Securing an open throne begins by submitting a Seat Interest Request. Endowment terms and settlement checkout are privately revealed only after Administration confirms your request."}
             </p>
           </CardContent>
         </Card>
@@ -628,6 +775,8 @@ export function TwelveChiefsCouncil({
                 {seats.map((seat) => {
                   const isOccupied = seat.status === "occupied";
                   const isPending = seat.status === "pending";
+                  const isApprovedForMe = seat.myInterestStatus === "approved";
+                  const isInterestPendingForMe = seat.myInterestStatus === "pending";
                   return (
                     <tr
                       key={`roster-${seat.seatNumber}`}
@@ -675,9 +824,17 @@ export function TwelveChiefsCouncil({
                           <Badge className="border-0 bg-emerald-100 text-emerald-800 font-semibold text-xs">
                             Occupied · Honored
                           </Badge>
+                        ) : isApprovedForMe ? (
+                          <Badge className="border-0 bg-emerald-600 text-white font-semibold text-xs">
+                            Approved for Checkout
+                          </Badge>
+                        ) : isInterestPendingForMe ? (
+                          <Badge className="border-0 bg-amber-100 text-amber-800 font-semibold text-xs">
+                            Interest Under Review
+                          </Badge>
                         ) : isPending ? (
                           <Badge className="border-0 bg-amber-100 text-amber-800 font-semibold text-xs">
-                            Checkout Pending
+                            Checkout Held
                           </Badge>
                         ) : (
                           <Badge className="border border-slate-200 bg-white text-slate-600 text-xs">
@@ -688,15 +845,23 @@ export function TwelveChiefsCouncil({
                       <td className="py-3 px-4 text-right whitespace-nowrap">
                         <Button
                           size="sm"
-                          variant={isOccupied ? "outline" : "default"}
+                          variant={isOccupied ? "outline" : isApprovedForMe ? "default" : "outline"}
                           onClick={() => handleOpenSeat(seat)}
                           className={
                             isOccupied
                               ? "rounded-xl border-slate-200 text-xs"
-                              : "rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 font-bold text-xs"
+                              : isApprovedForMe
+                              ? "rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs"
+                              : "rounded-xl border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-950 font-bold text-xs"
                           }
                         >
-                          {isOccupied ? "View Dossier" : `Take Seat (${formatUsd(summary.donationUsd)})`}
+                          {isOccupied
+                            ? "View Dossier"
+                            : isApprovedForMe && seat.donationUsd
+                            ? `Endow ${formatUsd(seat.donationUsd)}`
+                            : isInterestPendingForMe
+                            ? "Review Status"
+                            : "Request Seat"}
                         </Button>
                       </td>
                     </tr>
@@ -708,7 +873,7 @@ export function TwelveChiefsCouncil({
         </CardContent>
       </Card>
 
-      {/* SEAT INVESTITURE / DOSSIER MODAL */}
+      {/* SEAT INVESTITURE / INTEREST / DOSSIER MODAL */}
       {selectedSeat && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm overflow-y-auto">
           <Card className="w-full max-w-lg border-2 border-amber-400/60 bg-white shadow-2xl overflow-hidden my-auto">
@@ -785,23 +950,41 @@ export function TwelveChiefsCouncil({
                 <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-900">
                   <ShieldCheck className="h-4 w-4 text-emerald-700 shrink-0" />
                   <span>
-                    Endowed with {formatUsd(selectedSeat.donationUsd)} USD · Honored Co-Decision Maker
+                    {selectedSeat.amountRevealed && selectedSeat.donationUsd
+                      ? `Endowed with ${formatUsd(selectedSeat.donationUsd)} USD · Honored Co-Decision Maker`
+                      : "Verified Stewardship Seat · Honored Ecosystem Co-Decision Maker"}
                   </span>
                 </div>
               </CardContent>
-            ) : (
+            ) : selectedSeat.myInterestStatus === "approved" &&
+              selectedSeat.amountRevealed &&
+              selectedSeat.donationUsd ? (
+              /* APPROVED BY ADMIN: NOW REVEAL AMOUNT & PAYSTACK CHECKOUT */
               <CardContent className="p-6 space-y-4">
+                <div className="rounded-2xl border border-emerald-300 bg-emerald-50 p-4 flex items-start gap-3">
+                  <CheckCircle2 className="h-5 w-5 text-emerald-700 shrink-0 mt-0.5" />
+                  <div className="text-xs text-emerald-950">
+                    <div className="font-bold">Interest Confirmed by Administration</div>
+                    <div className="mt-0.5">
+                      Your request for Chair {selectedSeat.seatNumber} has been approved. Complete the
+                      endowment below to take your seat permanently.
+                    </div>
+                  </div>
+                </div>
+
                 <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 space-y-2">
                   <div className="flex items-center justify-between text-xs font-bold text-amber-950">
-                    <span>Required Seat Endowment</span>
+                    <span>Confirmed Seat Endowment</span>
                     <span className="text-base font-extrabold text-amber-800">
-                      {formatUsd(summary.donationUsd)} USD
+                      {formatUsd(selectedSeat.donationUsd)} USD
                     </span>
                   </div>
                   <div className="text-xs text-amber-900/90">
                     Settled via secure Paystack checkout at{" "}
-                    <strong>{formatNairaWhole(summary.donationNgn)} NGN</strong> (rate: ₦
-                    {summary.fxRate.toLocaleString()}/USD).
+                    <strong>
+                      {formatNairaWhole(selectedSeat.donationNgn || summary.donationNgn || 0)} NGN
+                    </strong>
+                    {summary.fxRate ? ` (rate: ₦${summary.fxRate.toLocaleString()}/USD)` : ""}.
                   </div>
                 </div>
 
@@ -827,7 +1010,7 @@ export function TwelveChiefsCouncil({
                     value={pledgeStatement}
                     onChange={(e) => setPledgeStatement(e.target.value)}
                     placeholder="Share a brief stewardship vision as an Ecosystem Co-Decision Maker..."
-                    rows={3}
+                    rows={2}
                     maxLength={400}
                     className="rounded-xl border-slate-200 text-xs"
                   />
@@ -857,7 +1040,143 @@ export function TwelveChiefsCouncil({
                         ? "Connecting to Paystack…"
                         : selectedSeat.pendingHoldActive
                         ? "Seat Reservation Currently Held"
-                        : `Donate ${formatUsd(summary.donationUsd)} & Secure Chair ${selectedSeat.seatNumber}`}
+                        : `Donate ${formatUsd(selectedSeat.donationUsd)} & Secure Chair ${selectedSeat.seatNumber}`}
+                    </Button>
+                  </div>
+                )}
+              </CardContent>
+            ) : selectedSeat.myInterestStatus === "pending" ? (
+              /* PENDING ADMIN REVIEW: AMOUNT HIDDEN */
+              <CardContent className="p-6 space-y-4">
+                <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 flex items-start gap-3">
+                  <Clock className="h-5 w-5 text-amber-700 shrink-0 mt-0.5" />
+                  <div className="text-xs text-amber-950 space-y-1">
+                    <div className="font-bold">Interest Request Pending Admin Confirmation</div>
+                    <p>
+                      Your application for Chair {selectedSeat.seatNumber} is currently under review
+                      by Ecosystem Administration. The confidential seat endowment amount and Paystack
+                      settlement link will be revealed here immediately once confirmed.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <div className="font-semibold text-slate-700">Applicant Membership Code</div>
+                    <div className="text-slate-500 mt-0.5">
+                      Submitted on{" "}
+                      {selectedSeatInterest?.createdAt
+                        ? new Date(selectedSeatInterest.createdAt).toLocaleDateString("en-NG", {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                          })
+                        : "Recently"}
+                    </div>
+                  </div>
+                  <span className="rounded-lg border border-purple-200 bg-white px-3 py-1.5 font-mono text-sm font-extrabold text-purple-900">
+                    {memberCodePreview}
+                  </span>
+                </div>
+
+                <Button
+                  variant="outline"
+                  onClick={() => setSelectedSeat(null)}
+                  className="w-full rounded-xl text-xs font-semibold"
+                >
+                  Close
+                </Button>
+              </CardContent>
+            ) : (
+              /* INITIAL / REJECTED INTEREST REQUEST FORM: AMOUNT HIDDEN */
+              <CardContent className="p-6 space-y-4">
+                {selectedSeat.myInterestStatus === "rejected" && (
+                  <div className="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-900 space-y-1">
+                    <div className="font-bold">Previous Request Was Declined</div>
+                    {selectedSeatInterest?.adminNotes && (
+                      <div>Admin Note: {selectedSeatInterest.adminNotes}</div>
+                    )}
+                    <div>You may update your statement and submit a new interest request below.</div>
+                  </div>
+                )}
+
+                <div className="rounded-2xl border border-purple-200 bg-purple-50/70 p-4 flex items-start gap-3">
+                  <Lock className="h-4 w-4 text-purple-700 shrink-0 mt-0.5" />
+                  <div className="text-xs text-purple-950 space-y-1">
+                    <div className="font-bold">Confidential Stewardship Endowment</div>
+                    <p className="text-purple-900/90">
+                      To preserve the dignity and exclusivity of the Council, seat endowment terms
+                      are only disclosed privately after Ecosystem Administration reviews and confirms
+                      your interest request.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <div className="font-semibold text-slate-700">
+                      Membership Code for Seat Reservation
+                    </div>
+                    <div className="text-slate-500 mt-0.5">
+                      Will be linked to Chair #{selectedSeat.seatNumber} upon approval &amp; investiture
+                    </div>
+                  </div>
+                  <span className="rounded-lg border border-purple-200 bg-white px-3 py-1.5 font-mono text-sm font-extrabold text-purple-900">
+                    {memberCodePreview}
+                  </span>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-slate-700">
+                    Why do you wish to join the Council of 12 Chiefs? *
+                  </label>
+                  <Textarea
+                    value={motivationNote}
+                    onChange={(e) => setMotivationNote(e.target.value)}
+                    placeholder="Briefly share your background, leadership contributions, or ecosystem commitment..."
+                    rows={3}
+                    maxLength={600}
+                    className="rounded-xl border-slate-200 text-xs"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-slate-700">
+                    Chief Governance Decree / Vision Statement (Optional)
+                  </label>
+                  <Textarea
+                    value={pledgeStatement}
+                    onChange={(e) => setPledgeStatement(e.target.value)}
+                    placeholder="Your formal stewardship motto or focus for this Council chair..."
+                    rows={2}
+                    maxLength={400}
+                    className="rounded-xl border-slate-200 text-xs"
+                  />
+                </div>
+
+                {currentUserSeat ? (
+                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-semibold text-amber-900">
+                    You already occupy Chair {currentUserSeat.seatNumber} (
+                    {currentUserSeat.membershipCode}). Each Chief holds one Council chair.
+                  </div>
+                ) : (
+                  <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
+                    <Button
+                      variant="outline"
+                      onClick={() => setSelectedSeat(null)}
+                      className="rounded-xl text-xs font-semibold sm:w-auto"
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      disabled={submitting || !motivationNote.trim()}
+                      onClick={handleSubmitInterest}
+                      className="flex-1 rounded-xl bg-[#071b42] hover:bg-[#0c2961] text-white font-bold text-xs shadow-md"
+                    >
+                      <Send className="mr-1.5 h-3.5 w-3.5" />
+                      {submitting
+                        ? "Submitting Request…"
+                        : `Submit Interest Request for Chair ${selectedSeat.seatNumber}`}
                     </Button>
                   </div>
                 )}

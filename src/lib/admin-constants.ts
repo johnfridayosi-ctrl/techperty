@@ -92,6 +92,7 @@ export const ALL_ROLES_WITH_MEMBER = [
 export type AdminModuleKey =
   | "overview"
   | "members"
+  | "chiefs_council"
   | "plans"
   | "subscriptions"
   | "financial_records"
@@ -119,6 +120,7 @@ export const ROLE_PERMISSIONS: Record<AdminRoleKey, AdminModuleKey[]> = {
   super_admin: [
     "overview",
     "members",
+    "chiefs_council",
     "plans",
     "subscriptions",
     "financial_records",
@@ -145,6 +147,7 @@ export const ROLE_PERMISSIONS: Record<AdminRoleKey, AdminModuleKey[]> = {
   admin: [
     "overview",
     "members",
+    "chiefs_council",
     "plans",
     "subscriptions",
     "financial_records",
@@ -170,6 +173,7 @@ export const ROLE_PERMISSIONS: Record<AdminRoleKey, AdminModuleKey[]> = {
   ],
   finance_admin: [
     "overview",
+    "chiefs_council",
     "financial_records",
     "wallet_ledger",
     "community_pool",
@@ -185,6 +189,7 @@ export const ROLE_PERMISSIONS: Record<AdminRoleKey, AdminModuleKey[]> = {
   membership_manager: [
     "overview",
     "members",
+    "chiefs_council",
     "plans",
     "subscriptions",
     "points",

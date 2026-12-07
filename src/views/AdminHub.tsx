@@ -23,6 +23,7 @@ import {
   CircleDollarSign,
   Compass,
   CreditCard,
+  Crown,
   ExternalLink,
   Eye,
   EyeOff,
@@ -72,6 +73,7 @@ import { AdminAuditLogs } from "@/components/admin/AdminAuditLogs";
 import { AdminSettings } from "@/components/admin/AdminSettings";
 import { AdminMentorsManagement } from "@/components/admin/AdminMentorsManagement";
 import { AdminCommunityPoolManagement } from "@/components/admin/AdminCommunityPoolManagement";
+import { AdminChiefsManagement } from "@/components/admin/AdminChiefsManagement";
 import { canAccessModule, ADMIN_ROLES, AdminRoleKey } from "@/lib/admin-constants";
 
 export const ADMIN_NAV_SECTIONS = [
@@ -80,6 +82,7 @@ export const ADMIN_NAV_SECTIONS = [
     items: [
       { id: "overview", label: "Master Dashboard", icon: LayoutDashboard, moduleId: "master_dashboard" },
       { id: "members", label: "Members Directory", icon: Users, moduleId: "members" },
+      { id: "chiefs", label: "Council of 12 Chiefs", icon: Crown, moduleId: "chiefs_council" },
     ],
   },
   {
@@ -136,6 +139,7 @@ export const ADMIN_NAV_SECTIONS = [
 export type Tab =
   | "overview"
   | "members"
+  | "chiefs"
   | "financial-records"
   | "wallet-ledger"
   | "community-pool"
@@ -597,6 +601,7 @@ function AdminHub() {
   const TAB_MODULE_MAP: Record<Tab, any> = {
     overview: "master_dashboard",
     members: "members",
+    chiefs: "chiefs_council",
     "financial-records": "financial_records",
     "wallet-ledger": "wallet_ledger",
     "community-pool": "community_pool",
@@ -815,6 +820,8 @@ function AdminHub() {
               {tab === "overview" && <AdminMasterDashboard onNavigateTab={(t: string) => navigateToTab(t as Tab)} currentUser={user} />}
 
               {tab === "members" && <AdminMembersManagement currentUser={user} />}
+
+              {tab === "chiefs" && <AdminChiefsManagement />}
 
               {tab === "financial-records" && <AdminFinanceManagement userRole={userAdminRole} isOwner={isOwner} />}
 

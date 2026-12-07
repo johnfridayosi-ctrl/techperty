@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { COOKIE_NAME } from "@shared/const";
 import {
+  adminGetChiefsManagementAction,
+  adminReviewChiefInterestAction,
   getChiefsCouncilOverviewAction,
   initializeChiefSeatDonationAction,
+  submitChiefSeatInterestAction,
   verifyChiefSeatPaymentAction,
 } from "@/actions/chiefs";
 
@@ -32,6 +35,16 @@ export async function POST(req: NextRequest) {
     const action = String(body.action || "overview");
     const clientToken = resolveToken(req, body);
 
+    if (action === "express_interest") {
+      const res = await submitChiefSeatInterestAction({
+        seatNumber: Number(body.seatNumber),
+        pledgeStatement: body.pledgeStatement,
+        motivationNote: body.motivationNote,
+        clientToken,
+      });
+      return NextResponse.json(res, { status: res.success ? 200 : res.needLogin ? 401 : 400 });
+    }
+
     if (action === "initialize") {
       const host = req.headers.get("host") || "techperty.roxtech.org";
       const protocol =
@@ -52,6 +65,21 @@ export async function POST(req: NextRequest) {
     if (action === "verify") {
       const res = await verifyChiefSeatPaymentAction({
         reference: String(body.reference || ""),
+        clientToken,
+      });
+      return NextResponse.json(res, { status: res.success ? 200 : 400 });
+    }
+
+    if (action === "admin_overview") {
+      const res = await adminGetChiefsManagementAction(clientToken);
+      return NextResponse.json(res, { status: res.success ? 200 : 403 });
+    }
+
+    if (action === "admin_review") {
+      const res = await adminReviewChiefInterestAction({
+        interestId: Number(body.interestId),
+        decision: body.decision === "rejected" ? "rejected" : "approved",
+        adminNotes: body.adminNotes,
         clientToken,
       });
       return NextResponse.json(res, { status: res.success ? 200 : 400 });

@@ -71,6 +71,17 @@ export const TWELVE_CHIEF_SEATS: ChiefSeatDefinition[] = [
   },
 ];
 
+export interface ChiefSeatInterestRecord {
+  id: number;
+  seatNumber: number;
+  status: "pending" | "approved" | "rejected";
+  pledgeStatement: string | null;
+  motivationNote: string | null;
+  adminNotes: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+}
+
 export interface ChiefSeatRecord {
   seatNumber: number;
   seatTitle: string;
@@ -79,12 +90,14 @@ export interface ChiefSeatRecord {
   userId: number | null;
   memberName: string | null;
   membershipCode: string | null;
-  donationUsd: number;
-  donationNgn: number;
+  donationUsd: number | null;
+  donationNgn: number | null;
+  amountRevealed: boolean;
   pledgeStatement: string | null;
   securedAt: string | null;
   pendingHoldActive: boolean;
   isCurrentUser: boolean;
+  myInterestStatus: "none" | "pending" | "approved" | "rejected";
 }
 
 export function formatUsd(amount: number): string {
