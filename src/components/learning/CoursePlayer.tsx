@@ -13,7 +13,6 @@ import {
   Award,
   ChevronRight,
   ChevronDown,
-  Sparkles,
   Star,
   Send,
   Download,
@@ -23,7 +22,6 @@ import {
   User,
   ShieldCheck,
   Check,
-  Bot,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -40,7 +38,6 @@ import {
   CourseReview,
 } from "@/lib/learning-constants";
 import { CertificateViewer } from "./CertificateViewer";
-import { AiLearningAssistant } from "./AiLearningAssistant";
 import { toast } from "sonner";
 
 interface CoursePlayerProps {
@@ -59,7 +56,6 @@ export function CoursePlayer({ courseId, onBack, user }: CoursePlayerProps) {
   // Active lesson state
   const [activeLesson, setActiveLesson] = useState<LmsLesson | null>(null);
   const [activeTab, setActiveTab] = useState<"content" | "quiz" | "assignment" | "reviews">("content");
-  const [showAiAssistant, setShowAiAssistant] = useState(false);
   const [showCertificateModal, setShowCertificateModal] = useState(false);
 
   // Quiz Runner State
@@ -360,17 +356,6 @@ export function CoursePlayer({ courseId, onBack, user }: CoursePlayerProps) {
               {claimingCert ? "Generating..." : "Claim Certificate"}
             </Button>
           ) : null}
-
-          {/* AI Tutor Toggle */}
-          <Button
-            onClick={() => setShowAiAssistant(!showAiAssistant)}
-            variant="outline"
-            size="sm"
-            className="rounded-xl border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100 font-medium text-xs shadow-xs"
-          >
-            <Sparkles className="mr-1.5 h-3.5 w-3.5 text-sky-600" />
-            {showAiAssistant ? "Hide AI Tutor" : "Ask AI Tutor"}
-          </Button>
         </div>
       </div>
 
@@ -838,17 +823,6 @@ export function CoursePlayer({ courseId, onBack, user }: CoursePlayerProps) {
           </Card>
         </div>
       </div>
-
-      {/* Embedded or Slide-over AI Assistant */}
-      {showAiAssistant && (
-        <AiLearningAssistant
-          courseTitle={course.title}
-          lessonTitle={activeLesson?.title}
-          lessonContent={activeLesson?.readingContent || activeLesson?.description}
-          isOpen={showAiAssistant}
-          onClose={() => setShowAiAssistant(false)}
-        />
-      )}
 
       {/* Certificate Modal */}
       {showCertificateModal && certificate && (

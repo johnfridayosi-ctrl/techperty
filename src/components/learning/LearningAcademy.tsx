@@ -48,7 +48,6 @@ import {
 import { CoursePlayer } from "./CoursePlayer";
 import { MentorshipPortal } from "./MentorshipPortal";
 import { CertificateViewer } from "./CertificateViewer";
-import { AiLearningAssistant } from "./AiLearningAssistant";
 import { toast } from "sonner";
 
 interface LearningAcademyProps {
@@ -89,9 +88,6 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
 
   // Active playing course
   const [activeCourseId, setActiveCourseId] = useState<string | null>(null);
-
-  // Global AI Tutor state
-  const [showGlobalAiTutor, setShowGlobalAiTutor] = useState(false);
 
   // Selected certificate preview
   const [previewCert, setPreviewCert] = useState<LmsCertificate | null>(null);
@@ -252,14 +248,6 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
-          <Button
-            onClick={() => setShowGlobalAiTutor(true)}
-            variant="outline"
-            className="flex-1 sm:flex-initial justify-center rounded-xl border-sky-300 bg-sky-50 text-sky-800 hover:bg-sky-100 text-xs font-semibold shadow-xs whitespace-nowrap"
-          >
-            <Sparkles className="mr-1.5 h-3.5 w-3.5 shrink-0 text-sky-600" /> Ask AI Tutor
-          </Button>
-
           <a
             href="/verify-certificate"
             target="_blank"
@@ -872,14 +860,6 @@ export function LearningAcademy({ user, demoMode, invalidate }: LearningAcademyP
             </Card>
           </div>
         </div>
-      )}
-
-      {/* Global AI Learning Tutor Modal */}
-      {showGlobalAiTutor && (
-        <AiLearningAssistant
-          isOpen={showGlobalAiTutor}
-          onClose={() => setShowGlobalAiTutor(false)}
-        />
       )}
     </div>
   );
