@@ -5,6 +5,10 @@ import {
   confirmCommunityPoolPayment,
   markCommunityPoolPaymentFailed,
 } from "@/actions/community-pool";
+import {
+  confirmChiefSeatPayment,
+  markChiefSeatDonationFailed,
+} from "@/actions/chiefs";
 import { prisma } from "@/lib/prisma";
 
 export async function POST(req: NextRequest) {
@@ -76,6 +80,13 @@ export async function POST(req: NextRequest) {
           authorization,
         });
         console.log(`[Paystack Webhook] Processed community pool contribution ${reference}`);
+      } else if (metadata.kind === "chiefs_seat") {
+        await confirmChiefSeatPayment({
+          reference,
+          verifiedAmountNgn: data.amount ? Number(data.amount) / 100 : undefined,
+          authorization,
+        });
+        console.log(`[Paystack Webhook] Confirmed Council of 12 Chiefs seat ${reference}`);
       } else if (metadata.kind === "machine_pledge" && metadata.pledgeId) {
         // Machine opportunity pledge payment
         const pledgeId = Number(metadata.pledgeId);
@@ -121,6 +132,8 @@ export async function POST(req: NextRequest) {
 
       if (metadata.kind === "community_pool" && reference) {
         await markCommunityPoolPaymentFailed(reference);
+      } else if (metadata.kind === "chiefs_seat" && reference) {
+        await markChiefSeatDonationFailed(reference);
       }
 
       if (metadata.userId && reference) {

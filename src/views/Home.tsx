@@ -19,6 +19,7 @@ import { DailyMissionControl } from "@/components/DailyMissionControl";
 import { PartnerAccessNetwork } from "@/components/PartnerAccessNetwork";
 import { PartnerPortal } from "@/components/PartnerPortal";
 import { FindCollaboratorBoard } from "@/components/FindCollaboratorBoard";
+import { TwelveChiefsCouncil } from "@/components/TwelveChiefsCouncil";
 import { MemberDirectory } from "@/components/MemberDirectory";
 import { TechpertyGuideAssistant } from "@/components/TechpertyGuideAssistant";
 import { FancyLiveDailyStreakButton, DailyStreakCard } from "@/components/DailyStreakWidget";
@@ -58,6 +59,7 @@ import {
   Compass,
   Copy,
   CreditCard,
+  Crown,
   Database,
   ExternalLink,
   FileText,
@@ -160,6 +162,7 @@ export const navGroups: NavGroup[] = [
     defaultId: "community",
     sublinks: [
       { id: "community", label: "Community Forum", icon: MessageCircle },
+      { id: "chiefs", label: "Council of 12 Chiefs", icon: Crown, badge: "12 Seats", badgeColor: "bg-amber-100 text-amber-900 border border-amber-300" },
       { id: "directory", label: "Member Directory", icon: Users, badge: "Admin", badgeColor: "bg-purple-100 text-purple-800", adminOnly: true },
       { id: "collaborators", label: "Find Collaborator", icon: Handshake },
     ],
@@ -480,7 +483,7 @@ function Workspace({ preview }: { preview: any }) {
     }));
   }, [isAdmin]);
 
-  const hideDonation = ["opportunities", "machines", "contact", "growth", "rewards", "membership", "partners", "partner-portal", "missions", "collaborators", "directory"].includes(active);
+  const hideDonation = ["opportunities", "machines", "contact", "growth", "rewards", "membership", "partners", "partner-portal", "missions", "collaborators", "chiefs", "directory"].includes(active);
   const profile = member?.profile;
   const courses = preview?.courses || [];
   const classes = preview?.classes || [];
@@ -1049,6 +1052,7 @@ function Workspace({ preview }: { preview: any }) {
   </div>
 )}
 {active === "missions" && <DailyMissionControl user={displayUser} points={points} demoMode={demoMode} onNavigate={go} invalidate={invalidate} />}
+{active === "chiefs" && <TwelveChiefsCouncil user={displayUser} demoMode={demoMode} invalidate={invalidate} />}
 {active === "collaborators" && <FindCollaboratorBoard user={displayUser} demoMode={demoMode} onOpenPassportModal={() => setShowPassport(true)} />}
 {active === "directory" && (
   isAdmin ? (
@@ -1230,6 +1234,7 @@ function Overview({
         isClaimingDaily={claimDaily.isPending}
         currentStreak={currentStreak}
         weekTracker={weekTracker}
+        chiefSeat={member?.chiefSeat}
       />
 
       {/* Fancy Live-Daily Streak & Check-in Card */}

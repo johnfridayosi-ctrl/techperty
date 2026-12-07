@@ -15,6 +15,7 @@ import {
 } from "@shared/rewards";
 import { extractMentionHandles, mentionHandle } from "@/lib/mentions";
 import { handleSuccessfulPlanPayment, unsaveCard, processSubscriptionRenewals } from "@/lib/paystack";
+import { getChiefStatusForUser } from "@/actions/chiefs";
 import { revalidatePath } from "next/cache";
 
 export async function getMemberHome(clientToken?: string) {
@@ -99,7 +100,10 @@ export async function getMemberHome(clientToken?: string) {
       }).catch(() => []),
     ]);
 
-    const pointsBreakdown = await getUserPointsBreakdown(user.id, pointAccount).catch(() => null);
+    const [pointsBreakdown, chiefSeat] = await Promise.all([
+      getUserPointsBreakdown(user.id, pointAccount).catch(() => null),
+      getChiefStatusForUser(user.id).catch(() => null),
+    ]);
 
     return {
       user: dbUser ? {
@@ -108,6 +112,7 @@ export async function getMemberHome(clientToken?: string) {
         phoneVerified: (dbUser as any).phoneVerified ?? user.phoneVerified ?? false,
       } : user,
       profile,
+      chiefSeat,
       points: pointAccount ?? { balance: 0, lifetimeEarned: 0 },
       pointsBreakdown,
       recentPoints: recentPoints || [],

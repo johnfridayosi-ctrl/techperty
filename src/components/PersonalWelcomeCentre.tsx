@@ -15,6 +15,7 @@ import {
   ChevronRight,
   Compass,
   CreditCard,
+  Crown,
   ExternalLink,
   Flame,
   Globe,
@@ -43,6 +44,11 @@ interface PersonalWelcomeCentreProps {
   unreadNotificationsCount?: number;
   currentStreak?: number;
   weekTracker?: any[];
+  chiefSeat?: {
+    seatNumber: number;
+    seatTitle: string;
+    membershipCode: string;
+  } | null;
 }
 
 export function PersonalWelcomeCentre({
@@ -59,6 +65,7 @@ export function PersonalWelcomeCentre({
   unreadNotificationsCount = 2,
   currentStreak = 3,
   weekTracker,
+  chiefSeat,
 }: PersonalWelcomeCentreProps) {
   // Format membership ID e.g. ROX-1001 or ROX-MEMBER
   const membershipId = useMemo(() => {
@@ -87,8 +94,20 @@ export function PersonalWelcomeCentre({
             {/* Unique Rox Number ID Badge */}
             <RoxIdBadge membershipId={membershipId} variant="compact" />
 
-            {/* Member Level Status Badge (Free, Standard, Pro) */}
+            {/* Member Level Status Badge (Free, Standard, Pro, Lifetime) */}
             <MembershipTierBadge tier={tier} className="text-xs py-0.5 px-3" />
+
+            {chiefSeat && (
+              <button
+                type="button"
+                onClick={() => onNavigate("chiefs")}
+                className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/70 bg-gradient-to-r from-[#1e0b3b] via-purple-900 to-[#120726] px-3 py-1 text-xs font-bold text-amber-300 shadow-sm hover:brightness-110 transition cursor-pointer"
+                title={chiefSeat.seatTitle}
+              >
+                <Crown className="h-3.5 w-3.5 text-amber-300 shrink-0" />
+                <span>Chief · Chair #{chiefSeat.seatNumber}</span>
+              </button>
+            )}
 
             {demoMode && (
               <span className="inline-flex items-center rounded-full bg-amber-100/90 px-2.5 py-1 text-xs font-semibold text-amber-900">
