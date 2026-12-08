@@ -1265,102 +1265,108 @@ function Overview({
 
       {/* Points Breakdown & Recent Streak/Activity Earnings */}
       <Card className="border-purple-200/80 bg-white shadow-xs overflow-hidden">
-        <CardHeader className="pb-3 border-b border-purple-100/70 bg-gradient-to-r from-purple-50/60 via-white to-amber-50/40">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <CardHeader className="pb-3.5 border-b border-purple-100/70 bg-gradient-to-r from-purple-50/60 via-white to-amber-50/40">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <CardTitle className="text-base sm:text-lg font-bold text-slate-950 flex items-center gap-2">
+              <CardTitle className="text-base sm:text-lg lg:text-xl font-bold text-slate-950 flex items-center gap-2">
                 <Award className="h-5 w-5 text-amber-600 shrink-0" />
-                <span>Points Breakdown & Streak Earnings</span>
+                <span>Points Breakdown &amp; Activity Earnings</span>
               </CardTitle>
-              <CardDescription className="text-xs text-slate-600 mt-0.5">
-                Live breakdown of points earned from daily streaks, missions, learning, and community activity ({annualPoints.toLocaleString()} / {annualCeiling.toLocaleString()} annual cap).
+              <CardDescription className="text-xs sm:text-sm text-slate-600 mt-1">
+                Live points gathered from daily streaks, missions, learning, and community activity ({annualPoints.toLocaleString()} / {annualCeiling.toLocaleString()} annual cap).
               </CardDescription>
             </div>
             <Button
               variant="outline"
               size="sm"
               onClick={() => onNavigate("rewards")}
-              className="rounded-xl border-purple-200 text-xs font-semibold text-purple-800 hover:bg-purple-50"
+              className="w-full sm:w-auto justify-center rounded-xl border-purple-200 text-xs sm:text-sm font-semibold text-purple-800 hover:bg-purple-50 whitespace-nowrap"
             >
-              Rewards & Full Ledger <ChevronRight className="ml-1 h-3.5 w-3.5" />
+              Rewards &amp; Full Ledger <ChevronRight className="ml-1 h-4 w-4" />
             </Button>
           </div>
         </CardHeader>
-        <CardContent className="p-5 space-y-4">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="rounded-2xl border border-amber-200/80 bg-amber-50/50 p-3.5">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-800">
-                <Flame className="h-3.5 w-3.5 text-amber-600 shrink-0" />
+        <CardContent className="p-4 sm:p-6 space-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+            <div className="rounded-2xl border border-amber-200/80 bg-amber-50/50 p-4 sm:p-5">
+              <div className="flex items-center gap-2 text-sm sm:text-base font-bold text-amber-900">
+                <Flame className="h-4 w-4 sm:h-5 sm:w-5 text-amber-600 shrink-0" />
                 <span>Daily Streaks</span>
               </div>
-              <div className="mt-1.5 text-xl font-extrabold text-slate-950">
-                +{pointsBreakdown.streakPoints.toLocaleString()} <span className="text-xs font-semibold text-amber-700">pts</span>
+              <div className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950 tabular-nums">
+                +{pointsBreakdown.streakPoints.toLocaleString()}{" "}
+                <span className="text-sm sm:text-base font-semibold text-amber-700">pts</span>
               </div>
-              <div className="mt-0.5 text-xs text-slate-500">
+              <div className="mt-1 text-xs sm:text-sm text-slate-600">
                 {pointsBreakdown.streakClaimsCount} check-in{pointsBreakdown.streakClaimsCount === 1 ? "" : "s"} &amp; milestones
               </div>
             </div>
 
-            <div className="rounded-2xl border border-purple-200/80 bg-purple-50/50 p-3.5">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-purple-800">
-                <Target className="h-3.5 w-3.5 text-purple-600 shrink-0" />
+            <div className="rounded-2xl border border-purple-200/80 bg-purple-50/50 p-4 sm:p-5">
+              <div className="flex items-center gap-2 text-sm sm:text-base font-bold text-purple-900">
+                <Target className="h-4 w-4 sm:h-5 sm:w-5 text-purple-600 shrink-0" />
                 <span>Daily Missions</span>
               </div>
-              <div className="mt-1.5 text-xl font-extrabold text-slate-950">
-                +{pointsBreakdown.missionPoints.toLocaleString()} <span className="text-xs font-semibold text-purple-700">pts</span>
+              <div className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950 tabular-nums">
+                +{pointsBreakdown.missionPoints.toLocaleString()}{" "}
+                <span className="text-sm sm:text-base font-semibold text-purple-700">pts</span>
               </div>
-              <div className="mt-0.5 text-xs text-slate-500">
+              <div className="mt-1 text-xs sm:text-sm text-slate-600">
                 Completed tasks &amp; missions
               </div>
             </div>
 
-            <div className="rounded-2xl border border-indigo-200/80 bg-indigo-50/50 p-3.5">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-800">
-                <BookOpen className="h-3.5 w-3.5 text-indigo-600 shrink-0" />
-                <span>Learning &amp; Diagnostics</span>
+            <div className="rounded-2xl border border-indigo-200/80 bg-indigo-50/50 p-4 sm:p-5">
+              <div className="flex items-center gap-2 text-sm sm:text-base font-bold text-indigo-900">
+                <BookOpen className="h-4 w-4 sm:h-5 sm:w-5 text-indigo-600 shrink-0" />
+                <span>Learning &amp; Activities</span>
               </div>
-              <div className="mt-1.5 text-xl font-extrabold text-slate-950">
-                +{pointsBreakdown.learningPoints.toLocaleString()} <span className="text-xs font-semibold text-indigo-700">pts</span>
+              <div className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950 tabular-nums">
+                +{pointsBreakdown.learningPoints.toLocaleString()}{" "}
+                <span className="text-sm sm:text-base font-semibold text-indigo-700">pts</span>
               </div>
-              <div className="mt-0.5 text-xs text-slate-500">
+              <div className="mt-1 text-xs sm:text-sm text-slate-600">
                 Courses, classes &amp; checks
               </div>
             </div>
 
-            <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-3.5">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-800">
-                <Sparkles className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+            <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-4 sm:p-5">
+              <div className="flex items-center gap-2 text-sm sm:text-base font-bold text-emerald-900">
+                <Sparkles className="h-4 w-4 sm:h-5 sm:w-5 text-emerald-600 shrink-0" />
                 <span>Welcome &amp; Community</span>
               </div>
-              <div className="mt-1.5 text-xl font-extrabold text-slate-950">
-                +{pointsBreakdown.communityAndBonusPoints.toLocaleString()} <span className="text-xs font-semibold text-emerald-700">pts</span>
+              <div className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950 tabular-nums">
+                +{pointsBreakdown.communityAndBonusPoints.toLocaleString()}{" "}
+                <span className="text-sm sm:text-base font-semibold text-emerald-700">pts</span>
               </div>
-              <div className="mt-0.5 text-xs text-slate-500">
+              <div className="mt-1 text-xs sm:text-sm text-slate-600">
                 Bonus, referrals &amp; posts
               </div>
             </div>
           </div>
 
           {recentPoints.length > 0 && (
-            <div className="pt-2 border-t border-slate-100 space-y-2">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+            <div className="pt-3 border-t border-slate-100 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-sm sm:text-base font-bold text-slate-800">
                 <span>Recent Points Activity</span>
-                <span className="text-slate-500 font-normal">Total Balance: {points.toLocaleString()} pts</span>
+                <span className="text-xs sm:text-sm font-semibold text-slate-600">
+                  Total Balance: {points.toLocaleString()} pts
+                </span>
               </div>
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid gap-2.5 sm:grid-cols-2">
                 {recentPoints.map((entry: any) => (
                   <div
                     key={entry.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-2.5"
                   >
                     <div className="min-w-0">
-                      <div className="text-xs font-semibold text-slate-900 truncate">{entry.reason}</div>
-                      <div className="text-xs text-slate-500">
+                      <div className="text-sm font-semibold text-slate-900 truncate">{entry.reason}</div>
+                      <div className="text-xs sm:text-sm text-slate-500">
                         {entry.createdAt ? new Date(entry.createdAt).toLocaleDateString("en-NG", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "Recent"}
                       </div>
                     </div>
                     <Badge
-                      className={`shrink-0 text-xs font-bold px-2 py-0.5 ${
+                      className={`shrink-0 text-xs sm:text-sm font-bold px-2.5 py-1 ${
                         Number(entry.amount) >= 0
                           ? "bg-emerald-100 text-emerald-800 border-emerald-200"
                           : "bg-rose-100 text-rose-800 border-rose-200"
@@ -1487,9 +1493,9 @@ function StatCard({ icon: Icon, label, value, detail, tone, onClick }: any) {
           <Icon className="h-4 w-4" />
         </div>
         <div className="min-w-0">
-          <div className="text-xs font-medium text-slate-500">{label}</div>
-          <div className="mt-1 truncate text-2xl font-bold tracking-tight text-slate-950">{value}</div>
-          <div className="mt-1 truncate text-xs text-slate-500">{detail}</div>
+          <div className="text-xs sm:text-sm font-medium text-slate-600">{label}</div>
+          <div className="mt-1 truncate text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950 tabular-nums">{value}</div>
+          <div className="mt-1 text-xs sm:text-sm leading-snug text-slate-600">{detail}</div>
         </div>
       </CardContent>
     </Card>

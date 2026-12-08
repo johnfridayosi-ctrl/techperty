@@ -134,13 +134,13 @@ export function PersonalWelcomeCentre({
           </div>
 
           {/* Member Highlight Stats Bar */}
-          <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-slate-600">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1 text-xs sm:text-sm text-slate-600">
             <button
               type="button"
               onClick={() => onNavigate("rewards")}
-              className="flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-1.5 font-medium transition hover:border-purple-300 hover:bg-purple-50 hover:text-purple-900 cursor-pointer"
+              className="flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-1.5 font-semibold text-slate-800 transition hover:border-purple-300 hover:bg-purple-50 hover:text-purple-900 cursor-pointer"
             >
-              <Award className="h-4 w-4 text-purple-600" />
+              <Award className="h-4 w-4 text-purple-600 shrink-0" />
               <span>{points.toLocaleString()} points</span>
             </button>
             {/* Fancy Live-Daily Streak Pill */}

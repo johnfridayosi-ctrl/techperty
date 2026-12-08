@@ -286,22 +286,22 @@ export function DailyStreakCard({
                 <Flame className="h-6 w-6 fill-current animate-pulse" />
               </div>
               <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-amber-800">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-amber-800">
                     Daily Check-in
                   </span>
-                  <Badge className="bg-amber-100 text-amber-900 border-amber-300 text-xs font-bold px-2.5 py-0.5">
+                  <Badge className="bg-amber-100 text-amber-900 border-amber-300 text-xs sm:text-sm font-bold px-2.5 py-0.5">
                     Live
                   </Badge>
                   {typeof streakPoints === "number" && (
-                    <Badge className="bg-purple-100 text-purple-900 border-purple-200 text-xs font-bold px-2.5 py-0.5">
+                    <Badge className="bg-purple-100 text-purple-900 border-purple-200 text-xs sm:text-sm font-bold px-2.5 py-0.5">
                       +{streakPoints.toLocaleString()} pts from streaks
                     </Badge>
                   )}
                 </div>
-                <h3 className="text-xl sm:text-2xl font-black tracking-tight text-slate-950 flex items-center gap-2">
+                <h3 className="mt-1 text-xl sm:text-2xl lg:text-3xl font-black tracking-tight text-slate-950 flex flex-wrap items-center gap-2">
                   <span>{currentStreak} Day Streak!</span>
-                  <span className="text-xs font-semibold text-slate-500">🔥 Burning momentum</span>
+                  <span className="text-xs sm:text-sm font-semibold text-slate-500">🔥 Burning momentum</span>
                 </h3>
               </div>
             </div>
@@ -309,20 +309,20 @@ export function DailyStreakCard({
             <button
               type="button"
               onClick={() => setIsModalOpen(true)}
-              className="text-xs font-semibold text-amber-800 hover:text-amber-950 inline-flex items-center gap-1 hover:underline cursor-pointer"
+              className="text-xs sm:text-sm font-semibold text-amber-800 hover:text-amber-950 inline-flex items-center gap-1 hover:underline cursor-pointer"
             >
-              View Streak Milestones <ChevronRight className="h-3.5 w-3.5" />
+              View Streak Milestones <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </button>
           </div>
 
           {/* 7-Day Streak Week Tracker */}
-          <div className="grid grid-cols-7 gap-2 pt-1">
+          <div className="grid grid-cols-7 gap-1 sm:gap-2 pt-1">
             {days.map((item, idx) => {
               const isSunday = idx === 6;
               return (
                 <div
                   key={item.day}
-                  className={`flex flex-col items-center justify-between rounded-2xl border p-2 text-center transition-all ${
+                  className={`flex flex-col items-center justify-between rounded-2xl border p-1.5 sm:p-2.5 text-center transition-all ${
                     item.isClaimed
                       ? "border-emerald-200/80 bg-emerald-50/80 text-emerald-900 shadow-2xs"
                       : item.isToday
@@ -330,7 +330,7 @@ export function DailyStreakCard({
                       : "border-slate-200/80 bg-white/70 text-slate-500 opacity-80"
                   }`}
                 >
-                  <span className="text-xs font-bold uppercase tracking-wider">
+                  <span className="text-xs sm:text-sm font-bold uppercase tracking-wider">
                     {item.day}
                   </span>
 
@@ -351,7 +351,7 @@ export function DailyStreakCard({
                   </div>
 
                   <span
-                    className={`text-xs font-bold ${
+                    className={`text-xs sm:text-sm font-bold ${
                       item.isClaimed
                         ? "text-emerald-700"
                         : item.isToday
@@ -369,9 +369,9 @@ export function DailyStreakCard({
           </div>
 
           {/* Bottom Action Strip: Claim CTA & Resets Info */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 border-t border-amber-200/60">
-            <div className="text-xs text-slate-600 flex items-center gap-1.5">
-              <Clock className="h-3.5 w-3.5 text-amber-600 shrink-0" />
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-amber-200/60">
+            <div className="text-xs sm:text-sm text-slate-600 flex items-center gap-1.5">
+              <Clock className="h-4 w-4 text-amber-600 shrink-0" />
               <span>
                 {canClaimDaily
                   ? "Today's check-in is ready. Claim your points before midnight!"
@@ -390,8 +390,8 @@ export function DailyStreakCard({
                 {isClaimingDaily ? "Claiming..." : "Claim Today's +5 Points"}
               </Button>
             ) : (
-              <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300 py-1.5 px-3 text-xs font-semibold gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+              <Badge className="w-fit bg-emerald-100 text-emerald-800 border-emerald-300 py-1.5 px-3 text-xs sm:text-sm font-semibold gap-1.5">
+                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                 Claimed For Today (+5 Pts)
               </Badge>
             )}

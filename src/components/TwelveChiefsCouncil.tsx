@@ -484,8 +484,8 @@ export function TwelveChiefsCouncil({
                 <div className="relative z-10 flex flex-col items-center space-y-2">
                   <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/95 p-1.5 shadow-md border border-amber-200">
                     <img
-                      src="/rox-tech-logo.png"
-                      alt="Rox Tech Seal"
+                      src="/techperty-logo.png"
+                      alt="Techperty Seal"
                       className="h-full w-full object-contain"
                     />
                   </div>
@@ -600,8 +600,8 @@ export function TwelveChiefsCouncil({
             <div className="rounded-3xl border-2 border-amber-400/60 bg-gradient-to-br from-[#2b0f1b] via-[#1c0932] to-[#0f051d] p-5 text-center shadow-xl">
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-white/95 p-1.5 shadow-md border border-amber-200">
                 <img
-                  src="/rox-tech-logo.png"
-                  alt="Rox Tech Seal"
+                  src="/techperty-logo.png"
+                  alt="Techperty Seal"
                   className="h-full w-full object-contain"
                 />
               </div>
