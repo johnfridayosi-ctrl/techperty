@@ -104,21 +104,55 @@ export async function ensureUserLoyaltyAccount(userId: number) {
       }
     }
 
-    // Always reconcile with audited pointsLedger to ensure all streak, milestone,
-    // and activity points are fully accounted for
+    // Always reconcile with audited pointsLedger (including all daily streaks & bonuses)
+    // and users.points column so every individual account's points balance reflects 100% of earned streaks & activities
     try {
-      const ledgerSum = await prisma.pointsLedger.aggregate({
-        where: { userId },
-        _sum: { amount: true },
-      });
-      const netLedger = Number(ledgerSum?._sum?.amount ?? 0);
+      const [ledgerEntries, userRowRes] = await Promise.all([
+        prisma.pointsLedger.findMany({
+          where: { userId },
+          select: { amount: true, sourceKey: true, reason: true },
+        }),
+        prisma
+          .$queryRawUnsafe<any[]>("SELECT points FROM users WHERE id = ? LIMIT 1", userId)
+          .catch(() => []),
+      ]);
+
+      let netLedger = 0;
+      let streakSum = 0;
+      for (const entry of ledgerEntries) {
+        const amt = Number(entry.amount ?? 0);
+        netLedger += amt;
+        if (amt > 0) {
+          const key = (entry.sourceKey || "").toLowerCase();
+          const reason = (entry.reason || "").toLowerCase();
+          if (
+            key.startsWith("daily-checkin:") ||
+            key.startsWith("daily-login:") ||
+            key.startsWith("streak-bonus:") ||
+            reason.includes("streak") ||
+            reason.includes("daily login") ||
+            reason.includes("daily check-in")
+          ) {
+            streakSum += amt;
+          }
+        }
+      }
+
+      const userTablePoints = Number(userRowRes?.[0]?.points ?? 0);
       if (pointsAccount) {
         const curBalance = Number(pointsAccount.balance ?? 0);
-        const resolvedBalance = Math.max(curBalance, netLedger);
+        const resolvedBalance = Math.max(0, curBalance, netLedger, streakSum, userTablePoints);
         const resolvedLifetime = Math.max(Number(pointsAccount.lifetimeEarned ?? 0), resolvedBalance);
-        const resolvedAnnual = Math.max(Number(pointsAccount.annualPoints ?? 0), resolvedBalance);
+        const resolvedAnnual = Math.min(
+          REWARD_CAP,
+          Math.max(Number(pointsAccount.annualPoints ?? 0), resolvedBalance)
+        );
 
-        if (resolvedBalance > curBalance) {
+        if (
+          resolvedBalance !== curBalance ||
+          resolvedLifetime !== Number(pointsAccount.lifetimeEarned ?? 0) ||
+          resolvedAnnual !== Number(pointsAccount.annualPoints ?? 0)
+        ) {
           pointsAccount = await prisma.pointsAccount.update({
             where: { userId },
             data: {
@@ -128,10 +162,17 @@ export async function ensureUserLoyaltyAccount(userId: number) {
             },
           }).catch(() => pointsAccount);
         }
-      } else if (netLedger > 0) {
-        fallbackAccount.balance = Math.max(fallbackAccount.balance, netLedger);
-        fallbackAccount.lifetimeEarned = Math.max(fallbackAccount.lifetimeEarned, netLedger);
-        fallbackAccount.annualPoints = Math.max(fallbackAccount.annualPoints, netLedger);
+
+        if (userTablePoints !== resolvedBalance) {
+          await prisma
+            .$executeRawUnsafe("UPDATE users SET points = ? WHERE id = ?", resolvedBalance, userId)
+            .catch(() => {});
+        }
+      } else {
+        const resolvedMissing = Math.max(fallbackAccount.balance, netLedger, streakSum, userTablePoints);
+        fallbackAccount.balance = resolvedMissing;
+        fallbackAccount.lifetimeEarned = resolvedMissing;
+        fallbackAccount.annualPoints = Math.min(REWARD_CAP, resolvedMissing);
       }
     } catch (e) {
       console.warn("[Rewards] pointsLedger reconciliation notice:", e);
@@ -452,17 +493,26 @@ export async function awardPointsWithGrandChampionCheck(
     }),
   ]);
 
-  // Synchronize with immutable Financial Ledger (loyalty_points balance)
+  // Synchronize with immutable Financial Ledger (loyalty_points balance) & users.points
   try {
-    await recordLedgerTransaction({
-      userId,
-      balanceType: "loyalty_points",
-      entryType: "credit",
-      amount,
-      category: "loyalty_points_earned",
-      description: reason,
-      sourceKey,
-    });
+    await Promise.all([
+      recordLedgerTransaction({
+        userId,
+        balanceType: "loyalty_points",
+        entryType: "credit",
+        amount,
+        category: "loyalty_points_earned",
+        description: reason,
+        sourceKey,
+      }).catch(() => {}),
+      prisma
+        .$executeRawUnsafe(
+          "UPDATE users SET points = (SELECT COALESCE(balance, 0) FROM points_accounts WHERE userId = ? LIMIT 1) WHERE id = ?",
+          userId,
+          userId
+        )
+        .catch(() => {}),
+    ]);
   } catch (e) {}
 
   return {
@@ -919,14 +969,17 @@ export async function getMemberRewardsOverview(clientToken?: string) {
       .map((s) => s.taskId)
   );
 
-  // Fetch user's daily check-in history to calculate live consecutive streak
+  // Fetch user's daily check-in history across both daily-checkin and daily-login keys
   const checkins = await prisma.pointsLedger.findMany({
     where: {
       userId: user.id,
-      sourceKey: { startsWith: `daily-checkin:${user.id}:` },
+      OR: [
+        { sourceKey: { startsWith: `daily-checkin:${user.id}:` } },
+        { sourceKey: { startsWith: `daily-login:${user.id}:` } },
+      ],
     },
     orderBy: { createdAt: "desc" },
-    take: 60,
+    take: 90,
   });
 
   const checkinDateSet = new Set(

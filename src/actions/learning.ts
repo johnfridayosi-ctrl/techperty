@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 import { ensureDatabaseSchema } from "@/lib/db-sync";
+import { awardPointsCapped } from "@/lib/points";
 import {
   INITIAL_COURSES,
   INITIAL_MENTORS,
@@ -319,9 +320,11 @@ export async function enrollInCourse(courseId: string) {
     ).catch(() => {});
 
     // Award 20 member points for enrolling in a learning curriculum
-    await prisma.$executeRawUnsafe(
-      "UPDATE users SET points = points + 20 WHERE id = ?",
-      user.id
+    await awardPointsCapped(
+      user.id,
+      20,
+      `Course enrolled: ${courseId}`,
+      `course-enroll:${user.id}:${courseId}`
     ).catch(() => {});
 
     return { success: true, message: "Enrolled successfully in course!" };
@@ -381,9 +384,11 @@ export async function markLessonComplete(courseId: string, lessonId: string) {
     );
 
     // Award 10 member points for lesson completion
-    await prisma.$executeRawUnsafe(
-      "UPDATE users SET points = points + 10 WHERE id = ?",
-      user.id
+    await awardPointsCapped(
+      user.id,
+      10,
+      `Lesson completed: ${lessonId}`,
+      `lesson-complete:${user.id}:${courseId}:${lessonId}`
     ).catch(() => {});
 
     return {
@@ -479,9 +484,11 @@ export async function submitQuiz(
 
     if (passed) {
       // Award 25 member points for passing a quiz
-      await prisma.$executeRawUnsafe(
-        "UPDATE users SET points = points + 25 WHERE id = ?",
-        user.id
+      await awardPointsCapped(
+        user.id,
+        25,
+        `Course quiz passed: ${foundQuiz.title}`,
+        `quiz-pass:${user.id}:${courseId}:${quizId}`
       ).catch(() => {});
     }
 
@@ -538,9 +545,11 @@ export async function submitAssignment(
       courseId
     ).catch(() => {});
 
-    await prisma.$executeRawUnsafe(
-      "UPDATE users SET points = points + 35 WHERE id = ?",
-      user.id
+    await awardPointsCapped(
+      user.id,
+      35,
+      `Course assignment submitted: ${assignmentId}`,
+      `assignment-submit:${user.id}:${courseId}:${assignmentId}`
     ).catch(() => {});
 
     return {
@@ -730,9 +739,11 @@ export async function generateCertificate(courseId: string) {
     ).catch(() => {});
 
     // Award 100 member points for earning an official accredited certificate
-    await prisma.$executeRawUnsafe(
-      "UPDATE users SET points = points + 100 WHERE id = ?",
-      user.id
+    await awardPointsCapped(
+      user.id,
+      100,
+      `Certificate earned: ${courseName}`,
+      `cert-earn:${user.id}:${courseId}`
     ).catch(() => {});
 
     const certificate: LmsCertificate = {

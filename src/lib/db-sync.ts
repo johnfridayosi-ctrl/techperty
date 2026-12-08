@@ -1238,6 +1238,53 @@ export async function ensureDatabaseSchema(): Promise<void> {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `).catch(() => {});
 
+    // Reconcile every individual user's points_accounts & users.points with all summed streaks and ledger entries
+    try {
+      await prisma.$executeRawUnsafe(`
+        INSERT IGNORE INTO points_accounts (userId, balance, lifetimeEarned, annualPoints)
+        SELECT id, COALESCE(points, 0), COALESCE(points, 0), LEAST(3000, COALESCE(points, 0))
+        FROM users
+      `).catch(() => {});
+
+      await prisma.$executeRawUnsafe(`
+        UPDATE points_accounts pa
+        LEFT JOIN (
+          SELECT
+            userId,
+            COALESCE(SUM(amount), 0) AS ledgerNet,
+            COALESCE(SUM(
+              CASE
+                WHEN amount > 0 AND (
+                  LOWER(sourceKey) LIKE 'daily-checkin:%'
+                  OR LOWER(sourceKey) LIKE 'daily-login:%'
+                  OR LOWER(sourceKey) LIKE 'streak-bonus:%'
+                  OR LOWER(reason) LIKE '%streak%'
+                  OR LOWER(reason) LIKE '%daily login%'
+                  OR LOWER(reason) LIKE '%daily check-in%'
+                ) THEN amount
+                ELSE 0
+              END
+            ), 0) AS streakSum
+          FROM points_ledger
+          GROUP BY userId
+        ) pl ON pl.userId = pa.userId
+        LEFT JOIN users u ON u.id = pa.userId
+        SET
+          pa.balance = GREATEST(0, pa.balance, COALESCE(pl.ledgerNet, 0), COALESCE(pl.streakSum, 0), COALESCE(u.points, 0)),
+          pa.lifetimeEarned = GREATEST(pa.lifetimeEarned, GREATEST(0, pa.balance, COALESCE(pl.ledgerNet, 0), COALESCE(pl.streakSum, 0), COALESCE(u.points, 0))),
+          pa.annualPoints = LEAST(3000, GREATEST(pa.annualPoints, GREATEST(0, pa.balance, COALESCE(pl.ledgerNet, 0), COALESCE(pl.streakSum, 0), COALESCE(u.points, 0))))
+      `).catch(() => {});
+
+      await prisma.$executeRawUnsafe(`
+        UPDATE users u
+        INNER JOIN points_accounts pa ON pa.userId = u.id
+        SET u.points = pa.balance
+        WHERE COALESCE(u.points, 0) <> pa.balance
+      `).catch(() => {});
+    } catch (reconErr) {
+      console.warn("[DB] Points & streak reconciliation notice:", reconErr);
+    }
+
     await prisma.$executeRawUnsafe("SET FOREIGN_KEY_CHECKS = 1;").catch(() => {});
 
     isSynced = true;
