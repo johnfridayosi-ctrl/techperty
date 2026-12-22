@@ -503,13 +503,24 @@ function Workspace({ preview }: { preview: any }) {
     if (demoMode) return 2400;
     const rewardsBal = rewardsQuery.data?.pointsAccount?.balance;
     const memberBal = member?.points?.balance;
-    if (typeof rewardsBal === "number" && typeof memberBal === "number") {
-      return Math.max(rewardsBal, memberBal);
-    }
-    if (typeof rewardsBal === "number") return rewardsBal;
-    if (typeof memberBal === "number") return memberBal;
-    return 0;
-  }, [demoMode, rewardsQuery.data?.pointsAccount?.balance, member?.points?.balance]);
+    const breakdown = rewardsQuery.data?.pointsBreakdown ?? member?.pointsBreakdown;
+    const ledgerNet = breakdown
+      ? Math.max(0, Number(breakdown.totalEarned ?? 0) - Number(breakdown.totalSpent ?? 0))
+      : 0;
+    const streakSum = Number(breakdown?.streakPoints ?? 0);
+    return Math.max(
+      typeof rewardsBal === "number" ? rewardsBal : 0,
+      typeof memberBal === "number" ? memberBal : 0,
+      ledgerNet,
+      streakSum
+    );
+  }, [
+    demoMode,
+    rewardsQuery.data?.pointsAccount?.balance,
+    rewardsQuery.data?.pointsBreakdown,
+    member?.points?.balance,
+    member?.pointsBreakdown,
+  ]);
 
   const claimDaily = trpc.member.claimDailyLogin.useMutation({
     onSuccess: (res: any) => {
@@ -1122,16 +1133,6 @@ function Overview({
   const currentStreak = data.currentStreak ?? rewardsQuery.data?.streakInfo?.currentStreak ?? (demoMode ? 3 : 0);
   const weekTracker = data.weekTracker ?? rewardsQuery.data?.streakInfo?.weekTracker;
 
-  const points = useMemo(() => {
-    if (demoMode) return 2400;
-    const rewardsBal = rewardsQuery.data?.pointsAccount?.balance;
-    if (typeof rewardsBal === "number" && typeof initialPoints === "number") {
-      return Math.max(rewardsBal, initialPoints);
-    }
-    if (typeof rewardsBal === "number") return rewardsBal;
-    return initialPoints ?? 0;
-  }, [demoMode, rewardsQuery.data?.pointsAccount?.balance, initialPoints]);
-
   const pointsBreakdown = useMemo(() => {
     if (demoMode) {
       return {
@@ -1146,16 +1147,36 @@ function Overview({
     }
     const src = rewardsQuery.data?.pointsBreakdown ?? member?.pointsBreakdown;
     if (src) return src;
+    const fallbackBal =
+      typeof rewardsQuery.data?.pointsAccount?.balance === "number"
+        ? rewardsQuery.data.pointsAccount.balance
+        : initialPoints ?? 0;
     return {
       streakPoints: 0,
       streakClaimsCount: 0,
       missionPoints: 0,
       learningPoints: 0,
-      communityAndBonusPoints: points,
-      totalEarned: points,
+      communityAndBonusPoints: fallbackBal,
+      totalEarned: fallbackBal,
       totalSpent: 0,
     };
-  }, [demoMode, rewardsQuery.data?.pointsBreakdown, member?.pointsBreakdown, points]);
+  }, [demoMode, rewardsQuery.data?.pointsBreakdown, rewardsQuery.data?.pointsAccount?.balance, member?.pointsBreakdown, initialPoints]);
+
+  const points = useMemo(() => {
+    if (demoMode) return 2400;
+    const rewardsBal = rewardsQuery.data?.pointsAccount?.balance;
+    const ledgerNet = Math.max(
+      0,
+      Number(pointsBreakdown.totalEarned ?? 0) - Number(pointsBreakdown.totalSpent ?? 0)
+    );
+    const streakSum = Number(pointsBreakdown.streakPoints ?? 0);
+    return Math.max(
+      typeof rewardsBal === "number" ? rewardsBal : 0,
+      typeof initialPoints === "number" ? initialPoints : 0,
+      ledgerNet,
+      streakSum
+    );
+  }, [demoMode, rewardsQuery.data?.pointsAccount?.balance, initialPoints, pointsBreakdown]);
 
   const recentPoints = useMemo(() => {
     if (demoMode) {
@@ -1234,6 +1255,7 @@ function Overview({
         isClaimingDaily={claimDaily.isPending}
         currentStreak={currentStreak}
         weekTracker={weekTracker}
+        streakPoints={pointsBreakdown.streakPoints}
         chiefSeat={member?.chiefSeat}
       />
 

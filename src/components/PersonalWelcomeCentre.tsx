@@ -44,6 +44,7 @@ interface PersonalWelcomeCentreProps {
   unreadNotificationsCount?: number;
   currentStreak?: number;
   weekTracker?: any[];
+  streakPoints?: number;
   chiefSeat?: {
     seatNumber: number;
     seatTitle: string;
@@ -65,6 +66,7 @@ export function PersonalWelcomeCentre({
   unreadNotificationsCount = 2,
   currentStreak = 3,
   weekTracker,
+  streakPoints = 0,
   chiefSeat,
 }: PersonalWelcomeCentreProps) {
   // Format membership ID e.g. ROX-1001 or ROX-MEMBER
@@ -138,10 +140,15 @@ export function PersonalWelcomeCentre({
             <button
               type="button"
               onClick={() => onNavigate("rewards")}
-              className="flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-1.5 font-semibold text-slate-800 transition hover:border-purple-300 hover:bg-purple-50 hover:text-purple-900 cursor-pointer"
+              className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-1.5 font-semibold text-slate-800 transition hover:border-purple-300 hover:bg-purple-50 hover:text-purple-900 cursor-pointer"
             >
               <Award className="h-4 w-4 text-purple-600 shrink-0" />
               <span>{points.toLocaleString()} points</span>
+              {streakPoints > 0 && (
+                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">
+                  +{streakPoints.toLocaleString()} streaks
+                </span>
+              )}
             </button>
             {/* Fancy Live-Daily Streak Pill */}
             <FancyLiveDailyStreakButton
