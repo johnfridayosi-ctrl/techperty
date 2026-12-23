@@ -2,7 +2,7 @@
 
 import fs from "fs/promises";
 import path from "path";
-import { getCurrentUser } from "@/lib/session";
+import { getCurrentUser, requireAdmin } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import {
@@ -94,6 +94,7 @@ export async function getAllCardOrdersAdmin(): Promise<{
     deliveredCount: number;
   };
 }> {
+  await requireAdmin();
   const all = await ensureCardOrdersFile();
   const sorted = [...all].sort(
     (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
@@ -344,6 +345,7 @@ export async function updateCardOrderStatusAdmin(input: {
   error?: string;
 }> {
   try {
+    await requireAdmin();
     const all = await ensureCardOrdersFile();
     const index = all.findIndex((o) => o.id === input.orderId);
 
@@ -399,6 +401,7 @@ export async function updateCardOrderStatusAdmin(input: {
  */
 export async function deleteCardOrderAdmin(orderId: string): Promise<{ success: boolean; error?: string }> {
   try {
+    await requireAdmin();
     const all = await ensureCardOrdersFile();
     const filtered = all.filter((o) => o.id !== orderId);
     await saveCardOrders(filtered);

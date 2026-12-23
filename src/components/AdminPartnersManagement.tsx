@@ -31,16 +31,15 @@ import {
   UserCheck,
   XCircle,
 } from "lucide-react";
-import {
-  getAdminPartnersList,
-  updatePartnerAdminStatus,
-  getAdminPartnerRedemptionsAudit,
-  getAdminPartnerIssueReports,
-  resolvePartnerIssue,
-  getAdminPartnerSupportTickets,
-  replyPartnerSupportTicket,
-} from "@/actions/partners";
 import { PARTNER_CATEGORIES } from "@/lib/partner-constants";
+
+function getAuthHeaders(extra?: Record<string, string>) {
+  const token = typeof window !== "undefined" ? localStorage.getItem("app_session_id") : null;
+  return {
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...extra,
+  };
+}
 
 export default function AdminPartnersManagement() {
   const [partners, setPartners] = useState<any[]>([]);
@@ -65,18 +64,22 @@ export default function AdminPartnersManagement() {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [ptns, redemps, iss, tix] = await Promise.all([
-        getAdminPartnersList(),
-        getAdminPartnerRedemptionsAudit(),
-        getAdminPartnerIssueReports(),
-        getAdminPartnerSupportTickets(),
-      ]);
-      setPartners(ptns || []);
-      setRedemptions(redemps || []);
-      setIssues(iss || []);
-      setTickets(tix || []);
-    } catch (err) {
+      const res = await fetch("/api/partners?action=admin_overview", {
+        cache: "no-store",
+        credentials: "include",
+        headers: getAuthHeaders(),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        throw new Error(data?.error || "Failed to load partner management data.");
+      }
+      setPartners(data.partners || []);
+      setRedemptions(data.redemptions || []);
+      setIssues(data.issues || []);
+      setTickets(data.tickets || []);
+    } catch (err: any) {
       console.error(err);
+      toast.error(err?.message || "Failed to load partner management data.");
     } finally {
       setLoading(false);
     }
@@ -89,10 +92,18 @@ export default function AdminPartnersManagement() {
   // Update Partner Status
   const handleUpdateStatus = async (partnerId: number, status: string) => {
     try {
-      const res = await updatePartnerAdminStatus(partnerId, { status });
-      if (res.success) {
+      const apiRes = await fetch("/api/partners", {
+        method: "POST",
+        credentials: "include",
+        headers: getAuthHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ action: "admin_update_status", partnerId, status }),
+      });
+      const res = await apiRes.json().catch(() => null);
+      if (apiRes.ok && res?.success) {
         toast.success(res.message);
         loadData();
+      } else {
+        toast.error(res?.error || "Failed to update partner status.");
       }
     } catch (err: any) {
       toast.error(err.message);
@@ -103,10 +114,22 @@ export default function AdminPartnersManagement() {
   const handleToggleVerification = async (partnerId: number, current: string) => {
     const nextStatus = current === "featured" ? "verified" : current === "verified" ? "registered" : "featured";
     try {
-      const res = await updatePartnerAdminStatus(partnerId, { verificationStatus: nextStatus });
-      if (res.success) {
+      const apiRes = await fetch("/api/partners", {
+        method: "POST",
+        credentials: "include",
+        headers: getAuthHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({
+          action: "admin_update_status",
+          partnerId,
+          verificationStatus: nextStatus,
+        }),
+      });
+      const res = await apiRes.json().catch(() => null);
+      if (apiRes.ok && res?.success) {
         toast.success(`Partner marked as ${nextStatus.toUpperCase()}`);
         loadData();
+      } else {
+        toast.error(res?.error || "Failed to update verification status.");
       }
     } catch (err: any) {
       toast.error(err.message);
@@ -118,12 +141,24 @@ export default function AdminPartnersManagement() {
     if (!resolvingIssue) return;
     setIsResolving(true);
     try {
-      const res = await resolvePartnerIssue(resolvingIssue.id, adminNote);
-      if (res.success) {
+      const apiRes = await fetch("/api/partners", {
+        method: "POST",
+        credentials: "include",
+        headers: getAuthHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({
+          action: "admin_resolve_issue",
+          issueId: resolvingIssue.id,
+          adminNote,
+        }),
+      });
+      const res = await apiRes.json().catch(() => null);
+      if (apiRes.ok && res?.success) {
         toast.success(res.message);
         setResolvingIssue(null);
         setAdminNote("");
         loadData();
+      } else {
+        toast.error(res?.error || "Failed to resolve issue.");
       }
     } catch (err: any) {
       toast.error(err.message);
@@ -137,12 +172,25 @@ export default function AdminPartnersManagement() {
     if (!replyingTicket || !ticketReplyText.trim()) return;
     setIsReplying(true);
     try {
-      const res = await replyPartnerSupportTicket(replyingTicket.id, ticketReplyText, "resolved");
-      if (res.success) {
+      const apiRes = await fetch("/api/partners", {
+        method: "POST",
+        credentials: "include",
+        headers: getAuthHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({
+          action: "admin_reply_ticket",
+          ticketId: replyingTicket.id,
+          adminReply: ticketReplyText,
+          status: "resolved",
+        }),
+      });
+      const res = await apiRes.json().catch(() => null);
+      if (apiRes.ok && res?.success) {
         toast.success(res.message);
         setReplyingTicket(null);
         setTicketReplyText("");
         loadData();
+      } else {
+        toast.error(res?.error || "Failed to reply to support ticket.");
       }
     } catch (err: any) {
       toast.error(err.message);

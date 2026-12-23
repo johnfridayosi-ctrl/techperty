@@ -18,6 +18,50 @@ import {
   getAdminMentorsList,
   updateMentorshipBookingStatus,
 } from "@/actions/admin-control";
+import {
+  getAdminStats,
+  getAdminManagementData,
+  adminCreateClass,
+  adminUpdateClass,
+  adminUploadClassPdf,
+  adminCreateCourse,
+  adminUpdateCourse,
+  adminUpdateLesson,
+  adminCreateLesson,
+  adminDeleteLesson,
+  adminCreateOpportunity,
+  adminUpdateOpportunity,
+  adminUpdatePlan,
+  adminUpdateCommunityThread,
+  adminReplyToCommunityThread,
+  getAdminMachineManagement,
+  adminUpdateOpportunityOwner,
+  adminAddOpportunityNote,
+  getAdminCommunityThread,
+} from "@/actions/admin";
+import {
+  getAdminRewardsData,
+  adminProcessWithdrawal,
+  adminCreateRewardTask,
+  adminUpdateRewardTask,
+  adminDeleteRewardTask,
+  adminReviewTaskSubmission,
+  adminAdjustUserPoints,
+  adminGetRewardsCatalogue,
+  adminGetRedemptions,
+  adminGetFinancialAuditReport,
+  adminSetRewardStock,
+} from "@/actions/admin-rewards";
+import {
+  adminCreateRewardAction,
+  adminUpdateRewardAction,
+  adminUpdateRedemptionStatusAction,
+  adminRefundRedemptionAction,
+} from "@/actions/rewards-marketplace";
+import { runRecurringBillingNowAction } from "@/actions/member";
+import { apiErrorResponse } from "@/lib/api-error";
+
+export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
   try {
@@ -75,10 +119,53 @@ export async function GET(request: NextRequest) {
       return NextResponse.json(res);
     }
 
+    if (action === "stats") {
+      const data = await getAdminStats();
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "management") {
+      const data = await getAdminManagementData();
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "machine-management") {
+      const opportunityId = Number(searchParams.get("opportunityId"));
+      const data = await getAdminMachineManagement(opportunityId);
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "community-thread") {
+      const postId = Number(searchParams.get("postId"));
+      const data = await getAdminCommunityThread(postId);
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "rewards-data") {
+      const data = await getAdminRewardsData();
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "rewards-catalogue") {
+      const data = await adminGetRewardsCatalogue();
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "redemptions") {
+      const status = searchParams.get("status") || undefined;
+      const data = await adminGetRedemptions(status);
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "financial-audit-report") {
+      const data = await adminGetFinancialAuditReport();
+      return NextResponse.json({ success: true, data });
+    }
+
     return NextResponse.json({ success: false, error: `Unknown action: ${action}` }, { status: 400 });
   } catch (error: any) {
     console.error("[api/admin GET error]", error);
-    return NextResponse.json({ success: false, error: error.message || "Admin authorization failed" }, { status: 500 });
+    return apiErrorResponse(error, "Admin authorization failed");
   }
 }
 
@@ -141,9 +228,157 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(res, { status: res.success ? 200 : 400 });
     }
 
+    if (action === "run-renewals") {
+      const data = await runRecurringBillingNowAction();
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "create-class") {
+      const data = await adminCreateClass(body.payload || body);
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "update-class") {
+      const data = await adminUpdateClass(Number(body.id), body.data || {});
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "upload-class-pdf") {
+      const data = await adminUploadClassPdf(body.payload || body);
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "create-course") {
+      const data = await adminCreateCourse(body.payload || body);
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "update-course") {
+      const data = await adminUpdateCourse(Number(body.id), body.data || {});
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "create-lesson") {
+      const data = await adminCreateLesson(body.payload || body);
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "update-lesson") {
+      const data = await adminUpdateLesson(body.payload || body);
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "delete-lesson") {
+      const data = await adminDeleteLesson({ id: Number(body.id) });
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "create-opportunity") {
+      const data = await adminCreateOpportunity(body.payload || body);
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "update-opportunity") {
+      const data = await adminUpdateOpportunity(Number(body.id), body.data || {});
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "update-plan") {
+      const data = await adminUpdatePlan(Number(body.id), body.data || {});
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "update-community-thread") {
+      const data = await adminUpdateCommunityThread(Number(body.postId), body.data || {});
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "reply-community-thread") {
+      const data = await adminReplyToCommunityThread(
+        Number(body.postId),
+        body.body,
+        body.parentCommentId,
+        body.quotedText
+      );
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "update-opportunity-owner") {
+      const data = await adminUpdateOpportunityOwner(Number(body.pledgeId), body.data || {});
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "add-opportunity-note") {
+      const data = await adminAddOpportunityNote(Number(body.opportunityId), body.note);
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "process-withdrawal") {
+      const data = await adminProcessWithdrawal(
+        Number(body.requestId),
+        body.withdrawalAction,
+        body.adminNote
+      );
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "create-reward-task") {
+      const data = await adminCreateRewardTask(body.payload || body);
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "update-reward-task") {
+      const data = await adminUpdateRewardTask(Number(body.taskId), body.data || {});
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "delete-reward-task") {
+      const data = await adminDeleteRewardTask(Number(body.taskId));
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "review-task-submission") {
+      const data = await adminReviewTaskSubmission(
+        Number(body.submissionId),
+        body.status,
+        body.adminNote
+      );
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "adjust-user-points") {
+      const data = await adminAdjustUserPoints(Number(body.userId), Number(body.amount), body.reason);
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "create-reward") {
+      const data = await adminCreateRewardAction(body.payload || body);
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "update-reward") {
+      const data = await adminUpdateRewardAction(Number(body.id), body.data || {});
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "set-reward-stock") {
+      const data = await adminSetRewardStock(Number(body.rewardId), Number(body.stock));
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "update-redemption-status") {
+      const data = await adminUpdateRedemptionStatusAction(body.payload || body);
+      return NextResponse.json({ success: true, data });
+    }
+
+    if (action === "refund-redemption") {
+      const data = await adminRefundRedemptionAction(body.payload || body);
+      return NextResponse.json({ success: true, data });
+    }
+
     return NextResponse.json({ success: false, error: `Invalid action: ${action}` }, { status: 400 });
   } catch (error: any) {
     console.error("[api/admin POST error]", error);
-    return NextResponse.json({ success: false, error: error.message || "Internal server error" }, { status: 500 });
+    return apiErrorResponse(error, "Internal server error");
   }
 }

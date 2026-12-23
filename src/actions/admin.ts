@@ -1,7 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { requireAdmin, getCurrentUser } from "@/lib/session";
+import { requireAdmin, getCurrentUser, isAdminUser } from "@/lib/session";
 import { ensureStarterContent, buildGoogleCalendarUrl, withClassCalendarLink, deriveVideoThumbnail } from "@/lib/starter-content";
 import { extractMentionHandles, mentionHandle } from "@/lib/mentions";
 import { revalidatePath } from "next/cache";
@@ -9,7 +9,7 @@ import { revalidatePath } from "next/cache";
 export async function getAdminStats() {
   await ensureStarterContent();
   const user = await getCurrentUser();
-  if (!user || user.role !== "admin") {
+  if (!isAdminUser(user)) {
     return {
       members: 0,
       paidMembers: 0,
@@ -46,7 +46,7 @@ export async function getAdminStats() {
 export async function getAdminManagementData() {
   await ensureStarterContent();
   const user = await getCurrentUser();
-  if (!user || user.role !== "admin") {
+  if (!isAdminUser(user)) {
     return {
       courses: [],
       opportunities: [],

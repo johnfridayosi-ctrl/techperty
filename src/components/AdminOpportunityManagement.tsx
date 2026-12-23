@@ -161,12 +161,23 @@ export default function AdminOpportunityManagement({
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [searchingMembers, setSearchingMembers] = useState(false);
 
-  const isAdmin = user?.role === "admin" || user?.role === "super_admin";
+  const isAdmin =
+    user?.role === "admin" ||
+    user?.role === "super_admin" ||
+    user?.adminRole === "super_admin";
 
-  // Helper for resilient REST API calls with server action fallback
+  // Helper for resilient REST API calls
   const callOppApi = async (endpoint: string, options?: RequestInit, serverActionFallback?: () => Promise<any>) => {
     try {
-      const res = await fetch(endpoint, options);
+      const token = typeof window !== "undefined" ? localStorage.getItem("app_session_id") : null;
+      const res = await fetch(endpoint, {
+        credentials: "include",
+        ...options,
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          ...(options?.headers || {}),
+        },
+      });
       const data = await res.json().catch(() => null);
       if (res.ok && data) {
         return data;

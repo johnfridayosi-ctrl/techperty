@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { prisma } from "./prisma";
 import { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
 
@@ -29,6 +29,18 @@ export async function getCurrentUser(clientToken?: string): Promise<SessionUser 
       rawToken = cookieStore?.get(COOKIE_NAME)?.value || rawToken;
     } catch {
       // In asynchronous context outside request store or behind certain proxy environments
+    }
+
+    if (!rawToken) {
+      try {
+        const hdrs = await headers();
+        const authHeader = hdrs?.get("authorization");
+        if (authHeader && authHeader.toLowerCase().startsWith("bearer ")) {
+          rawToken = authHeader.slice(7).trim();
+        }
+      } catch {
+        // Ignore outside request header context
+      }
     }
 
     if (!rawToken) {
@@ -146,11 +158,17 @@ export async function requireUser(): Promise<SessionUser> {
   return user;
 }
 
+export function isAdminUser(
+  user: Pick<SessionUser, "email" | "role" | "adminRole"> | null | undefined
+): boolean {
+  if (!user) return false;
+  const isOwner = user.email === "johnosifriday@gmail.com" || user.email === "johnfridayosi@gmail.com";
+  return Boolean(isOwner || user.role === "admin" || (user.adminRole && user.adminRole !== "member"));
+}
+
 export async function requireAdmin(): Promise<SessionUser> {
   const user = await requireUser();
-  const isOwner = user.email === "johnosifriday@gmail.com" || user.email === "johnfridayosi@gmail.com";
-  const hasAdminAccess = isOwner || user.role === "admin" || (user.adminRole && user.adminRole !== "member");
-  if (!hasAdminAccess) {
+  if (!isAdminUser(user)) {
     throw new Error("You do not have required permission (10002)");
   }
   return user;

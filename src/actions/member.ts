@@ -1,7 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser, requireUser } from "@/lib/session";
+import { getCurrentUser, requireAdmin, requireUser } from "@/lib/session";
 import { awardDailyLogin, awardPointsCapped, POINTS } from "@/lib/points";
 import { ensureStarterContent, withClassCalendarLink } from "@/lib/starter-content";
 import { ensureUserLoyaltyAccount, getUserPointsBreakdown } from "@/actions/rewards";
@@ -1524,8 +1524,7 @@ export async function setDefaultCardAction(cardId: number) {
 }
 
 export async function runRecurringBillingNowAction() {
-  const user = await requireUser();
-  if (user.role !== "admin") throw new Error("Admin access required.");
+  await requireAdmin();
   const results = await processSubscriptionRenewals();
   revalidatePath("/admin");
   revalidatePath("/workspace");

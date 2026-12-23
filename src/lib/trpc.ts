@@ -151,6 +151,38 @@ function getClientSessionToken(): string | undefined {
   return token;
 }
 
+async function restGet<T = any>(url: string): Promise<T> {
+  const token = getClientSessionToken();
+  const res = await fetch(url, {
+    cache: "no-store",
+    credentials: "include",
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+  });
+  const json = await res.json().catch(() => null);
+  if (!res.ok || !json || json.success === false) {
+    throw new Error(json?.error || `Request failed (${res.status})`);
+  }
+  return json.data as T;
+}
+
+async function restPost<T = any>(url: string, body: Record<string, any>): Promise<T> {
+  const token = getClientSessionToken();
+  const res = await fetch(url, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+  const json = await res.json().catch(() => null);
+  if (!res.ok || !json || json.success === false) {
+    throw new Error(json?.error || `Request failed (${res.status})`);
+  }
+  return json.data as T;
+}
+
 export const trpc = {
   auth: {
     me: {
@@ -599,44 +631,45 @@ export const trpc = {
   admin: {
     runRenewals: {
       useMutation: createMutationHook(["admin.management", "member.billingDetails"], () =>
-        memberActions.runRecurringBillingNowAction()
+        restPost("/api/admin", { action: "run-renewals" })
       ),
     },
     stats: {
-      useQuery: createQueryHook("admin.stats", () => adminActions.getAdminStats()),
+      useQuery: createQueryHook("admin.stats", () => restGet("/api/admin?action=stats")),
     },
     management: {
-      useQuery: createQueryHook("admin.management", () => adminActions.getAdminManagementData()),
+      useQuery: createQueryHook("admin.management", () => restGet("/api/admin?action=management")),
     },
     createClass: {
       useMutation: createMutationHook(["admin.management", "content.classes"], (input: Parameters<typeof adminActions.adminCreateClass>[0]) =>
-        adminActions.adminCreateClass(input)
+        restPost("/api/admin", { action: "create-class", payload: input })
       ),
     },
     updateClass: {
       useMutation: createMutationHook(["admin.management", "content.classes"], (input: { id: number; data: any }) =>
-        adminActions.adminUpdateClass(input.id, input.data)
+        restPost("/api/admin", { action: "update-class", id: input.id, data: input.data })
       ),
     },
     uploadClassPdf: {
       useMutation: createMutationHook(["admin.management"], (input: Parameters<typeof adminActions.adminUploadClassPdf>[0]) =>
-        adminActions.adminUploadClassPdf(input)
+        restPost("/api/admin", { action: "upload-class-pdf", payload: input })
       ),
     },
     createCourse: {
       useMutation: createMutationHook(["admin.management", "content.courses"], (input: Parameters<typeof adminActions.adminCreateCourse>[0]) =>
-        adminActions.adminCreateCourse(input)
+        restPost("/api/admin", { action: "create-course", payload: input })
       ),
     },
     updateCourse: {
       useMutation: createMutationHook(["admin.management", "content.courses"], (input: { id: number; data: any }) =>
-        adminActions.adminUpdateCourse(input.id, input.data)
+        restPost("/api/admin", { action: "update-course", id: input.id, data: input.data })
       ),
     },
     updateLesson: {
       useMutation: createMutationHook(
         ["admin.management", "content.courses", "member.home"],
-        (input: { id: number; data: any }) => adminActions.adminUpdateLesson(input)
+        (input: { id: number; data: any }) =>
+          restPost("/api/admin", { action: "update-lesson", payload: input })
       ),
     },
     createLesson: {
@@ -649,33 +682,33 @@ export const trpc = {
           videoUrl?: string | null;
           durationMinutes?: number;
           orderIndex?: number;
-        }) => adminActions.adminCreateLesson(input)
+        }) => restPost("/api/admin", { action: "create-lesson", payload: input })
       ),
     },
     deleteLesson: {
       useMutation: createMutationHook(
         ["admin.management", "content.courses", "member.home"],
-        (input: { id: number }) => adminActions.adminDeleteLesson(input)
+        (input: { id: number }) => restPost("/api/admin", { action: "delete-lesson", id: input.id })
       ),
     },
     createOpportunity: {
       useMutation: createMutationHook(["admin.management", "content.opportunities"], (input: Parameters<typeof adminActions.adminCreateOpportunity>[0]) =>
-        adminActions.adminCreateOpportunity(input)
+        restPost("/api/admin", { action: "create-opportunity", payload: input })
       ),
     },
     updateOpportunity: {
       useMutation: createMutationHook(["admin.management", "content.opportunities"], (input: { id: number; data: any }) =>
-        adminActions.adminUpdateOpportunity(input.id, input.data)
+        restPost("/api/admin", { action: "update-opportunity", id: input.id, data: input.data })
       ),
     },
     updatePlan: {
       useMutation: createMutationHook(["admin.management", "content.preview"], (input: { id: number; data: any }) =>
-        adminActions.adminUpdatePlan(input.id, input.data)
+        restPost("/api/admin", { action: "update-plan", id: input.id, data: input.data })
       ),
     },
     updateCommunityThread: {
       useMutation: createMutationHook(["admin.management", "content.community", "admin.communityThread"], (input: { postId: number; data: any }) =>
-        adminActions.adminUpdateCommunityThread(input.postId, input.data)
+        restPost("/api/admin", { action: "update-community-thread", postId: input.postId, data: input.data })
       ),
     },
     replyToCommunityThread: {
@@ -684,31 +717,39 @@ export const trpc = {
         body: string;
         parentCommentId?: number;
         quotedText?: string;
-      }) => adminActions.adminReplyToCommunityThread(input.postId, input.body, input.parentCommentId, input.quotedText)),
+      }) =>
+        restPost("/api/admin", {
+          action: "reply-community-thread",
+          postId: input.postId,
+          body: input.body,
+          parentCommentId: input.parentCommentId,
+          quotedText: input.quotedText,
+        })
+      ),
     },
     machineManagement: {
       useQuery: createQueryHook("admin.machineManagement", (input: { opportunityId: number }) =>
-        adminActions.getAdminMachineManagement(input.opportunityId)
+        restGet(`/api/admin?action=machine-management&opportunityId=${encodeURIComponent(String(input.opportunityId))}`)
       ),
     },
     communityThread: {
       useQuery: createQueryHook("admin.communityThread", (input: { postId: number }) =>
-        adminActions.getAdminCommunityThread(input.postId)
+        restGet(`/api/admin?action=community-thread&postId=${encodeURIComponent(String(input.postId))}`)
       ),
     },
     updateOpportunityOwner: {
       useMutation: createMutationHook(["admin.machineManagement"], (input: { pledgeId: number; data: any }) =>
-        adminActions.adminUpdateOpportunityOwner(input.pledgeId, input.data)
+        restPost("/api/admin", { action: "update-opportunity-owner", pledgeId: input.pledgeId, data: input.data })
       ),
     },
     addOpportunityNote: {
       useMutation: createMutationHook(["admin.machineManagement"], (input: { opportunityId: number; note: string }) =>
-        adminActions.adminAddOpportunityNote(input.opportunityId, input.note)
+        restPost("/api/admin", { action: "add-opportunity-note", opportunityId: input.opportunityId, note: input.note })
       ),
     },
     rewardsData: {
       useQuery: createQueryHook("admin.rewardsData", () =>
-        adminRewardActions.getAdminRewardsData()
+        restGet("/api/admin?action=rewards-data")
       ),
     },
     processWithdrawal: {
@@ -716,21 +757,28 @@ export const trpc = {
         requestId: number;
         action: "paid" | "rejected";
         adminNote?: string;
-      }) => adminRewardActions.adminProcessWithdrawal(input.requestId, input.action, input.adminNote)),
+      }) =>
+        restPost("/api/admin", {
+          action: "process-withdrawal",
+          requestId: input.requestId,
+          withdrawalAction: input.action,
+          adminNote: input.adminNote,
+        })
+      ),
     },
     createRewardTask: {
       useMutation: createMutationHook(["admin.rewardsData", "member.rewardsOverview"], (input: any) =>
-        adminRewardActions.adminCreateRewardTask(input)
+        restPost("/api/admin", { action: "create-reward-task", payload: input })
       ),
     },
     updateRewardTask: {
       useMutation: createMutationHook(["admin.rewardsData", "member.rewardsOverview"], (input: { taskId: number; data: any }) =>
-        adminRewardActions.adminUpdateRewardTask(input.taskId, input.data)
+        restPost("/api/admin", { action: "update-reward-task", taskId: input.taskId, data: input.data })
       ),
     },
     deleteRewardTask: {
       useMutation: createMutationHook(["admin.rewardsData", "member.rewardsOverview"], (input: { taskId: number }) =>
-        adminRewardActions.adminDeleteRewardTask(input.taskId)
+        restPost("/api/admin", { action: "delete-reward-task", taskId: input.taskId })
       ),
     },
     reviewTaskSubmission: {
@@ -738,96 +786,116 @@ export const trpc = {
         submissionId: number;
         status: "approved" | "rejected";
         adminNote?: string;
-      }) => adminRewardActions.adminReviewTaskSubmission(input.submissionId, input.status, input.adminNote)),
+      }) =>
+        restPost("/api/admin", {
+          action: "review-task-submission",
+          submissionId: input.submissionId,
+          status: input.status,
+          adminNote: input.adminNote,
+        })
+      ),
     },
     adjustUserPoints: {
       useMutation: createMutationHook(["admin.rewardsData", "member.rewardsOverview", "member.home"], (input: {
         userId: number;
         amount: number;
         reason: string;
-      }) => adminRewardActions.adminAdjustUserPoints(input.userId, input.amount, input.reason)),
+      }) =>
+        restPost("/api/admin", {
+          action: "adjust-user-points",
+          userId: input.userId,
+          amount: input.amount,
+          reason: input.reason,
+        })
+      ),
     },
     rewardsCatalogue: {
       useQuery: createQueryHook("admin.rewardsCatalogue", () =>
-        adminRewardActions.adminGetRewardsCatalogue()
+        restGet("/api/admin?action=rewards-catalogue")
       ),
     },
     redemptions: {
       useQuery: createQueryHook("admin.redemptions", (input?: { status?: string }) =>
-        adminRewardActions.adminGetRedemptions(input?.status)
+        restGet(
+          input?.status
+            ? `/api/admin?action=redemptions&status=${encodeURIComponent(input.status)}`
+            : "/api/admin?action=redemptions"
+        )
       ),
     },
     financialAuditReport: {
       useQuery: createQueryHook("admin.financialAuditReport", () =>
-        adminRewardActions.adminGetFinancialAuditReport()
+        restGet("/api/admin?action=financial-audit-report")
       ),
     },
     createReward: {
       useMutation: createMutationHook(
         ["admin.rewardsCatalogue", "member.rewardsMarketplace"],
         (input: Parameters<typeof marketplaceActions.adminCreateRewardAction>[0]) =>
-          marketplaceActions.adminCreateRewardAction(input)
+          restPost("/api/admin", { action: "create-reward", payload: input })
       ),
     },
     updateReward: {
       useMutation: createMutationHook(
         ["admin.rewardsCatalogue", "member.rewardsMarketplace"],
         (input: { id: number; data: any }) =>
-          marketplaceActions.adminUpdateRewardAction(input.id, input.data)
+          restPost("/api/admin", { action: "update-reward", id: input.id, data: input.data })
       ),
     },
     setRewardStock: {
       useMutation: createMutationHook(
         ["admin.rewardsCatalogue", "member.rewardsMarketplace"],
         (input: { rewardId: number; stock: number }) =>
-          adminRewardActions.adminSetRewardStock(input.rewardId, input.stock)
+          restPost("/api/admin", { action: "set-reward-stock", rewardId: input.rewardId, stock: input.stock })
       ),
     },
     updateRedemptionStatus: {
       useMutation: createMutationHook(
         ["admin.redemptions", "admin.financialAuditReport", "member.rewardsMarketplace"],
         (input: Parameters<typeof marketplaceActions.adminUpdateRedemptionStatusAction>[0]) =>
-          marketplaceActions.adminUpdateRedemptionStatusAction(input)
+          restPost("/api/admin", { action: "update-redemption-status", payload: input })
       ),
     },
     refundRedemption: {
       useMutation: createMutationHook(
         ["admin.redemptions", "admin.financialAuditReport", "admin.rewardsCatalogue", "member.rewardsMarketplace", "member.financialCentre", "member.rewardsOverview"],
         (input: Parameters<typeof marketplaceActions.adminRefundRedemptionAction>[0]) =>
-          marketplaceActions.adminRefundRedemptionAction(input)
+          restPost("/api/admin", { action: "refund-redemption", payload: input })
       ),
     },
   },
   announcements: {
     list: {
       useQuery: createQueryHook("announcements.list", () =>
-        announcementActions.getAnnouncements()
+        restGet<announcementActions.Announcement[]>("/api/announcements")
       ),
     },
     create: {
       useMutation: createMutationHook(
         ["announcements.list", "member.home"],
         (input: Parameters<typeof announcementActions.createAnnouncement>[0]) =>
-          announcementActions.createAnnouncement(input)
+          restPost<announcementActions.Announcement>("/api/announcements", { action: "create", ...input })
       ),
     },
     update: {
       useMutation: createMutationHook(
         ["announcements.list", "member.home"],
         (input: Parameters<typeof announcementActions.updateAnnouncement>[0]) =>
-          announcementActions.updateAnnouncement(input)
+          restPost<announcementActions.Announcement>("/api/announcements", { action: "update", ...input })
       ),
     },
     delete: {
       useMutation: createMutationHook(
         ["announcements.list", "member.home"],
-        (input: { id: string }) => announcementActions.deleteAnnouncement(input)
+        (input: { id: string }) =>
+          restPost<{ success: boolean }>("/api/announcements", { action: "delete", id: input.id })
       ),
     },
     togglePin: {
       useMutation: createMutationHook(
         ["announcements.list"],
-        (input: { id: string }) => announcementActions.togglePinAnnouncement(input)
+        (input: { id: string }) =>
+          restPost<announcementActions.Announcement>("/api/announcements", { action: "togglePin", id: input.id })
       ),
     },
   },
@@ -852,85 +920,85 @@ export const trpc = {
   },
   adverts: {
     list: {
-      useQuery: createQueryHook("adverts.list", () => advertActions.getActiveAdverts()),
+      useQuery: createQueryHook("adverts.list", () => restGet("/api/adverts?scope=public")),
     },
     adminList: {
-      useQuery: createQueryHook("adverts.adminList", () => advertActions.getAllAdvertsAdmin()),
+      useQuery: createQueryHook("adverts.adminList", () => restGet("/api/adverts?scope=admin")),
     },
     create: {
       useMutation: createMutationHook(
         ["adverts.list", "adverts.adminList"],
         (input: Parameters<typeof advertActions.createAdvert>[0]) =>
-          advertActions.createAdvert(input)
+          restPost("/api/adverts", { action: "create", ...input })
       ),
     },
     update: {
       useMutation: createMutationHook(
         ["adverts.list", "adverts.adminList"],
         (input: Parameters<typeof advertActions.updateAdvert>[0]) =>
-          advertActions.updateAdvert(input)
+          restPost("/api/adverts", { action: "update", ...input })
       ),
     },
     delete: {
       useMutation: createMutationHook(
         ["adverts.list", "adverts.adminList"],
         (input: Parameters<typeof advertActions.deleteAdvert>[0]) =>
-          advertActions.deleteAdvert(input)
+          restPost("/api/adverts", { action: "delete", ...input })
       ),
     },
     toggle: {
       useMutation: createMutationHook(
         ["adverts.list", "adverts.adminList"],
         (input: Parameters<typeof advertActions.toggleAdvertStatus>[0]) =>
-          advertActions.toggleAdvertStatus(input)
+          restPost("/api/adverts", { action: "toggle", ...input })
       ),
     },
     click: {
       useMutation: createMutationHook(
         [],
         (input: Parameters<typeof advertActions.recordAdvertClick>[0]) =>
-          advertActions.recordAdvertClick(input)
+          restPost("/api/adverts", { action: "click", ...input })
       ),
     },
     impression: {
       useMutation: createMutationHook(
         [],
         (input: Parameters<typeof advertActions.recordAdvertImpression>[0]) =>
-          advertActions.recordAdvertImpression(input)
+          restPost("/api/adverts", { action: "impression", ...input })
       ),
     },
   },
   cardOrders: {
     myOrders: {
-      useQuery: createQueryHook("cardOrders.myOrders", () => cardOrderActions.getMemberCardOrders()),
+      useQuery: createQueryHook("cardOrders.myOrders", () => restGet("/api/card-orders?scope=member")),
     },
     adminOrders: {
-      useQuery: createQueryHook("cardOrders.adminOrders", () => cardOrderActions.getAllCardOrdersAdmin()),
+      useQuery: createQueryHook("cardOrders.adminOrders", () => restGet("/api/card-orders?scope=admin")),
     },
     initialize: {
       useMutation: createMutationHook(
         ["cardOrders.myOrders", "cardOrders.adminOrders"],
         (input: Parameters<typeof cardOrderActions.initializeCardOrder>[0]) =>
-          cardOrderActions.initializeCardOrder(input)
+          restPost("/api/card-orders", { action: "initialize", ...input })
       ),
     },
     verifyPayment: {
       useMutation: createMutationHook(
         ["cardOrders.myOrders", "cardOrders.adminOrders"],
-        (reference: string) => cardOrderActions.verifyCardOrderPayment(reference)
+        (reference: string) => restPost("/api/card-orders", { action: "verify", reference })
       ),
     },
     updateStatus: {
       useMutation: createMutationHook(
         ["cardOrders.myOrders", "cardOrders.adminOrders"],
         (input: Parameters<typeof cardOrderActions.updateCardOrderStatusAdmin>[0]) =>
-          cardOrderActions.updateCardOrderStatusAdmin(input)
+          restPost("/api/card-orders", { action: "updateStatus", ...input })
       ),
     },
     deleteOrder: {
       useMutation: createMutationHook(
         ["cardOrders.myOrders", "cardOrders.adminOrders"],
-        (orderId: string) => cardOrderActions.deleteCardOrderAdmin(orderId)
+        (orderId: string) => restPost("/api/card-orders", { action: "delete", orderId })
       ),
     },
   },

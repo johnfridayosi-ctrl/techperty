@@ -8,7 +8,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { trpc } from "@/lib/trpc";
-import { loginAction } from "@/actions/auth";
 import { MembershipTierBadge } from "@/components/MembershipTierBadge";
 import {
   Award,
@@ -80,7 +79,7 @@ export const ADMIN_NAV_SECTIONS = [
   {
     title: "Executive Control",
     items: [
-      { id: "overview", label: "Master Dashboard", icon: LayoutDashboard, moduleId: "master_dashboard" },
+      { id: "overview", label: "Master Dashboard", icon: LayoutDashboard, moduleId: "overview" },
       { id: "members", label: "Members Directory", icon: Users, moduleId: "members" },
       { id: "chiefs", label: "Council of 12 Chiefs", icon: Crown, moduleId: "chiefs_council" },
     ],
@@ -230,18 +229,13 @@ function AdminAuthScreen({
         setIsSubmitting(false);
         return;
       }
-      let res: any = null;
-      try {
-        res = await loginAction({ email, password });
-      } catch (actionErr) {
-        console.warn("[AdminHub] Server action failed, attempting API route fallback:", actionErr);
-        const apiRes = await fetch("/api/auth", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "login", email, password }),
-        });
-        res = await apiRes.json().catch(() => ({ success: false, error: "Network error occurred." }));
-      }
+      const apiRes = await fetch("/api/auth", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "login", email, password }),
+      });
+      const res = await apiRes.json().catch(() => ({ success: false, error: "Network error occurred." }));
       if (!res.success) {
         const err = res.error || "";
         setError(
@@ -419,7 +413,16 @@ function AdminHub() {
     return "overview";
   });
   const [selectedMachine, setSelectedMachine] = useState<number | null>(null);
-  const management = trpc.admin.management.useQuery(undefined, { enabled: user?.role === "admin" });
+  const isOwner = user?.email === "johnosifriday@gmail.com" || user?.email === "johnfridayosi@gmail.com";
+  const userAdminRole = (user?.adminRole || (user?.role === "admin" ? "super_admin" : user?.role) || "member") as AdminRoleKey;
+  const isAuthorizedAdmin =
+    isOwner ||
+    user?.role === "admin" ||
+    user?.role === "super_admin" ||
+    user?.role === "opportunity_manager" ||
+    Boolean((user as any)?.isOpportunityManager) ||
+    Boolean(user?.adminRole && user.adminRole !== "member");
+  const management = trpc.admin.management.useQuery(undefined, { enabled: Boolean(isAuthorizedAdmin) });
   const utils = trpc.useUtils();
 
   // Navigate to tab and synchronize with browser history
@@ -568,16 +571,6 @@ function AdminHub() {
   }
 
   // If unauthenticated or not an admin / opportunity manager, render the dedicated Admin Auth Screen
-  const isOwner = user?.email === "johnosifriday@gmail.com" || user?.email === "johnfridayosi@gmail.com";
-  const userAdminRole = (user?.adminRole || (user?.role === "admin" ? "super_admin" : user?.role) || "member") as AdminRoleKey;
-  const isAuthorizedAdmin =
-    isOwner ||
-    user?.role === "admin" ||
-    user?.role === "super_admin" ||
-    user?.role === "opportunity_manager" ||
-    Boolean((user as any)?.isOpportunityManager) ||
-    Boolean(user?.adminRole && user.adminRole !== "member");
-
   if (!user || !isAuthorizedAdmin) {
     return (
       <AdminAuthScreen
@@ -599,7 +592,7 @@ function AdminHub() {
 
   // Map each tab to its underlying module ID
   const TAB_MODULE_MAP: Record<Tab, any> = {
-    overview: "master_dashboard",
+    overview: "overview",
     members: "members",
     chiefs: "chiefs_council",
     "financial-records": "financial_records",
@@ -623,7 +616,7 @@ function AdminHub() {
     settings: "settings",
   };
 
-  const currentModuleId = TAB_MODULE_MAP[tab] || "master_dashboard";
+  const currentModuleId = TAB_MODULE_MAP[tab] || "overview";
   const hasAccessToCurrentTab = canAccessModule(userAdminRole, currentModuleId, isOwner);
 
   if (selectedMachine !== null) {

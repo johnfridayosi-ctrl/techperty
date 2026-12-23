@@ -11,7 +11,6 @@ import {
   type RedemptionStatusType,
 } from "@shared/rewards-constants";
 
-export { REWARD_CATEGORIES, REDEMPTION_STATUSES };
 export type { RewardCategoryType, RedemptionStatusType };
 
 const STARTER_REWARDS = [

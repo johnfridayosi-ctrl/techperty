@@ -21,8 +21,8 @@ import {
   getRewardsMarketplace,
   redeemRewardAction,
   adminRefundRedemptionAction,
-  REWARD_CATEGORIES,
 } from "../src/actions/rewards-marketplace";
+import { REWARD_CATEGORIES } from "../src/shared/rewards-constants";
 
 async function runTests() {
   console.log("==========================================================");
