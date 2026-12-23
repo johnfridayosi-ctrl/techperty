@@ -1,36 +1,53 @@
 import { NextRequest, NextResponse } from "next/server";
 import { uploadToCloudinary } from "@/lib/cloudinary";
 import { getCurrentUser } from "@/lib/session";
+import { enforceRateLimit } from "@/lib/rate-limit";
+import {
+  sanitizeFilename,
+  sanitizeUploadFolder,
+  validateImageBuffer,
+} from "@/lib/upload-security";
+import { COOKIE_NAME } from "@shared/const";
 
 export async function POST(req: NextRequest) {
   try {
-    const user = await getCurrentUser();
+    const rateLimited = enforceRateLimit(req, "upload", "upload");
+    if (rateLimited) return rateLimited;
+
+    const cookieToken = req.cookies.get(COOKIE_NAME)?.value;
+    const authHeader = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
+    const user = await getCurrentUser(cookieToken || authHeader);
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const formData = await req.formData();
     const file = formData.get("file") as File | null;
-    const folder = (formData.get("folder") as string) || "techperty/uploads";
+    const folder = sanitizeUploadFolder(formData.get("folder") as string | null);
 
     if (!file) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 });
     }
 
-    // Verify it's an image
-    if (!file.type.startsWith("image/")) {
+    const safeName = sanitizeFilename(file.name || "image");
+    const arrayBuffer = await file.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+
+    let detectedFormat: string;
+    try {
+      detectedFormat = validateImageBuffer(buffer);
+    } catch (validationErr: any) {
       return NextResponse.json(
-        { error: "Only image files (JPEG, PNG, WebP, GIF, SVG) are allowed." },
+        { error: validationErr?.message || "Invalid image file." },
         { status: 400 }
       );
     }
 
-    const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-
     const result = await uploadToCloudinary(buffer, {
       folder,
       resource_type: "image",
+      format: detectedFormat,
+      public_id: `${user.id}_${Date.now()}_${safeName.replace(/\.[^.]+$/, "")}`,
     });
 
     return NextResponse.json({

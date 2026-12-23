@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { enforceRateLimit } from "@/lib/rate-limit";
+import { withIdempotency } from "@/lib/idempotency";
 import {
   getMyOpportunityTrackers,
   updateOpportunityTracking,
@@ -25,6 +27,9 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
   try {
+    const rateLimited = enforceRateLimit(request, "opportunities-get", "api");
+    if (rateLimited) return rateLimited;
+
     const { searchParams } = new URL(request.url);
     const action = searchParams.get("action") || "trackers";
 
@@ -80,8 +85,13 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    const rateLimited = enforceRateLimit(request, "opportunities-post", "api");
+    if (rateLimited) return rateLimited;
+
     const body = await request.json().catch(() => ({}));
     const { action = "update_status", ...data } = body;
+
+    return withIdempotency(request, `opportunities:${action}`, body, async () => {
 
     // Member Actions
     if (action === "toggle_bookmark") {
@@ -166,6 +176,7 @@ export async function POST(request: NextRequest) {
     });
 
     return NextResponse.json(res, { status: res.success ? 200 : 400 });
+    });
   } catch (err: any) {
     console.error("[API Opportunities POST Error]", err);
     return NextResponse.json(

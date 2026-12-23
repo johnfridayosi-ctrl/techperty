@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin, getCurrentUser, isAdminUser } from "@/lib/session";
 import { ensureStarterContent, buildGoogleCalendarUrl, withClassCalendarLink, deriveVideoThumbnail } from "@/lib/starter-content";
 import { extractMentionHandles, mentionHandle } from "@/lib/mentions";
+import { validatePdfBase64 } from "@/lib/upload-security";
 import { revalidatePath } from "next/cache";
 
 export async function getAdminStats() {
@@ -204,14 +205,16 @@ export async function adminUploadClassPdf(input: {
 }) {
   await requireAdmin();
 
-  // Store data URI / uploaded URL representation
-  const pdfUrl = `data:application/pdf;name=${encodeURIComponent(input.filename)};base64,${input.contentBase64}`;
+  const { safeFilename, cleanBase64 } = validatePdfBase64(input.contentBase64, input.filename);
+
+  // Store validated data URI / uploaded URL representation
+  const pdfUrl = `data:application/pdf;name=${encodeURIComponent(safeFilename)};base64,${cleanBase64}`;
 
   const updated = await prisma.class.update({
     where: { id: input.classId },
     data: {
       pdfUrl,
-      pdfKey: `classes/${input.classId}/${input.filename}`,
+      pdfKey: `classes/${input.classId}/${safeFilename}`,
     },
   });
 

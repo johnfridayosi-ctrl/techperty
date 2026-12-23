@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
+import { sanitizeFilename } from "@/lib/upload-security";
 import { revalidatePath } from "next/cache";
 import {
   type ApplicationTrackingStatus,
@@ -264,6 +265,24 @@ export async function addOpportunityDocument(input: {
       return { success: false, error: "Please sign in to upload documents." };
     }
 
+    const rawDoc = input?.document;
+    if (!rawDoc || !rawDoc.name || !rawDoc.fileUrl) {
+      return { success: false, error: "Invalid document metadata." };
+    }
+    const urlStr = String(rawDoc.fileUrl).trim();
+    if (!urlStr.startsWith("https://") && !urlStr.startsWith("http://") && !urlStr.startsWith("blob:")) {
+      return { success: false, error: "Invalid document URL scheme." };
+    }
+    const sanitizedDoc: ApplicationDocument = {
+      ...rawDoc,
+      id: sanitizeFilename(String(rawDoc.id || `doc_${Date.now()}`)),
+      name: sanitizeFilename(String(rawDoc.name)),
+      fileUrl: urlStr.slice(0, 1000),
+      fileType: String(rawDoc.fileType || "application/pdf").slice(0, 100),
+      fileSize: String(rawDoc.fileSize || "0 MB").slice(0, 32),
+      uploadedAt: String(rawDoc.uploadedAt || new Date().toISOString()).slice(0, 64),
+    };
+
     const existing = (await prisma.$queryRawUnsafe(
       `SELECT id, documents, status FROM opportunity_trackers WHERE userId = ? AND opportunityId = ? LIMIT 1`,
       user.id,
@@ -276,7 +295,10 @@ export async function addOpportunityDocument(input: {
     if (existing && existing.length > 0) {
       trackerId = existing[0].id;
       docs = existing[0].documents ? JSON.parse(existing[0].documents) : [];
-      docs.push(input.document);
+      if (docs.length >= 20) {
+        return { success: false, error: "Maximum 20 documents per application reached." };
+      }
+      docs.push(sanitizedDoc);
 
       await prisma.$executeRawUnsafe(
         `UPDATE opportunity_trackers SET documents = ?, updatedAt = NOW() WHERE id = ?`,
@@ -284,7 +306,7 @@ export async function addOpportunityDocument(input: {
         trackerId
       );
     } else {
-      docs = [input.document];
+      docs = [sanitizedDoc];
       await prisma.$executeRawUnsafe(
         `INSERT INTO opportunity_trackers 
          (userId, opportunityId, status, selfReportedOutcome, documents, isVerifiedOutcome)
@@ -298,7 +320,7 @@ export async function addOpportunityDocument(input: {
     return {
       success: true,
       documents: docs,
-      message: `${input.document.name} uploaded successfully.`,
+      message: `${sanitizedDoc.name} uploaded successfully.`,
     };
   } catch (err: any) {
     console.error("[addOpportunityDocument] error:", err);

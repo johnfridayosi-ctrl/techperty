@@ -63,6 +63,7 @@ import {
   PARTNER_CATEGORIES,
   BENEFIT_TYPES,
 } from "@/lib/partner-constants";
+import { RecaptchaWidget, RECAPTCHA_SITE_KEY } from "@/components/RecaptchaWidget";
 
 interface PartnerPortalProps {
   user: any;
@@ -92,6 +93,8 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
   const [signinEmail, setSigninEmail] = useState("");
   const [signinPassword, setSigninPassword] = useState("");
   const [isSigningIn, setIsSigningIn] = useState(false);
+  const [recaptchaToken, setRecaptchaToken] = useState("");
+  const [recaptchaReset, setRecaptchaReset] = useState(0);
 
   // Scanner State
   const [scannerInputCode, setScannerInputCode] = useState("");
@@ -189,12 +192,18 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
       return;
     }
 
+    if (RECAPTCHA_SITE_KEY && !recaptchaToken) {
+      toast.error("Please complete the reCAPTCHA verification.");
+      return;
+    }
+
     setIsSigningUp(true);
     try {
       let res: any = null;
       try {
         const apiRes = await fetch("/api/partners", {
           method: "POST",
+          credentials: "include",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             action: "signup",
@@ -208,6 +217,7 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
             phone: signupPhone.trim(),
             websiteUrl: signupWebsite.trim() || undefined,
             description: signupDescription.trim() || "Official ecosystem partner offering verified community member benefits.",
+            recaptchaToken,
           }),
         });
         res = await apiRes.json();
@@ -231,6 +241,7 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
         toast.success(res.message);
         if (res.token && typeof document !== "undefined") {
           document.cookie = `app_session_id=${res.token}; path=/; max-age=31536000; SameSite=Lax`;
+          localStorage.setItem("app_session_id", res.token);
         }
         if (res.user && typeof window !== "undefined") {
           localStorage.setItem("rox_user", JSON.stringify(res.user));
@@ -238,6 +249,7 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
         setPartner(res.partner);
         await loadPartnerData();
       } else {
+        setRecaptchaReset((n) => n + 1);
         toast.error(res?.error || "Failed to create partner account.");
       }
     } catch (err: any) {
@@ -260,17 +272,24 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
       return;
     }
 
+    if (RECAPTCHA_SITE_KEY && !recaptchaToken) {
+      toast.error("Please complete the reCAPTCHA verification.");
+      return;
+    }
+
     setIsSigningIn(true);
     try {
       let res: any = null;
       try {
         const apiRes = await fetch("/api/partners", {
           method: "POST",
+          credentials: "include",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             action: "signin",
             email: signinEmail.trim(),
             password: signinPassword,
+            recaptchaToken,
           }),
         });
         res = await apiRes.json();
@@ -286,6 +305,7 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
         toast.success(res.message || "Signed in successfully!");
         if (res.token && typeof document !== "undefined") {
           document.cookie = `app_session_id=${res.token}; path=/; max-age=31536000; SameSite=Lax`;
+          localStorage.setItem("app_session_id", res.token);
         }
         if (res.user && typeof window !== "undefined") {
           localStorage.setItem("rox_user", JSON.stringify(res.user));
@@ -295,6 +315,7 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
         }
         await loadPartnerData();
       } else {
+        setRecaptchaReset((n) => n + 1);
         toast.error(res?.error || "Invalid sign in credentials.");
       }
     } catch (err: any) {
@@ -770,6 +791,8 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
                 </div>
               </div>
 
+              <RecaptchaWidget onVerify={setRecaptchaToken} resetSignal={recaptchaReset} />
+
               <Button
                 type="submit"
                 disabled={isSigningUp}
@@ -822,6 +845,8 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
                   />
                 </div>
               </div>
+
+              <RecaptchaWidget onVerify={setRecaptchaToken} resetSignal={recaptchaReset} />
 
               <Button
                 type="submit"

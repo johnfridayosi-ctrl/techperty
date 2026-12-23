@@ -74,6 +74,7 @@ import { AdminMentorsManagement } from "@/components/admin/AdminMentorsManagemen
 import { AdminCommunityPoolManagement } from "@/components/admin/AdminCommunityPoolManagement";
 import { AdminChiefsManagement } from "@/components/admin/AdminChiefsManagement";
 import { canAccessModule, ADMIN_ROLES, AdminRoleKey } from "@/lib/admin-constants";
+import { RecaptchaWidget, RECAPTCHA_SITE_KEY } from "@/components/RecaptchaWidget";
 
 export const ADMIN_NAV_SECTIONS = [
   {
@@ -218,6 +219,8 @@ function AdminAuthScreen({
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [recaptchaToken, setRecaptchaToken] = useState("");
+  const [recaptchaReset, setRecaptchaReset] = useState(0);
 
   const handleAdminLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -229,11 +232,16 @@ function AdminAuthScreen({
         setIsSubmitting(false);
         return;
       }
+      if (RECAPTCHA_SITE_KEY && !recaptchaToken) {
+        setError("Please complete the reCAPTCHA verification.");
+        setIsSubmitting(false);
+        return;
+      }
       const apiRes = await fetch("/api/auth", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "login", email, password }),
+        body: JSON.stringify({ action: "login", email, password, recaptchaToken }),
       });
       const res = await apiRes.json().catch(() => ({ success: false, error: "Network error occurred." }));
       if (!res.success) {
@@ -243,6 +251,7 @@ function AdminAuthScreen({
             ? "Invalid admin credentials. Please verify your email and password."
             : err || "Login failed. Please check your admin credentials."
         );
+        setRecaptchaReset((n) => n + 1);
         setIsSubmitting(false);
         return;
       }
@@ -261,7 +270,7 @@ function AdminAuthScreen({
         setIsSubmitting(false);
         return;
       }
-      const token = res.openId || loggedUser.openId || String(res.id);
+      const token = res.token || res.openId || loggedUser.openId;
       if (typeof window !== "undefined" && token) {
         document.cookie = `app_session_id=${encodeURIComponent(token)}; path=/; max-age=31536000; SameSite=Lax`;
         localStorage.setItem("app_session_id", token);
@@ -363,6 +372,8 @@ function AdminAuthScreen({
                 </button>
               </div>
             </div>
+
+            <RecaptchaWidget onVerify={setRecaptchaToken} resetSignal={recaptchaReset} />
 
             <Button
               type="submit"

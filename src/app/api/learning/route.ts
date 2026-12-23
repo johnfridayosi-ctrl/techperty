@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { enforceRateLimit } from "@/lib/rate-limit";
+import { withIdempotency } from "@/lib/idempotency";
 import {
   getLmsCourses,
   getLmsCourseDetail,
@@ -18,6 +20,9 @@ import {
 
 export async function GET(request: NextRequest) {
   try {
+    const rateLimited = enforceRateLimit(request, "learning-get", "api");
+    if (rateLimited) return rateLimited;
+
     const { searchParams } = new URL(request.url);
     const action = searchParams.get("action") || "courses";
 
@@ -60,8 +65,13 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    const rateLimited = enforceRateLimit(request, "learning-post", "api");
+    if (rateLimited) return rateLimited;
+
     const body = await request.json().catch(() => ({}));
     const { action } = body;
+
+    return withIdempotency(request, `learning:${action || "unknown"}`, body, async () => {
 
     if (action === "enroll") {
       const { courseId } = body;
@@ -116,6 +126,7 @@ export async function POST(request: NextRequest) {
     }
 
     return NextResponse.json({ success: false, error: `Invalid action: ${action}` }, { status: 400 });
+    });
   } catch (error: any) {
     console.error("[api/learning POST error]", error);
     return NextResponse.json({ success: false, error: error.message || "Internal server error" }, { status: 500 });

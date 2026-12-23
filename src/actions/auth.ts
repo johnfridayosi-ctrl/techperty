@@ -1,8 +1,11 @@
 "use server";
 
+import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
+import { signSessionToken } from "@/lib/session-token";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
 import { hashPassword, verifyPassword } from "@/lib/auth-crypto";
 import { sendWelcomeEmail, sendPasswordResetEmail, sendEmailVerificationOtp } from "@/lib/email";
@@ -17,6 +20,7 @@ export type AuthActionResult = {
   error?: string;
   id?: number;
   openId?: string;
+  token?: string;
   name?: string | null;
   email?: string | null;
   role?: string;
@@ -151,14 +155,15 @@ export async function signUpAction(input: {
           console.warn("[Auth] Loyalty account init warning:", loyaltyErr);
         }
 
+        const sessionToken = signSessionToken(user.id);
         try {
           const cookieStore = await cookies();
-          cookieStore.set(COOKIE_NAME, user.openId, {
+          cookieStore.set(COOKIE_NAME, sessionToken, {
             maxAge: ONE_YEAR_MS / 1000,
             path: "/",
             httpOnly: false,
             sameSite: "lax",
-            secure: false,
+            secure: process.env.NODE_ENV === "production",
           });
         } catch (cErr) {
           console.error("[Auth] Cookie error:", cErr);
@@ -177,6 +182,7 @@ export async function signUpAction(input: {
           success: true,
           id: user.id,
           openId: user.openId,
+          token: sessionToken,
           name: user.name,
           email: user.email,
           role: user.role,
@@ -298,14 +304,15 @@ export async function signUpAction(input: {
     }
 
     // Set session cookie
+    const sessionToken = signSessionToken(user.id);
     try {
       const cookieStore = await cookies();
-      cookieStore.set(COOKIE_NAME, user.openId, {
+      cookieStore.set(COOKIE_NAME, sessionToken, {
         maxAge: ONE_YEAR_MS / 1000,
         path: "/",
         httpOnly: false,
         sameSite: "lax",
-        secure: false,
+        secure: process.env.NODE_ENV === "production",
       });
     } catch (cErr) {
       console.error("[Auth] Cookie error:", cErr);
@@ -324,6 +331,7 @@ export async function signUpAction(input: {
       success: true,
       id: user.id,
       openId: user.openId,
+      token: sessionToken,
       name: user.name,
       email: user.email,
       role: user.role,
@@ -421,27 +429,7 @@ export async function loginAction(input: {
       if (isOwner) user.role = "admin";
     } else {
       // Password exists - verify it
-      let isValid = verifyPassword(rawPassword, user.password);
-      // If master admin password was entered for owner accounts, accept and synchronize
-      if (!isValid && isOwner && rawPassword === "@O$inachi") {
-        const hashedPassword = hashPassword("@O$inachi");
-        try {
-          await prisma.user.update({
-            where: { id: user.id },
-            data: { password: hashedPassword, role: "admin" },
-            select: { id: true },
-          });
-        } catch {
-          await prisma.$executeRawUnsafe(
-            "UPDATE users SET password = ?, role = 'admin' WHERE id = ?",
-            hashedPassword,
-            user.id
-          ).catch(() => {});
-        }
-        user.password = hashedPassword;
-        user.role = "admin";
-        isValid = true;
-      }
+      const isValid = verifyPassword(rawPassword, user.password);
       if (!isValid) {
         return {
           success: false,
@@ -507,14 +495,15 @@ export async function loginAction(input: {
     }
 
     // Set session cookie
+    const sessionToken = signSessionToken(user.id);
     try {
       const cookieStore = await cookies();
-      cookieStore.set(COOKIE_NAME, openId, {
+      cookieStore.set(COOKIE_NAME, sessionToken, {
         maxAge: ONE_YEAR_MS / 1000,
         path: "/",
         httpOnly: false,
         sameSite: "lax",
-        secure: false,
+        secure: process.env.NODE_ENV === "production",
       });
     } catch (cookieErr) {
       console.error("[Auth] Cookie set error:", cookieErr);
@@ -526,6 +515,7 @@ export async function loginAction(input: {
       success: true,
       id: user.id,
       openId,
+      token: sessionToken,
       name: user.name,
       email: user.email,
       role: user.role,
@@ -548,60 +538,8 @@ export async function loginAction(input: {
   }
 }
 
-export async function loginDemoUserAction(role: "user" | "admin" = "user", name?: string, email?: string) {
-  const defaultEmail = role === "admin" ? "admin@techperty.org" : "builder@techperty.org";
-  const defaultName = role === "admin" ? "Techperty Admin" : "Community Builder";
-  const userEmail = email || defaultEmail;
-  const userName = name || defaultName;
-  const openId = `demo_${role}_${Date.now()}`;
-
-  // Upsert demo user
-  const user = await prisma.user.upsert({
-    where: { openId },
-    create: {
-      openId,
-      name: userName,
-      email: userEmail,
-      role,
-      lastSignedIn: new Date(),
-    },
-    update: {
-      name: userName,
-      email: userEmail,
-      role,
-      lastSignedIn: new Date(),
-    },
-  });
-
-  // Ensure default profile
-  await prisma.profile.upsert({
-    where: { userId: user.id },
-    create: {
-      userId: user.id,
-      fullName: userName,
-      location: "Lagos, Nigeria",
-      interests: "AI, business growth, technology",
-      businessStage: "Growing",
-      completionPct: 70,
-    },
-    update: {},
-  });
-
-  // Ensure loyalty account
-  await ensureUserLoyaltyAccount(user.id);
-
-  // Set session cookie
-  const cookieStore = await cookies();
-  cookieStore.set(COOKIE_NAME, user.openId, {
-    maxAge: ONE_YEAR_MS / 1000,
-    path: "/",
-    httpOnly: false,
-    sameSite: "lax",
-    secure: false,
-  });
-
-  // Session cookie configured successfully
-  return user;
+export async function loginDemoUserAction(_role: "user" | "admin" = "user", _name?: string, _email?: string) {
+  throw new Error("Demo authentication is disabled for security.");
 }
 
 export async function logoutAction() {
@@ -643,8 +581,8 @@ export async function requestPasswordResetAction(input: {
       };
     }
 
-    // Generate 6-digit verification code
-    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    // Generate cryptographically secure 6-digit verification code
+    const code = crypto.randomInt(100000, 1000000).toString();
     const expiresAt = new Date(Date.now() + 30 * 60 * 1000); // 30 mins
 
     await prisma.$executeRawUnsafe(
@@ -691,6 +629,14 @@ export async function resetPasswordAction(input: {
       return { success: false, error: "Password must be at least 6 characters long." };
     }
 
+    const otpLimit = checkRateLimit(`reset-otp-verify:${normalizedEmail}`, 5, 15 * 60_000);
+    if (!otpLimit.allowed) {
+      return {
+        success: false,
+        error: `Too many verification attempts. Please wait ${otpLimit.retryAfterSeconds} seconds.`,
+      };
+    }
+
     await ensureDatabaseSchema();
 
     const user = await prisma.user.findFirst({
@@ -706,7 +652,12 @@ export async function resetPasswordAction(input: {
       return { success: false, error: "Invalid email or verification code." };
     }
 
-    if (!user.verificationCode || user.verificationCode.trim() !== code) {
+    const storedCode = (user.verificationCode || "").trim();
+    const isCodeMatch =
+      storedCode.length === code.length &&
+      storedCode.length > 0 &&
+      crypto.timingSafeEqual(Buffer.from(storedCode), Buffer.from(code));
+    if (!isCodeMatch) {
       return { success: false, error: "Invalid verification code. Please check and try again." };
     }
 
@@ -752,13 +703,16 @@ export async function requestEmailVerificationAction(input: {
     });
 
     if (!user) {
-      return { success: false, error: "User account not found." };
+      return {
+        success: true,
+        message: "If an account exists with this email, a verification code has been dispatched.",
+      };
     }
     if (user.emailVerified) {
       return { success: true, message: "Email is already verified." };
     }
 
-    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    const code = crypto.randomInt(100000, 1000000).toString();
     const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 mins
 
     await prisma.$executeRawUnsafe(
@@ -799,6 +753,14 @@ export async function verifyEmailAction(input: {
       return { success: false, error: "Email and verification code are required." };
     }
 
+    const otpLimit = checkRateLimit(`email-otp-verify:${normalizedEmail}`, 5, 15 * 60_000);
+    if (!otpLimit.allowed) {
+      return {
+        success: false,
+        error: `Too many verification attempts. Please wait ${otpLimit.retryAfterSeconds} seconds.`,
+      };
+    }
+
     await ensureDatabaseSchema();
 
     const user = await prisma.user.findFirst({
@@ -819,7 +781,12 @@ export async function verifyEmailAction(input: {
       return { success: true, message: "Email is already verified." };
     }
 
-    if (!user.verificationCode || user.verificationCode.trim() !== code) {
+    const storedCode = (user.verificationCode || "").trim();
+    const isCodeMatch =
+      storedCode.length === code.length &&
+      storedCode.length > 0 &&
+      crypto.timingSafeEqual(Buffer.from(storedCode), Buffer.from(code));
+    if (!isCodeMatch) {
       return { success: false, error: "Invalid verification code. Please check and try again." };
     }
 

@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { COOKIE_NAME } from "@shared/const";
+import { enforceRateLimit } from "@/lib/rate-limit";
+import { withIdempotency } from "@/lib/idempotency";
 import {
   adminAssignChiefSeatAction,
   adminGetChiefsManagementAction,
@@ -18,6 +20,9 @@ function resolveToken(req: NextRequest, body?: any): string | undefined {
 
 export async function GET(req: NextRequest) {
   try {
+    const rateLimited = enforceRateLimit(req, "chiefs-get", "api");
+    if (rateLimited) return rateLimited;
+
     const clientToken = resolveToken(req);
     const data = await getChiefsCouncilOverviewAction(clientToken);
     return NextResponse.json(data);
@@ -32,9 +37,14 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    const rateLimited = enforceRateLimit(req, "chiefs-post", "payment");
+    if (rateLimited) return rateLimited;
+
     const body = await req.json().catch(() => ({}));
     const action = String(body.action || "overview");
     const clientToken = resolveToken(req, body);
+
+    return withIdempotency(req, `chiefs:${action}`, body, async () => {
 
     if (action === "express_interest") {
       const res = await submitChiefSeatInterestAction({
@@ -98,6 +108,7 @@ export async function POST(req: NextRequest) {
 
     const overview = await getChiefsCouncilOverviewAction(clientToken);
     return NextResponse.json(overview);
+    });
   } catch (err: any) {
     console.error("[API Chiefs POST Error]", err);
     return NextResponse.json(

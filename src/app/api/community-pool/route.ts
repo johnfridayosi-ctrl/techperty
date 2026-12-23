@@ -13,6 +13,8 @@ import {
 import { getCurrentUser } from "@/lib/session";
 import { canAccessModule } from "@/lib/admin-constants";
 import { COOKIE_NAME } from "@shared/const";
+import { enforceRateLimit } from "@/lib/rate-limit";
+import { withIdempotency } from "@/lib/idempotency";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +29,9 @@ function extractToken(req: NextRequest, bodyToken?: string): string | undefined 
 
 export async function GET(req: NextRequest) {
   try {
+    const rateLimited = enforceRateLimit(req, "community-pool-get", "api");
+    if (rateLimited) return rateLimited;
+
     const token = extractToken(req);
     const { searchParams } = new URL(req.url);
     const action = searchParams.get("action") || "overview";
@@ -55,9 +60,14 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    const rateLimited = enforceRateLimit(req, "community-pool-post", "payment");
+    if (rateLimited) return rateLimited;
+
     const body = await req.json().catch(() => ({}));
     const { action = "initialize", amount, tenorMonths, callbackUrl, notes, reference, clientToken } = body;
     const token = extractToken(req, clientToken);
+
+    return withIdempotency(req, `community-pool:${action}`, body, async () => {
 
     if (action === "resolve_account") {
       const res = await resolveNigerianBankAccountAction({
@@ -140,6 +150,7 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json(res);
+    });
   } catch (err: any) {
     console.error("[API /api/community-pool POST] Error:", err);
     return NextResponse.json(

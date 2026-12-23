@@ -14,20 +14,24 @@ import { prisma } from "@/lib/prisma";
 export async function POST(req: NextRequest) {
   try {
     const rawBody = await req.text();
-    const secretKey = process.env.PAYSTACK_SECRET_KEY;
+    const secretKey = process.env.PAYSTACK_SECRET_KEY?.trim();
 
-    // Verify Paystack HMAC-SHA512 Signature if secret key is present
-    if (secretKey) {
-      const signature = req.headers.get("x-paystack-signature");
-      const hash = crypto
-        .createHmac("sha512", secretKey)
-        .update(rawBody)
-        .digest("hex");
+    if (!secretKey) {
+      console.error("[Paystack Webhook] PAYSTACK_SECRET_KEY is not configured; rejecting webhook.");
+      return NextResponse.json({ error: "Webhook verification unavailable" }, { status: 503 });
+    }
 
-      if (hash !== signature) {
-        console.warn("[Paystack Webhook] Invalid signature received.");
-        return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
-      }
+    const signature = (req.headers.get("x-paystack-signature") || "").trim();
+    const expectedHash = crypto
+      .createHmac("sha512", secretKey)
+      .update(rawBody)
+      .digest("hex");
+
+    const sigBuf = Buffer.from(signature, "utf8");
+    const expectedBuf = Buffer.from(expectedHash, "utf8");
+    if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
+      console.warn("[Paystack Webhook] Invalid signature received.");
+      return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
     }
 
     const event = JSON.parse(rawBody);
@@ -94,9 +98,9 @@ export async function POST(req: NextRequest) {
           where: { id: pledgeId },
         });
 
-        if (pledge) {
-          await prisma.opportunityPledge.update({
-            where: { id: pledge.id },
+        if (pledge && pledge.paymentStatus !== "paid") {
+          const updatedCount = await prisma.opportunityPledge.updateMany({
+            where: { id: pledge.id, paymentStatus: { not: "paid" } },
             data: {
               paymentStatus: "paid",
               paidAmount: data.amount ? data.amount / 100 : pledge.pledgedAmount,
@@ -106,14 +110,16 @@ export async function POST(req: NextRequest) {
             },
           });
 
-          await prisma.utilityOpportunity.update({
-            where: { id: pledge.opportunityId },
-            data: {
-              currentFunding: {
-                increment: data.amount ? data.amount / 100 : pledge.pledgedAmount,
+          if (updatedCount.count > 0) {
+            await prisma.utilityOpportunity.update({
+              where: { id: pledge.opportunityId },
+              data: {
+                currentFunding: {
+                  increment: data.amount ? data.amount / 100 : pledge.pledgedAmount,
+                },
               },
-            },
-          });
+            });
+          }
 
           // Save card token if customer checked out with card
           if (authorization && authorization.reusable && pledge.userId) {

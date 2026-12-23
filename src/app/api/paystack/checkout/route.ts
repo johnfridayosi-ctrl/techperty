@@ -2,11 +2,18 @@ import { NextRequest, NextResponse } from "next/server";
 import { initializePaystack, verifyPaystack } from "@/actions/member";
 import { getCurrentUser } from "@/lib/session";
 import { COOKIE_NAME } from "@shared/const";
+import { enforceRateLimit } from "@/lib/rate-limit";
+import { withIdempotency } from "@/lib/idempotency";
 
 export async function POST(req: NextRequest) {
   try {
+    const rateLimited = enforceRateLimit(req, "paystack-checkout", "payment");
+    if (rateLimited) return rateLimited;
+
     const body = await req.json().catch(() => ({}));
     const { action = "initialize", planId, planSlug, billingPeriod = "monthly", callbackUrl, reference } = body;
+
+    return withIdempotency(req, `paystack:${action}`, body, async () => {
 
     // Handle token from body, header, or cookies
     const cookieToken = req.cookies.get(COOKIE_NAME)?.value;
@@ -52,6 +59,7 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json(result);
+    });
   } catch (err: any) {
     console.error("[API Paystack Checkout Error]", err);
     return NextResponse.json(

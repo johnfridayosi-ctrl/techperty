@@ -1,13 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { claimDailyLoginAction, claimStreakBonusAction, claimMissionAction } from "@/actions/rewards";
 import { COOKIE_NAME } from "@shared/const";
+import { enforceRateLimit } from "@/lib/rate-limit";
+import { withIdempotency } from "@/lib/idempotency";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
   try {
+    const rateLimited = enforceRateLimit(req, "rewards-post", "api");
+    if (rateLimited) return rateLimited;
+
     const body = await req.json().catch(() => ({}));
     const { action, milestone, missionId, clientToken } = body;
+
+    return withIdempotency(req, `rewards:${action || "unknown"}`, body, async () => {
 
     // Extract authorization token from multiple layers (Body, Header, Cookie)
     let token = clientToken;
@@ -51,6 +58,7 @@ export async function POST(req: NextRequest) {
       { success: false, error: "Unsupported rewards action." },
       { status: 400 }
     );
+    });
   } catch (error: any) {
     console.error("[API /api/rewards] Error:", error);
     return NextResponse.json(

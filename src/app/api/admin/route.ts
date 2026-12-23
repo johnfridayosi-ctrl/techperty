@@ -60,11 +60,16 @@ import {
 } from "@/actions/rewards-marketplace";
 import { runRecurringBillingNowAction } from "@/actions/member";
 import { apiErrorResponse } from "@/lib/api-error";
+import { enforceRateLimit } from "@/lib/rate-limit";
+import { withIdempotency } from "@/lib/idempotency";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
   try {
+    const rateLimited = enforceRateLimit(request, "admin-get", "admin");
+    if (rateLimited) return rateLimited;
+
     const { searchParams } = new URL(request.url);
     const action = searchParams.get("action") || "kpis";
 
@@ -171,8 +176,13 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    const rateLimited = enforceRateLimit(request, "admin-post", "admin");
+    if (rateLimited) return rateLimited;
+
     const body = await request.json().catch(() => ({}));
     const { action } = body;
+
+    return withIdempotency(request, `admin:${action || "unknown"}`, body, async () => {
 
     if (action === "update-role") {
       const { userId, newRole, notes } = body;
@@ -377,6 +387,7 @@ export async function POST(request: NextRequest) {
     }
 
     return NextResponse.json({ success: false, error: `Invalid action: ${action}` }, { status: 400 });
+    });
   } catch (error: any) {
     console.error("[api/admin POST error]", error);
     return apiErrorResponse(error, "Internal server error");

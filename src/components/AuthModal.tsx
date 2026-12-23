@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { loginAction, signUpAction, requestPasswordResetAction, resetPasswordAction } from "@/actions/auth";
 import { trpc } from "@/lib/trpc";
+import { RecaptchaWidget, RECAPTCHA_SITE_KEY } from "@/components/RecaptchaWidget";
 import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail, Sparkles, User } from "lucide-react";
 
 export function AuthModal() {
@@ -23,6 +23,8 @@ export function AuthModal() {
   const [referralCode, setReferralCode] = useState("");
   const [isPending, setIsPending] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [recaptchaToken, setRecaptchaToken] = useState("");
+  const [recaptchaReset, setRecaptchaReset] = useState(0);
 
   const utils = trpc.useUtils();
 
@@ -64,20 +66,26 @@ export function AuthModal() {
             setIsPending(false);
             return;
           }
-          let res: any = null;
-          try {
-            res = await requestPasswordResetAction({ email: email.trim() });
-          } catch {
-            const apiRes = await fetch("/api/auth", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ action: "recover-password", email: email.trim() }),
-            });
-            res = await apiRes.json().catch(() => ({ success: false, error: "Network error occurred." }));
+          if (RECAPTCHA_SITE_KEY && !recaptchaToken) {
+            setErrorMessage("Please complete the reCAPTCHA verification.");
+            setIsPending(false);
+            return;
           }
+          const apiRes = await fetch("/api/auth", {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "recover-password",
+              email: email.trim(),
+              recaptchaToken,
+            }),
+          });
+          const res = await apiRes.json().catch(() => ({ success: false, error: "Network error occurred." }));
 
           if (!res.success) {
             setErrorMessage(res.error || "Failed to send reset code.");
+            setRecaptchaReset((n) => n + 1);
             setIsPending(false);
             return;
           }
@@ -96,26 +104,18 @@ export function AuthModal() {
             setIsPending(false);
             return;
           }
-          let res: any = null;
-          try {
-            res = await resetPasswordAction({
+          const apiRes = await fetch("/api/auth", {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "reset-password",
               email: email.trim(),
               code: resetCode.trim(),
               newPassword,
-            });
-          } catch {
-            const apiRes = await fetch("/api/auth", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                action: "reset-password",
-                email: email.trim(),
-                code: resetCode.trim(),
-                newPassword,
-              }),
-            });
-            res = await apiRes.json().catch(() => ({ success: false, error: "Network error occurred." }));
-          }
+            }),
+          });
+          const res = await apiRes.json().catch(() => ({ success: false, error: "Network error occurred." }));
 
           if (!res.success) {
             setErrorMessage(res.error || "Failed to reset password.");
@@ -147,29 +147,26 @@ export function AuthModal() {
           return;
         }
 
-        let result: any = null;
-        try {
-          result = await signUpAction({
+        if (RECAPTCHA_SITE_KEY && !recaptchaToken) {
+          setErrorMessage("Please complete the reCAPTCHA verification.");
+          setIsPending(false);
+          return;
+        }
+
+        const apiRes = await fetch("/api/auth", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "signup",
             name: name.trim(),
             email: email.trim(),
             password,
             referredByCode: referralCode.trim() || undefined,
-          });
-        } catch (actionErr) {
-          console.warn("[AuthModal] Server action failed, attempting API route fallback:", actionErr);
-          const apiRes = await fetch("/api/auth", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              action: "signup",
-              name: name.trim(),
-              email: email.trim(),
-              password,
-              referredByCode: referralCode.trim() || undefined,
-            }),
-          });
-          result = await apiRes.json().catch(() => ({ success: false, error: "Network error occurred." }));
-        }
+            recaptchaToken,
+          }),
+        });
+        const result = await apiRes.json().catch(() => ({ success: false, error: "Network error occurred." }));
 
         if (!result.success) {
           const err = result.error || "";
@@ -178,12 +175,13 @@ export function AuthModal() {
               ? "Could not create account. Please check your details and try again."
               : err || "Could not create account. Please check your details."
           );
+          setRecaptchaReset((n) => n + 1);
           setIsPending(false);
           return;
         }
 
         const loggedUser = result.user || result;
-        const token = result.openId || loggedUser.openId || String(result.id);
+        const token = result.token || result.openId || loggedUser.openId;
         if (typeof window !== "undefined" && token) {
           document.cookie = `app_session_id=${encodeURIComponent(token)}; path=/; max-age=31536000; SameSite=Lax`;
           localStorage.setItem("app_session_id", token);
@@ -201,25 +199,24 @@ export function AuthModal() {
           return;
         }
 
-        let res: any = null;
-        try {
-          res = await loginAction({
+        if (RECAPTCHA_SITE_KEY && !recaptchaToken) {
+          setErrorMessage("Please complete the reCAPTCHA verification.");
+          setIsPending(false);
+          return;
+        }
+
+        const apiRes = await fetch("/api/auth", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "login",
             email: email.trim(),
             password,
-          });
-        } catch (actionErr) {
-          console.warn("[AuthModal] Server action failed, attempting API route fallback:", actionErr);
-          const apiRes = await fetch("/api/auth", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              action: "login",
-              email: email.trim(),
-              password,
-            }),
-          });
-          res = await apiRes.json().catch(() => ({ success: false, error: "Authentication network error." }));
-        }
+            recaptchaToken,
+          }),
+        });
+        const res = await apiRes.json().catch(() => ({ success: false, error: "Authentication network error." }));
 
         if (!res.success) {
           const err = res.error || "";
@@ -228,12 +225,13 @@ export function AuthModal() {
               ? "Invalid email or password. Please verify your credentials."
               : err || "Authentication failed. Please check your credentials."
           );
+          setRecaptchaReset((n) => n + 1);
           setIsPending(false);
           return;
         }
 
         const user = res.user || res;
-        const token = res.openId || user.openId || String(res.id);
+        const token = res.token || res.openId || user.openId;
         if (typeof window !== "undefined" && token) {
           document.cookie = `app_session_id=${encodeURIComponent(token)}; path=/; max-age=31536000; SameSite=Lax`;
           localStorage.setItem("app_session_id", token);
@@ -545,6 +543,10 @@ export function AuthModal() {
                 </div>
               )}
             </>
+          )}
+
+          {(mode !== "forgot" || resetStep === "request") && (
+            <RecaptchaWidget onVerify={setRecaptchaToken} resetSignal={recaptchaReset} />
           )}
 
           <Button

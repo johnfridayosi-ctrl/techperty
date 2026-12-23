@@ -1,6 +1,7 @@
 import { cookies, headers } from "next/headers";
 import { prisma } from "./prisma";
 import { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
+import { verifySessionToken } from "./session-token";
 
 export type SessionUser = {
   id: number;
@@ -47,20 +48,13 @@ export async function getCurrentUser(clientToken?: string): Promise<SessionUser 
       return null;
     }
 
-    const sessionToken = decodeURIComponent(rawToken).replace(/^"(.*)"$/, "$1").trim();
-    if (!sessionToken) {
+    const verified = verifySessionToken(rawToken);
+    if (!verified) {
       return null;
     }
 
-    // Session token can be openId, email, or user id
-    const user = await prisma.user.findFirst({
-      where: {
-        OR: [
-          { openId: sessionToken },
-          { email: sessionToken },
-          ...(isNaN(Number(sessionToken)) ? [] : [{ id: Number(sessionToken) }]),
-        ],
-      },
+    const user = await prisma.user.findUnique({
+      where: { id: verified.userId },
       select: {
         id: true,
         openId: true,
@@ -76,14 +70,14 @@ export async function getCurrentUser(clientToken?: string): Promise<SessionUser 
     if (!user) return null;
 
     // If session was recovered from clientToken and cookie was missing, re-persist cookie safely
-    if (cookieStore && !cookieStore.get(COOKIE_NAME)?.value && user.openId) {
+    if (cookieStore && !cookieStore.get(COOKIE_NAME)?.value) {
       try {
-        cookieStore.set(COOKIE_NAME, user.openId, {
+        cookieStore.set(COOKIE_NAME, decodeURIComponent(rawToken).replace(/^"(.*)"$/, "$1").trim(), {
           maxAge: ONE_YEAR_MS / 1000,
           path: "/",
           httpOnly: false,
           sameSite: "lax",
-          secure: false,
+          secure: process.env.NODE_ENV === "production",
         });
       } catch {}
     }
@@ -126,6 +120,10 @@ export async function getCurrentUser(clientToken?: string): Promise<SessionUser 
         }
       }
     } catch (e) {}
+
+    if (isSuspended) {
+      return null;
+    }
 
     return {
       id: user.id,

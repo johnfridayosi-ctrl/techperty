@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser, requireUser, requireAdmin } from "@/lib/session";
+import { signSessionToken } from "@/lib/session-token";
 import { ensureDatabaseSchema } from "@/lib/db-sync";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
@@ -1312,15 +1313,15 @@ export async function signUpAsPartner(input: {
     } catch {}
 
     if (existingPartner) {
-      // Set cookie and return
+      const sessionToken = signSessionToken(user.id);
       try {
         const cookieStore = await cookies();
-        cookieStore.set(COOKIE_NAME, user.openId, {
+        cookieStore.set(COOKIE_NAME, sessionToken, {
           maxAge: ONE_YEAR_MS / 1000,
           path: "/",
           httpOnly: false,
           sameSite: "lax",
-          secure: false,
+          secure: process.env.NODE_ENV === "production",
         });
       } catch {}
 
@@ -1334,7 +1335,7 @@ export async function signUpAsPartner(input: {
           email: user.email,
           role: user.role,
         },
-        token: user.openId,
+        token: sessionToken,
         message: `Welcome back to ${existingPartner.businessName}!`,
       };
     }
@@ -1413,15 +1414,16 @@ export async function signUpAsPartner(input: {
       };
     }
 
-    // 4. Set session cookie
+    // 4. Set signed session cookie
+    const sessionToken = signSessionToken(user.id);
     try {
       const cookieStore = await cookies();
-      cookieStore.set(COOKIE_NAME, user.openId, {
+      cookieStore.set(COOKIE_NAME, sessionToken, {
         maxAge: ONE_YEAR_MS / 1000,
         path: "/",
         httpOnly: false,
         sameSite: "lax",
-        secure: false,
+        secure: process.env.NODE_ENV === "production",
       });
     } catch {}
 
@@ -1440,7 +1442,7 @@ export async function signUpAsPartner(input: {
         email: user.email,
         role: user.role,
       },
-      token: user.openId,
+      token: sessionToken,
       message: "Partner account created successfully! Welcome to the Rox Tech Partner Network.",
     };
   } catch (err: any) {
@@ -1488,15 +1490,16 @@ export async function signInAsPartner(input: { email: string; password: string }
       return { success: false, error: "Invalid password. Please try again." };
     }
 
-    // Set session cookie
+    // Set signed session cookie
+    const sessionToken = signSessionToken(user.id);
     try {
       const cookieStore = await cookies();
-      cookieStore.set(COOKIE_NAME, user.openId, {
+      cookieStore.set(COOKIE_NAME, sessionToken, {
         maxAge: ONE_YEAR_MS / 1000,
         path: "/",
         httpOnly: false,
         sameSite: "lax",
-        secure: false,
+        secure: process.env.NODE_ENV === "production",
       });
     } catch {}
 
@@ -1520,7 +1523,7 @@ export async function signInAsPartner(input: { email: string; password: string }
         email: user.email,
         role: user.role,
       },
-      token: user.openId,
+      token: sessionToken,
       message: partner ? `Welcome back to ${partner.businessName}!` : "Signed in successfully.",
     };
   } catch (err: any) {

@@ -1,17 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { processMaturedCommunityPoolPayoutsAction } from "@/actions/community-pool";
+import { authorizeCronRequest } from "@/lib/cron-auth";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const cronSecret = process.env.CRON_SECRET?.trim();
-    if (cronSecret) {
-      const auth = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "").trim();
-      if (auth !== cronSecret) {
-        return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
-      }
-    }
+    const rateLimited = enforceRateLimit(req, "cron-pool-payouts", "admin");
+    if (rateLimited) return rateLimited;
+
+    const unauthorized = await authorizeCronRequest(req);
+    if (unauthorized) return unauthorized;
 
     const results = await processMaturedCommunityPoolPayoutsAction();
     return NextResponse.json({

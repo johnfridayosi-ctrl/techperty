@@ -167,11 +167,17 @@ async function restGet<T = any>(url: string): Promise<T> {
 
 async function restPost<T = any>(url: string, body: Record<string, any>): Promise<T> {
   const token = getClientSessionToken();
+  const idempotencyKey =
+    typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : `idem_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+
   const res = await fetch(url, {
     method: "POST",
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
+      "Idempotency-Key": idempotencyKey,
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     body: JSON.stringify(body),
