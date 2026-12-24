@@ -74,6 +74,7 @@ import {
 } from "@/lib/opportunity-constants";
 import AdminOpportunityManagement from "@/components/AdminOpportunityManagement";
 import { CommunityPoolPanel } from "@/components/CommunityPoolPanel";
+import { ToolsUpdatePage } from "@/components/AdvertBoard";
 
 interface OpportunityRadarProps {
   opportunities?: any[];
@@ -89,11 +90,14 @@ export function OpportunityRadar({
   invalidate,
 }: OpportunityRadarProps) {
   // Navigation & View Tabs
-  const [activeTab, setActiveTab] = useState<"all" | "pool" | "saved" | "tracker">(() => {
+  const [activeTab, setActiveTab] = useState<"all" | "pool" | "saved" | "tracker" | "tools">(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       if (params.get("pool") === "1" || params.get("reference")?.startsWith("rox_pool_")) {
         return "pool";
+      }
+      if (params.get("tools") === "1") {
+        return "tools";
       }
     }
     return "all";
@@ -191,7 +195,7 @@ export function OpportunityRadar({
     try {
       const saved = localStorage.getItem("techperty_saved_opportunities");
       if (saved) setSavedIds(JSON.parse(saved));
-    } catch (e) {}
+    } catch (e) { }
 
     // 2. Fetch authenticated trackers & published database opportunities
     loadTrackingData();
@@ -279,7 +283,7 @@ export function OpportunityRadar({
     setSavedIds(updated);
     try {
       localStorage.setItem("techperty_saved_opportunities", JSON.stringify(updated));
-    } catch (err) {}
+    } catch (err) { }
 
     if (!isCurrentlySaved) {
       toast.success("Opportunity saved to your radar bookmarks!");
@@ -298,7 +302,7 @@ export function OpportunityRadar({
         }),
       });
       loadTrackingData();
-    } catch (err) {}
+    } catch (err) { }
   };
 
   // Filtered Opportunities List
@@ -449,7 +453,7 @@ export function OpportunityRadar({
         await loadTrackingData();
         setUploadedFiles((prev) => prev.filter((d) => d.id !== docId));
       }
-    } catch (err) {}
+    } catch (err) { }
   };
 
   // Deadline Reminder Handler
@@ -531,9 +535,8 @@ export function OpportunityRadar({
             <button
               type="button"
               onClick={() => setActiveTab("all")}
-              className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                activeTab === "all" ? "bg-white text-purple-950 shadow-md" : "text-white/80 hover:text-white hover:bg-white/5"
-              }`}
+              className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${activeTab === "all" ? "bg-white text-purple-950 shadow-md" : "text-white/80 hover:text-white hover:bg-white/5"
+                }`}
             >
               <Compass className="h-3.5 w-3.5" />
               <span>Explore All ({allOpportunities.length})</span>
@@ -542,11 +545,10 @@ export function OpportunityRadar({
             <button
               type="button"
               onClick={() => setActiveTab("pool")}
-              className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                activeTab === "pool"
-                  ? "bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 shadow-md"
-                  : "bg-amber-400/20 text-amber-200 border border-amber-300/30 hover:bg-amber-400/30 hover:text-white"
-              }`}
+              className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${activeTab === "pool"
+                ? "bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 shadow-md"
+                : "bg-amber-400/20 text-amber-200 border border-amber-300/30 hover:bg-amber-400/30 hover:text-white"
+                }`}
             >
               <DollarSign className="h-3.5 w-3.5" />
               <span>Community Pool (12% / 15%)</span>
@@ -555,9 +557,8 @@ export function OpportunityRadar({
             <button
               type="button"
               onClick={() => setActiveTab("saved")}
-              className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                activeTab === "saved" ? "bg-white text-purple-950 shadow-md" : "text-white/80 hover:text-white hover:bg-white/5"
-              }`}
+              className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${activeTab === "saved" ? "bg-white text-purple-950 shadow-md" : "text-white/80 hover:text-white hover:bg-white/5"
+                }`}
             >
               <Bookmark className="h-3.5 w-3.5" />
               <span>Saved ({savedIds.length})</span>
@@ -566,9 +567,8 @@ export function OpportunityRadar({
             <button
               type="button"
               onClick={() => setActiveTab("tracker")}
-              className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                activeTab === "tracker" ? "bg-cyan-400 text-slate-950 shadow-md" : "text-cyan-200 hover:text-white hover:bg-white/5"
-              }`}
+              className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${activeTab === "tracker" ? "bg-cyan-400 text-slate-950 shadow-md" : "text-cyan-200 hover:text-white hover:bg-white/5"
+                }`}
             >
               <FileCheck className="h-3.5 w-3.5" />
               <span>My Application Tracker</span>
@@ -579,15 +579,25 @@ export function OpportunityRadar({
               )}
             </button>
 
+            <button
+              type="button"
+              onClick={() => setActiveTab("tools")}
+              className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                activeTab === "tools" ? "bg-white text-purple-950 shadow-md" : "text-white/80 hover:text-white hover:bg-white/5"
+              }`}
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>Tools Update</span>
+            </button>
+
             {isManager && (
               <button
                 type="button"
                 onClick={() => setShowManagerConsole(!showManagerConsole)}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  showManagerConsole
-                    ? "bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 shadow-md ring-2 ring-emerald-300"
-                    : "bg-gradient-to-r from-sky-400 to-cyan-400 text-slate-950 hover:brightness-110 shadow-md"
-                }`}
+                className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${showManagerConsole
+                  ? "bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 shadow-md ring-2 ring-emerald-300"
+                  : "bg-gradient-to-r from-sky-400 to-cyan-400 text-slate-950 hover:brightness-110 shadow-md"
+                  }`}
               >
                 <ShieldCheck className="h-3.5 w-3.5 text-slate-950" />
                 <span>{showManagerConsole ? "Exit Manager Desk" : "Opportunity Manager Desk"}</span>
@@ -644,106 +654,106 @@ export function OpportunityRadar({
       )}
 
       {/* Main Search & Multi-Filter Toolbar */}
-      {activeTab !== "pool" && (
-      <div className="rounded-2xl border border-purple-200/80 bg-white p-4 sm:p-5 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row gap-3">
-          <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-purple-400" />
-            <Input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search across 14 categories, titles, organizations, skills (e.g. AI, Python, Grant, Contract, Kigali)..."
-              className="pl-10 h-11 rounded-xl border-purple-100 focus:border-purple-300 text-xs sm:text-sm"
-            />
-          </div>
+      {activeTab !== "pool" && activeTab !== "tools" && (
+        <div className="rounded-2xl border border-purple-200/80 bg-white p-4 sm:p-5 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row gap-3">
+            <div className="relative flex-1">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-purple-400" />
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search across 14 categories, titles, organizations, skills (e.g. AI, Python, Grant, Contract, Kigali)..."
+                className="pl-10 h-11 rounded-xl border-purple-100 focus:border-purple-300 text-xs sm:text-sm"
+              />
+            </div>
 
-          <div className="flex flex-wrap sm:flex-nowrap gap-2">
-            {/* Location Filter */}
-            <select
-              value={selectedLocation}
-              onChange={(e) => setSelectedLocation(e.target.value)}
-              className="h-11 rounded-xl border border-purple-100 bg-white px-3 text-xs font-semibold text-slate-700 outline-none focus:border-purple-400 cursor-pointer"
-            >
-              <option value="all">All Locations</option>
-              <option value="remote">Remote / Worldwide</option>
-              <option value="lagos">Lagos, Nigeria</option>
-              <option value="abuja">Abuja, Nigeria</option>
-              <option value="international">International Hubs</option>
-            </select>
-
-            {/* Deadline Filter */}
-            <select
-              value={selectedDeadline}
-              onChange={(e) => setSelectedDeadline(e.target.value)}
-              className="h-11 rounded-xl border border-purple-100 bg-white px-3 text-xs font-semibold text-slate-700 outline-none focus:border-purple-400 cursor-pointer"
-            >
-              <option value="all">All Deadlines</option>
-              <option value="urgent">Closing Soon (&lt; 7 Days)</option>
-              <option value="this_month">Closing This Month</option>
-            </select>
-
-            {(searchQuery || selectedCategory !== "all" || selectedLocation !== "all" || selectedDeadline !== "all") && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setSearchQuery("");
-                  setSelectedCategory("all");
-                  setSelectedLocation("all");
-                  setSelectedDeadline("all");
-                }}
-                className="h-11 rounded-xl text-xs text-rose-600 hover:bg-rose-50 cursor-pointer"
+            <div className="flex flex-wrap sm:flex-nowrap gap-2">
+              {/* Location Filter */}
+              <select
+                value={selectedLocation}
+                onChange={(e) => setSelectedLocation(e.target.value)}
+                className="h-11 rounded-xl border border-purple-100 bg-white px-3 text-xs font-semibold text-slate-700 outline-none focus:border-purple-400 cursor-pointer"
               >
-                <X className="h-3.5 w-3.5 mr-1" /> Clear
-              </Button>
-            )}
-          </div>
-        </div>
+                <option value="all">All Locations</option>
+                <option value="remote">Remote / Worldwide</option>
+                <option value="lagos">Lagos, Nigeria</option>
+                <option value="abuja">Abuja, Nigeria</option>
+                <option value="international">International Hubs</option>
+              </select>
 
-        {/* 14 Categories Filter Horizontal Scrollable Ribbon */}
-        <div className="pt-2 border-t border-slate-100">
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 scrollbar-thin scrollbar-thumb-purple-200">
-            <button
-              type="button"
-              onClick={() => setSelectedCategory("all")}
-              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer shrink-0 ${
-                selectedCategory === "all"
+              {/* Deadline Filter */}
+              <select
+                value={selectedDeadline}
+                onChange={(e) => setSelectedDeadline(e.target.value)}
+                className="h-11 rounded-xl border border-purple-100 bg-white px-3 text-xs font-semibold text-slate-700 outline-none focus:border-purple-400 cursor-pointer"
+              >
+                <option value="all">All Deadlines</option>
+                <option value="urgent">Closing Soon (&lt; 7 Days)</option>
+                <option value="this_month">Closing This Month</option>
+              </select>
+
+              {(searchQuery || selectedCategory !== "all" || selectedLocation !== "all" || selectedDeadline !== "all") && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setSelectedCategory("all");
+                    setSelectedLocation("all");
+                    setSelectedDeadline("all");
+                  }}
+                  className="h-11 rounded-xl text-xs text-rose-600 hover:bg-rose-50 cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5 mr-1" /> Clear
+                </Button>
+              )}
+            </div>
+          </div>
+
+          {/* 14 Categories Filter Horizontal Scrollable Ribbon */}
+          <div className="pt-2 border-t border-slate-100">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 scrollbar-thin scrollbar-thumb-purple-200">
+              <button
+                type="button"
+                onClick={() => setSelectedCategory("all")}
+                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer shrink-0 ${selectedCategory === "all"
                   ? "bg-purple-700 text-white shadow-xs"
                   : "bg-purple-50/60 border border-purple-100 text-slate-600 hover:bg-purple-100/60 hover:text-purple-900"
-              }`}
-            >
-              <Compass className="h-3.5 w-3.5" />
-              <span>All ({allOpportunities.length})</span>
-            </button>
+                  }`}
+              >
+                <Compass className="h-3.5 w-3.5" />
+                <span>All ({allOpportunities.length})</span>
+              </button>
 
-            {OPPORTUNITY_CATEGORIES.map((cat) => {
-              const isSelected = selectedCategory === cat.id;
-              const count = allOpportunities.filter((o) => o.category === cat.id).length;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setSelectedCategory(cat.id)}
-                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer shrink-0 ${
-                    isSelected
+              {OPPORTUNITY_CATEGORIES.map((cat) => {
+                const isSelected = selectedCategory === cat.id;
+                const count = allOpportunities.filter((o) => o.category === cat.id).length;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setSelectedCategory(cat.id)}
+                    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer shrink-0 ${isSelected
                       ? "bg-purple-700 text-white shadow-xs font-bold"
                       : "bg-slate-50 border border-slate-200/80 text-slate-700 hover:bg-purple-50 hover:text-purple-900 hover:border-purple-200"
-                  }`}
-                >
-                  <span>{cat.label}</span>
-                  <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${isSelected ? "bg-white/20 text-white" : "bg-slate-200 text-slate-700"}`}>
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
+                      }`}
+                  >
+                    <span>{cat.label}</span>
+                    <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${isSelected ? "bg-white/20 text-white" : "bg-slate-200 text-slate-700"}`}>
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
-      </div>
       )}
 
-      {/* Main Opportunities Grid, Community Pool, or Application Tracker Pipeline */}
-      {activeTab === "pool" ? (
+      {/* Main Opportunities Grid, Community Pool, Tools Update, or Application Tracker Pipeline */}
+      {activeTab === "tools" ? (
+        <ToolsUpdatePage embedded />
+      ) : activeTab === "pool" ? (
         <CommunityPoolPanel user={user} demoMode={demoMode} />
       ) : activeTab === "tracker" ? (
         /* Dedicated Application Tracking Pipeline View */
@@ -825,17 +835,16 @@ export function OpportunityRadar({
                               <div
                                 key={s.id}
                                 title={`${s.label}: ${s.description}`}
-                                className={`h-full transition-all ${
-                                  isCurrent
-                                    ? s.id === "successful"
-                                      ? "bg-emerald-500"
-                                      : s.id === "unsuccessful"
+                                className={`h-full transition-all ${isCurrent
+                                  ? s.id === "successful"
+                                    ? "bg-emerald-500"
+                                    : s.id === "unsuccessful"
                                       ? "bg-rose-500"
                                       : "bg-purple-600"
-                                    : isPastOrCurrent
+                                  : isPastOrCurrent
                                     ? "bg-purple-300"
                                     : "bg-slate-200"
-                                }`}
+                                  }`}
                               />
                             );
                           })}
@@ -955,8 +964,8 @@ export function OpportunityRadar({
                               {opp.verificationStatus === "platform_verified"
                                 ? "Platform Verified"
                                 : opp.verificationStatus === "partner_verified"
-                                ? "Partner Verified"
-                                : "Community Vetted"}
+                                  ? "Partner Verified"
+                                  : "Community Vetted"}
                             </span>
 
                             {opp.applicationFee && (
@@ -1101,8 +1110,8 @@ export function OpportunityRadar({
                     {selectedOpp.verificationStatus === "platform_verified"
                       ? "Platform Verified"
                       : selectedOpp.verificationStatus === "partner_verified"
-                      ? "Partner Verified"
-                      : "Community Vetted"}
+                        ? "Partner Verified"
+                        : "Community Vetted"}
                   </span>
                 </div>
                 <h2 className="text-lg sm:text-2xl font-black text-slate-950 leading-snug">
@@ -1230,11 +1239,10 @@ export function OpportunityRadar({
                         type="button"
                         disabled={updatingTracker}
                         onClick={() => handleUpdateStage(String(selectedOpp.id), s.id)}
-                        className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                          isCurrent
-                            ? "bg-purple-700 text-white border-purple-800 shadow-sm font-bold"
-                            : "bg-white border-slate-200 text-slate-700 hover:bg-purple-100/50 hover:border-purple-300"
-                        }`}
+                        className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${isCurrent
+                          ? "bg-purple-700 text-white border-purple-800 shadow-sm font-bold"
+                          : "bg-white border-slate-200 text-slate-700 hover:bg-purple-100/50 hover:border-purple-300"
+                          }`}
                       >
                         <div className="text-xs opacity-75 font-semibold">Stage {s.stepNumber}</div>
                         <div className="text-xs font-bold leading-tight">{s.label}</div>

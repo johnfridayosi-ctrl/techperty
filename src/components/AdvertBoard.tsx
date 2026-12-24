@@ -20,6 +20,7 @@ import { Link } from "wouter";
 interface AdvertBoardProps {
   mode?: "dashboard" | "community" | "compact";
   className?: string;
+  onOpenPage?: () => void;
 }
 
 const MINIMAL_CARD_STYLE = {
@@ -29,7 +30,7 @@ const MINIMAL_CARD_STYLE = {
   btnBg: "bg-slate-900 hover:bg-purple-700 text-white",
 };
 
-export function AdvertBoard({ mode = "dashboard", className = "" }: AdvertBoardProps) {
+export function AdvertBoard({ mode = "dashboard", className = "", onOpenPage }: AdvertBoardProps) {
   const advertsQuery = trpc.adverts.list.useQuery();
   const clickMutation = trpc.adverts.click.useMutation();
 
@@ -71,7 +72,7 @@ export function AdvertBoard({ mode = "dashboard", className = "" }: AdvertBoardP
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <button
               type="button"
-              onClick={() => setShowAllModal(true)}
+              onClick={() => (onOpenPage ? onOpenPage() : setShowAllModal(true))}
               className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-900 transition hover:border-purple-300 hover:bg-purple-50/50 cursor-pointer"
             >
               <Sparkles className="h-3.5 w-3.5 text-purple-600" />
@@ -148,8 +149,8 @@ export function AdvertBoard({ mode = "dashboard", className = "" }: AdvertBoardP
 
               <button
                 type="button"
-                onClick={() => setShowAllModal(true)}
-                className="text-xs font-semibold text-slate-500 hover:text-purple-700 transition"
+                onClick={() => (onOpenPage ? onOpenPage() : setShowAllModal(true))}
+                className="text-xs font-semibold text-slate-500 hover:text-purple-700 transition cursor-pointer"
               >
                 View all ({total})
               </button>
@@ -324,16 +325,86 @@ export function AdvertBoard({ mode = "dashboard", className = "" }: AdvertBoardP
 }
 
 /**
- * Modal to display and filter all adverts (up to 21 capacity)
+ * Dedicated full-page view for TOOLS UPDATE (accessible under Opportunity Radar)
  */
-function AllAdvertsModal({
+export function ToolsUpdatePage({
+  embedded = false,
+  className = "",
+}: {
+  embedded?: boolean;
+  className?: string;
+}) {
+  const advertsQuery = trpc.adverts.list.useQuery();
+  const clickMutation = trpc.adverts.click.useMutation();
+
+  const adverts =
+    advertsQuery.data && advertsQuery.data.length > 0 ? advertsQuery.data : INITIAL_ADVERTS;
+
+  const handleAdvertClick = (advert: Advert) => {
+    clickMutation.mutate({ id: advert.id });
+  };
+
+  return (
+    <div className={`space-y-6 ${className}`}>
+      {!embedded && (
+        <div className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3.5">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-purple-200 bg-purple-50 text-purple-700">
+                <Sparkles className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-purple-700">
+                    Opportunity Radar
+                  </span>
+                  <span className="text-slate-300">·</span>
+                  <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+                    {adverts.length} live
+                  </span>
+                </div>
+                <h1 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-slate-950 uppercase">
+                  TOOLS UPDATE
+                </h1>
+                <p className="mt-1 text-sm text-slate-500 max-w-2xl">
+                  Official ecosystem deals, partner perks, software tools &amp; utility opportunities curated under Opportunity Radar.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="rounded-3xl border border-slate-200/90 bg-white p-5 sm:p-7">
+        {embedded && (
+          <div className="mb-5 pb-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 className="text-lg font-bold tracking-tight text-slate-950 uppercase">
+                TOOLS UPDATE
+              </h2>
+              <p className="text-xs text-slate-500">
+                Official ecosystem deals, partner perks, software tools &amp; utility opportunities ({adverts.length} live).
+              </p>
+            </div>
+          </div>
+        )}
+        <AdvertCatalogueContent adverts={adverts} onAdvertClick={handleAdvertClick} />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Shared filterable & searchable catalogue grid for Tools Update page and modal
+ */
+function AdvertCatalogueContent({
   adverts,
-  onClose,
   onAdvertClick,
+  onItemNavigate,
 }: {
   adverts: Advert[];
-  onClose: () => void;
   onAdvertClick: (ad: Advert) => void;
+  onItemNavigate?: () => void;
 }) {
   const [category, setCategory] = useState("All");
   const [search, setSearch] = useState("");
@@ -352,10 +423,125 @@ function AllAdvertsModal({
   });
 
   return (
+    <>
+      {/* Filter & Search Bar */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+          {allCategories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setCategory(cat)}
+              className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold transition cursor-pointer ${
+                category === cat
+                  ? "bg-slate-900 text-white"
+                  : "border border-slate-200 bg-white text-slate-600 hover:border-purple-300 hover:text-purple-700"
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+
+        <div className="relative w-full sm:w-64">
+          <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search tools & deals..."
+            className="h-9 pl-8 text-xs rounded-xl border-slate-200"
+          />
+        </div>
+      </div>
+
+      {/* Advert Cards Grid */}
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {filtered.map((ad) => (
+          <div
+            key={ad.id}
+            className={`flex flex-col justify-between rounded-2xl border bg-slate-50/40 p-5 transition-colors ${MINIMAL_CARD_STYLE.border}`}
+          >
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Badge className={`border-0 text-xs font-semibold py-0.5 px-2 ${MINIMAL_CARD_STYLE.badgeBg}`}>
+                  {ad.badge}
+                </Badge>
+                <span className="text-xs font-medium text-slate-400 uppercase">
+                  {ad.category}
+                </span>
+              </div>
+
+              <div>
+                <div className="text-xs font-medium text-slate-500">{ad.sponsorName}</div>
+                <h3 className="mt-1 text-sm font-bold text-slate-950 leading-snug">
+                  {ad.title}
+                </h3>
+              </div>
+
+              <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">
+                {ad.description}
+              </p>
+            </div>
+
+            <div className="mt-5 pt-3 border-t border-slate-200/70 flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-slate-400">{ad.clicks || 0} visits</span>
+              {ad.linkUrl.startsWith("/") ? (
+                <Link href={ad.linkUrl}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onAdvertClick(ad);
+                      onItemNavigate?.();
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${MINIMAL_CARD_STYLE.btnBg}`}
+                  >
+                    <span>{ad.ctaText}</span>
+                    <ArrowRight className="h-3 w-3" />
+                  </button>
+                </Link>
+              ) : (
+                <a
+                  href={ad.linkUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => onAdvertClick(ad)}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${MINIMAL_CARD_STYLE.btnBg}`}
+                >
+                  <span>{ad.ctaText}</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {filtered.length === 0 && (
+        <div className="py-12 text-center text-xs text-slate-400">
+          No items matched your search or category filter.
+        </div>
+      )}
+    </>
+  );
+}
+
+/**
+ * Modal to display and filter all adverts (up to 21 capacity)
+ */
+function AllAdvertsModal({
+  adverts,
+  onClose,
+  onAdvertClick,
+}: {
+  adverts: Advert[];
+  onClose: () => void;
+  onAdvertClick: (ad: Advert) => void;
+}) {
+  return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
       <div className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-5">
+        <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-5 mb-5">
           <div className="flex items-center gap-3.5">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-purple-200 bg-purple-50 text-purple-700">
               <Sparkles className="h-5 w-5" />
@@ -384,103 +570,11 @@ function AllAdvertsModal({
           </button>
         </div>
 
-        {/* Filter & Search Bar */}
-        <div className="mt-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-            {allCategories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setCategory(cat)}
-                className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold transition ${
-                  category === cat
-                    ? "bg-slate-900 text-white"
-                    : "border border-slate-200 bg-white text-slate-600 hover:border-purple-300 hover:text-purple-700"
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-
-          <div className="relative w-full sm:w-64">
-            <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
-            <Input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search adverts..."
-              className="h-9 pl-8 text-xs rounded-xl border-slate-200"
-            />
-          </div>
-        </div>
-
-        {/* Advert Cards Grid */}
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((ad) => (
-            <div
-              key={ad.id}
-              className={`flex flex-col justify-between rounded-2xl border bg-slate-50/40 p-5 transition-colors ${MINIMAL_CARD_STYLE.border}`}
-            >
-              <div className="space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Badge className={`border-0 text-xs font-semibold py-0.5 px-2 ${MINIMAL_CARD_STYLE.badgeBg}`}>
-                    {ad.badge}
-                  </Badge>
-                  <span className="text-xs font-medium text-slate-400 uppercase">
-                    {ad.category}
-                  </span>
-                </div>
-
-                <div>
-                  <div className="text-xs font-medium text-slate-500">{ad.sponsorName}</div>
-                  <h3 className="mt-1 text-sm font-bold text-slate-950 leading-snug">
-                    {ad.title}
-                  </h3>
-                </div>
-
-                <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">
-                  {ad.description}
-                </p>
-              </div>
-
-              <div className="mt-5 pt-3 border-t border-slate-200/70 flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-slate-400">{ad.clicks || 0} visits</span>
-                {ad.linkUrl.startsWith("/") ? (
-                  <Link href={ad.linkUrl}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onAdvertClick(ad);
-                        onClose();
-                      }}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${MINIMAL_CARD_STYLE.btnBg}`}
-                    >
-                      <span>{ad.ctaText}</span>
-                      <ArrowRight className="h-3 w-3" />
-                    </button>
-                  </Link>
-                ) : (
-                  <a
-                    href={ad.linkUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => onAdvertClick(ad)}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${MINIMAL_CARD_STYLE.btnBg}`}
-                  >
-                    <span>{ad.ctaText}</span>
-                    <ExternalLink className="h-3 w-3" />
-                  </a>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {filtered.length === 0 && (
-          <div className="py-12 text-center text-xs text-slate-400">
-            No adverts matched your search or category filter.
-          </div>
-        )}
+        <AdvertCatalogueContent
+          adverts={adverts}
+          onAdvertClick={onAdvertClick}
+          onItemNavigate={onClose}
+        />
       </div>
     </div>
   );
