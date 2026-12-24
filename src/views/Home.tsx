@@ -1136,6 +1136,7 @@ function Overview({
           label="Points"
           value={points.toLocaleString()}
           detail={`${currentStreak}d streak · ${annualPoints.toLocaleString()}/${annualCeiling.toLocaleString()} cap`}
+          tone="amber"
           onClick={() => onNavigate("rewards")}
         />
         <StatCard
@@ -1143,6 +1144,7 @@ function Overview({
           label="Learning"
           value={demoMode ? "64%" : `${member?.enrollments?.[0]?.enrollment?.progressPct ?? 0}%`}
           detail={featuredCourse?.title || "Active courses"}
+          tone="purple"
           onClick={() => onNavigate("learn")}
         />
         <StatCard
@@ -1150,6 +1152,7 @@ function Overview({
           label="Opportunities"
           value="5+ Active"
           detail="Radar & Tools Update"
+          tone="emerald"
           onClick={() => onNavigate("opportunities")}
         />
         <StatCard
@@ -1157,6 +1160,7 @@ function Overview({
           label="Next class"
           value={classes[0] ? dateLabel(classes[0].startsAt) : "Open"}
           detail={classes[0]?.title || "Browse schedule"}
+          tone="sky"
           onClick={() => onNavigate("classes")}
         />
       </div>
@@ -1415,23 +1419,64 @@ function Overview({
   );
 }
 
-function StatCard({ icon: Icon, label, value, detail, onClick }: any) {
+function StatCard({
+  icon: Icon,
+  label,
+  value,
+  detail,
+  tone = "purple",
+  onClick,
+}: {
+  icon: any;
+  label: string;
+  value: string;
+  detail: string;
+  tone?: "amber" | "purple" | "emerald" | "sky";
+  onClick?: () => void;
+}) {
+  const styles: Record<string, { card: string; label: string; iconWrap: string }> = {
+    amber: {
+      card: "border-amber-200/80 bg-amber-50/70 hover:border-amber-300",
+      label: "text-amber-900",
+      iconWrap: "bg-amber-100 text-amber-700",
+    },
+    purple: {
+      card: "border-purple-200/80 bg-purple-50/70 hover:border-purple-300",
+      label: "text-purple-900",
+      iconWrap: "bg-purple-100 text-purple-700",
+    },
+    emerald: {
+      card: "border-emerald-200/80 bg-emerald-50/70 hover:border-emerald-300",
+      label: "text-emerald-900",
+      iconWrap: "bg-emerald-100 text-emerald-700",
+    },
+    sky: {
+      card: "border-sky-200/80 bg-sky-50/70 hover:border-sky-300",
+      label: "text-sky-900",
+      iconWrap: "bg-sky-100 text-sky-700",
+    },
+  };
+
+  const palette = styles[tone] || styles.purple;
+
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`group flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 text-left transition-colors ${
-        onClick ? "hover:border-purple-300 cursor-pointer" : ""
+      className={`group flex flex-col justify-between rounded-2xl border p-4 sm:p-5 text-left transition-colors ${palette.card} ${
+        onClick ? "cursor-pointer" : ""
       }`}
     >
       <div className="flex items-center justify-between gap-2 w-full">
-        <span className="text-xs font-medium text-slate-500 truncate">{label}</span>
-        <Icon className="h-4 w-4 text-slate-400 group-hover:text-purple-600 transition-colors shrink-0" />
+        <span className={`text-xs font-semibold truncate ${palette.label}`}>{label}</span>
+        <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${palette.iconWrap}`}>
+          <Icon className="h-3.5 w-3.5" />
+        </span>
       </div>
       <div className="mt-2.5 text-xl sm:text-2xl font-semibold tracking-tight text-slate-950 tabular-nums truncate w-full">
         {value}
       </div>
-      <div className="mt-1 text-xs text-slate-500 truncate w-full">{detail}</div>
+      <div className="mt-1 text-xs text-slate-600 truncate w-full">{detail}</div>
     </button>
   );
 }
