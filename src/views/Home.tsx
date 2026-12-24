@@ -8,6 +8,7 @@ import { NotificationsPage } from "./NotificationsPage";
 import { CharityDonationModal } from "@/components/CharityDonationModal";
 import { CharityDonationBox } from "@/components/CharityDonationBox";
 import { AdvertBoard, ToolsUpdatePage } from "@/components/AdvertBoard";
+import { EventsBoard } from "@/components/EventsBoard";
 import { PhysicalMembershipCardWidget } from "@/components/PhysicalMembershipCardWidget";
 import { CommunityNewsSection } from "@/components/CommunityNewsSection";
 import { PersonalWelcomeCentre } from "@/components/PersonalWelcomeCentre";
@@ -1169,40 +1170,8 @@ function Overview({
       <div className="grid gap-5 lg:grid-cols-[1.45fr_1fr]">
         {/* Left Column: Focus, Courses, Updates, Community */}
         <div className="space-y-5 min-w-0">
-          {/* Today's Principle */}
-          <div className="rounded-2xl border border-purple-900/60 bg-[#160731] p-6 sm:p-7 text-white">
-            <div className="flex items-start justify-between gap-4">
-              <div className="space-y-3">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-purple-300">
-                  Today&apos;s principle
-                </div>
-                <h2 className="text-xl sm:text-2xl font-semibold tracking-tight leading-snug">
-                  The best tool is the one your team can keep using.
-                </h2>
-                <p className="max-w-xl text-sm leading-relaxed text-purple-100/90">
-                  Name the owner, define the handoff, and choose one small proof point. Sustainable systems beat impressive demos.
-                </p>
-              </div>
-              <Lightbulb className="hidden h-6 w-6 text-purple-300 shrink-0 sm:block" />
-            </div>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <Button
-                size="sm"
-                className="rounded-full bg-white px-5 text-[#160731] hover:bg-purple-50 font-semibold cursor-pointer"
-                onClick={() => onNavigate("learn")}
-              >
-                Continue learning <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="rounded-full text-purple-100 hover:bg-white/10 hover:text-white cursor-pointer"
-                onClick={() => onNavigate("community")}
-              >
-                Discuss
-              </Button>
-            </div>
-          </div>
+          {/* Automatic Scrolling Events Board (up to 10 events) */}
+          <EventsBoard />
 
           {/* Recommended Courses */}
           <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">

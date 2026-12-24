@@ -10,6 +10,7 @@ import * as adminRewardActions from "@/actions/admin-rewards";
 import * as announcementActions from "@/actions/announcements";
 import * as charityActions from "@/actions/charity";
 import * as advertActions from "@/actions/adverts";
+import * as eventActions from "@/actions/events";
 import * as cardOrderActions from "@/actions/card-orders";
 import * as financialActions from "@/actions/financial-centre";
 import * as marketplaceActions from "@/actions/rewards-marketplace";
@@ -974,6 +975,49 @@ export const trpc = {
       ),
     },
   },
+  events: {
+    list: {
+      useQuery: createQueryHook("events.list", () => restGet("/api/events?scope=public")),
+    },
+    adminList: {
+      useQuery: createQueryHook("events.adminList", () => restGet("/api/events?scope=admin")),
+    },
+    create: {
+      useMutation: createMutationHook(
+        ["events.list", "events.adminList"],
+        (input: Parameters<typeof eventActions.createEventFlyer>[0]) =>
+          restPost("/api/events", { action: "create", ...input })
+      ),
+    },
+    update: {
+      useMutation: createMutationHook(
+        ["events.list", "events.adminList"],
+        (input: Parameters<typeof eventActions.updateEventFlyer>[0]) =>
+          restPost("/api/events", { action: "update", ...input })
+      ),
+    },
+    toggle: {
+      useMutation: createMutationHook(
+        ["events.list", "events.adminList"],
+        (input: Parameters<typeof eventActions.toggleEventFlyerStatus>[0]) =>
+          restPost("/api/events", { action: "toggle", ...input })
+      ),
+    },
+    delete: {
+      useMutation: createMutationHook(
+        ["events.list", "events.adminList"],
+        (input: Parameters<typeof eventActions.deleteEventFlyer>[0]) =>
+          restPost("/api/events", { action: "delete", ...input })
+      ),
+    },
+    click: {
+      useMutation: createMutationHook(
+        [],
+        (input: Parameters<typeof eventActions.recordEventFlyerClick>[0]) =>
+          restPost("/api/events", { action: "click", ...input })
+      ),
+    },
+  },
   cardOrders: {
     myOrders: {
       useQuery: createQueryHook("cardOrders.myOrders", () => restGet("/api/card-orders?scope=member")),
@@ -1016,6 +1060,10 @@ export const trpc = {
     adverts: {
       list: { invalidate: () => notify("adverts.list") },
       adminList: { invalidate: () => notify("adverts.adminList") },
+    },
+    events: {
+      list: { invalidate: () => notify("events.list") },
+      adminList: { invalidate: () => notify("events.adminList") },
     },
     charity: {
       stats: { invalidate: () => notify("charity.stats") },

@@ -8,6 +8,7 @@ const ALLOWED_UPLOAD_FOLDERS = new Set([
   "techperty/courses",
   "techperty/announcements",
   "techperty/adverts",
+  "techperty/events",
   "techperty/opportunities",
 ]);
 

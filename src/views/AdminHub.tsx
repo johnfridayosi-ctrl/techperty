@@ -60,6 +60,7 @@ import ClassManagement from "./ClassManagement";
 import AdminRewardsManagement from "./AdminRewardsManagement";
 import AdminAnnouncements from "./AdminAnnouncements";
 import AdminAdvertManagement from "./AdminAdvertManagement";
+import AdminEventManagement from "./AdminEventManagement";
 import { AdminCardOrdersManagement } from "./AdminCardOrdersManagement";
 import AdminPartnersManagement from "@/components/AdminPartnersManagement";
 import AdminOpportunityManagement from "@/components/AdminOpportunityManagement";
@@ -116,6 +117,7 @@ export const ADMIN_NAV_SECTIONS = [
       { id: "courses", label: "Academy Courses", icon: BookOpen, moduleId: "academy" },
       { id: "mentors", label: "Faculty & Mentors", icon: Users, moduleId: "mentors" },
       { id: "classes", label: "Classes & Events", icon: CalendarDays, moduleId: "events" },
+      { id: "events-board", label: "Events Board (10)", icon: ImageIcon, moduleId: "events" },
     ],
   },
   {
@@ -153,6 +155,7 @@ export type Tab =
   | "courses"
   | "mentors"
   | "classes"
+  | "events-board"
   | "support"
   | "community"
   | "announcements"
@@ -619,6 +622,7 @@ function AdminHub() {
     courses: "academy",
     mentors: "mentors",
     classes: "events",
+    "events-board": "events",
     support: "support",
     community: "community",
     announcements: "notifications",
@@ -840,6 +844,8 @@ function AdminHub() {
               {tab === "card-orders" && <AdminCardOrdersManagement />}
 
               {tab === "adverts" && <AdminAdvertManagement />}
+
+              {tab === "events-board" && <AdminEventManagement />}
 
               {tab === "opportunities" && <AdminOpportunityManagement user={user} />}
 
