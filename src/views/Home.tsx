@@ -329,8 +329,8 @@ export function ensureAllPlans(rawPlans: any[] = []) {
 function Landing({ preview }: { preview: any }) {
   const { user } = useAuth();
   const [showLandingDonation, setShowLandingDonation] = useState(false);
-  return <div className="min-h-screen overflow-hidden bg-[#e2d1f4] text-slate-900">
-    <div className="pointer-events-none absolute inset-x-0 top-0 h-[620px] bg-[radial-gradient(circle_at_78%_8%,rgba(168,85,247,0.22),transparent_38%),radial-gradient(circle_at_18%_5%,rgba(124,58,237,0.18),transparent_42%),radial-gradient(circle_at_50%_50%,rgba(233,213,255,0.22),transparent_50%)]" />
+  return <div className="min-h-screen overflow-hidden bg-[#f6f3fb] text-slate-900">
+    <div className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(circle_at_78%_8%,rgba(124,58,237,0.06),transparent_42%),radial-gradient(circle_at_18%_5%,rgba(124,58,237,0.05),transparent_46%)]" />
     <header className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-5 py-5 lg:px-8">
       <Brand />
       <nav className="hidden items-center gap-7 text-sm text-slate-600 md:flex"><a href="#how-it-works" className="transition hover:text-purple-700">How it works</a><a href="#paths" className="transition hover:text-purple-700">Learning paths</a><a href="#membership" className="transition hover:text-purple-700">Membership</a></nav>
@@ -398,7 +398,7 @@ function Landing({ preview }: { preview: any }) {
       <section className="mx-auto max-w-7xl px-5 py-8 lg:px-8 border-t border-purple-100/70">
         <AdvertBoard mode="dashboard" />
       </section>
-      <section className="mx-auto max-w-7xl px-5 py-20 lg:px-8"><div className="rounded-[30px] bg-gradient-to-br from-[#2563eb] via-[#7c3aed] to-[#f97316] px-7 py-10 text-white shadow-2xl shadow-orange-200 sm:px-12 sm:py-14"><div className="grid items-center gap-8 lg:grid-cols-[1fr_auto]"><div><div className="text-sm font-medium text-blue-100">Your next useful move is waiting.</div><h2 className="mt-3 max-w-2xl text-4xl font-semibold tracking-[-0.04em]">Build with more clarity, community, and courage.</h2></div><Button size="lg" className="h-12 rounded-full bg-white px-7 text-orange-700 hover:bg-orange-50 font-medium" onClick={() => startSignUp()}>Join the Techperty <ArrowRight className="ml-2 h-4 w-4" /></Button></div></div></section>
+      <section className="mx-auto max-w-7xl px-5 py-20 lg:px-8"><div className="rounded-[30px] border border-purple-900/60 bg-[#160731] px-7 py-10 text-white sm:px-12 sm:py-14"><div className="grid items-center gap-8 lg:grid-cols-[1fr_auto]"><div><div className="text-sm font-medium text-purple-200">Your next useful move is waiting.</div><h2 className="mt-3 max-w-2xl text-4xl font-semibold tracking-[-0.04em]">Build with more clarity, community, and courage.</h2></div><Button size="lg" className="h-12 rounded-full bg-white px-7 text-[#160731] hover:bg-purple-50 font-medium" onClick={() => startSignUp()}>Join the Techperty <ArrowRight className="ml-2 h-4 w-4" /></Button></div></div></section>
     </main>
     <div className="relative z-10 mx-auto max-w-7xl px-5 pt-4 pb-8 lg:px-8">
       <CharityDonationBox onOpenDonation={() => setShowLandingDonation(true)} />
@@ -431,8 +431,8 @@ function MiniMetric({ value, label, tone }: { value: string; label: string; tone
 }
 
 function FeatureCard({ icon: Icon, title, body, tone }: { icon: any; title: string; body: string; tone: string }) {
-  const tones: Record<string, string> = { blue: "bg-orange-50 text-orange-700", indigo: "bg-indigo-50 text-indigo-700", sky: "bg-sky-50 text-sky-700", emerald: "bg-emerald-50 text-emerald-700" };
-  return <div className="group rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-200/60"><div className={`flex h-11 w-11 items-center justify-center rounded-xl ${tones[tone]}`}><Icon className="h-5 w-5" /></div><h3 className="mt-6 text-lg font-semibold text-slate-950">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-500">{body}</p><div className="mt-6 flex items-center text-sm font-medium text-orange-700 opacity-0 transition group-hover:opacity-100">Explore <ArrowRight className="ml-2 h-4 w-4" /></div></div>;
+  const tones: Record<string, string> = { blue: "bg-purple-50 text-purple-700", indigo: "bg-purple-50 text-purple-700", sky: "bg-purple-50 text-purple-700", emerald: "bg-purple-50 text-purple-700" };
+  return <div className="group rounded-2xl border border-slate-200/80 bg-white p-6 transition hover:-translate-y-0.5 hover:border-purple-300"><div className={`flex h-11 w-11 items-center justify-center rounded-xl ${tones[tone] || "bg-purple-50 text-purple-700"}`}><Icon className="h-5 w-5" /></div><h3 className="mt-6 text-lg font-semibold text-slate-950">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-500">{body}</p><div className="mt-6 flex items-center text-sm font-medium text-purple-700 opacity-0 transition group-hover:opacity-100">Explore <ArrowRight className="ml-2 h-4 w-4" /></div></div>;
 }
 
 function Workspace({ preview }: { preview: any }) {
@@ -711,7 +711,7 @@ function Workspace({ preview }: { preview: any }) {
   };
 
   const signOut = async () => { await logout(); setLocation("/"); };
-  return <div className="min-h-screen bg-[#e2d1f4] text-slate-900">
+  return <div className="min-h-screen bg-[#f6f3fb] text-slate-900">
     <div className="flex min-h-screen">
       <aside className={`fixed inset-y-0 left-0 z-40 flex w-[275px] flex-col border-r border-purple-200/80 bg-white/95 backdrop-blur-md shadow-xs transition-transform lg:static lg:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}>
         {/* Sidebar Header with Brand and Mobile Close Button */}
@@ -1286,12 +1286,12 @@ function Overview({
       </div>
 
       {/* Points Breakdown & Recent Streak/Activity Earnings */}
-      <Card className="border-purple-200/80 bg-white shadow-xs overflow-hidden">
-        <CardHeader className="pb-3.5 border-b border-purple-100/70 bg-gradient-to-r from-purple-50/60 via-white to-amber-50/40">
+      <Card className="border-slate-200/80 bg-white overflow-hidden">
+        <CardHeader className="pb-3.5 border-b border-slate-100 bg-slate-50/50">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <CardTitle className="text-base sm:text-lg lg:text-xl font-bold text-slate-950 flex items-center gap-2">
-                <Award className="h-5 w-5 text-amber-600 shrink-0" />
+                <Award className="h-5 w-5 text-purple-600 shrink-0" />
                 <span>Points Breakdown &amp; Activity Earnings</span>
               </CardTitle>
               <CardDescription className="text-xs sm:text-sm text-slate-600 mt-1">
@@ -1302,7 +1302,7 @@ function Overview({
               variant="outline"
               size="sm"
               onClick={() => onNavigate("rewards")}
-              className="w-full sm:w-auto justify-center rounded-xl border-purple-200 text-xs sm:text-sm font-semibold text-purple-800 hover:bg-purple-50 whitespace-nowrap"
+              className="w-full sm:w-auto justify-center rounded-xl border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 hover:border-purple-200 hover:bg-purple-50 hover:text-purple-800 whitespace-nowrap"
             >
               Rewards &amp; Full Ledger <ChevronRight className="ml-1 h-4 w-4" />
             </Button>
@@ -1310,22 +1310,22 @@ function Overview({
         </CardHeader>
         <CardContent className="p-4 sm:p-6 space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-            <div className="rounded-2xl border border-amber-200/80 bg-amber-50/50 p-4 sm:p-5">
-              <div className="flex items-center gap-2 text-sm sm:text-base font-bold text-amber-900">
-                <Flame className="h-4 w-4 sm:h-5 sm:w-5 text-amber-600 shrink-0" />
+            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 sm:p-5">
+              <div className="flex items-center gap-2 text-sm sm:text-base font-semibold text-slate-800">
+                <Flame className="h-4 w-4 sm:h-5 sm:w-5 text-purple-600 shrink-0" />
                 <span>Daily Streaks</span>
               </div>
               <div className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950 tabular-nums">
                 +{pointsBreakdown.streakPoints.toLocaleString()}{" "}
-                <span className="text-sm sm:text-base font-semibold text-amber-700">pts</span>
+                <span className="text-sm sm:text-base font-semibold text-purple-700">pts</span>
               </div>
-              <div className="mt-1 text-xs sm:text-sm text-slate-600">
+              <div className="mt-1 text-xs sm:text-sm text-slate-500">
                 {pointsBreakdown.streakClaimsCount} check-in{pointsBreakdown.streakClaimsCount === 1 ? "" : "s"} &amp; milestones
               </div>
             </div>
 
-            <div className="rounded-2xl border border-purple-200/80 bg-purple-50/50 p-4 sm:p-5">
-              <div className="flex items-center gap-2 text-sm sm:text-base font-bold text-purple-900">
+            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 sm:p-5">
+              <div className="flex items-center gap-2 text-sm sm:text-base font-semibold text-slate-800">
                 <Target className="h-4 w-4 sm:h-5 sm:w-5 text-purple-600 shrink-0" />
                 <span>Daily Missions</span>
               </div>
@@ -1333,35 +1333,35 @@ function Overview({
                 +{pointsBreakdown.missionPoints.toLocaleString()}{" "}
                 <span className="text-sm sm:text-base font-semibold text-purple-700">pts</span>
               </div>
-              <div className="mt-1 text-xs sm:text-sm text-slate-600">
+              <div className="mt-1 text-xs sm:text-sm text-slate-500">
                 Completed tasks &amp; missions
               </div>
             </div>
 
-            <div className="rounded-2xl border border-indigo-200/80 bg-indigo-50/50 p-4 sm:p-5">
-              <div className="flex items-center gap-2 text-sm sm:text-base font-bold text-indigo-900">
-                <BookOpen className="h-4 w-4 sm:h-5 sm:w-5 text-indigo-600 shrink-0" />
+            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 sm:p-5">
+              <div className="flex items-center gap-2 text-sm sm:text-base font-semibold text-slate-800">
+                <BookOpen className="h-4 w-4 sm:h-5 sm:w-5 text-purple-600 shrink-0" />
                 <span>Learning &amp; Activities</span>
               </div>
               <div className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950 tabular-nums">
                 +{pointsBreakdown.learningPoints.toLocaleString()}{" "}
-                <span className="text-sm sm:text-base font-semibold text-indigo-700">pts</span>
+                <span className="text-sm sm:text-base font-semibold text-purple-700">pts</span>
               </div>
-              <div className="mt-1 text-xs sm:text-sm text-slate-600">
+              <div className="mt-1 text-xs sm:text-sm text-slate-500">
                 Courses, classes &amp; checks
               </div>
             </div>
 
-            <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-4 sm:p-5">
-              <div className="flex items-center gap-2 text-sm sm:text-base font-bold text-emerald-900">
-                <Sparkles className="h-4 w-4 sm:h-5 sm:w-5 text-emerald-600 shrink-0" />
+            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 sm:p-5">
+              <div className="flex items-center gap-2 text-sm sm:text-base font-semibold text-slate-800">
+                <Sparkles className="h-4 w-4 sm:h-5 sm:w-5 text-purple-600 shrink-0" />
                 <span>Welcome &amp; Community</span>
               </div>
               <div className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950 tabular-nums">
                 +{pointsBreakdown.communityAndBonusPoints.toLocaleString()}{" "}
-                <span className="text-sm sm:text-base font-semibold text-emerald-700">pts</span>
+                <span className="text-sm sm:text-base font-semibold text-purple-700">pts</span>
               </div>
-              <div className="mt-1 text-xs sm:text-sm text-slate-600">
+              <div className="mt-1 text-xs sm:text-sm text-slate-500">
                 Bonus, referrals &amp; posts
               </div>
             </div>
@@ -1408,10 +1408,10 @@ function Overview({
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div
           onClick={() => onNavigate("missions")}
-          className="group relative flex items-center justify-between gap-3 rounded-2xl border border-purple-200/80 bg-gradient-to-r from-purple-50 via-white to-purple-50/40 p-3.5 transition-all hover:border-purple-300 hover:shadow-xs cursor-pointer"
+          className="group relative flex items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white p-3.5 transition-colors hover:border-purple-300 cursor-pointer"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-100 text-purple-700 group-hover:scale-105 transition-transform">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-700">
               <Target className="h-4 w-4" />
             </div>
             <div className="min-w-0">
@@ -1423,15 +1423,15 @@ function Overview({
               </div>
             </div>
           </div>
-          <ChevronRight className="h-4 w-4 text-purple-400 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+          <ChevronRight className="h-4 w-4 text-slate-400 group-hover:text-purple-600 shrink-0 group-hover:translate-x-0.5 transition-transform" />
         </div>
 
         <div
           onClick={() => onNavigate("partners")}
-          className="group relative flex items-center justify-between gap-3 rounded-2xl border border-purple-200/80 bg-gradient-to-r from-purple-50 via-white to-purple-50/40 p-3.5 transition-all hover:border-purple-300 hover:shadow-xs cursor-pointer"
+          className="group relative flex items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white p-3.5 transition-colors hover:border-purple-300 cursor-pointer"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800 group-hover:scale-105 transition-transform">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-700">
               <Building2 className="h-4 w-4" />
             </div>
             <div className="min-w-0">
@@ -1443,15 +1443,15 @@ function Overview({
               </div>
             </div>
           </div>
-          <ChevronRight className="h-4 w-4 text-purple-400 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+          <ChevronRight className="h-4 w-4 text-slate-400 group-hover:text-purple-600 shrink-0 group-hover:translate-x-0.5 transition-transform" />
         </div>
 
         <div
           onClick={() => onNavigate("collaborators")}
-          className="group relative flex items-center justify-between gap-3 rounded-2xl border border-purple-200/80 bg-gradient-to-r from-purple-50 via-white to-purple-50/40 p-3.5 transition-all hover:border-purple-300 hover:shadow-xs cursor-pointer"
+          className="group relative flex items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white p-3.5 transition-colors hover:border-purple-300 cursor-pointer"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700 group-hover:scale-105 transition-transform">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-700">
               <Handshake className="h-4 w-4" />
             </div>
             <div className="min-w-0">
@@ -1463,51 +1463,51 @@ function Overview({
               </div>
             </div>
           </div>
-          <ChevronRight className="h-4 w-4 text-purple-400 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+          <ChevronRight className="h-4 w-4 text-slate-400 group-hover:text-purple-600 shrink-0 group-hover:translate-x-0.5 transition-transform" />
         </div>
 
         <div
           onClick={() => onNavigate("machines")}
-          className="group relative flex items-center justify-between gap-3 rounded-2xl border border-amber-200/90 bg-gradient-to-r from-amber-50/80 via-white to-orange-50/40 p-3.5 transition-all hover:border-amber-300 hover:shadow-xs cursor-pointer"
+          className="group relative flex items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white p-3.5 transition-colors hover:border-purple-300 cursor-pointer"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-amber-500 to-orange-500 text-white shadow-xs group-hover:scale-105 transition-transform">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white">
               <Wrench className="h-4 w-4" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="text-xs font-bold text-slate-950 group-hover:text-amber-900 transition-colors truncate">
+                <span className="text-xs font-bold text-slate-950 group-hover:text-purple-800 transition-colors truncate">
                   Machine Opportunities
                 </span>
-                <span className="rounded-full bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 text-xs font-bold shrink-0">
+                <span className="rounded-full bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 text-xs font-semibold shrink-0">
                   Standard & Pro
                 </span>
               </div>
               <div className="text-xs text-slate-500 truncate flex items-center gap-1">
-                <ShieldCheck className="h-3 w-3 text-emerald-600 inline shrink-0" />
+                <ShieldCheck className="h-3 w-3 text-purple-600 inline shrink-0" />
                 <span>Admin Managed</span>
               </div>
             </div>
           </div>
-          <ChevronRight className="h-4 w-4 text-amber-500 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+          <ChevronRight className="h-4 w-4 text-slate-400 group-hover:text-purple-600 shrink-0 group-hover:translate-x-0.5 transition-transform" />
         </div>
-      </div><AdvertBoard mode="dashboard" /><CommunityNewsSection user={user || member?.user} demoMode={demoMode} onNavigate={onNavigate} /><div className="grid gap-5 xl:grid-cols-[1.4fr_.8fr]"><Card className="overflow-hidden border-0 bg-gradient-to-br from-[#061633] via-[#0b2554] to-orange-600 text-white shadow-xl shadow-orange-200/50"><CardContent className="p-7"><div className="flex items-start justify-between gap-5"><div><Badge className="border-0 bg-white/10 text-blue-100">Daily technology insight</Badge><h2 className="mt-5 max-w-xl text-2xl font-semibold tracking-tight sm:text-3xl">The best tool is the one your team can keep using.</h2><p className="mt-4 max-w-xl text-sm leading-6 text-blue-100">Before you automate, name the owner, define the handoff, and choose one small proof point. Sustainable systems beat impressive demos.</p></div><div className="hidden h-14 w-14 items-center justify-center rounded-2xl bg-white/10 sm:flex"><Lightbulb className="h-7 w-7 text-amber-300" /></div></div><div className="mt-7 flex flex-wrap gap-3"><Button className="rounded-full bg-white text-orange-700 hover:bg-orange-50" onClick={() => onNavigate("learn")}>Continue learning <ArrowRight className="ml-2 h-4 w-4" /></Button><Button variant="ghost" className="rounded-full text-white hover:bg-white/10" onClick={() => onNavigate("community")}>Discuss this insight</Button></div></CardContent></Card><Card className="border-slate-200/80 shadow-sm"><CardHeader><div className="flex items-center justify-between"><div><CardTitle className="text-lg">Profile momentum</CardTitle><CardDescription>Better context, better recommendations.</CardDescription></div><span className="text-2xl font-semibold text-orange-700">{profilePct}%</span></div></CardHeader><CardContent><Progress value={profilePct} className="h-2 bg-blue-50" /><div className="mt-5 space-y-3 text-sm">{["Location and business context", "Professional interests", "Learning goals"].map((label, i) => <div key={label} className="flex items-center gap-3 text-slate-600"><span className={`flex h-5 w-5 items-center justify-center rounded-full ${i < Math.ceil(profilePct / 34) ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-400"}`}>{i < Math.ceil(profilePct / 34) ? <Check className="h-3 w-3" /> : <span className="h-1.5 w-1.5 rounded-full bg-current" />}</span>{label}</div>)}</div><Button className="mt-6 w-full rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold shadow-xs" onClick={() => onNavigate("profile")}>View & Edit Member Profile <ArrowRight className="ml-2 h-4 w-4" /></Button></CardContent></Card></div><div className="grid gap-5 lg:grid-cols-3"><Card className="border-slate-200/80 shadow-sm lg:col-span-2"><CardHeader><div className="flex items-center justify-between"><div><CardTitle className="text-lg">Recommended for you</CardTitle><CardDescription>Starter content to help you make the next useful move.</CardDescription></div><Button variant="ghost" size="sm" className="text-blue-700" onClick={() => onNavigate("learn")}>View all <ArrowRight className="ml-2 h-4 w-4" /></Button></div></CardHeader><CardContent className="grid gap-3 sm:grid-cols-2">{courses.slice(0, 2).map((course: any, i: number) => <div key={course.id} className="group rounded-2xl border border-slate-200 p-4 transition hover:border-orange-200 hover:bg-orange-50/40"><div className="flex items-center justify-between"><div className={`flex h-9 w-9 items-center justify-center rounded-xl ${i === 0 ? "bg-indigo-50 text-indigo-700" : "bg-sky-50 text-sky-700"}`}><GraduationCap className="h-4 w-4" /></div><Badge variant="outline" className="border-slate-200 text-xs">{course.level}</Badge></div><div className="mt-4 line-clamp-2 font-medium text-slate-900">{course.title}</div><div className="mt-2 flex items-center justify-between text-xs text-slate-500"><span>{course.category}</span><span>{course.durationMinutes} min</span></div><button onClick={() => onNavigate("learn")} className="mt-4 flex items-center text-xs font-semibold text-orange-700">Start course <ArrowRight className="ml-1 h-3 w-3" /></button></div>)}</CardContent></Card><Card className="border-slate-200/80 shadow-sm"><CardHeader><CardTitle className="text-lg">Community pulse</CardTitle><CardDescription>Useful conversations, not noise.</CardDescription></CardHeader><CardContent className="space-y-4">{posts.slice(0, 3).map((post: any) => <button key={post.id} onClick={() => onNavigate("community")} className="block w-full text-left"><div className="flex items-start gap-3"><div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-700"><MessageCircle className="h-4 w-4" /></div><div className="min-w-0"><div className="line-clamp-1 text-sm font-medium text-slate-900">{post.title}</div><div className="mt-1 text-xs text-slate-500">{post.channel} · {post.likesCount} useful reactions</div></div></div></button>)}</CardContent></Card></div></div>
+      </div><AdvertBoard mode="dashboard" /><CommunityNewsSection user={user || member?.user} demoMode={demoMode} onNavigate={onNavigate} /><div className="grid gap-5 xl:grid-cols-[1.4fr_.8fr]"><Card className="overflow-hidden border border-purple-900/60 bg-[#160731] text-white"><CardContent className="p-7"><div className="flex items-start justify-between gap-5"><div><Badge className="border-0 bg-white/10 text-purple-200">Daily technology insight</Badge><h2 className="mt-5 max-w-xl text-2xl font-semibold tracking-tight sm:text-3xl">The best tool is the one your team can keep using.</h2><p className="mt-4 max-w-xl text-sm leading-6 text-purple-100">Before you automate, name the owner, define the handoff, and choose one small proof point. Sustainable systems beat impressive demos.</p></div><div className="hidden h-14 w-14 items-center justify-center rounded-2xl bg-white/10 sm:flex"><Lightbulb className="h-7 w-7 text-purple-200" /></div></div><div className="mt-7 flex flex-wrap gap-3"><Button className="rounded-full bg-white text-[#160731] hover:bg-purple-50" onClick={() => onNavigate("learn")}>Continue learning <ArrowRight className="ml-2 h-4 w-4" /></Button><Button variant="ghost" className="rounded-full text-white hover:bg-white/10" onClick={() => onNavigate("community")}>Discuss this insight</Button></div></CardContent></Card><Card className="border-slate-200/80 bg-white"><CardHeader><div className="flex items-center justify-between"><div><CardTitle className="text-lg">Profile momentum</CardTitle><CardDescription>Better context, better recommendations.</CardDescription></div><span className="text-2xl font-semibold text-purple-700">{profilePct}%</span></div></CardHeader><CardContent><Progress value={profilePct} className="h-2 bg-slate-100" /><div className="mt-5 space-y-3 text-sm">{["Location and business context", "Professional interests", "Learning goals"].map((label, i) => <div key={label} className="flex items-center gap-3 text-slate-600"><span className={`flex h-5 w-5 items-center justify-center rounded-full ${i < Math.ceil(profilePct / 34) ? "bg-purple-100 text-purple-700" : "bg-slate-100 text-slate-400"}`}>{i < Math.ceil(profilePct / 34) ? <Check className="h-3 w-3" /> : <span className="h-1.5 w-1.5 rounded-full bg-current" />}</span>{label}</div>)}</div><Button className="mt-6 w-full rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold" onClick={() => onNavigate("profile")}>View & Edit Member Profile <ArrowRight className="ml-2 h-4 w-4" /></Button></CardContent></Card></div><div className="grid gap-5 lg:grid-cols-3"><Card className="border-slate-200/80 bg-white lg:col-span-2"><CardHeader><div className="flex items-center justify-between"><div><CardTitle className="text-lg">Recommended for you</CardTitle><CardDescription>Starter content to help you make the next useful move.</CardDescription></div><Button variant="ghost" size="sm" className="text-purple-700 hover:bg-purple-50" onClick={() => onNavigate("learn")}>View all <ArrowRight className="ml-2 h-4 w-4" /></Button></div></CardHeader><CardContent className="grid gap-3 sm:grid-cols-2">{courses.slice(0, 2).map((course: any) => <div key={course.id} className="group rounded-2xl border border-slate-200 p-4 transition hover:border-purple-200 hover:bg-purple-50/30"><div className="flex items-center justify-between"><div className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-50 text-purple-700"><GraduationCap className="h-4 w-4" /></div><Badge variant="outline" className="border-slate-200 text-xs">{course.level}</Badge></div><div className="mt-4 line-clamp-2 font-medium text-slate-900">{course.title}</div><div className="mt-2 flex items-center justify-between text-xs text-slate-500"><span>{course.category}</span><span>{course.durationMinutes} min</span></div><button onClick={() => onNavigate("learn")} className="mt-4 flex items-center text-xs font-semibold text-purple-700">Start course <ArrowRight className="ml-1 h-3 w-3" /></button></div>)}</CardContent></Card><Card className="border-slate-200/80 bg-white"><CardHeader><CardTitle className="text-lg">Community pulse</CardTitle><CardDescription>Useful conversations, not noise.</CardDescription></CardHeader><CardContent className="space-y-4">{posts.slice(0, 3).map((post: any) => <button key={post.id} onClick={() => onNavigate("community")} className="block w-full text-left"><div className="flex items-start gap-3"><div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-purple-50 text-purple-700"><MessageCircle className="h-4 w-4" /></div><div className="min-w-0"><div className="line-clamp-1 text-sm font-medium text-slate-900">{post.title}</div><div className="mt-1 text-xs text-slate-500">{post.channel} · {post.likesCount} useful reactions</div></div></div></button>)}</CardContent></Card></div></div>
   );
 }
 
 function StatCard({ icon: Icon, label, value, detail, tone, onClick }: any) {
   const colors: any = {
     blue: "bg-purple-50 text-purple-700",
-    indigo: "bg-indigo-50 text-indigo-700",
-    sky: "bg-sky-50 text-sky-700",
-    emerald: "bg-emerald-50 text-emerald-700",
-    amber: "bg-amber-50 text-amber-700",
+    indigo: "bg-purple-50 text-purple-700",
+    sky: "bg-purple-50 text-purple-700",
+    emerald: "bg-purple-50 text-purple-700",
+    amber: "bg-purple-50 text-purple-700",
   };
   return (
     <Card
       onClick={onClick}
-      className={`border-slate-200/80 shadow-xs transition-all ${
-        onClick ? "hover:border-purple-300 hover:shadow-md cursor-pointer hover:-translate-y-0.5" : ""
+      className={`border-slate-200/80 bg-white transition-all ${
+        onClick ? "hover:border-purple-300 cursor-pointer" : ""
       }`}
     >
       <CardContent className="flex items-start gap-4 p-5">
@@ -3093,7 +3093,7 @@ function AdminDashboard() {
     ["Utility machines opportunities", data?.opportunities ?? "—", Wrench],
     ["Payment revenue", data ? formatNgn(data.revenue) : "—", Gauge],
   ] as const;
-  return <div className="min-h-screen bg-[#e2d1f4] text-slate-900"><header className="flex h-20 items-center justify-between border-b border-purple-100 bg-white px-5 lg:px-10"><Brand /><div className="flex items-center gap-3"><Badge className="border-0 bg-purple-100 text-purple-800">Protected admin</Badge><Link href="/workspace"><Button variant="outline" className="rounded-full border-purple-200 bg-purple-50/50 text-purple-700 hover:bg-purple-100/70 font-semibold shadow-xs transition-all hover:scale-[1.02]"><LayoutDashboard className="mr-1.5 h-3.5 w-3.5 text-purple-600" /> Dashboard</Button></Link></div></header><main className="mx-auto max-w-7xl space-y-8 p-5 lg:p-10"><div><SectionEyebrow>Techperty operations</SectionEyebrow><h1 className="text-4xl font-semibold tracking-[-0.05em]">Admin overview</h1><p className="mt-2 text-sm text-slate-500">Real database metrics and starter-content management surfaces. Payment revenue reflects verified Paystack records.</p></div><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{metrics.map(([label, value, Icon]) => <Card key={label} className="border-purple-100/80 shadow-sm"><CardContent className="flex items-start gap-4 p-5"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-50 text-purple-700"><Icon className="h-4 w-4" /></div><div><div className="text-xs text-slate-500">{label}</div><div className="mt-1 text-2xl font-semibold tracking-tight">{value}</div></div></CardContent></Card>)}</div><div className="grid gap-5 lg:grid-cols-[1.2fr_.8fr]"><Card className="border-purple-100/80 shadow-sm"><CardHeader><CardTitle>Manage the Techperty ecosystem</CardTitle><CardDescription>Core surfaces are connected to database records and ready for deeper CRUD expansion.</CardDescription></CardHeader><CardContent className="grid gap-3 sm:grid-cols-2"><div className="rounded-2xl border border-purple-100 p-4"><div className="font-medium">Members</div><div className="mt-1 text-xs text-slate-500">Search, roles, status, profiles</div></div><div className="rounded-2xl border border-purple-100 p-4"><div className="font-medium">Courses & classes</div><div className="mt-1 text-xs text-slate-500">Content, schedules, attendance</div></div><div className="rounded-2xl border border-purple-100 p-4"><div className="font-medium">Rewards</div><div className="mt-1 text-xs text-slate-500">Point rules, badges, redemptions</div></div><div className="rounded-2xl border border-purple-100 p-4"><div className="font-medium">Opportunities</div><div className="mt-1 text-xs text-slate-500">Disclosures, applications, status</div></div></CardContent></Card><Card className="border-purple-100/80 shadow-sm"><CardHeader><CardTitle>Control notes</CardTitle><CardDescription>Safety and trust defaults for launch readiness.</CardDescription></CardHeader><CardContent className="space-y-4 text-sm text-slate-600"><Norm icon={ShieldCheck} text="Admin procedures are server-side role protected." /><Norm icon={CircleDollarSign} text="Billing is verified through Paystack webhooks." /><Norm icon={FileText} text="Opportunity interest is not investment acceptance." /><Norm icon={Database} text="Metrics use stored records; unavailable values stay unavailable." /></CardContent></Card></div></main></div>;
+  return <div className="min-h-screen bg-[#f6f3fb] text-slate-900"><header className="flex h-20 items-center justify-between border-b border-purple-100 bg-white px-5 lg:px-10"><Brand /><div className="flex items-center gap-3"><Badge className="border-0 bg-purple-100 text-purple-800">Protected admin</Badge><Link href="/workspace"><Button variant="outline" className="rounded-full border-purple-200 bg-purple-50/50 text-purple-700 hover:bg-purple-100/70 font-semibold shadow-xs transition-all hover:scale-[1.02]"><LayoutDashboard className="mr-1.5 h-3.5 w-3.5 text-purple-600" /> Dashboard</Button></Link></div></header><main className="mx-auto max-w-7xl space-y-8 p-5 lg:p-10"><div><SectionEyebrow>Techperty operations</SectionEyebrow><h1 className="text-4xl font-semibold tracking-[-0.05em]">Admin overview</h1><p className="mt-2 text-sm text-slate-500">Real database metrics and starter-content management surfaces. Payment revenue reflects verified Paystack records.</p></div><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{metrics.map(([label, value, Icon]) => <Card key={label} className="border-purple-100/80 shadow-sm"><CardContent className="flex items-start gap-4 p-5"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-50 text-purple-700"><Icon className="h-4 w-4" /></div><div><div className="text-xs text-slate-500">{label}</div><div className="mt-1 text-2xl font-semibold tracking-tight">{value}</div></div></CardContent></Card>)}</div><div className="grid gap-5 lg:grid-cols-[1.2fr_.8fr]"><Card className="border-purple-100/80 shadow-sm"><CardHeader><CardTitle>Manage the Techperty ecosystem</CardTitle><CardDescription>Core surfaces are connected to database records and ready for deeper CRUD expansion.</CardDescription></CardHeader><CardContent className="grid gap-3 sm:grid-cols-2"><div className="rounded-2xl border border-purple-100 p-4"><div className="font-medium">Members</div><div className="mt-1 text-xs text-slate-500">Search, roles, status, profiles</div></div><div className="rounded-2xl border border-purple-100 p-4"><div className="font-medium">Courses & classes</div><div className="mt-1 text-xs text-slate-500">Content, schedules, attendance</div></div><div className="rounded-2xl border border-purple-100 p-4"><div className="font-medium">Rewards</div><div className="mt-1 text-xs text-slate-500">Point rules, badges, redemptions</div></div><div className="rounded-2xl border border-purple-100 p-4"><div className="font-medium">Opportunities</div><div className="mt-1 text-xs text-slate-500">Disclosures, applications, status</div></div></CardContent></Card><Card className="border-purple-100/80 shadow-sm"><CardHeader><CardTitle>Control notes</CardTitle><CardDescription>Safety and trust defaults for launch readiness.</CardDescription></CardHeader><CardContent className="space-y-4 text-sm text-slate-600"><Norm icon={ShieldCheck} text="Admin procedures are server-side role protected." /><Norm icon={CircleDollarSign} text="Billing is verified through Paystack webhooks." /><Norm icon={FileText} text="Opportunity interest is not investment acceptance." /><Norm icon={Database} text="Metrics use stored records; unavailable values stay unavailable." /></CardContent></Card></div></main></div>;
 }
 
 export default function Home() {
