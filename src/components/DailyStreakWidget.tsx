@@ -178,25 +178,15 @@ export function FancyLiveDailyStreakButton({
       <button
         type="button"
         onClick={() => setIsModalOpen(true)}
-        className={`group relative inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold shadow-xs transition-all duration-200 hover:scale-[1.02] cursor-pointer ${
-          canClaimDaily
-            ? "border-amber-300 bg-gradient-to-r from-amber-50 via-orange-50/70 to-amber-50 text-amber-950 hover:border-amber-400 hover:shadow-md hover:shadow-amber-500/10"
-            : "border-slate-200/90 bg-slate-50/60 text-slate-800 hover:border-purple-300 hover:bg-purple-50/50"
-        } ${className}`}
+        className={`group inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition hover:border-purple-300 hover:text-purple-800 cursor-pointer ${className}`}
       >
-        <div className="flex h-5 w-5 items-center justify-center rounded-lg bg-gradient-to-tr from-amber-500 to-orange-500 text-white shadow-xs group-hover:scale-105 transition-transform">
-          <Flame className="h-3 w-3 fill-current" />
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="font-medium text-slate-900">
-            {currentStreak} Day Live Streak
+        <Flame className="h-3.5 w-3.5 text-purple-600 shrink-0" />
+        <span>{currentStreak}d streak</span>
+        {canClaimDaily && (
+          <span className="rounded-full bg-purple-50 px-2 py-0.5 text-[11px] font-semibold text-purple-700">
+            +5
           </span>
-          {canClaimDaily && (
-            <span className="inline-flex items-center rounded-full bg-gradient-to-r from-amber-500 to-orange-500 px-2 py-0.5 text-xs font-bold text-white shadow-xs animate-pulse">
-              +5
-            </span>
-          )}
-        </div>
+        )}
         <ChevronRight className="h-3.5 w-3.5 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
       </button>
 

@@ -12,7 +12,6 @@ import { PhysicalMembershipCardWidget } from "@/components/PhysicalMembershipCar
 import { CommunityNewsSection } from "@/components/CommunityNewsSection";
 import { PersonalWelcomeCentre } from "@/components/PersonalWelcomeCentre";
 import { TechpertyPassport } from "@/components/TechpertyPassport";
-import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { OpportunityRadar } from "@/components/OpportunityRadar";
 import { LearningAcademy } from "@/components/learning/LearningAcademy";
 import { DailyMissionControl } from "@/components/DailyMissionControl";
@@ -22,7 +21,7 @@ import { FindCollaboratorBoard } from "@/components/FindCollaboratorBoard";
 import { TwelveChiefsCouncil } from "@/components/TwelveChiefsCouncil";
 import { MemberDirectory } from "@/components/MemberDirectory";
 import { TechpertyGuideAssistant } from "@/components/TechpertyGuideAssistant";
-import { FancyLiveDailyStreakButton, DailyStreakCard } from "@/components/DailyStreakWidget";
+import { FancyLiveDailyStreakButton } from "@/components/DailyStreakWidget";
 import { RoxIdBadge } from "@/components/RoxIdBadge";
 import { playDailyClaimSound } from "@/lib/sounds";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -132,13 +131,13 @@ export interface NavGroup {
 export const navGroups: NavGroup[] = [
   {
     id: "dashboard",
-    label: "Dashboard",
+    label: "Home",
     icon: LayoutDashboard,
     defaultId: "overview",
     sublinks: [
-      { id: "overview", label: "Dashboard", icon: LayoutDashboard },
-      { id: "profile", label: "My Member Profile", icon: UserCheck },
-      { id: "notifications", label: "Notifications & Updates", icon: Bell, badge: "Live", badgeColor: "bg-purple-100 text-purple-800" },
+      { id: "overview", label: "Home", icon: LayoutDashboard },
+      { id: "profile", label: "Member Profile", icon: UserCheck },
+      { id: "notifications", label: "Updates & Alerts", icon: Bell },
     ],
   },
   {
@@ -146,14 +145,12 @@ export const navGroups: NavGroup[] = [
     label: "Opportunities",
     icon: Compass,
     defaultId: "opportunities",
-    badge: "Radar",
-    badgeColor: "bg-emerald-50 text-emerald-700 border border-emerald-200",
     sublinks: [
-      { id: "opportunities", label: "Opportunity Radar", icon: Compass, badge: "Radar", badgeColor: "bg-emerald-50 text-emerald-700" },
+      { id: "opportunities", label: "Opportunity Radar", icon: Compass },
       { id: "tools-update", label: "Tools Update", icon: Sparkles },
-      { id: "machines", label: "Machine Opportunities", icon: Wrench, badge: "Paid Tiers", badgeColor: "bg-amber-100 text-amber-900 border border-amber-300" },
-      { id: "partners", label: "Partner Perks", icon: Building2, badge: "Perks", badgeColor: "bg-purple-100 text-purple-800" },
-      { id: "missions", label: "Daily Missions", icon: Target, badge: "Daily", badgeColor: "bg-amber-100 text-amber-900" },
+      { id: "machines", label: "Machine Opportunities", icon: Wrench },
+      { id: "partners", label: "Partner Perks", icon: Building2 },
+      { id: "missions", label: "Daily Missions", icon: Target },
     ],
   },
   {
@@ -163,8 +160,8 @@ export const navGroups: NavGroup[] = [
     defaultId: "community",
     sublinks: [
       { id: "community", label: "Community Forum", icon: MessageCircle },
-      { id: "chiefs", label: "Council of 12 Chiefs", icon: Crown, badge: "12 Seats", badgeColor: "bg-amber-100 text-amber-900 border border-amber-300" },
-      { id: "directory", label: "Member Directory", icon: Users, badge: "Admin", badgeColor: "bg-purple-100 text-purple-800", adminOnly: true },
+      { id: "chiefs", label: "Council of 12 Chiefs", icon: Crown },
+      { id: "directory", label: "Member Directory", icon: Users, adminOnly: true },
       { id: "collaborators", label: "Find Collaborator", icon: Handshake },
     ],
   },
@@ -446,13 +443,6 @@ function Workspace({ preview }: { preview: any }) {
     }
     return "overview";
   });
-  const [historyStack, setHistoryStack] = useState<string[]>(() => {
-    if (typeof window !== "undefined") {
-      const tabParam = new URLSearchParams(window.location.search).get("tab");
-      return tabParam && tabParam !== "overview" ? ["overview", tabParam] : ["overview"];
-    }
-    return ["overview"];
-  });
   const [mobileOpen, setMobileOpen] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const [showDonation, setShowDonation] = useState(false);
@@ -461,7 +451,6 @@ function Workspace({ preview }: { preview: any }) {
   const member = memberQuery.data;
   const displayUser: any = member?.user || user;
   const demoMode = !isAuthenticated;
-  const title = demoMode ? "Demo workspace" : `Greetings, ${(displayUser?.name || "builder").split(" ")[0]}`;
   const userTier = (displayUser?.membershipTier || "").toLowerCase();
   const isPaidTier = !demoMode && (userTier === "standard" || userTier === "pro" || userTier === "core" || userTier === "lifetime" || displayUser?.role === "admin");
   const isAdmin = Boolean(
@@ -613,15 +602,6 @@ function Workspace({ preview }: { preview: any }) {
       const searchParams = new URLSearchParams(window.location.search);
       const targetTab = event.state?.tab || searchParams.get("tab") || "overview";
       setActive(targetTab);
-      setHistoryStack((prev) => {
-        if (prev.length > 1 && prev[prev.length - 2] === targetTab) {
-          return prev.slice(0, -1);
-        }
-        if (prev[prev.length - 1] === targetTab) {
-          return prev;
-        }
-        return [...prev, targetTab];
-      });
     };
 
     window.addEventListener("popstate", handlePopState);
@@ -660,7 +640,7 @@ function Workspace({ preview }: { preview: any }) {
     }
   };
 
-  const currentTabLabel = visibleNavGroups.flatMap((g) => g.sublinks).find((s) => s.id === active)?.label || (active === "directory" ? "Member Directory" : "Dashboard");
+  const currentTabLabel = visibleNavGroups.flatMap((g) => g.sublinks).find((s) => s.id === active)?.label || (active === "directory" ? "Member Directory" : "");
 
   const go = (id: string, replace = false) => {
     let target = id;
@@ -689,42 +669,24 @@ function Workspace({ preview }: { preview: any }) {
       }
     }
 
-    setHistoryStack((prev) => (replace ? [...prev.slice(0, -1), target] : [...prev, target]));
     setActive(target);
     window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const goBack = () => {
-    setMobileOpen(false);
-    if (
-      typeof window !== "undefined" &&
-      window.history.state &&
-      !window.history.state.isInitial &&
-      historyStack.length > 1
-    ) {
-      window.history.back();
-    } else if (historyStack.length > 1) {
-      const prev = historyStack[historyStack.length - 2] || "overview";
-      go(prev, true);
-    } else {
-      go("overview");
-    }
   };
 
   const signOut = async () => { await logout(); setLocation("/"); };
   return <div className="min-h-screen bg-[#f6f3fb] text-slate-900">
     <div className="flex min-h-screen">
-      <aside className={`fixed inset-y-0 left-0 z-40 flex w-[275px] flex-col border-r border-purple-200/80 bg-white/95 backdrop-blur-md shadow-xs transition-transform lg:static lg:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}>
+      <aside className={`fixed inset-y-0 left-0 z-40 flex w-[260px] flex-col border-r border-slate-200/70 bg-white transition-transform lg:static lg:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}>
         {/* Sidebar Header with Brand and Mobile Close Button */}
-        <div className="flex h-20 items-center justify-between border-b border-purple-50 px-5">
+        <div className="flex h-16 items-center justify-between border-b border-slate-100 px-5">
           <button
             type="button"
             onClick={() => go("overview")}
             className="flex items-center gap-3 text-left hover:opacity-85 transition cursor-pointer"
-            title="Dashboard"
+            title="Home"
           >
             <Brand compact />
-            <span className="font-extrabold text-sm tracking-wider uppercase text-slate-950 leading-none">
+            <span className="font-bold text-sm tracking-wider uppercase text-slate-950 leading-none">
               Techperty
             </span>
           </button>
@@ -739,69 +701,52 @@ function Workspace({ preview }: { preview: any }) {
           </Button>
         </div>
 
-        {/* Collapsible 5-Group Navigation Tray */}
+        {/* Clean Minimal Navigation Drawer */}
         <div className="flex-1 overflow-y-auto px-3 py-4">
-          <nav className="space-y-1.5">
+          <nav className="space-y-1">
             {visibleNavGroups.map((group) => {
               const GroupIcon = group.icon;
               const isGroupOpen = Boolean(openGroups[group.id]);
               const isChildActive = group.sublinks.some((s) => s.id === active);
 
               return (
-                <div key={group.id} className="rounded-2xl transition-all">
-                  {/* Top-Level Group Button (5 Max) */}
+                <div key={group.id} className="rounded-xl">
                   <div
                     className={`group/parent flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold transition cursor-pointer select-none ${
                       isChildActive
-                        ? "bg-purple-50/90 text-purple-950 font-bold border border-purple-200/70 shadow-2xs"
-                        : "text-slate-700 hover:bg-purple-50/50 hover:text-purple-900"
+                        ? "bg-purple-50 text-purple-950"
+                        : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
                     }`}
                     onClick={() => handleGroupClick(group)}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div
-                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors ${
-                          isChildActive
-                            ? "bg-purple-600 text-white shadow-xs"
-                            : "bg-slate-100 text-slate-500 group-hover/parent:bg-purple-100 group-hover/parent:text-purple-700"
+                      <GroupIcon
+                        className={`h-4 w-4 shrink-0 ${
+                          isChildActive ? "text-purple-700" : "text-slate-400 group-hover/parent:text-slate-700"
                         }`}
-                      >
-                        <GroupIcon className="h-4 w-4" />
-                      </div>
+                      />
                       <span className="truncate">{group.label}</span>
                     </div>
 
-                    <div className="flex items-center gap-1 shrink-0 ml-1">
-                      {group.badge && (
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-xs font-bold ${
-                            group.badgeColor || "bg-purple-100 text-purple-800"
-                          }`}
-                        >
-                          {group.badge}
-                        </span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleGroup(group.id);
+                      }}
+                      className="rounded-md p-1 text-slate-400 hover:text-slate-700 transition cursor-pointer"
+                      aria-label={`Toggle ${group.label}`}
+                    >
+                      {isGroupOpen ? (
+                        <ChevronDown className="h-3.5 w-3.5" />
+                      ) : (
+                        <ChevronRight className="h-3.5 w-3.5" />
                       )}
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleGroup(group.id);
-                        }}
-                        className="rounded-md p-1 text-slate-400 hover:bg-purple-100/70 hover:text-purple-800 transition cursor-pointer"
-                        aria-label={`Toggle ${group.label}`}
-                      >
-                        {isGroupOpen ? (
-                          <ChevronDown className="h-3.5 w-3.5" />
-                        ) : (
-                          <ChevronRight className="h-3.5 w-3.5" />
-                        )}
-                      </button>
-                    </div>
+                    </button>
                   </div>
 
-                  {/* Sublinks Accordion Content */}
                   {isGroupOpen && (
-                    <div className="relative mt-1 ml-4 pl-3.5 border-l-2 border-purple-100/90 space-y-1 py-1">
+                    <div className="mt-1 ml-3.5 pl-3 border-l border-slate-200 space-y-0.5 py-0.5">
                       {group.sublinks.map((sub) => {
                         const SubIcon = sub.icon;
                         const isSubActive = active === sub.id;
@@ -811,31 +756,20 @@ function Workspace({ preview }: { preview: any }) {
                             key={sub.id}
                             type="button"
                             onClick={() => go(sub.id)}
-                            className={`group/sub flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs transition cursor-pointer ${
+                            className={`group/sub flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-xs transition cursor-pointer ${
                               isSubActive
-                                ? "bg-purple-100/90 font-bold text-purple-950 -ml-[15px] pl-[13px] border-l-2 border-purple-600 rounded-l-none shadow-2xs"
-                                : "text-slate-600 hover:bg-purple-50/70 hover:text-purple-900"
+                                ? "bg-slate-900 font-semibold text-white"
+                                : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
                             }`}
                           >
                             <SubIcon
                               className={`h-3.5 w-3.5 shrink-0 ${
-                                isSubActive
-                                  ? "text-purple-700"
-                                  : "text-slate-400 group-hover/sub:text-purple-600"
+                                isSubActive ? "text-white" : "text-slate-400 group-hover/sub:text-slate-700"
                               }`}
                             />
                             <span className="truncate flex-1">{sub.label}</span>
-                            {sub.badge && (
-                              <span
-                                className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold ${
-                                  sub.badgeColor || "bg-purple-100 text-purple-800"
-                                }`}
-                              >
-                                {sub.id === "machines" && !isPaidTier && (
-                                  <Lock className="h-2.5 w-2.5 text-amber-700" />
-                                )}
-                                {sub.badge}
-                              </span>
+                            {sub.id === "machines" && !isPaidTier && (
+                              <Lock className="h-3 w-3 shrink-0 opacity-60" />
                             )}
                           </button>
                         );
@@ -846,29 +780,6 @@ function Workspace({ preview }: { preview: any }) {
               );
             })}
           </nav>
-
-          {/* "Your next move" progress card */}
-          <button
-            type="button"
-            onClick={() => go("profile")}
-            className="mt-6 w-full rounded-2xl bg-gradient-to-br from-[#1a083b] via-[#2f1064] to-[#7c3aed] p-4 text-white shadow-md shadow-purple-950/20 text-left hover:opacity-95 transition cursor-pointer"
-          >
-            <div className="flex items-center justify-between text-xs text-purple-200">
-              <span className="flex items-center gap-1.5"><Sparkles className="h-3.5 w-3.5" /> Your next move</span>
-              <span className="font-semibold text-cyan-300">View Profile →</span>
-            </div>
-            <div className="mt-2.5 text-xs font-medium leading-relaxed text-purple-100">
-              Complete your profile to unlock verified partner recommendations and directory credibility.
-            </div>
-            <Progress
-              value={profile?.completionPct ?? (demoMode ? 68 : 20)}
-              className="mt-3 h-1.5 bg-white/20"
-            />
-            <div className="mt-1.5 flex items-center justify-between text-xs text-purple-200 font-medium">
-              <span>{profile?.completionPct ?? (demoMode ? 68 : 20)}% complete</span>
-              <span className="text-cyan-300 underline font-semibold">Edit details</span>
-            </div>
-          </button>
         </div>
         <div className="border-t border-purple-50 p-3">
           {demoMode ? (
@@ -923,124 +834,87 @@ function Workspace({ preview }: { preview: any }) {
       </aside>
       {mobileOpen && <button aria-label="Close menu" onClick={() => setMobileOpen(false)} className="fixed inset-0 z-30 bg-slate-950/20 lg:hidden" />}
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-purple-200/80 bg-white/92 px-4 sm:px-5 backdrop-blur-md shadow-xs lg:px-9">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200/70 bg-white/90 px-4 sm:px-6 backdrop-blur-md lg:px-9">
+          <div className="flex items-center gap-2.5 min-w-0">
             <Button
               variant="ghost"
               size="icon"
-              className="lg:hidden shrink-0 text-slate-700 hover:text-purple-700 hover:bg-purple-50 -ml-1"
+              className="lg:hidden h-9 w-9 shrink-0 text-slate-700 hover:text-slate-950 hover:bg-slate-100 -ml-1"
               onClick={() => setMobileOpen(true)}
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
             </Button>
 
-            {/* Device Back & Forward Navigation Controls */}
-            <div className="flex items-center gap-1 shrink-0">
-              {active !== "overview" && (
-                <button
-                  type="button"
-                  onClick={goBack}
-                  className="group inline-flex items-center gap-1 sm:gap-1.5 rounded-xl border border-purple-200/90 bg-purple-50/90 hover:bg-purple-100/90 px-2.5 py-1.5 text-xs font-bold text-purple-800 transition-all shadow-2xs hover:scale-[1.02] active:scale-[0.98] shrink-0 cursor-pointer"
-                  title="Navigate Back (Device / Browser Back)"
-                  aria-label="Navigate Back"
-                >
-                  <ChevronLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5 text-purple-700" />
-                  <span className="text-xs">Back</span>
-                </button>
-              )}
+            {/* Minimal Logo Mark (no Back/Forward controls or "Dashboard" text) */}
+            <button
+              type="button"
+              onClick={() => go("overview")}
+              className="lg:hidden flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white border border-slate-200/80 overflow-hidden hover:border-purple-300 transition cursor-pointer"
+              title="Home"
+              aria-label="Home"
+            >
+              <img src="/techperty-logo.png" alt="Techperty" className="h-6 w-6 object-contain" />
+            </button>
+
+            {active !== "overview" && currentTabLabel && (
+              <span className="text-sm font-semibold text-slate-900 truncate">
+                {currentTabLabel}
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {demoMode && (
+              <>
+                <Button variant="ghost" size="sm" className="hidden text-xs text-slate-700 sm:inline-flex hover:text-purple-700 hover:bg-purple-50" onClick={() => startLogin()}>
+                  Sign in
+                </Button>
+                <Button size="sm" className="hidden sm:inline-flex rounded-full px-3.5 text-xs bg-[#160731] hover:bg-purple-900 text-white font-medium" onClick={() => startSignUp()}>
+                  Sign up
+                </Button>
+              </>
+            )}
+            <button
+              type="button"
+              onClick={() => go("rewards")}
+              className="flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-slate-50/70 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-purple-300 hover:bg-purple-50/50 transition cursor-pointer whitespace-nowrap"
+            >
+              <Award className="h-3.5 w-3.5 text-purple-600 shrink-0" />
+              <span className="tabular-nums">{points.toLocaleString()} pts</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => go("notifications")}
+              title="Updates & Alerts"
+              aria-label="Notifications"
+              className={`relative flex h-9 w-9 items-center justify-center rounded-full border transition cursor-pointer ${
+                active === "notifications"
+                  ? "border-purple-400 bg-purple-50 text-purple-700"
+                  : "border-slate-200/80 bg-white text-slate-600 hover:border-purple-300 hover:text-slate-900"
+              }`}
+            >
+              <Bell className="h-4 w-4" />
+              <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-purple-600" />
+            </button>
+            {!demoMode && (
               <button
                 type="button"
-                onClick={() => {
-                  if (typeof window !== "undefined") {
-                    window.history.forward();
-                  }
-                }}
-                className="inline-flex items-center justify-center h-8 w-8 rounded-xl border border-purple-200/90 bg-purple-50/90 hover:bg-purple-100/90 text-purple-800 transition-all shadow-2xs hover:scale-[1.02] active:scale-[0.98] shrink-0 cursor-pointer"
-                title="Navigate Forward (Device / Browser Forward)"
-                aria-label="Navigate Forward"
+                onClick={() => setShowProfile(true)}
+                title="Profile & settings"
+                aria-label="Profile & settings"
+                className="flex items-center rounded-full focus:outline-none cursor-pointer"
               >
-                <ChevronRight className="h-4 w-4 text-purple-700" />
+                <Avatar className="h-9 w-9 border border-slate-200">
+                  {profile?.avatarUrl && <AvatarImage src={profile.avatarUrl} alt={displayUser?.name} className="object-cover" />}
+                  <AvatarFallback className="bg-slate-900 text-xs font-semibold text-white">
+                    {initials(displayUser?.name)}
+                  </AvatarFallback>
+                </Avatar>
               </button>
-            </div>
-
-            {/* Mobile View: Logo + Page Title */}
-            <div className="flex items-center gap-2 lg:hidden min-w-0">
-              <button
-                type="button"
-                onClick={() => go("overview")}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-2xs border border-purple-100 overflow-hidden hover:opacity-85 transition cursor-pointer"
-                title="Go to Dashboard"
-              >
-                <img src="/techperty-logo.png" alt="Techperty logo" className="h-full w-full object-contain" />
-              </button>
-              <div className="flex flex-col min-w-0">
-                <span className="font-bold text-xs sm:text-sm text-slate-950 truncate leading-none">
-                  {currentTabLabel}
-                </span>
-              </div>
-            </div>
-
-            {/* Desktop View: Breadcrumbs / Title */}
-            <div className="hidden lg:block min-w-0">
-              {active !== "overview" ? (
-                <div className="flex items-center gap-2 min-w-0">
-                  <button
-                    type="button"
-                    onClick={() => go("overview")}
-                    className="text-xs font-medium text-slate-500 hover:text-purple-700 hover:underline transition truncate cursor-pointer"
-                  >
-                    Dashboard
-                  </button>
-                  <ChevronRight className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-                  <span className="font-bold text-sm text-slate-950 truncate">{currentTabLabel}</span>
-                  {!demoMode && <MembershipTierBadge tier={displayUser?.membershipTier} className="ml-1" />}
-                </div>
-              ) : (
-                <div>
-                  {demoMode && <div className="text-xs text-slate-500">Starter preview · read-only</div>}
-                  <div className="flex items-center gap-2">
-                    <div className="font-semibold tracking-tight text-slate-950">{title}</div>
-                    {!demoMode && <MembershipTierBadge tier={displayUser?.membershipTier} />}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div><div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        {demoMode && (
-          <>
-            <Button variant="ghost" size="sm" className="hidden text-xs text-slate-700 sm:inline-flex hover:text-purple-700 hover:bg-purple-50" onClick={() => startLogin()}>
-              Sign in
-            </Button>
-            <Button size="sm" className="hidden sm:inline-flex rounded-full px-3.5 text-xs bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white font-medium shadow-sm shadow-purple-200" onClick={() => startSignUp()}>
-              Sign up
-            </Button>
-          </>
-        )}
-        <button
-          type="button"
-          onClick={() => go("rewards")}
-          className="flex items-center gap-1 sm:gap-2 rounded-full bg-amber-50 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm font-semibold text-amber-700 hover:bg-amber-100 transition shadow-xs cursor-pointer whitespace-nowrap"
-        >
-          <Award className="h-4 w-4 text-amber-600 shrink-0" />
-          <span>{points.toLocaleString()} <span className="hidden sm:inline">points</span><span className="sm:hidden">pts</span></span>
-        </button>
-        <button type="button" onClick={() => go("notifications")} title="Notifications & Announcements" aria-label="Notifications" className={`relative flex h-10 w-10 items-center justify-center rounded-full border transition ${active === "notifications" ? "border-purple-500 bg-purple-50 text-purple-700 ring-2 ring-purple-200" : "border-purple-200 text-slate-500 hover:bg-purple-50 hover:text-purple-900"}`}><Bell className="h-4 w-4" /><span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-purple-500" /></button>{!demoMode && (
-          <button
-            type="button"
-            onClick={() => setShowProfile(true)}
-            title="Profile & settings"
-            aria-label="Profile & settings"
-            className="group flex items-center rounded-full p-0.5 transition hover:ring-2 hover:ring-orange-400 focus:outline-none"
-          >
-            <Avatar className="h-10 w-10 cursor-pointer shadow-sm transition-transform group-hover:scale-105">
-              {profile?.avatarUrl && <AvatarImage src={profile.avatarUrl} alt={displayUser?.name} className="object-cover" />}
-              <AvatarFallback className="bg-blue-100 font-semibold text-orange-700 transition-colors group-hover:bg-orange-100">
-                {initials(displayUser?.name)}
-              </AvatarFallback>
-            </Avatar>
-          </button>
-        )}</div></header><main className="mx-auto max-w-[1500px] p-5 lg:p-9 pb-24 lg:pb-9">{demoMode && <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><CircleDollarSign className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /><div><span className="font-semibold">Starter preview:</span> Content is real seeded demo data. Sign in to create posts, save learning progress, register for classes, earn points, and submit expressions of interest.</div></div>}{active === "overview" && <Overview data={{ ...preview, member, courses, classes, posts, opportunities, points, demoMode, user: displayUser }} onNavigate={go} onOpenDonation={() => setShowDonation(true)} onOpenPassport={() => setShowPassport(true)} />}
+            )}
+          </div>
+        </header><main className="mx-auto max-w-[1400px] p-4 sm:p-6 lg:p-9 pb-10 lg:pb-12">{demoMode && <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><CircleDollarSign className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /><div><span className="font-semibold">Starter preview:</span> Content is real seeded demo data. Sign in to create posts, save learning progress, register for classes, earn points, and submit expressions of interest.</div></div>}{active === "overview" && <Overview data={{ ...preview, member, courses, classes, posts, opportunities, points, demoMode, user: displayUser }} onNavigate={go} onOpenDonation={() => setShowDonation(true)} onOpenPassport={() => setShowPassport(true)} />}
 {(active === "membership" || active === "cards") && <Membership plans={preview?.plans || []} demoMode={demoMode} user={displayUser} onOpenPassport={() => setShowPassport(true)} />}
 {active === "notifications" && <NotificationsPage user={displayUser} demoMode={demoMode} onNavigate={go} />}{active === "learn" && <LearningAcademy user={displayUser} demoMode={demoMode} invalidate={invalidate} />}{active === "community" && <Community posts={posts} demoMode={demoMode} invalidate={invalidate} onNavigate={go} isAdmin={isAdmin} />}{active === "classes" && <Classes classes={classes} registrations={currentRegistrations} demoMode={demoMode} invalidate={invalidate} />}{active === "opportunities" && <OpportunityRadar opportunities={opportunities} user={displayUser} demoMode={demoMode} invalidate={invalidate} />}{active === "tools-update" && <ToolsUpdatePage />}{active === "machines" && (isPaidTier ? <Opportunities opportunities={opportunities} demoMode={demoMode} invalidate={invalidate} /> : <LockedOpportunitiesGate onUpgrade={() => go("membership")} />)}
 {active === "partners" && <PartnerAccessNetwork user={displayUser} demoMode={demoMode} onNavigateToPortal={() => { window.location.href = "/partners"; }} />}
@@ -1091,11 +965,6 @@ function Workspace({ preview }: { preview: any }) {
 )}
 {active === "profile" && <ComprehensiveMemberProfile user={displayUser} profile={profile} subscription={member?.subscription} invalidate={invalidate} />}
 {active === "rewards" && <RewardsPlatform demoMode={demoMode} invalidate={invalidate} user={displayUser} />}{(active === "contact" || active === "growth") && <ContactAdmin user={displayUser} demoMode={demoMode} />}{showProfile && <ComprehensiveMemberProfile user={displayUser} profile={profile} subscription={member?.subscription} onClose={() => setShowProfile(false)} invalidate={invalidate} isModal={true} />}{!hideDonation && <CharityDonationBox onOpenDonation={() => setShowDonation(true)} className="mt-10" />}<footer className="mt-6 pt-6 border-t border-slate-200/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400"><div>© 2026 Rox Technologies Limited · Learn · Build · Connect</div>{!hideDonation && <button type="button" onClick={() => setShowDonation(true)} className="flex items-center gap-1.5 text-slate-400 hover:text-rose-600 transition cursor-pointer"><Heart className="h-3.5 w-3.5 text-rose-500 fill-current" />Donate to charity</button>}</footer></main></div>
-      <MobileBottomNav
-        activeTab={active}
-        onSelectTab={go}
-        onOpenPassport={() => setShowPassport(true)}
-      />
       <TechpertyPassport
         user={displayUser}
         points={points}
@@ -1242,7 +1111,7 @@ function Overview({
   };
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-6">
       <PersonalWelcomeCentre
         user={user || member?.user}
         points={points}
@@ -1260,268 +1129,310 @@ function Overview({
         chiefSeat={member?.chiefSeat}
       />
 
-      {/* Fancy Live-Daily Streak & Check-in Card */}
-      <DailyStreakCard
-        currentStreak={currentStreak}
-        streakPoints={pointsBreakdown.streakPoints}
-        canClaimDaily={canClaimDaily}
-        onClaimDaily={handleClaimDaily}
-        onClaimMilestone={handleClaimMilestone}
-        isClaimingDaily={claimDaily.isPending}
-        weekTracker={weekTracker}
-        demoMode={demoMode}
-        onNavigate={onNavigate}
-      />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* 4 Architectural KPI Tiles */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard
-          icon={Zap}
-          label="Reward points"
+          icon={Award}
+          label="Points"
           value={points.toLocaleString()}
-          detail={`Streaks: +${pointsBreakdown.streakPoints.toLocaleString()} pts · ${annualPoints.toLocaleString()}/${annualCeiling.toLocaleString()} cap`}
-          tone="blue"
+          detail={`${currentStreak}d streak · ${annualPoints.toLocaleString()}/${annualCeiling.toLocaleString()} cap`}
           onClick={() => onNavigate("rewards")}
         />
-        <StatCard icon={BookOpen} label="Learning progress" value={demoMode ? "64%" : `${member?.enrollments?.[0]?.enrollment?.progressPct ?? 0}%`} detail="Keep the streak alive" tone="indigo" onClick={() => onNavigate("learn")} />
-        <StatCard icon={CalendarDays} label="Upcoming class" value={classes[0] ? dateLabel(classes[0].startsAt) : "—"} detail={classes[0]?.title || "Explore classes"} tone="sky" onClick={() => onNavigate("classes")} />
-        <StatCard icon={Compass} label="Opportunity Radar" value="5+ Active" detail="Grants, jobs & utility co-ownership" tone="emerald" onClick={() => onNavigate("opportunities")} />
+        <StatCard
+          icon={BookOpen}
+          label="Learning"
+          value={demoMode ? "64%" : `${member?.enrollments?.[0]?.enrollment?.progressPct ?? 0}%`}
+          detail={featuredCourse?.title || "Active courses"}
+          onClick={() => onNavigate("learn")}
+        />
+        <StatCard
+          icon={Compass}
+          label="Opportunities"
+          value="5+ Active"
+          detail="Radar & Tools Update"
+          onClick={() => onNavigate("opportunities")}
+        />
+        <StatCard
+          icon={CalendarDays}
+          label="Next class"
+          value={classes[0] ? dateLabel(classes[0].startsAt) : "Open"}
+          detail={classes[0]?.title || "Browse schedule"}
+          onClick={() => onNavigate("classes")}
+        />
       </div>
 
-      {/* Points Breakdown & Recent Streak/Activity Earnings */}
-      <Card className="border-slate-200/80 bg-white overflow-hidden">
-        <CardHeader className="pb-3.5 border-b border-slate-100 bg-slate-50/50">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <CardTitle className="text-base sm:text-lg lg:text-xl font-bold text-slate-950 flex items-center gap-2">
-                <Award className="h-5 w-5 text-purple-600 shrink-0" />
-                <span>Points Breakdown &amp; Activity Earnings</span>
-              </CardTitle>
-              <CardDescription className="text-xs sm:text-sm text-slate-600 mt-1">
-                Live points gathered from daily streaks, missions, learning, and community activity ({annualPoints.toLocaleString()} / {annualCeiling.toLocaleString()} annual cap).
-              </CardDescription>
+      {/* Main Balanced Two-Column Canvas */}
+      <div className="grid gap-5 lg:grid-cols-[1.45fr_1fr]">
+        {/* Left Column: Focus, Courses, Updates, Community */}
+        <div className="space-y-5 min-w-0">
+          {/* Today's Principle */}
+          <div className="rounded-2xl border border-purple-900/60 bg-[#160731] p-6 sm:p-7 text-white">
+            <div className="flex items-start justify-between gap-4">
+              <div className="space-y-3">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-purple-300">
+                  Today&apos;s principle
+                </div>
+                <h2 className="text-xl sm:text-2xl font-semibold tracking-tight leading-snug">
+                  The best tool is the one your team can keep using.
+                </h2>
+                <p className="max-w-xl text-sm leading-relaxed text-purple-100/90">
+                  Name the owner, define the handoff, and choose one small proof point. Sustainable systems beat impressive demos.
+                </p>
+              </div>
+              <Lightbulb className="hidden h-6 w-6 text-purple-300 shrink-0 sm:block" />
             </div>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Button
+                size="sm"
+                className="rounded-full bg-white px-5 text-[#160731] hover:bg-purple-50 font-semibold cursor-pointer"
+                onClick={() => onNavigate("learn")}
+              >
+                Continue learning <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="rounded-full text-purple-100 hover:bg-white/10 hover:text-white cursor-pointer"
+                onClick={() => onNavigate("community")}
+              >
+                Discuss
+              </Button>
+            </div>
+          </div>
+
+          {/* Recommended Courses */}
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
+              <div>
+                <h3 className="text-base font-semibold tracking-tight text-slate-950">
+                  Recommended courses
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Practical lessons to sharpen your next move
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate("learn")}
+                className="inline-flex items-center gap-1 text-xs font-medium text-purple-700 hover:text-purple-900 transition cursor-pointer shrink-0"
+              >
+                View all <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            <div className="divide-y divide-slate-100">
+              {courses.slice(0, 2).map((course: any) => (
+                <button
+                  key={course.id}
+                  type="button"
+                  onClick={() => onNavigate("learn")}
+                  className="group flex w-full items-center justify-between gap-4 py-3.5 text-left hover:bg-slate-50/70 -mx-2 px-2 rounded-xl transition cursor-pointer"
+                >
+                  <div className="flex items-start gap-3 min-w-0">
+                    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-700">
+                      <GraduationCap className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-sm font-medium text-slate-900 group-hover:text-purple-800 transition-colors line-clamp-1">
+                        {course.title}
+                      </div>
+                      <div className="mt-0.5 flex items-center gap-2 text-xs text-slate-500">
+                        <span>{course.category}</span>
+                        <span>·</span>
+                        <span>{course.durationMinutes} min</span>
+                        <span>·</span>
+                        <span>{course.level}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <ChevronRight className="h-4 w-4 text-slate-300 group-hover:text-purple-600 shrink-0 transition-colors" />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Compact Community Updates */}
+          <CommunityNewsSection
+            user={user || member?.user}
+            demoMode={demoMode}
+            onNavigate={onNavigate}
+            compact={true}
+          />
+
+          {/* Community Pulse */}
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
+              <div>
+                <h3 className="text-base font-semibold tracking-tight text-slate-950">
+                  Community pulse
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Recent builder conversations
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate("community")}
+                className="inline-flex items-center gap-1 text-xs font-medium text-purple-700 hover:text-purple-900 transition cursor-pointer shrink-0"
+              >
+                Open forum <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            <div className="divide-y divide-slate-100">
+              {posts.slice(0, 3).map((post: any) => (
+                <button
+                  key={post.id}
+                  type="button"
+                  onClick={() => onNavigate("community")}
+                  className="group flex w-full items-center justify-between gap-3 py-3 text-left hover:bg-slate-50/70 -mx-2 px-2 rounded-xl transition cursor-pointer"
+                >
+                  <div className="flex items-start gap-3 min-w-0">
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 group-hover:bg-purple-50 group-hover:text-purple-700 transition-colors">
+                      <MessageCircle className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-sm font-medium text-slate-900 group-hover:text-purple-800 transition-colors line-clamp-1">
+                        {post.title}
+                      </div>
+                      <div className="mt-0.5 text-xs text-slate-500">
+                        {post.channel} · {post.likesCount} reactions
+                      </div>
+                    </div>
+                  </div>
+                  <ChevronRight className="h-4 w-4 text-slate-300 group-hover:text-purple-600 shrink-0 transition-colors" />
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column: Clean Shortcuts, Profile Momentum & Recent Points */}
+        <div className="space-y-5 min-w-0">
+          {/* Unified Explore Directory */}
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
+            <h3 className="text-base font-semibold tracking-tight text-slate-950 pb-3 border-b border-slate-100">
+              Explore
+            </h3>
+            <div className="divide-y divide-slate-100">
+              {[
+                { id: "opportunities", label: "Opportunity Radar", desc: "Grants, jobs & capital", icon: Compass },
+                { id: "tools-update", label: "Tools Update", desc: "Deals & software perks", icon: Sparkles },
+                { id: "missions", label: "Daily Missions", desc: "Earn up to +150 pts", icon: Target },
+                { id: "partners", label: "Partner Perks", desc: "Cloud, fiber & co-working", icon: Building2 },
+                { id: "collaborators", label: "Find Collaborator", desc: "Co-founders & builders", icon: Handshake },
+                { id: "machines", label: "Machine Opportunities", desc: "Standard & Pro tiers", icon: Wrench },
+                { id: "contact", label: "Helpdesk & Support", desc: "Message our team", icon: Headphones },
+              ].map((item) => {
+                const ItemIcon = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => onNavigate(item.id)}
+                    className="group flex w-full items-center justify-between gap-3 py-3 text-left hover:bg-slate-50/70 -mx-2 px-2 rounded-xl transition cursor-pointer"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 group-hover:bg-purple-50 group-hover:text-purple-700 transition-colors">
+                        <ItemIcon className="h-4 w-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-sm font-medium text-slate-900 group-hover:text-purple-800 transition-colors truncate">
+                          {item.label}
+                        </div>
+                        <div className="text-xs text-slate-500 truncate">{item.desc}</div>
+                      </div>
+                    </div>
+                    <ChevronRight className="h-4 w-4 text-slate-300 group-hover:text-purple-600 shrink-0 transition-colors" />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Profile Completion */}
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-semibold tracking-tight text-slate-950">Profile</h3>
+                <p className="text-xs text-slate-500 mt-0.5">Better context, better matches</p>
+              </div>
+              <span className="text-lg font-semibold text-purple-700 tabular-nums">{profilePct}%</span>
+            </div>
+            <Progress value={profilePct} className="mt-4 h-1.5 bg-slate-100" />
             <Button
               variant="outline"
               size="sm"
-              onClick={() => onNavigate("rewards")}
-              className="w-full sm:w-auto justify-center rounded-xl border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 hover:border-purple-200 hover:bg-purple-50 hover:text-purple-800 whitespace-nowrap"
+              className="mt-5 w-full rounded-xl border-slate-200 text-xs font-semibold text-slate-800 hover:border-purple-300 hover:bg-purple-50 hover:text-purple-800 cursor-pointer"
+              onClick={() => onNavigate("profile")}
             >
-              Rewards &amp; Full Ledger <ChevronRight className="ml-1 h-4 w-4" />
+              Edit member profile <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
             </Button>
           </div>
-        </CardHeader>
-        <CardContent className="p-4 sm:p-6 space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 sm:p-5">
-              <div className="flex items-center gap-2 text-sm sm:text-base font-semibold text-slate-800">
-                <Flame className="h-4 w-4 sm:h-5 sm:w-5 text-purple-600 shrink-0" />
-                <span>Daily Streaks</span>
-              </div>
-              <div className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950 tabular-nums">
-                +{pointsBreakdown.streakPoints.toLocaleString()}{" "}
-                <span className="text-sm sm:text-base font-semibold text-purple-700">pts</span>
-              </div>
-              <div className="mt-1 text-xs sm:text-sm text-slate-500">
-                {pointsBreakdown.streakClaimsCount} check-in{pointsBreakdown.streakClaimsCount === 1 ? "" : "s"} &amp; milestones
-              </div>
-            </div>
 
-            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 sm:p-5">
-              <div className="flex items-center gap-2 text-sm sm:text-base font-semibold text-slate-800">
-                <Target className="h-4 w-4 sm:h-5 sm:w-5 text-purple-600 shrink-0" />
-                <span>Daily Missions</span>
-              </div>
-              <div className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950 tabular-nums">
-                +{pointsBreakdown.missionPoints.toLocaleString()}{" "}
-                <span className="text-sm sm:text-base font-semibold text-purple-700">pts</span>
-              </div>
-              <div className="mt-1 text-xs sm:text-sm text-slate-500">
-                Completed tasks &amp; missions
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 sm:p-5">
-              <div className="flex items-center gap-2 text-sm sm:text-base font-semibold text-slate-800">
-                <BookOpen className="h-4 w-4 sm:h-5 sm:w-5 text-purple-600 shrink-0" />
-                <span>Learning &amp; Activities</span>
-              </div>
-              <div className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950 tabular-nums">
-                +{pointsBreakdown.learningPoints.toLocaleString()}{" "}
-                <span className="text-sm sm:text-base font-semibold text-purple-700">pts</span>
-              </div>
-              <div className="mt-1 text-xs sm:text-sm text-slate-500">
-                Courses, classes &amp; checks
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 sm:p-5">
-              <div className="flex items-center gap-2 text-sm sm:text-base font-semibold text-slate-800">
-                <Sparkles className="h-4 w-4 sm:h-5 sm:w-5 text-purple-600 shrink-0" />
-                <span>Welcome &amp; Community</span>
-              </div>
-              <div className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950 tabular-nums">
-                +{pointsBreakdown.communityAndBonusPoints.toLocaleString()}{" "}
-                <span className="text-sm sm:text-base font-semibold text-purple-700">pts</span>
-              </div>
-              <div className="mt-1 text-xs sm:text-sm text-slate-500">
-                Bonus, referrals &amp; posts
-              </div>
-            </div>
-          </div>
-
+          {/* Recent Points Ledger */}
           {recentPoints.length > 0 && (
-            <div className="pt-3 border-t border-slate-100 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-sm sm:text-base font-bold text-slate-800">
-                <span>Recent Points Activity</span>
-                <span className="text-xs sm:text-sm font-semibold text-slate-600">
-                  Total Balance: {points.toLocaleString()} pts
-                </span>
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <h3 className="text-base font-semibold tracking-tight text-slate-950">
+                  Recent points
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => onNavigate("rewards")}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-purple-700 hover:text-purple-900 transition cursor-pointer"
+                >
+                  Ledger <ArrowRight className="h-3.5 w-3.5" />
+                </button>
               </div>
-              <div className="grid gap-2.5 sm:grid-cols-2">
-                {recentPoints.map((entry: any) => (
-                  <div
-                    key={entry.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-2.5"
-                  >
+              <div className="divide-y divide-slate-100">
+                {recentPoints.slice(0, 3).map((entry: any) => (
+                  <div key={entry.id} className="flex items-center justify-between gap-3 py-3">
                     <div className="min-w-0">
-                      <div className="text-sm font-semibold text-slate-900 truncate">{entry.reason}</div>
-                      <div className="text-xs sm:text-sm text-slate-500">
-                        {entry.createdAt ? new Date(entry.createdAt).toLocaleDateString("en-NG", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "Recent"}
+                      <div className="text-xs font-medium text-slate-900 truncate">{entry.reason}</div>
+                      <div className="text-[11px] text-slate-400">
+                        {entry.createdAt
+                          ? new Date(entry.createdAt).toLocaleDateString("en-NG", {
+                              month: "short",
+                              day: "numeric",
+                            })
+                          : "Recent"}
                       </div>
                     </div>
-                    <Badge
-                      className={`shrink-0 text-xs sm:text-sm font-bold px-2.5 py-1 ${
-                        Number(entry.amount) >= 0
-                          ? "bg-emerald-100 text-emerald-800 border-emerald-200"
-                          : "bg-rose-100 text-rose-800 border-rose-200"
+                    <span
+                      className={`shrink-0 text-xs font-semibold tabular-nums ${
+                        Number(entry.amount) >= 0 ? "text-purple-700" : "text-rose-600"
                       }`}
                     >
                       {Number(entry.amount) >= 0 ? `+${entry.amount}` : entry.amount} pts
-                    </Badge>
+                    </span>
                   </div>
                 ))}
               </div>
             </div>
           )}
-        </CardContent>
-      </Card>
-
-      {/* Quick Launch Strip: Daily Missions, Partner Access, Collaborators & Directory */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div
-          onClick={() => onNavigate("missions")}
-          className="group relative flex items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white p-3.5 transition-colors hover:border-purple-300 cursor-pointer"
-        >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-700">
-              <Target className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <div className="text-xs font-bold text-slate-950 group-hover:text-purple-800 transition-colors truncate">
-                Daily Missions
-              </div>
-              <div className="text-xs text-slate-500 truncate">
-                Earn up to +150 pts
-              </div>
-            </div>
-          </div>
-          <ChevronRight className="h-4 w-4 text-slate-400 group-hover:text-purple-600 shrink-0 group-hover:translate-x-0.5 transition-transform" />
         </div>
-
-        <div
-          onClick={() => onNavigate("partners")}
-          className="group relative flex items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white p-3.5 transition-colors hover:border-purple-300 cursor-pointer"
-        >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-700">
-              <Building2 className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <div className="text-xs font-bold text-slate-950 group-hover:text-purple-800 transition-colors truncate">
-                Partner Perks
-              </div>
-              <div className="text-xs text-slate-500 truncate">
-                Cloud, fiber & co-working
-              </div>
-            </div>
-          </div>
-          <ChevronRight className="h-4 w-4 text-slate-400 group-hover:text-purple-600 shrink-0 group-hover:translate-x-0.5 transition-transform" />
-        </div>
-
-        <div
-          onClick={() => onNavigate("collaborators")}
-          className="group relative flex items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white p-3.5 transition-colors hover:border-purple-300 cursor-pointer"
-        >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-700">
-              <Handshake className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <div className="text-xs font-bold text-slate-950 group-hover:text-purple-800 transition-colors truncate">
-                Find Collaborator
-              </div>
-              <div className="text-xs text-slate-500 truncate">
-                Co-founders & builders
-              </div>
-            </div>
-          </div>
-          <ChevronRight className="h-4 w-4 text-slate-400 group-hover:text-purple-600 shrink-0 group-hover:translate-x-0.5 transition-transform" />
-        </div>
-
-        <div
-          onClick={() => onNavigate("machines")}
-          className="group relative flex items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white p-3.5 transition-colors hover:border-purple-300 cursor-pointer"
-        >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white">
-              <Wrench className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="text-xs font-bold text-slate-950 group-hover:text-purple-800 transition-colors truncate">
-                  Machine Opportunities
-                </span>
-                <span className="rounded-full bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 text-xs font-semibold shrink-0">
-                  Standard & Pro
-                </span>
-              </div>
-              <div className="text-xs text-slate-500 truncate flex items-center gap-1">
-                <ShieldCheck className="h-3 w-3 text-purple-600 inline shrink-0" />
-                <span>Admin Managed</span>
-              </div>
-            </div>
-          </div>
-          <ChevronRight className="h-4 w-4 text-slate-400 group-hover:text-purple-600 shrink-0 group-hover:translate-x-0.5 transition-transform" />
-        </div>
-      </div><CommunityNewsSection user={user || member?.user} demoMode={demoMode} onNavigate={onNavigate} /><div className="grid gap-5 xl:grid-cols-[1.4fr_.8fr]"><Card className="overflow-hidden border border-purple-900/60 bg-[#160731] text-white"><CardContent className="p-7"><div className="flex items-start justify-between gap-5"><div><Badge className="border-0 bg-white/10 text-purple-200">Daily technology insight</Badge><h2 className="mt-5 max-w-xl text-2xl font-semibold tracking-tight sm:text-3xl">The best tool is the one your team can keep using.</h2><p className="mt-4 max-w-xl text-sm leading-6 text-purple-100">Before you automate, name the owner, define the handoff, and choose one small proof point. Sustainable systems beat impressive demos.</p></div><div className="hidden h-14 w-14 items-center justify-center rounded-2xl bg-white/10 sm:flex"><Lightbulb className="h-7 w-7 text-purple-200" /></div></div><div className="mt-7 flex flex-wrap gap-3"><Button className="rounded-full bg-white text-[#160731] hover:bg-purple-50" onClick={() => onNavigate("learn")}>Continue learning <ArrowRight className="ml-2 h-4 w-4" /></Button><Button variant="ghost" className="rounded-full text-white hover:bg-white/10" onClick={() => onNavigate("community")}>Discuss this insight</Button></div></CardContent></Card><Card className="border-slate-200/80 bg-white"><CardHeader><div className="flex items-center justify-between"><div><CardTitle className="text-lg">Profile momentum</CardTitle><CardDescription>Better context, better recommendations.</CardDescription></div><span className="text-2xl font-semibold text-purple-700">{profilePct}%</span></div></CardHeader><CardContent><Progress value={profilePct} className="h-2 bg-slate-100" /><div className="mt-5 space-y-3 text-sm">{["Location and business context", "Professional interests", "Learning goals"].map((label, i) => <div key={label} className="flex items-center gap-3 text-slate-600"><span className={`flex h-5 w-5 items-center justify-center rounded-full ${i < Math.ceil(profilePct / 34) ? "bg-purple-100 text-purple-700" : "bg-slate-100 text-slate-400"}`}>{i < Math.ceil(profilePct / 34) ? <Check className="h-3 w-3" /> : <span className="h-1.5 w-1.5 rounded-full bg-current" />}</span>{label}</div>)}</div><Button className="mt-6 w-full rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold" onClick={() => onNavigate("profile")}>View & Edit Member Profile <ArrowRight className="ml-2 h-4 w-4" /></Button></CardContent></Card></div><div className="grid gap-5 lg:grid-cols-3"><Card className="border-slate-200/80 bg-white lg:col-span-2"><CardHeader><div className="flex items-center justify-between"><div><CardTitle className="text-lg">Recommended for you</CardTitle><CardDescription>Starter content to help you make the next useful move.</CardDescription></div><Button variant="ghost" size="sm" className="text-purple-700 hover:bg-purple-50" onClick={() => onNavigate("learn")}>View all <ArrowRight className="ml-2 h-4 w-4" /></Button></div></CardHeader><CardContent className="grid gap-3 sm:grid-cols-2">{courses.slice(0, 2).map((course: any) => <div key={course.id} className="group rounded-2xl border border-slate-200 p-4 transition hover:border-purple-200 hover:bg-purple-50/30"><div className="flex items-center justify-between"><div className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-50 text-purple-700"><GraduationCap className="h-4 w-4" /></div><Badge variant="outline" className="border-slate-200 text-xs">{course.level}</Badge></div><div className="mt-4 line-clamp-2 font-medium text-slate-900">{course.title}</div><div className="mt-2 flex items-center justify-between text-xs text-slate-500"><span>{course.category}</span><span>{course.durationMinutes} min</span></div><button onClick={() => onNavigate("learn")} className="mt-4 flex items-center text-xs font-semibold text-purple-700">Start course <ArrowRight className="ml-1 h-3 w-3" /></button></div>)}</CardContent></Card><Card className="border-slate-200/80 bg-white"><CardHeader><CardTitle className="text-lg">Community pulse</CardTitle><CardDescription>Useful conversations, not noise.</CardDescription></CardHeader><CardContent className="space-y-4">{posts.slice(0, 3).map((post: any) => <button key={post.id} onClick={() => onNavigate("community")} className="block w-full text-left"><div className="flex items-start gap-3"><div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-purple-50 text-purple-700"><MessageCircle className="h-4 w-4" /></div><div className="min-w-0"><div className="line-clamp-1 text-sm font-medium text-slate-900">{post.title}</div><div className="mt-1 text-xs text-slate-500">{post.channel} · {post.likesCount} useful reactions</div></div></div></button>)}</CardContent></Card></div></div>
+      </div>
+    </div>
   );
 }
 
-function StatCard({ icon: Icon, label, value, detail, tone, onClick }: any) {
-  const colors: any = {
-    blue: "bg-purple-50 text-purple-700",
-    indigo: "bg-purple-50 text-purple-700",
-    sky: "bg-purple-50 text-purple-700",
-    emerald: "bg-purple-50 text-purple-700",
-    amber: "bg-purple-50 text-purple-700",
-  };
+function StatCard({ icon: Icon, label, value, detail, onClick }: any) {
   return (
-    <Card
+    <button
+      type="button"
       onClick={onClick}
-      className={`border-slate-200/80 bg-white transition-all ${
+      className={`group flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 text-left transition-colors ${
         onClick ? "hover:border-purple-300 cursor-pointer" : ""
       }`}
     >
-      <CardContent className="flex items-start gap-4 p-5">
-        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${colors[tone]}`}>
-          <Icon className="h-4 w-4" />
-        </div>
-        <div className="min-w-0">
-          <div className="text-xs sm:text-sm font-medium text-slate-600">{label}</div>
-          <div className="mt-1 truncate text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950 tabular-nums">{value}</div>
-          <div className="mt-1 text-xs sm:text-sm leading-snug text-slate-600">{detail}</div>
-        </div>
-      </CardContent>
-    </Card>
+      <div className="flex items-center justify-between gap-2 w-full">
+        <span className="text-xs font-medium text-slate-500 truncate">{label}</span>
+        <Icon className="h-4 w-4 text-slate-400 group-hover:text-purple-600 transition-colors shrink-0" />
+      </div>
+      <div className="mt-2.5 text-xl sm:text-2xl font-semibold tracking-tight text-slate-950 tabular-nums truncate w-full">
+        {value}
+      </div>
+      <div className="mt-1 text-xs text-slate-500 truncate w-full">{detail}</div>
+    </button>
   );
 }
 

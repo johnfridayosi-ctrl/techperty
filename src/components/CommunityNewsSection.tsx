@@ -36,6 +36,7 @@ interface CommunityNewsSectionProps {
   demoMode?: boolean;
   onNavigate?: (tab: string) => void;
   className?: string;
+  compact?: boolean;
 }
 
 export function CommunityNewsSection({
@@ -43,6 +44,7 @@ export function CommunityNewsSection({
   demoMode = false,
   onNavigate,
   className = "",
+  compact = false,
 }: CommunityNewsSectionProps) {
   const [selectedArticle, setSelectedArticle] = useState<Announcement | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
@@ -121,9 +123,74 @@ export function CommunityNewsSection({
   };
 
   const isAdmin = user?.role === "admin";
+  const compactItems = articles.slice(0, 3);
 
   return (
-    <div className={`space-y-6 ${className}`}>
+    <div className={compact ? className : `space-y-6 ${className}`}>
+      {compact ? (
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div>
+              <h3 className="text-base font-semibold tracking-tight text-slate-950">
+                Latest updates
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Official broadcasts and ecosystem stories
+              </p>
+            </div>
+            {onNavigate && (
+              <button
+                type="button"
+                onClick={() => onNavigate("notifications")}
+                className="inline-flex items-center gap-1 text-xs font-medium text-purple-700 hover:text-purple-900 transition cursor-pointer shrink-0"
+              >
+                View all <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+
+          {compactItems.length === 0 ? (
+            <div className="py-6 text-xs text-slate-500">
+              No community updates published yet.
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {compactItems.map((article) => (
+                <button
+                  key={article.id}
+                  type="button"
+                  onClick={() => setSelectedArticle(article)}
+                  className="group flex w-full items-start justify-between gap-4 py-3.5 text-left transition hover:bg-slate-50/70 -mx-2 px-2 rounded-xl cursor-pointer"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex items-center gap-2 text-[11px] font-medium text-slate-500">
+                      <span className="text-purple-700">{article.category || "Update"}</span>
+                      <span>·</span>
+                      <span>{formatDate(article.createdAt)}</span>
+                      {article.readTime && (
+                        <>
+                          <span>·</span>
+                          <span>{article.readTime}</span>
+                        </>
+                      )}
+                    </div>
+                    <div className="text-sm font-medium text-slate-900 group-hover:text-purple-800 transition-colors line-clamp-1">
+                      {article.title}
+                    </div>
+                    {(article.summary || article.body) && (
+                      <p className="text-xs text-slate-500 line-clamp-1">
+                        {article.summary || article.body}
+                      </p>
+                    )}
+                  </div>
+                  <ChevronRight className="mt-1 h-4 w-4 text-slate-300 group-hover:text-purple-600 shrink-0 transition-colors" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : (
+        <>
       {/* Blog Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end justify-between border-b border-purple-100/80 pb-5">
         <div>
@@ -164,11 +231,10 @@ export function CommunityNewsSection({
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`rounded-full px-3 py-1 text-xs font-medium transition cursor-pointer ${
-                selectedCategory === cat
-                  ? "bg-purple-700 text-white shadow-xs"
-                  : "bg-white text-slate-600 border border-slate-200/80 hover:bg-purple-50 hover:text-purple-900"
-              }`}
+              className={`rounded-full px-3 py-1 text-xs font-medium transition cursor-pointer ${selectedCategory === cat
+                ? "bg-purple-700 text-white shadow-xs"
+                : "bg-white text-slate-600 border border-slate-200/80 hover:bg-purple-50 hover:text-purple-900"
+                }`}
             >
               {cat}
             </button>
@@ -378,6 +444,8 @@ export function CommunityNewsSection({
             Reset Filters
           </Button>
         </div>
+      )}
+        </>
       )}
 
       {/* Full Article Reader Modal (Blog Post View) */}
