@@ -121,7 +121,7 @@ export function PersonalWelcomeCentre({
           {/* Main Headline & Greeting */}
           <div>
             <div className="text-sm font-medium text-purple-700/90 flex items-center gap-2 mb-1.5">
-              <span>{greeting}, {firstName} 👋</span>
+              <span>{greeting}, {firstName}</span>
               <span className="inline-block h-1 w-1 rounded-full bg-purple-300" />
               <span className="text-slate-500 text-xs font-normal">Ecosystem Overview</span>
             </div>

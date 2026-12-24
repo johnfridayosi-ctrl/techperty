@@ -52,16 +52,16 @@ export function AiLearningAssistant({
     {
       id: "intro-1",
       sender: "ai",
-      text: `👋 Greetings! I am your **Rox AI Learning Tutor**. 
+      text: `Greetings! I am your **Rox AI Learning Tutor**.
 I'm here to help you master **${courseTitle || "our technology courses"}**.${
         lessonTitle ? ` Currently focusing on: *${lessonTitle}*.` : ""
       }
 
 How would you like to level up today?
-- 💡 **Explain Lesson:** Break down concepts into clear, real-world analogies.
-- ❓ **Ask Questions:** Get technical clarifications or code assistance.
-- 🎯 **Practice Drills:** Test your recall with interactive exercises.
-- 🗺️ **Learning Path:** Get personalized recommendations for your career.`,
+- **Explain Lesson:** Break down concepts into clear, real-world analogies.
+- **Ask Questions:** Get technical clarifications or code assistance.
+- **Practice Drills:** Test your recall with interactive exercises.
+- **Learning Path:** Get personalized recommendations for your career.`,
       timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
     },
   ]);

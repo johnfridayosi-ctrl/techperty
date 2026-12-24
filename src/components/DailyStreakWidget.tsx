@@ -25,6 +25,7 @@ import {
   Gift,
   ChevronRight,
   TrendingUp,
+  Check,
 } from "lucide-react";
 import { toast } from "sonner";
 import { playDailyClaimSound } from "@/lib/sounds";
@@ -99,7 +100,7 @@ export function FancyLiveDailyStreakButton({
       if (onClaimDaily) {
         await onClaimDaily();
       } else {
-        toast.success("🔥 Daily streak continued! +5 points awarded.");
+        toast.success("Daily streak continued! +5 points awarded.");
       }
       playDailyClaimSound();
       setCelebrating(true);
@@ -260,7 +261,7 @@ export function DailyStreakCard({
       if (onClaimDaily) {
         await onClaimDaily();
       } else {
-        toast.success("🔥 Daily streak kept alive! +5 points awarded.");
+        toast.success("Daily streak kept alive! +5 points awarded.");
       }
       playDailyClaimSound();
       setCelebrating(true);
@@ -301,7 +302,10 @@ export function DailyStreakCard({
                 </div>
                 <h3 className="mt-1 text-xl sm:text-2xl lg:text-3xl font-black tracking-tight text-slate-950 flex flex-wrap items-center gap-2">
                   <span>{currentStreak} Day Streak!</span>
-                  <span className="text-xs sm:text-sm font-semibold text-slate-500">🔥 Burning momentum</span>
+                  <span className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-slate-500">
+                    <Flame className="h-3.5 w-3.5 text-orange-500 fill-current" />
+                    Burning momentum
+                  </span>
                 </h3>
               </div>
             </div>
@@ -337,7 +341,7 @@ export function DailyStreakCard({
                   <div className="my-1.5 flex h-8 w-8 items-center justify-center rounded-full transition-transform">
                     {item.isClaimed ? (
                       <div className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500 text-white font-bold text-xs shadow-xs">
-                        ✓
+                        <Check className="h-3.5 w-3.5" />
                       </div>
                     ) : item.isToday ? (
                       <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-tr from-amber-500 to-orange-500 text-white font-bold text-xs shadow-sm animate-pulse">
@@ -488,7 +492,9 @@ function DailyStreakModal({
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span className="font-bold text-slate-900">Current Week Progress</span>
-              <span className="text-amber-700 font-semibold">Sunday earns +10 pts 🎁</span>
+              <span className="inline-flex items-center gap-1 text-amber-700 font-semibold">
+                Sunday earns +10 pts <Gift className="h-3.5 w-3.5" />
+              </span>
             </div>
 
             <div className="grid grid-cols-7 gap-2">
@@ -509,11 +515,11 @@ function DailyStreakModal({
                     <div className="my-1.5 flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold">
                       {item.isClaimed ? (
                         <span className="h-6 w-6 rounded-full bg-emerald-500 text-white flex items-center justify-center">
-                          ✓
+                          <Check className="h-3.5 w-3.5" />
                         </span>
                       ) : item.isToday ? (
                         <span className="h-6 w-6 rounded-full bg-amber-500 text-white flex items-center justify-center animate-pulse">
-                          🔥
+                          <Flame className="h-3.5 w-3.5 fill-current" />
                         </span>
                       ) : (
                         <span className="text-slate-400">{item.dayNumber}</span>

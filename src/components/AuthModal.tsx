@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { RecaptchaWidget, RECAPTCHA_SITE_KEY } from "@/components/RecaptchaWidget";
-import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail, Sparkles, User } from "lucide-react";
+import { ArrowRight, Check, Eye, EyeOff, Loader2, Lock, Mail, Sparkles, User } from "lucide-react";
 
 export function AuthModal() {
   const [isOpen, setIsOpen] = useState(false);
@@ -530,7 +530,9 @@ export function AuthModal() {
                   <div className="flex items-center justify-between">
                     <Label className="text-xs font-medium text-slate-700">Referral Code (Optional)</Label>
                     {referralCode && (
-                      <span className="text-xs font-bold text-emerald-600">Referral Applied ✓</span>
+                      <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600">
+                        <Check className="h-3.5 w-3.5" /> Referral Applied
+                      </span>
                     )}
                   </div>
                   <Input

@@ -944,7 +944,7 @@ export function ComprehensiveMemberProfile({
                               : "bg-slate-50 text-slate-700 border-slate-200 hover:border-purple-300"
                           }`}
                         >
-                          {selected ? "✓ " : "+ "}
+                          {selected ? <Check className="mr-1 inline h-3 w-3" /> : "+ "}
                           {interest}
                         </button>
                       );

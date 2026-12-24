@@ -702,8 +702,8 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
                         {user.name || "Member"} ({user.email})
                       </span>
                     </div>
-                    <span className="text-xs font-bold text-emerald-700 bg-emerald-100 border border-emerald-300 px-2.5 py-1 rounded-full">
-                      Logged In ✓
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-100 border border-emerald-300 px-2.5 py-1 rounded-full">
+                      <CheckCircle2 className="h-3.5 w-3.5" /> Logged In
                     </span>
                   </div>
                 )}
@@ -1142,7 +1142,13 @@ export function PartnerPortal({ user, demoMode = false }: PartnerPortalProps) {
                       disabled={confirmingRedemption}
                       className="w-full h-12 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/20 cursor-pointer"
                     >
-                      {confirmingRedemption ? "Recording Redemption..." : "Confirm & Record Redemption ✓"}
+                      {confirmingRedemption ? (
+                        "Recording Redemption..."
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5">
+                          <CheckCircle2 className="h-4 w-4" /> Confirm & Record Redemption
+                        </span>
+                      )}
                     </Button>
                   </div>
                 ) : (

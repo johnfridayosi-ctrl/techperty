@@ -159,7 +159,7 @@ export async function adminProcessWithdrawal(
       await tx.notification.create({
         data: {
           userId,
-          title: `✅ Withdrawal Paid: ₦${amount.toLocaleString()}`,
+          title: `Withdrawal Paid: ₦${amount.toLocaleString()}`,
           body: `Your withdrawal of ₦${amount.toLocaleString()} has been transferred to your ${request.bankName} account (${request.accountNumber}). Ref: ${request.reference}`,
         },
       });

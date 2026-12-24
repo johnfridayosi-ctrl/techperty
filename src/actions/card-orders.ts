@@ -191,7 +191,7 @@ export async function initializeCardOrder(input: {
           await prisma.notification.create({
             data: {
               userId: user.id,
-              title: "📦 Physical Smart Membership Card Ordered!",
+              title: "Physical Smart Membership Card Ordered!",
               body: `Your official physical smart membership card order (${newOrder.id}) has been received! Free office pick up is available, or physical delivery can be arranged to ${newOrder.deliveryAddress}, ${newOrder.city}, ${newOrder.state}.`,
             },
           });
@@ -314,7 +314,7 @@ export async function verifyCardOrderPayment(reference: string): Promise<{
         await prisma.notification.create({
           data: {
             userId: order.userId,
-            title: "🎉 Payment Confirmed: Physical Smart Membership Card",
+            title: "Payment Confirmed: Physical Smart Membership Card",
             body: `Your payment of ₦${CARD_PRICE_NAIRA.toLocaleString()} for the physical smart membership card was confirmed. It is currently being prepared for free office pick up or arranged physical delivery.`,
           },
         });
@@ -368,11 +368,11 @@ export async function updateCardOrderStatusAdmin(input: {
       try {
         let statusMsg = "";
         if (input.deliveryStatus === "in_transit") {
-          statusMsg = `🚚 Your physical smart membership card is on the way / dispatched via ${order.courierPartner || "Courier"}! Tracking Code: ${order.trackingNumber || "Assigned on arrival"}. ${order.fulfillmentMethod === "office_pickup" ? "Ready for free office pick up." : `Delivering to ${order.deliveryAddress}, ${order.city}.`}`;
+          statusMsg = `Your physical smart membership card is on the way / dispatched via ${order.courierPartner || "Courier"}! Tracking Code: ${order.trackingNumber || "Assigned on arrival"}. ${order.fulfillmentMethod === "office_pickup" ? "Ready for free office pick up." : `Delivering to ${order.deliveryAddress}, ${order.city}.`}`;
         } else if (input.deliveryStatus === "delivered") {
-          statusMsg = `✅ Your physical smart membership card has been received! Free office pick up completed or delivered to ${order.deliveryAddress}. Welcome to physical cardholder privileges!`;
+          statusMsg = `Your physical smart membership card has been received! Free office pick up completed or delivered to ${order.deliveryAddress}. Welcome to physical cardholder privileges!`;
         } else {
-          statusMsg = `📦 Your physical smart membership card order is in production & preparation. Free office pick up, physical delivery can be arranged.`;
+          statusMsg = `Your physical smart membership card order is in production & preparation. Free office pick up, physical delivery can be arranged.`;
         }
 
         await prisma.notification.create({

@@ -92,7 +92,7 @@ export function TechpertyGuideAssistant({
     {
       id: "welcome_msg",
       role: "assistant",
-      text: `Hello ${user?.name ? user.name.split(" ")[0] : "Builder"}! 👋 I am the **Techperty Guide AI Assistant**. \n\nI can help you navigate opportunities, explain the 3,000-point rewards cap, recommend courses, locate partner discounts, or connect you with technical collaborators. What would you like to explore today?`,
+      text: `Hello ${user?.name ? user.name.split(" ")[0] : "Builder"}! I am the **Techperty Guide AI Assistant**. \n\nI can help you navigate opportunities, explain the 3,000-point rewards cap, recommend courses, locate partner discounts, or connect you with technical collaborators. What would you like to explore today?`,
     },
   ]);
 

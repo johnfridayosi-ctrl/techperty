@@ -363,7 +363,7 @@ export async function awardPointsWithGrandChampionCheck(
         prisma.notification.create({
           data: {
             userId,
-            title: `🏆 GRAND CHAMPION CROWNED! (Rank #${rank})`,
+            title: `GRAND CHAMPION CROWNED! (Rank #${rank})`,
             body: `Congratulations! You have reached 3,000 points and claimed Grand Champion Position #${rank} for ${programmeYear}! Your position in the Hall of Fame is permanently locked.`,
           },
         }),
@@ -719,7 +719,7 @@ export async function processReferralCommission(paymentId: number) {
     await tx.notification.create({
       data: {
         userId: referrerId,
-        title: `💵 Commission Earned: ₦${commissionAmount.toLocaleString()}`,
+        title: `Commission Earned: ₦${commissionAmount.toLocaleString()}`,
         body: `You received a 1.80% monthly commission (₦${commissionAmount.toFixed(2)}) for Month ${monthNumber}/12 from direct referral ${payment.user.name || payment.user.email} (${planName}).`,
       },
     });
@@ -1425,7 +1425,7 @@ export async function claimStreakBonusAction(milestone: 7 | 14 | 30, clientToken
   const result = await awardPointsWithGrandChampionCheck(
     user.id,
     pointsAward,
-    `🔥 ${milestone}-Day Login Streak Bonus`,
+    `${milestone}-Day Login Streak Bonus`,
     sourceKey
   );
 

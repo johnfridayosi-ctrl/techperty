@@ -314,7 +314,13 @@ export function AdminCardOrdersManagement() {
                             : "bg-amber-50 text-amber-700 border-amber-200"
                         }`}
                       >
-                        {order.paymentStatus === "paid" ? "✓ Paid ₦2,080" : "Pending Payment"}
+                        {order.paymentStatus === "paid" ? (
+                          <span className="inline-flex items-center gap-1">
+                            <CheckCircle2 className="h-3 w-3" /> Paid ₦2,080
+                          </span>
+                        ) : (
+                          "Pending Payment"
+                        )}
                       </Badge>
                       <Badge
                         className={`text-xs font-semibold px-2 py-0.5 ${
@@ -323,9 +329,15 @@ export function AdminCardOrdersManagement() {
                             : "bg-emerald-50 text-emerald-700 border-emerald-200"
                         }`}
                       >
-                        {order.fulfillmentMethod === "delivery"
-                          ? "🚚 Physical Delivery"
-                          : "🏢 Free Office Pick-Up"}
+                        {order.fulfillmentMethod === "delivery" ? (
+                          <span className="inline-flex items-center gap-1">
+                            <Truck className="h-3 w-3" /> Physical Delivery
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1">
+                            <Building className="h-3 w-3" /> Free Office Pick-Up
+                          </span>
+                        )}
                       </Badge>
                       <span className="text-xs text-slate-400">
                         Placed {new Date(order.createdAt).toLocaleString()}
@@ -342,11 +354,19 @@ export function AdminCardOrdersManagement() {
                             : "bg-amber-50 text-amber-800 border-amber-300"
                         }`}
                       >
-                        {isDelivered
-                          ? "✓ Delivered / Picked Up"
-                          : isInTransit
-                          ? "🚚 In Transit / Dispatched"
-                          : "📦 Processing / In Production"}
+                        {isDelivered ? (
+                          <span className="inline-flex items-center gap-1">
+                            <CheckCircle2 className="h-3 w-3" /> Delivered / Picked Up
+                          </span>
+                        ) : isInTransit ? (
+                          <span className="inline-flex items-center gap-1">
+                            <Truck className="h-3 w-3" /> In Transit / Dispatched
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1">
+                            <Package className="h-3 w-3" /> Processing / In Production
+                          </span>
+                        )}
                       </Badge>
 
                       <Button
@@ -502,24 +522,28 @@ export function AdminCardOrdersManagement() {
                 <div className="grid grid-cols-3 gap-2">
                   {(
                     [
-                      { id: "processing", label: "📦 Processing" },
-                      { id: "in_transit", label: "🚚 In Transit" },
-                      { id: "delivered", label: "✅ Delivered" },
+                      { id: "processing", label: "Processing", Icon: Package },
+                      { id: "in_transit", label: "In Transit", Icon: Truck },
+                      { id: "delivered", label: "Delivered", Icon: CheckCircle2 },
                     ] as const
-                  ).map((st) => (
+                  ).map((st) => {
+                    const StatusIcon = st.Icon;
+                    return (
                     <button
                       key={st.id}
                       type="button"
                       onClick={() => setEditStatus(st.id)}
-                      className={`h-10 text-xs font-bold rounded-xl border transition ${
+                      className={`h-10 inline-flex items-center justify-center gap-1.5 text-xs font-bold rounded-xl border transition ${
                         editStatus === st.id
                           ? "bg-purple-600 text-white border-purple-600 shadow-sm"
                           : "border-slate-200 text-slate-700 hover:bg-slate-50"
                       }`}
                     >
+                      <StatusIcon className="h-3.5 w-3.5" />
                       {st.label}
                     </button>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
 

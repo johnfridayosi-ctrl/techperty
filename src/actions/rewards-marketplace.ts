@@ -395,7 +395,7 @@ export async function redeemRewardAction(input: {
     await tx.notification.create({
       data: {
         userId: user.id,
-        title: `🎁 Reward Redemption Confirmed: ${reward.name}`,
+        title: `Reward Redemption Confirmed: ${reward.name}`,
         body: `Your redemption request (Ref: ${reference}) has been placed into processing. Your voucher code is: ${voucherCode}.`,
       },
     });
@@ -632,7 +632,7 @@ export async function adminRefundRedemptionAction(params: {
     await tx.notification.create({
       data: {
         userId: redemption.userId,
-        title: `🔄 Reward Refunded: ${redemption.reward.name}`,
+        title: `Reward Refunded: ${redemption.reward.name}`,
         body: `Your redemption (${redemption.reference}) has been refunded. ${redemption.pointsDeducted} PTS ${redemption.cashPaid > 0 ? `and ₦${redemption.cashPaid.toLocaleString()}` : ""} have been credited back to your balance. Reason: ${reason}`,
       },
     });

@@ -216,7 +216,7 @@ export async function createAnnouncement(input: {
       await prisma.notification.createMany({
         data: users.map((u) => ({
           userId: u.id,
-          title: `📢 ${title}`,
+          title: title,
           body: summary.length > 180 ? `${summary.slice(0, 177)}...` : summary,
           read: false,
         })),

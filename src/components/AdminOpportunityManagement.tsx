@@ -23,6 +23,7 @@ import {
   BookOpen,
   Briefcase,
   Calendar,
+  Check,
   CheckCircle2,
   Clock,
   Compass,
@@ -740,7 +741,7 @@ export default function AdminOpportunityManagement({
               <CheckCircle2 className="h-4 w-4 text-teal-500" />
             </div>
             <div className="text-2xl font-bold text-teal-600">{stats?.verifiedOutcomes ?? 0}</div>
-            <p className="text-xs text-teal-600/80 mt-0.5">Verified Outcomes ✓</p>
+            <p className="text-xs text-teal-600/80 mt-0.5">Verified Outcomes</p>
           </CardContent>
         </Card>
       </div>
@@ -951,7 +952,9 @@ export default function AdminOpportunityManagement({
                           <span>·</span>
                           <span className="text-emerald-700 font-medium">{opp.stats.successfulCount} successful</span>
                           <span>·</span>
-                          <span className="text-teal-700 font-bold">{opp.stats.verifiedCount} verified ✓</span>
+                          <span className="inline-flex items-center gap-1 text-teal-700 font-bold">
+                            {opp.stats.verifiedCount} verified <Check className="h-3 w-3" />
+                          </span>
                         </div>
                       )}
                     </div>
@@ -1134,7 +1137,7 @@ export default function AdminOpportunityManagement({
                           {app.isVerifiedOutcome ? (
                             <div>
                               <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300 text-xs px-2 py-0.5 flex items-center gap-1">
-                                <CheckCircle2 className="h-3 w-3" /> Verified ✓
+                                <CheckCircle2 className="h-3 w-3" /> Verified
                               </Badge>
                               {app.verifiedBy && (
                                 <div className="text-xs text-slate-500 mt-0.5">by {app.verifiedBy}</div>
@@ -1142,7 +1145,7 @@ export default function AdminOpportunityManagement({
                             </div>
                           ) : (
                             <Badge variant="outline" className="text-amber-700 bg-amber-50 border-amber-200 text-xs px-2 py-0.5">
-                              Self-Reported ✎
+                              Self-Reported
                             </Badge>
                           )}
                         </td>
@@ -1777,8 +1780,8 @@ export default function AdminOpportunityManagement({
                   Application Verification Desk
                 </Badge>
                 {selectedApp.isVerifiedOutcome && (
-                  <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 text-xs px-2 py-0.5">
-                    Verified Outcome ✓
+                  <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 text-xs px-2 py-0.5 inline-flex items-center gap-1">
+                    <CheckCircle2 className="h-3 w-3" /> Verified Outcome
                   </Badge>
                 )}
               </div>
@@ -1886,7 +1889,7 @@ export default function AdminOpportunityManagement({
                       className="text-emerald-600 focus:ring-emerald-500 h-4 w-4"
                     />
                     <span className="flex items-center gap-1 text-emerald-700">
-                      <CheckCircle2 className="h-4 w-4" /> Issue Official Verified Outcome ✓
+                      <CheckCircle2 className="h-4 w-4" /> Issue Official Verified Outcome
                     </span>
                   </label>
 
@@ -1948,7 +1951,7 @@ export default function AdminOpportunityManagement({
                     <RefreshCw className="mr-1.5 h-3.5 w-3.5 animate-spin" /> Saving...
                   </>
                 ) : verifyIsApproving ? (
-                  "Confirm & Issue Verified Outcome ✓"
+                  "Confirm & Issue Verified Outcome"
                 ) : (
                   "Update Application Record"
                 )}

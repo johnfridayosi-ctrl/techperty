@@ -539,7 +539,7 @@ function Workspace({ preview }: { preview: any }) {
   const verifyPaystack = trpc.member.verifyPaystack.useMutation({
     onSuccess: (data: any) => {
       toast.success(
-        `🎉 Payment verified! Welcome to the ${data.plan?.name || "Standard"} membership level.`
+        `Payment verified! Welcome to the ${data.plan?.name || "Standard"} membership level.`
       );
       invalidate.member.home.invalidate();
       invalidate.auth.me.invalidate();
@@ -1565,7 +1565,7 @@ function Membership({
   const syncPayment = trpc.member.syncLatestPayment.useMutation({
     onSuccess: (data: any) => {
       if (data.synced) {
-        toast.success(`🎉 Payment verified! Upgraded to ${data.plan?.name || "Standard"} tier.`);
+        toast.success(`Payment verified! Upgraded to ${data.plan?.name || "Standard"} tier.`);
         utils.member.billingDetails.invalidate();
         utils.member.home.invalidate();
         utils.auth.me.invalidate();
@@ -1871,38 +1871,43 @@ function Membership({
 
                   {/* Active plan status */}
                   {isCurrent && !isFree && (
-                    <div className="mt-3 rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-2 text-center text-xs leading-snug text-emerald-700 dark:text-emerald-300">
-                      {isLifetime ? (
-                        <>✓ Your Lifetime membership is unlocked forever with all features and zero renewals.</>
-                      ) : (
-                        <>
-                          ✓ Your {plan.name} membership is active until{" "}
-                          <strong>
-                            {currentSub?.renewsAt
-                              ? new Date(currentSub.renewsAt).toLocaleDateString("en-NG", {
-                                month: "short",
-                                day: "numeric",
-                                year: "numeric",
-                              })
-                              : "next billing cycle"}
-                          </strong>
-                          .{isStandard && " You can upgrade to Pro or Lifetime at anytime!"}
-                        </>
-                      )}
+                    <div className="mt-3 rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-2 text-center text-xs leading-snug text-emerald-700 dark:text-emerald-300 flex items-center justify-center gap-1.5">
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                      <span>
+                        {isLifetime ? (
+                          <>Your Lifetime membership is unlocked forever with all features and zero renewals.</>
+                        ) : (
+                          <>
+                            Your {plan.name} membership is active until{" "}
+                            <strong>
+                              {currentSub?.renewsAt
+                                ? new Date(currentSub.renewsAt).toLocaleDateString("en-NG", {
+                                  month: "short",
+                                  day: "numeric",
+                                  year: "numeric",
+                                })
+                                : "next billing cycle"}
+                            </strong>
+                            .{isStandard && " You can upgrade to Pro or Lifetime at anytime!"}
+                          </>
+                        )}
+                      </span>
                     </div>
                   )}
 
                   {/* Upgrade prompt on Pro card when user is on Standard */}
                   {isUpgrade && isPro && currentTierRank === 1 && (
-                    <div className="mt-3 rounded-lg border border-amber-400/30 bg-amber-400/10 p-2 text-center text-xs font-medium text-amber-300">
-                      ⚡ Upgrade anytime this month to immediately unlock all AI tools & VIP features!
+                    <div className="mt-3 rounded-lg border border-amber-400/30 bg-amber-400/10 p-2 text-center text-xs font-medium text-amber-300 flex items-center justify-center gap-1.5">
+                      <Zap className="h-3.5 w-3.5 shrink-0 fill-current" />
+                      <span>Upgrade anytime this month to immediately unlock all AI tools & VIP features!</span>
                     </div>
                   )}
 
                   {/* Lifetime value callout */}
                   {isUpgrade && isLifetime && (
-                    <div className="mt-3 rounded-lg border border-amber-300/30 bg-amber-400/10 p-2 text-center text-xs font-medium text-amber-200">
-                      ♾️ Pay ₦99,000 once — access every Pro & future feature forever.
+                    <div className="mt-3 rounded-lg border border-amber-300/30 bg-amber-400/10 p-2 text-center text-xs font-medium text-amber-200 flex items-center justify-center gap-1.5">
+                      <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                      <span>Pay ₦99,000 once — access every Pro & future feature forever.</span>
                     </div>
                   )}
                 </CardContent>

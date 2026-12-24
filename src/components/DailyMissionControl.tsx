@@ -245,7 +245,7 @@ export function DailyMissionControl({
         toast.info(res.message || "Already claimed for this period!");
       } else {
         setCelebratingMission(mission);
-        toast.success(res?.message || `🎉 Mission completed! +${mission.points} points awarded.`);
+        toast.success(res?.message || `Mission completed! +${mission.points} points awarded.`);
         setTimeout(() => {
           setCelebratingMission(null);
         }, 4000);
@@ -327,8 +327,8 @@ export function DailyMissionControl({
       {celebratingMission && (
         <div className="animate-in fade-in slide-in-from-top-4 duration-300 rounded-3xl border border-emerald-300 bg-gradient-to-r from-emerald-500 via-teal-600 to-emerald-700 p-6 text-white shadow-xl flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-md text-2xl">
-              🎉
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-md">
+              <Trophy className="h-6 w-6 text-white" />
             </div>
             <div>
               <div className="text-xs font-bold uppercase tracking-wider text-emerald-200">

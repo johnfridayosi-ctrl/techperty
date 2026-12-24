@@ -31,6 +31,8 @@ import {
   ChevronRight,
   Info,
   Loader2,
+  Lock,
+  Trophy,
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -464,11 +466,15 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
               </span>
             </div>
             <p className="mt-4 text-xs font-medium text-purple-700">
-              {pointsAccount.isGrandChampion
-                ? "Position locked in Hall of Fame 🏆"
-                : grandChampionsSlotsRemaining > 0
-                ? `${grandChampionsSlotsRemaining} of 3 positions available for ${programmeYear}`
-                : "All 3 positions claimed for this year (cap 2,999)"}
+              {pointsAccount.isGrandChampion ? (
+                <span className="inline-flex items-center gap-1">
+                  Position locked in Hall of Fame <Trophy className="h-3.5 w-3.5 text-amber-500" />
+                </span>
+              ) : grandChampionsSlotsRemaining > 0 ? (
+                `${grandChampionsSlotsRemaining} of 3 positions available for ${programmeYear}`
+              ) : (
+                "All 3 positions claimed for this year (cap 2,999)"
+              )}
             </p>
           </CardContent>
         </Card>
@@ -1797,8 +1803,9 @@ export function RewardsPlatform({ demoMode = false, invalidate, user }: RewardsP
                         >
                           {champion.user?.membershipTier?.toUpperCase() || "MEMBER"}
                         </Badge>
-                        <div className="mt-2 rounded-xl bg-amber-50 border border-amber-200 px-3 py-1.5 text-xs font-bold text-amber-900">
-                          3,000 Points Locked 🔒
+                        <div className="mt-2 inline-flex items-center justify-center gap-1 rounded-xl bg-amber-50 border border-amber-200 px-3 py-1.5 text-xs font-bold text-amber-900">
+                          <span>3,000 Points Locked</span>
+                          <Lock className="h-3.5 w-3.5 text-amber-700" />
                         </div>
                         <div className="text-xs text-slate-400">
                           Achieved on {new Date(champion.achievedAt).toLocaleDateString()}

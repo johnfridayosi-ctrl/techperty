@@ -973,7 +973,7 @@ Always maintain an inspiring, professional tone with clear markdown formatting.`
   // Resilient High-Fidelity Knowledge Base Fallback
   let answer = "";
   if (mode === "explain") {
-    answer = `### 💡 Lesson Breakdown: ${lessonTitle || "Key Concepts"}
+    answer = `### Lesson Breakdown: ${lessonTitle || "Key Concepts"}
 
 **Core Principle:**
 Modern technology progress is built on three pillars: **deterministic data contracts**, **predictable execution loops**, and **resilient failure handling**.
@@ -982,7 +982,7 @@ Modern technology progress is built on three pillars: **deterministic data contr
 2. **Real-World Analogy:** Think of an agentic workflow like an air traffic control tower. The LLM is the pilot assessing conditions, but the runway signals (API schemas) are deterministic and immutable.
 3. **Actionable Takeaway:** When building your next feature, start with the data contract before writing the implementation logic.`;
   } else if (mode === "practice") {
-    answer = `### 🎯 Practice Challenge: Real-World Architecture Drill
+    answer = `### Practice Challenge: Real-World Architecture Drill
 
 **Scenario:**
 You are deploying a commercial workflow that scrapes market tenders, analyzes eligibility, and sends an alert.
@@ -999,7 +999,7 @@ You are deploying a commercial workflow that scrapes market tenders, analyzes el
 
 *Submit your answer in chat or inspect the lesson notes for details!*`;
   } else if (mode === "path") {
-    answer = `### 🗺️ Recommended High-Growth Learning Path
+    answer = `### Recommended High-Growth Learning Path
 
 Based on industry demand and Rox Tech venture requirements:
 
@@ -1013,7 +1013,7 @@ Based on industry demand and Rox Tech venture requirements:
    - *Course:* End-to-End Business Automation & Workflow Systems
    - *Milestone:* Connect webhook pipelines and earn your official Rox Academy Certification.`;
   } else {
-    answer = `### 🤖 Rox AI Tutor Response
+    answer = `### Rox AI Tutor Response
 
 Regarding **"${prompt}"**:
 

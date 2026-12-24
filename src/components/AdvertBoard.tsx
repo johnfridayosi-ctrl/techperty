@@ -19,6 +19,7 @@ import {
   X,
   Search,
   Filter,
+  Zap,
 } from "lucide-react";
 import { Link } from "wouter";
 
@@ -308,7 +309,9 @@ export function AdvertBoard({ mode = "dashboard", className = "" }: AdvertBoardP
 
                     {/* Micro-callout chip */}
                     <span className="hidden items-center gap-1 text-xs font-medium text-purple-200/80 transition-colors group-hover:text-amber-200 sm:inline-flex pl-1">
-                      <span className="font-semibold text-amber-300">⚡ Perks</span>
+                      <span className="inline-flex items-center gap-1 font-semibold text-amber-300">
+                        <Zap className="h-3 w-3 fill-current" /> Perks
+                      </span>
                       <ChevronRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5 text-amber-300" />
                     </span>
                   </button>

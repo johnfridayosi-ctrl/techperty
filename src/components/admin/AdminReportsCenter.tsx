@@ -22,6 +22,7 @@ import {
   FileText,
   BarChart3,
   Layers,
+  Star,
 } from "lucide-react";
 
 export function AdminReportsCenter() {
@@ -321,7 +322,12 @@ export function AdminReportsCenter() {
                         <td className="p-3 text-slate-500">{row.location}</td>
                         <td className="p-3 text-emerald-700 font-medium">{row.discountOffer}</td>
                         <td className="p-3 text-center font-bold text-slate-900">{row.redemptions}</td>
-                        <td className="p-3 text-center font-semibold text-amber-600">★ {row.rating}</td>
+                        <td className="p-3 text-center font-semibold text-amber-600">
+                          <span className="inline-flex items-center justify-center gap-1">
+                            <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
+                            {row.rating}
+                          </span>
+                        </td>
                         <td className="p-3 text-center">
                           <Badge className="text-xs font-semibold px-2 py-0.5 bg-slate-100 text-slate-700 border-slate-200">
                             {row.status}

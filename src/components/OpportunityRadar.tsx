@@ -664,11 +664,11 @@ export function OpportunityRadar({
               onChange={(e) => setSelectedLocation(e.target.value)}
               className="h-11 rounded-xl border border-purple-100 bg-white px-3 text-xs font-semibold text-slate-700 outline-none focus:border-purple-400 cursor-pointer"
             >
-              <option value="all">📍 All Locations</option>
-              <option value="remote">🌐 Remote / Worldwide</option>
-              <option value="lagos">🇳🇬 Lagos, Nigeria</option>
-              <option value="abuja">🇳🇬 Abuja, Nigeria</option>
-              <option value="international">🌍 International Hubs</option>
+              <option value="all">All Locations</option>
+              <option value="remote">Remote / Worldwide</option>
+              <option value="lagos">Lagos, Nigeria</option>
+              <option value="abuja">Abuja, Nigeria</option>
+              <option value="international">International Hubs</option>
             </select>
 
             {/* Deadline Filter */}
@@ -677,9 +677,9 @@ export function OpportunityRadar({
               onChange={(e) => setSelectedDeadline(e.target.value)}
               className="h-11 rounded-xl border border-purple-100 bg-white px-3 text-xs font-semibold text-slate-700 outline-none focus:border-purple-400 cursor-pointer"
             >
-              <option value="all">⏱ All Deadlines</option>
-              <option value="urgent">⚡ Closing Soon (&lt; 7 Days)</option>
-              <option value="this_month">📅 Closing This Month</option>
+              <option value="all">All Deadlines</option>
+              <option value="urgent">Closing Soon (&lt; 7 Days)</option>
+              <option value="this_month">Closing This Month</option>
             </select>
 
             {(searchQuery || selectedCategory !== "all" || selectedLocation !== "all" || selectedDeadline !== "all") && (
@@ -802,11 +802,11 @@ export function OpportunityRadar({
                         {tracker?.isVerifiedOutcome ? (
                           <div className="inline-flex items-center gap-1 rounded-full bg-emerald-100 border border-emerald-300 px-2.5 py-1 text-xs font-bold text-emerald-800 shrink-0">
                             <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-                            <span>Verified Outcome ✓</span>
+                            <span>Verified Outcome</span>
                           </div>
                         ) : (
                           <div className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-1 text-xs font-bold text-amber-800 shrink-0">
-                            <span>Self-Reported ✎</span>
+                            <span>Self-Reported</span>
                           </div>
                         )}
                       </div>
@@ -1054,7 +1054,9 @@ export function OpportunityRadar({
                             <span>Status: {tracker.status.replace(/_/g, " ").toUpperCase()}</span>
                           </div>
                           {tracker.isVerifiedOutcome ? (
-                            <span className="text-xs font-bold text-emerald-700">Verified ✓</span>
+                            <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
+                              <Check className="h-3 w-3" /> Verified
+                            </span>
                           ) : (
                             <span className="text-xs font-medium text-slate-500">{tracker.selfReportedOutcome}</span>
                           )}
@@ -1212,8 +1214,8 @@ export function OpportunityRadar({
                     </p>
                   </div>
                   {currentTracker?.isVerifiedOutcome && (
-                    <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300 text-xs font-semibold px-2 py-0.5">
-                      Verified by Admin Desk ✓
+                    <Badge className="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 border-emerald-300 text-xs font-semibold px-2 py-0.5">
+                      <CheckCircle2 className="h-3 w-3" /> Verified by Admin Desk
                     </Badge>
                   )}
                 </div>

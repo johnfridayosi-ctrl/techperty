@@ -102,7 +102,7 @@ export function MembershipCardOrderModal({
       utils.cardOrders.adminOrders.invalidate();
 
       if (data.mock) {
-        toast.success(`🎉 Physical smart membership card order confirmed! (₦${CARD_PRICE_NAIRA.toLocaleString()})`);
+        toast.success(`Physical smart membership card order confirmed! (₦${CARD_PRICE_NAIRA.toLocaleString()})`);
         setCreatedOrderRef(data.reference || "confirmed");
         setIsSuccessModal(true);
         if (onSuccess) onSuccess();

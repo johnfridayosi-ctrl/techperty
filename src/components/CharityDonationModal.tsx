@@ -69,7 +69,7 @@ export function CharityDonationModal({
     onSuccess: (data) => {
       if (data.authorization_url) {
         if (data.mock) {
-          toast.success("🎉 Thank you! Your generous charity donation has been recorded.", {
+          toast.success("Thank you! Your generous charity donation has been recorded.", {
             description: "Your support directly empowers community builders and youth across Nigeria.",
           });
           utils.charity.stats.invalidate();

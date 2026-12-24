@@ -353,7 +353,7 @@ export async function donatePointsToCharity(input: {
 
     return {
       success: true,
-      message: `🎉 Thank you! ${pointsToDonate.toLocaleString()} points donated to ${input.cause}!`,
+      message: `Thank you! ${pointsToDonate.toLocaleString()} points donated to ${input.cause}!`,
       pointsDeducted: pointsToDonate,
       newBalance: Math.max(0, currentBalance - pointsToDonate),
     };

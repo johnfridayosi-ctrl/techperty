@@ -53,7 +53,7 @@ export async function sendEmail({
 
   // If SMTP is not yet configured in .env, simulate gracefully in development
   if (!transporter) {
-    console.log("\n✉️ [Nodemailer (Simulated - No SMTP in .env)]");
+    console.log("\n[Nodemailer (Simulated - No SMTP in .env)]");
     console.log(`   To:      ${Array.isArray(to) ? to.join(", ") : to}`);
     console.log(`   From:    ${from || defaultFrom}`);
     console.log(`   Subject: ${subject}`);
@@ -121,7 +121,7 @@ export async function sendWelcomeEmail(user: { name?: string | null; email: stri
           <h1>Welcome, ${recipientName}!</h1>
           <p>We are delighted to welcome you to <strong>Techperty</strong> — a community for technology-driven growth, practical AI, and transparent utility opportunities.</p>
           <div class="card">
-            <p style="margin: 0; color: #9a3412; font-weight: 600;">🎁 25 Starter Points Awarded</p>
+            <p style="margin: 0; color: #9a3412; font-weight: 600;">25 Starter Points Awarded</p>
             <p style="margin: 6px 0 0 0; font-size: 13px; color: #c2410c;">Your account has been seeded with starter points to explore courses, participate in community discussions, and assess your business readiness.</p>
           </div>
           <p>You can now explore courses, enroll in live events, and meet other operators building what is next.</p>

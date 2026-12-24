@@ -21,6 +21,7 @@ import {
   ChevronRight,
   Building2,
   IdCard,
+  Check,
 } from "lucide-react";
 import { toast } from "sonner";
 import { MembershipCardOrderModal } from "./MembershipCardOrderModal";
@@ -98,11 +99,19 @@ export function PhysicalMembershipCardWidget({
                       : "bg-amber-500/20 text-amber-300 border-amber-500/40"
                   }`}
                 >
-                  {latestOrder.deliveryStatus === "delivered"
-                    ? "✓ Delivered / Picked Up"
-                    : latestOrder.deliveryStatus === "in_transit"
-                    ? "🚚 In Transit / Dispatched"
-                    : "📦 In Production"}
+                  {latestOrder.deliveryStatus === "delivered" ? (
+                    <span className="inline-flex items-center gap-1">
+                      <CheckCircle2 className="h-3 w-3" /> Delivered / Picked Up
+                    </span>
+                  ) : latestOrder.deliveryStatus === "in_transit" ? (
+                    <span className="inline-flex items-center gap-1">
+                      <Truck className="h-3 w-3" /> In Transit / Dispatched
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1">
+                      <Package className="h-3 w-3" /> In Production
+                    </span>
+                  )}
                 </Badge>
               )}
             </div>
@@ -194,7 +203,7 @@ export function PhysicalMembershipCardWidget({
                 <div className="grid grid-cols-3 gap-2 text-center text-xs pt-1">
                   <div className="space-y-1">
                     <div className="mx-auto flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500 text-white font-bold text-xs">
-                      ✓
+                      <Check className="h-3.5 w-3.5" />
                     </div>
                     <span className="block text-xs font-medium text-emerald-300">
                       Payment Verified
@@ -212,7 +221,7 @@ export function PhysicalMembershipCardWidget({
                     >
                       {latestOrder.deliveryStatus === "in_transit" ||
                       latestOrder.deliveryStatus === "delivered"
-                        ? "✓"
+                        ? <Check className="h-3.5 w-3.5" />
                         : "2"}
                     </div>
                     <span
@@ -237,9 +246,9 @@ export function PhysicalMembershipCardWidget({
                       }`}
                     >
                       {latestOrder.deliveryStatus === "delivered"
-                        ? "✓"
+                        ? <Check className="h-3.5 w-3.5" />
                         : latestOrder.deliveryStatus === "in_transit"
-                        ? "🚚"
+                        ? <Truck className="h-3.5 w-3.5" />
                         : "3"}
                     </div>
                     <span

@@ -207,19 +207,19 @@ export async function handleSuccessfulPlanPayment(input: {
       plan = await prisma.membershipPlan.create({
         data: isLifetime
           ? {
-              slug: "lifetime",
-              name: "Lifetime",
-              subtitle: "Pay once for life. Full unlimited access to every feature forever.",
-              priceMonthly: 99000,
-              priceAnnual: 99000,
-              entitlements: "[]",
-              accent: "amber",
-              featured: true,
-              active: true,
-              isStarter: true,
-            }
+            slug: "lifetime",
+            name: "Lifetime",
+            subtitle: "Pay once for life. Full unlimited access to every feature forever.",
+            priceMonthly: 99000,
+            priceAnnual: 99000,
+            entitlements: "[]",
+            accent: "amber",
+            featured: true,
+            active: true,
+            isStarter: true,
+          }
           : isPro
-          ? {
+            ? {
               slug: "core",
               name: "Pro",
               subtitle: "The practical path from ideas to systems.",
@@ -231,7 +231,7 @@ export async function handleSuccessfulPlanPayment(input: {
               active: true,
               isStarter: true,
             }
-          : {
+            : {
               slug: "standard",
               name: "Standard",
               subtitle: "A focused starting point for curious builders.",
@@ -300,7 +300,7 @@ export async function handleSuccessfulPlanPayment(input: {
   await prisma.subscription.updateMany({
     where: { userId, status: "active" },
     data: { status: "canceled", canceledAt: new Date() },
-  }).catch(() => {});
+  }).catch(() => { });
 
   // 2. Create new active Subscription
   const subscription = await prisma.subscription.create({
@@ -351,7 +351,7 @@ export async function handleSuccessfulPlanPayment(input: {
       "UPDATE users SET membershipTier = ? WHERE id = ?",
       tier,
       userId
-    ).catch(() => {});
+    ).catch(() => { });
   }
 
   // 5. Save card token if authorization returned
@@ -600,7 +600,7 @@ export async function processSubscriptionRenewals() {
         await prisma.$executeRawUnsafe(
           "UPDATE users SET membershipTier = 'free' WHERE id = ?",
           sub.userId
-        ).catch(() => {});
+        ).catch(() => { });
       }
 
       if (sub.user.email) {
@@ -711,10 +711,10 @@ export async function sendInvoiceEmail(options: {
     billingPeriod === "lifetime" || !renewsAt
       ? "Never (Lifetime Access)"
       : renewsAt.toLocaleDateString("en-NG", {
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-        });
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      });
 
   const html = `
     <!DOCTYPE html>
@@ -771,14 +771,13 @@ export async function sendInvoiceEmail(options: {
               <td class="meta-label">Next Renewal Date</td>
               <td class="meta-value">${renewalStr}</td>
             </tr>
-            ${
-              cardLast4
-                ? `<tr>
+            ${cardLast4
+      ? `<tr>
                     <td class="meta-label">Payment Method</td>
-                    <td class="meta-value"><span class="card-pill">💳 ${cardBrand ? cardBrand.toUpperCase() : "CARD"} ending in ${cardLast4}</span></td>
+                    <td class="meta-value"><span class="card-pill">${cardBrand ? cardBrand.toUpperCase() : "CARD"} ending in ${cardLast4}</span></td>
                   </tr>`
-                : ""
-            }
+      : ""
+    }
           </table>
 
           <table class="items-table">

@@ -25,6 +25,8 @@ import {
   Shield,
   Tag,
   User as UserIcon,
+  Pin,
+  Star,
 } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
@@ -104,7 +106,7 @@ export function CommunityNewsSection({
 
   const handleShare = (article: Announcement, platform: "whatsapp" | "twitter" | "copy") => {
     const url = typeof window !== "undefined" ? window.location.href : "https://techperty.roxtechnologies.com";
-    const text = `📰 Read "${article.title}" on Rox Tech Community:`;
+    const text = `Read "${article.title}" on Rox Tech Community:`;
 
     if (platform === "whatsapp") {
       window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(`${text} ${url}`)}`, "_blank");
@@ -303,8 +305,8 @@ export function CommunityNewsSection({
                     {article.category}
                   </span>
                   {article.isPinned && (
-                    <span className="rounded-full bg-amber-500/90 backdrop-blur-md px-2 py-0.5 text-xs font-bold text-white">
-                      ★ Pinned
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/90 backdrop-blur-md px-2 py-0.5 text-xs font-bold text-white">
+                      <Pin className="h-3 w-3" /> Pinned
                     </span>
                   )}
                 </div>
@@ -389,8 +391,8 @@ export function CommunityNewsSection({
                   {selectedArticle.category}
                 </Badge>
                 {selectedArticle.isPinned && (
-                  <Badge className="bg-amber-100 text-amber-800 border-0 text-xs font-semibold">
-                    ⭐ Featured
+                  <Badge className="bg-amber-100 text-amber-800 border-0 text-xs font-semibold inline-flex items-center gap-1">
+                    <Star className="h-3 w-3 fill-current" /> Featured
                   </Badge>
                 )}
                 <span className="text-xs text-slate-400">

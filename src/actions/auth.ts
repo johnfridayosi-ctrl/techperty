@@ -294,7 +294,7 @@ export async function signUpAction(input: {
         await prisma.notification.create({
           data: {
             userId: referrer.id,
-            title: "🎉 New Referral Registered (+50 Points)!",
+            title: "New Referral Registered (+50 Points)!",
             body: `${trimmedName} just joined Rox Community using your referral code ${rawRef}! You earned +50 points and will receive 1.80% monthly commission on their subscription for 12 months.`,
           },
         });

@@ -35,6 +35,9 @@ import {
   Wifi,
   X,
   Zap,
+  BookOpen,
+  Compass,
+  Landmark,
 } from "lucide-react";
 
 export interface TechpertyPassportProps {
@@ -146,28 +149,28 @@ export function TechpertyPassport({
     {
       id: "founding_member",
       title: "Founding Cohort",
-      icon: "🏛️",
+      Icon: Landmark,
       date: "Platform Verified",
       desc: "Early ecosystem member in good standing",
     },
     {
       id: "first_step",
       title: "First Step Achiever",
-      icon: "⚡",
+      Icon: Zap,
       date: "Earned",
       desc: "Completed orientation and baseline diagnostic",
     },
     {
       id: "contributor",
       title: "Knowledge Contributor",
-      icon: "📚",
+      Icon: BookOpen,
       date: "Active",
       desc: "Regular participation in community forums",
     },
     {
       id: "utility_explorer",
       title: "Opportunity Explorer",
-      icon: "🧭",
+      Icon: Compass,
       date: "Verified",
       desc: "Engaged with utility co-ownership opportunities",
     },
@@ -333,7 +336,7 @@ export function TechpertyPassport({
 
       ctx.fillStyle = "#34d399";
       ctx.font = "bold 16px sans-serif";
-      ctx.fillText("✓ VERIFIED TECHPERTY COMMUNITY CREDENTIAL", 95, 477);
+      ctx.fillText("VERIFIED TECHPERTY COMMUNITY CREDENTIAL", 95, 477);
 
       ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
       ctx.font = "13px sans-serif";
@@ -741,12 +744,16 @@ export function TechpertyPassport({
                   </div>
 
                   <div className="grid gap-3 sm:grid-cols-2">
-                    {verifiedAchievements.map((ach) => (
+                    {verifiedAchievements.map((ach) => {
+                      const AchIcon = ach.Icon;
+                      return (
                       <div
                         key={ach.id}
                         className="flex items-start gap-3 rounded-xl border border-purple-100 bg-purple-50/40 p-3.5 transition hover:bg-purple-50"
                       >
-                        <span className="text-2xl">{ach.icon}</span>
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-100 text-purple-700">
+                          <AchIcon className="h-4 w-4" />
+                        </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-1">
                             <h4 className="font-bold text-sm text-slate-900">{ach.title}</h4>
@@ -757,7 +764,8 @@ export function TechpertyPassport({
                           <p className="text-xs text-slate-500 mt-0.5">{ach.desc}</p>
                         </div>
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
 
