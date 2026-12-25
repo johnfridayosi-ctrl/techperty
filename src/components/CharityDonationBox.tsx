@@ -49,7 +49,7 @@ export function CharityDonationBox({
             <span className="absolute inset-0 w-1/2 h-full bg-white/20 skew-x-12 -translate-x-full group-hover:translate-x-[300%] transition-transform duration-1000 ease-out pointer-events-none" />
 
             <Heart className="h-3.5 w-3.5 fill-current text-white animate-bounce group-hover:scale-125 transition-transform" />
-            <span>Donate to Charity</span>
+            <span>EMpower</span>
             <ArrowRight className="h-3 w-3 opacity-80 group-hover:translate-x-1 transition-transform" />
           </button>
         </div>

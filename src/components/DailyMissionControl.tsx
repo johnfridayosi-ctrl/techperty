@@ -185,7 +185,7 @@ const MISSIONS_CATALOG: Mission[] = [
     difficulty: "Intermediate",
     expiryText: "Quarterly Campaign",
     completionCriteria: "Complete a verified donation or points contribution.",
-    actionLabel: "Donate to Charity",
+    actionLabel: "EMpower",
     actionTab: "overview",
   },
 ];
@@ -217,7 +217,7 @@ export function DailyMissionControl({
       if (saved) {
         setCompletedMissionIds(JSON.parse(saved));
       }
-    } catch (e) {}
+    } catch (e) { }
   }, []);
 
   const completeMission = async (mission: Mission) => {
@@ -239,7 +239,7 @@ export function DailyMissionControl({
       setCompletedMissionIds(updated);
       try {
         localStorage.setItem("techperty_completed_missions", JSON.stringify(updated));
-      } catch (e) {}
+      } catch (e) { }
 
       if (res?.alreadyClaimed) {
         toast.info(res.message || "Already claimed for this period!");
@@ -358,11 +358,10 @@ export function DailyMissionControl({
               key={cat.id}
               type="button"
               onClick={() => setSelectedCategory(cat.id)}
-              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
-                isSelected
-                  ? "bg-purple-700 text-white shadow-xs"
-                  : "border border-purple-100/90 bg-white text-slate-600 hover:bg-purple-50 hover:text-purple-900"
-              }`}
+              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${isSelected
+                ? "bg-purple-700 text-white shadow-xs"
+                : "border border-purple-100/90 bg-white text-slate-600 hover:bg-purple-50 hover:text-purple-900"
+                }`}
             >
               <Icon className="h-3.5 w-3.5" />
               {cat.label}
@@ -379,11 +378,10 @@ export function DailyMissionControl({
           return (
             <Card
               key={mission.id}
-              className={`border transition-all ${
-                isCompleted
-                  ? "border-emerald-200 bg-emerald-50/30"
-                  : "border-slate-200/80 bg-white hover:border-purple-300 hover:shadow-xs"
-              }`}
+              className={`border transition-all ${isCompleted
+                ? "border-emerald-200 bg-emerald-50/30"
+                : "border-slate-200/80 bg-white hover:border-purple-300 hover:shadow-xs"
+                }`}
             >
               <CardContent className="p-6 space-y-4">
                 <div className="flex items-start justify-between gap-3">
@@ -391,13 +389,12 @@ export function DailyMissionControl({
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge
                         variant="outline"
-                        className={`text-xs font-semibold ${
-                          mission.difficulty === "Starter"
-                            ? "border-emerald-200 text-emerald-700 bg-emerald-50"
-                            : mission.difficulty === "Intermediate"
+                        className={`text-xs font-semibold ${mission.difficulty === "Starter"
+                          ? "border-emerald-200 text-emerald-700 bg-emerald-50"
+                          : mission.difficulty === "Intermediate"
                             ? "border-amber-200 text-amber-700 bg-amber-50"
                             : "border-purple-200 text-purple-700 bg-purple-50"
-                        }`}
+                          }`}
                       >
                         {mission.difficulty}
                       </Badge>

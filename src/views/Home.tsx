@@ -422,7 +422,7 @@ function Landing({ preview }: { preview: any }) {
             className="flex items-center gap-1.5 text-slate-500 hover:text-rose-600 transition cursor-pointer"
           >
             <Heart className="h-3.5 w-3.5 text-rose-500 fill-current" />
-            Donate to charity
+            EMpower
           </button>
         </div>
       </div>
@@ -971,7 +971,7 @@ function Workspace({ preview }: { preview: any }) {
   )
 )}
 {active === "profile" && <ComprehensiveMemberProfile user={displayUser} profile={profile} subscription={member?.subscription} invalidate={invalidate} />}
-{active === "rewards" && <RewardsPlatform demoMode={demoMode} invalidate={invalidate} user={displayUser} />}{(active === "contact" || active === "growth") && <ContactAdmin user={displayUser} demoMode={demoMode} />}{showProfile && <ComprehensiveMemberProfile user={displayUser} profile={profile} subscription={member?.subscription} onClose={() => setShowProfile(false)} invalidate={invalidate} isModal={true} />}{!hideDonation && <CharityDonationBox onOpenDonation={() => setShowDonation(true)} className="mt-10" />}<footer className="mt-6 pt-6 border-t border-slate-200/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400"><div>© 2026 Rox Technologies Limited · Learn · Build · Connect</div>{!hideDonation && <button type="button" onClick={() => setShowDonation(true)} className="flex items-center gap-1.5 text-slate-400 hover:text-rose-600 transition cursor-pointer"><Heart className="h-3.5 w-3.5 text-rose-500 fill-current" />Donate to charity</button>}</footer></main></div>
+{active === "rewards" && <RewardsPlatform demoMode={demoMode} invalidate={invalidate} user={displayUser} />}{(active === "contact" || active === "growth") && <ContactAdmin user={displayUser} demoMode={demoMode} />}{showProfile && <ComprehensiveMemberProfile user={displayUser} profile={profile} subscription={member?.subscription} onClose={() => setShowProfile(false)} invalidate={invalidate} isModal={true} />}{!hideDonation && <CharityDonationBox onOpenDonation={() => setShowDonation(true)} className="mt-10" />}<footer className="mt-6 pt-6 border-t border-slate-200/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400"><div>© 2026 Rox Technologies Limited · Learn · Build · Connect</div>{!hideDonation && <button type="button" onClick={() => setShowDonation(true)} className="flex items-center gap-1.5 text-slate-400 hover:text-rose-600 transition cursor-pointer"><Heart className="h-3.5 w-3.5 text-rose-500 fill-current" />EMpower</button>}</footer></main></div>
       <TechpertyPassport
         user={displayUser}
         points={points}
