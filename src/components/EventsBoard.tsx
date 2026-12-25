@@ -115,12 +115,17 @@ export function EventsBoard({ className = "" }: { className?: string }) {
     <div
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className={`rounded-2xl border border-slate-200/80 bg-white overflow-hidden ${className}`}
+      className={`rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)] overflow-hidden ${className}`}
     >
       {/* Top Minimal Control Strip */}
       <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="h-2 w-2 rounded-full bg-purple-600 shrink-0" />
+          <span className="relative flex h-2 w-2 shrink-0">
+            {!isPaused && total > 1 && (
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75" />
+            )}
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-purple-600" />
+          </span>
           <span className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-700 truncate">
             Events Board
           </span>
@@ -161,7 +166,7 @@ export function EventsBoard({ className = "" }: { className?: string }) {
       </div>
 
       {/* Main Active Event Flyer & Details */}
-      <div className="grid gap-5 p-5 sm:p-6 md:grid-cols-[1.15fr_1fr] md:items-center">
+      <div className="grid gap-5 p-5 sm:p-6 md:grid-cols-[1.18fr_1fr] md:items-center">
         {isInternal ? (
           <Link href={destination} onClick={() => handleClick(current)}>
             {renderFlyerMedia}
@@ -179,25 +184,25 @@ export function EventsBoard({ className = "" }: { className?: string }) {
         )}
 
         <div className="flex flex-col justify-between space-y-4 min-w-0">
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             {(current.eventDate || current.location) && (
-              <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-purple-700">
+              <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium">
                 {current.eventDate && (
-                  <span className="inline-flex items-center gap-1">
-                    <CalendarDays className="h-3.5 w-3.5 shrink-0" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-purple-50 border border-purple-100 px-2.5 py-0.5 text-purple-800">
+                    <CalendarDays className="h-3 w-3 shrink-0" />
                     <span>{current.eventDate}</span>
                   </span>
                 )}
                 {current.location && (
-                  <span className="inline-flex items-center gap-1 text-slate-500">
-                    <MapPin className="h-3.5 w-3.5 shrink-0" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-slate-50 border border-slate-200/70 px-2.5 py-0.5 text-slate-600">
+                    <MapPin className="h-3 w-3 shrink-0" />
                     <span>{current.location}</span>
                   </span>
                 )}
               </div>
             )}
 
-            <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-slate-950 leading-snug">
+            <h2 className="text-lg sm:text-[21px] font-semibold tracking-[-0.02em] text-slate-950 leading-snug">
               {current.title}
             </h2>
 
@@ -208,7 +213,7 @@ export function EventsBoard({ className = "" }: { className?: string }) {
             )}
           </div>
 
-          <div className="pt-1 flex flex-wrap items-center gap-3">
+          <div className="pt-1 flex flex-wrap items-center justify-between gap-3">
             {isInternal ? (
               <Link href={destination}>
                 <button
@@ -232,6 +237,22 @@ export function EventsBoard({ className = "" }: { className?: string }) {
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
             )}
+
+            {total > 1 && (
+              <div className="flex items-center gap-1">
+                {events.map((item, idx) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-label={`Jump to event ${idx + 1}`}
+                    onClick={() => setActiveIndex(idx)}
+                    className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                      idx === safeIndex ? "w-5 bg-purple-600" : "w-1.5 bg-slate-200 hover:bg-slate-300"
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -240,7 +261,7 @@ export function EventsBoard({ className = "" }: { className?: string }) {
       {total > 1 && (
         <div
           ref={stripRef}
-          className="flex items-center gap-2.5 overflow-x-auto border-t border-slate-100 bg-slate-50/50 px-5 py-3 scrollbar-none"
+          className="flex items-center gap-2 overflow-x-auto border-t border-slate-100 bg-slate-50/60 px-5 py-3 scrollbar-none"
         >
           {events.map((item, idx) => {
             const isSelected = idx === safeIndex;
@@ -251,8 +272,8 @@ export function EventsBoard({ className = "" }: { className?: string }) {
                 onClick={() => setActiveIndex(idx)}
                 className={`flex items-center gap-2.5 rounded-xl border px-2.5 py-1.5 text-left transition shrink-0 cursor-pointer ${
                   isSelected
-                    ? "border-purple-400 bg-white text-slate-950"
-                    : "border-transparent bg-white/70 text-slate-600 hover:border-slate-200 hover:bg-white"
+                    ? "border-purple-300 bg-white ring-2 ring-purple-500/10 text-slate-950"
+                    : "border-transparent bg-white/60 text-slate-600 hover:border-slate-200 hover:bg-white"
                 }`}
               >
                 <img

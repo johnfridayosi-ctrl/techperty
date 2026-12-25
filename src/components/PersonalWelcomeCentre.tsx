@@ -5,6 +5,7 @@ import { MembershipTierBadge } from "@/components/MembershipTierBadge";
 import { FancyLiveDailyStreakButton } from "@/components/DailyStreakWidget";
 import { RoxIdBadge } from "@/components/RoxIdBadge";
 import {
+  ArrowRight,
   CreditCard,
   Crown,
   Flame,
@@ -59,50 +60,51 @@ export function PersonalWelcomeCentre({
   const tier = (user?.membershipTier || "free").toLowerCase();
 
   return (
-    <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between pb-2">
-      {/* Left: Quiet Identity & Minimal Greeting */}
+    <div className="flex flex-col gap-5 rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:flex-row sm:items-center sm:justify-between">
+      {/* Left: Quiet Identity & Editorial Greeting */}
       <div className="space-y-2.5 min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <RoxIdBadge membershipId={membershipId} variant="compact" />
+          <span className="h-3.5 w-px bg-slate-200 hidden sm:inline-block" />
           <MembershipTierBadge tier={tier} className="text-xs py-0.5 px-2.5" />
           {chiefSeat && (
             <button
               type="button"
               onClick={() => onNavigate("chiefs")}
-              className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-medium text-slate-700 hover:border-purple-300 transition cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50/70 px-2.5 py-0.5 text-xs font-medium text-amber-900 hover:border-amber-300 transition cursor-pointer"
               title={chiefSeat.seatTitle}
             >
-              <Crown className="h-3 w-3 text-purple-600 shrink-0" />
+              <Crown className="h-3 w-3 text-amber-600 shrink-0" />
               <span>Chief #{chiefSeat.seatNumber}</span>
             </button>
           )}
           {demoMode && (
-            <span className="inline-flex items-center rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-medium text-slate-600">
+            <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-600">
               Preview
             </span>
           )}
         </div>
 
         <div>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-950">
+          <h1 className="text-2xl sm:text-[28px] font-semibold tracking-[-0.025em] text-slate-950 leading-tight">
             Good to see you, {firstName}
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Learning, opportunities, and community updates at a glance.
+            Learning, opportunities, and community activity at a glance.
           </p>
         </div>
       </div>
 
-      {/* Right: Calm Two-Action Bar */}
-      <div className="flex flex-wrap items-center gap-2 shrink-0">
+      {/* Right: Refined Two-Action Cluster */}
+      <div className="flex flex-wrap items-center gap-2.5 shrink-0">
         {canClaimDaily && onClaimDaily ? (
           <button
             type="button"
             disabled={isClaimingDaily}
             onClick={onClaimDaily}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#160731] hover:bg-purple-900 px-4 py-2 text-xs font-semibold text-white transition cursor-pointer disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 hover:bg-amber-100/80 px-4 py-2 text-xs font-semibold text-amber-900 transition cursor-pointer disabled:opacity-60"
           >
-            <Flame className="h-3.5 w-3.5" />
+            <Flame className="h-3.5 w-3.5 text-amber-600" />
             <span>{isClaimingDaily ? "Checking in…" : "Daily check-in · +5 pts"}</span>
           </button>
         ) : (
@@ -122,10 +124,11 @@ export function PersonalWelcomeCentre({
         <button
           type="button"
           onClick={() => onNavigate("membership")}
-          className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:border-purple-300 hover:text-purple-800 transition cursor-pointer"
+          className="group inline-flex items-center gap-2 rounded-full bg-[#160731] hover:bg-purple-900 px-4 py-2 text-xs font-semibold text-white transition cursor-pointer"
         >
-          <CreditCard className="h-3.5 w-3.5 text-purple-600" />
-          <span>Smart Card</span>
+          <CreditCard className="h-3.5 w-3.5 text-purple-200" />
+          <span>Receive smart card</span>
+          <ArrowRight className="h-3 w-3 text-purple-200 transition-transform group-hover:translate-x-0.5" />
         </button>
       </div>
     </div>

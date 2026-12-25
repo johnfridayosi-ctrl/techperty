@@ -782,13 +782,13 @@ function Workspace({ preview }: { preview: any }) {
             })}
           </nav>
         </div>
-        <div className="border-t border-purple-50 p-3">
+        <div className="border-t border-slate-100 p-3">
           {demoMode ? (
             <div className="space-y-2">
-              <Button onClick={() => startSignUp()} className="w-full rounded-xl bg-gradient-to-r from-purple-600 to-violet-600 font-medium text-white hover:from-purple-700 hover:to-violet-700 shadow-md shadow-purple-200/50">
+              <Button onClick={() => startSignUp()} className="w-full rounded-xl bg-[#160731] font-medium text-white hover:bg-purple-900">
                 Join the Techperty
               </Button>
-              <Button variant="outline" onClick={() => startLogin()} className="w-full rounded-xl border-purple-200 text-xs hover:bg-purple-50 hover:text-purple-700">
+              <Button variant="outline" onClick={() => startLogin()} className="w-full rounded-xl border-slate-200 text-xs hover:bg-slate-50 hover:text-slate-950">
                 Sign in to account
               </Button>
             </div>
@@ -796,21 +796,21 @@ function Workspace({ preview }: { preview: any }) {
             <div className="space-y-2">
               {user?.role === "admin" && (
                 <Link href="/admin">
-                  <Button variant="outline" className="w-full justify-start rounded-xl border-purple-200 text-xs text-purple-700 hover:bg-purple-50 font-medium">
-                    <ShieldCheck className="mr-2 h-3.5 w-3.5 text-purple-600" /> Admin Management Hub
+                  <Button variant="outline" className="w-full justify-start rounded-xl border-slate-200 text-xs text-slate-700 hover:border-purple-300 hover:bg-purple-50/50 hover:text-purple-800 font-medium">
+                    <ShieldCheck className="mr-2 h-3.5 w-3.5 text-purple-600" /> Admin Hub
                   </Button>
                 </Link>
               )}
-              <div className="flex items-center justify-between rounded-xl p-1 text-left transition hover:bg-purple-50/50">
+              <div className="flex items-center justify-between rounded-xl p-1 text-left transition hover:bg-slate-50">
                 <button
                   type="button"
                   onClick={() => setShowProfile(true)}
                   title="Profile & settings"
                   className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
                 >
-                  <Avatar className="h-8 w-8 shrink-0">
+                  <Avatar className="h-8 w-8 shrink-0 border border-slate-200">
                     {profile?.avatarUrl && <AvatarImage src={profile.avatarUrl} alt={displayUser?.name} className="object-cover" />}
-                    <AvatarFallback className="bg-purple-100 font-semibold text-purple-700">{initials(displayUser?.name)}</AvatarFallback>
+                    <AvatarFallback className="bg-slate-900 text-xs font-semibold text-white">{initials(displayUser?.name)}</AvatarFallback>
                   </Avatar>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
@@ -824,7 +824,7 @@ function Workspace({ preview }: { preview: any }) {
                   type="button"
                   onClick={signOut}
                   title="Sign out"
-                  className="rounded-lg p-2 text-slate-400 hover:bg-purple-50 hover:text-purple-700 transition"
+                  className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-900 transition"
                 >
                   <LogOut className="h-4 w-4" />
                 </button>
@@ -1174,7 +1174,7 @@ function Overview({
           <EventsBoard />
 
           {/* Recommended Courses */}
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
             <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
               <div>
                 <h3 className="text-base font-semibold tracking-tight text-slate-950">
@@ -1192,16 +1192,16 @@ function Overview({
                 View all <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </div>
-            <div className="divide-y divide-slate-100">
+            <div className="pt-1 space-y-1">
               {courses.slice(0, 2).map((course: any) => (
                 <button
                   key={course.id}
                   type="button"
                   onClick={() => onNavigate("learn")}
-                  className="group flex w-full items-center justify-between gap-4 py-3.5 text-left hover:bg-slate-50/70 -mx-2 px-2 rounded-xl transition cursor-pointer"
+                  className="group flex w-full items-center justify-between gap-4 py-3 px-2.5 text-left hover:bg-slate-50/90 rounded-xl transition cursor-pointer"
                 >
                   <div className="flex items-start gap-3 min-w-0">
-                    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-700">
+                    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-500/10 ring-1 ring-purple-500/15 text-purple-700">
                       <GraduationCap className="h-4 w-4" />
                     </div>
                     <div className="min-w-0">
@@ -1232,7 +1232,7 @@ function Overview({
           />
 
           {/* Community Pulse */}
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
             <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
               <div>
                 <h3 className="text-base font-semibold tracking-tight text-slate-950">
@@ -1250,13 +1250,13 @@ function Overview({
                 Open forum <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </div>
-            <div className="divide-y divide-slate-100">
+            <div className="pt-1 space-y-1">
               {posts.slice(0, 3).map((post: any) => (
                 <button
                   key={post.id}
                   type="button"
                   onClick={() => onNavigate("community")}
-                  className="group flex w-full items-center justify-between gap-3 py-3 text-left hover:bg-slate-50/70 -mx-2 px-2 rounded-xl transition cursor-pointer"
+                  className="group flex w-full items-center justify-between gap-3 py-2.5 px-2.5 text-left hover:bg-slate-50/90 rounded-xl transition cursor-pointer"
                 >
                   <div className="flex items-start gap-3 min-w-0">
                     <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 group-hover:bg-purple-50 group-hover:text-purple-700 transition-colors">
@@ -1281,19 +1281,19 @@ function Overview({
         {/* Right Column: Clean Shortcuts, Profile Momentum & Recent Points */}
         <div className="space-y-5 min-w-0">
           {/* Unified Explore Directory */}
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
             <h3 className="text-base font-semibold tracking-tight text-slate-950 pb-3 border-b border-slate-100">
               Explore
             </h3>
-            <div className="divide-y divide-slate-100">
+            <div className="pt-1 space-y-0.5">
               {[
-                { id: "opportunities", label: "Opportunity Radar", desc: "Grants, jobs & capital", icon: Compass },
-                { id: "tools-update", label: "Tools Update", desc: "Deals & software perks", icon: Sparkles },
-                { id: "missions", label: "Daily Missions", desc: "Earn up to +150 pts", icon: Target },
-                { id: "partners", label: "Partner Perks", desc: "Cloud, fiber & co-working", icon: Building2 },
-                { id: "collaborators", label: "Find Collaborator", desc: "Co-founders & builders", icon: Handshake },
-                { id: "machines", label: "Machine Opportunities", desc: "Standard & Pro tiers", icon: Wrench },
-                { id: "contact", label: "Helpdesk & Support", desc: "Message our team", icon: Headphones },
+                { id: "opportunities", label: "Opportunity Radar", desc: "Grants, jobs & capital", icon: Compass, tint: "bg-emerald-500/10 text-emerald-700" },
+                { id: "tools-update", label: "Tools Update", desc: "Deals & software perks", icon: Sparkles, tint: "bg-purple-500/10 text-purple-700" },
+                { id: "missions", label: "Daily Missions", desc: "Earn up to +150 pts", icon: Target, tint: "bg-amber-500/10 text-amber-700" },
+                { id: "partners", label: "Partner Perks", desc: "Cloud, fiber & co-working", icon: Building2, tint: "bg-sky-500/10 text-sky-700" },
+                { id: "collaborators", label: "Find Collaborator", desc: "Co-founders & builders", icon: Handshake, tint: "bg-purple-500/10 text-purple-700" },
+                { id: "machines", label: "Machine Opportunities", desc: "Standard & Pro tiers", icon: Wrench, tint: "bg-slate-900/10 text-slate-800" },
+                { id: "contact", label: "Helpdesk & Support", desc: "Message our team", icon: Headphones, tint: "bg-slate-100 text-slate-600" },
               ].map((item) => {
                 const ItemIcon = item.icon;
                 return (
@@ -1301,10 +1301,10 @@ function Overview({
                     key={item.id}
                     type="button"
                     onClick={() => onNavigate(item.id)}
-                    className="group flex w-full items-center justify-between gap-3 py-3 text-left hover:bg-slate-50/70 -mx-2 px-2 rounded-xl transition cursor-pointer"
+                    className="group flex w-full items-center justify-between gap-3 py-2.5 px-2.5 text-left hover:bg-slate-50/90 rounded-xl transition cursor-pointer"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 group-hover:bg-purple-50 group-hover:text-purple-700 transition-colors">
+                      <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-transform group-hover:scale-105 ${item.tint}`}>
                         <ItemIcon className="h-4 w-4" />
                       </div>
                       <div className="min-w-0">
@@ -1322,7 +1322,7 @@ function Overview({
           </div>
 
           {/* Profile Completion */}
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-base font-semibold tracking-tight text-slate-950">Profile</h3>
@@ -1343,7 +1343,7 @@ function Overview({
 
           {/* Recent Points Ledger */}
           {recentPoints.length > 0 && (
-            <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
               <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
                 <h3 className="text-base font-semibold tracking-tight text-slate-950">
                   Recent points
@@ -1403,26 +1403,30 @@ function StatCard({
   tone?: "amber" | "purple" | "emerald" | "sky";
   onClick?: () => void;
 }) {
-  const styles: Record<string, { card: string; label: string; iconWrap: string }> = {
+  const styles: Record<string, { card: string; label: string; iconWrap: string; accent: string }> = {
     amber: {
-      card: "border-amber-200/80 bg-amber-50/70 hover:border-amber-300",
+      card: "border-amber-200/80 bg-gradient-to-br from-amber-50/90 via-white to-white hover:border-amber-300",
       label: "text-amber-900",
-      iconWrap: "bg-amber-100 text-amber-700",
+      iconWrap: "bg-amber-500/10 ring-1 ring-amber-500/20 text-amber-700",
+      accent: "text-amber-700",
     },
     purple: {
-      card: "border-purple-200/80 bg-purple-50/70 hover:border-purple-300",
+      card: "border-purple-200/80 bg-gradient-to-br from-purple-50/90 via-white to-white hover:border-purple-300",
       label: "text-purple-900",
-      iconWrap: "bg-purple-100 text-purple-700",
+      iconWrap: "bg-purple-500/10 ring-1 ring-purple-500/20 text-purple-700",
+      accent: "text-purple-700",
     },
     emerald: {
-      card: "border-emerald-200/80 bg-emerald-50/70 hover:border-emerald-300",
+      card: "border-emerald-200/80 bg-gradient-to-br from-emerald-50/90 via-white to-white hover:border-emerald-300",
       label: "text-emerald-900",
-      iconWrap: "bg-emerald-100 text-emerald-700",
+      iconWrap: "bg-emerald-500/10 ring-1 ring-emerald-500/20 text-emerald-700",
+      accent: "text-emerald-700",
     },
     sky: {
-      card: "border-sky-200/80 bg-sky-50/70 hover:border-sky-300",
+      card: "border-sky-200/80 bg-gradient-to-br from-sky-50/90 via-white to-white hover:border-sky-300",
       label: "text-sky-900",
-      iconWrap: "bg-sky-100 text-sky-700",
+      iconWrap: "bg-sky-500/10 ring-1 ring-sky-500/20 text-sky-700",
+      accent: "text-sky-700",
     },
   };
 
@@ -1432,20 +1436,23 @@ function StatCard({
     <button
       type="button"
       onClick={onClick}
-      className={`group flex flex-col justify-between rounded-2xl border p-4 sm:p-5 text-left transition-colors ${palette.card} ${
+      className={`group flex flex-col justify-between rounded-2xl border p-4 sm:p-5 text-left shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm ${palette.card} ${
         onClick ? "cursor-pointer" : ""
       }`}
     >
       <div className="flex items-center justify-between gap-2 w-full">
         <span className={`text-xs font-semibold truncate ${palette.label}`}>{label}</span>
-        <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${palette.iconWrap}`}>
+        <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-transform duration-200 group-hover:scale-105 ${palette.iconWrap}`}>
           <Icon className="h-3.5 w-3.5" />
         </span>
       </div>
-      <div className="mt-2.5 text-xl sm:text-2xl font-semibold tracking-tight text-slate-950 tabular-nums truncate w-full">
+      <div className="mt-3 text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-slate-950 tabular-nums truncate w-full">
         {value}
       </div>
-      <div className="mt-1 text-xs text-slate-600 truncate w-full">{detail}</div>
+      <div className="mt-1.5 flex items-center justify-between gap-1.5 w-full">
+        <span className="text-xs text-slate-500 truncate">{detail}</span>
+        <ArrowRight className={`h-3 w-3 shrink-0 opacity-0 -translate-x-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0 ${palette.accent}`} />
+      </div>
     </button>
   );
 }

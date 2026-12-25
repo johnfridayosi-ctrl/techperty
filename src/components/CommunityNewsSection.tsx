@@ -128,7 +128,7 @@ export function CommunityNewsSection({
   return (
     <div className={compact ? className : `space-y-6 ${className}`}>
       {compact ? (
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
           <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
             <div>
               <h3 className="text-base font-semibold tracking-tight text-slate-950">
@@ -154,13 +154,13 @@ export function CommunityNewsSection({
               No community updates published yet.
             </div>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="pt-1 space-y-1">
               {compactItems.map((article) => (
                 <button
                   key={article.id}
                   type="button"
                   onClick={() => setSelectedArticle(article)}
-                  className="group flex w-full items-start justify-between gap-4 py-3.5 text-left transition hover:bg-slate-50/70 -mx-2 px-2 rounded-xl cursor-pointer"
+                  className="group flex w-full items-start justify-between gap-4 py-3 px-2.5 text-left transition hover:bg-slate-50/90 rounded-xl cursor-pointer"
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex items-center gap-2 text-[11px] font-medium text-slate-500">
@@ -191,260 +191,260 @@ export function CommunityNewsSection({
         </div>
       ) : (
         <>
-      {/* Blog Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end justify-between border-b border-purple-100/80 pb-5">
-        <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-purple-200 bg-purple-50/70 px-3 py-1 text-xs font-semibold text-purple-900 shadow-xs mb-2">
-            <Newspaper className="h-3.5 w-3.5 text-purple-700" />
-            <span>Community News & Blog</span>
-          </div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
-            Community News
-          </h2>
-          <p className="mt-1 max-w-2xl text-sm text-slate-500">
-            Practical technology insights, ecosystem roadmap, founder spotlights, and official broadcasts.
-          </p>
-        </div>
+          {/* Blog Header */}
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end justify-between border-b border-purple-100/80 pb-5">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-purple-200 bg-purple-50/70 px-3 py-1 text-xs font-semibold text-purple-900 shadow-xs mb-2">
+                <Newspaper className="h-3.5 w-3.5 text-purple-700" />
+                <span>Community News & Blog</span>
+              </div>
+              <h2 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+                Community News
+              </h2>
+              <p className="mt-1 max-w-2xl text-sm text-slate-500">
+                Practical technology insights, ecosystem roadmap, founder spotlights, and official broadcasts.
+              </p>
+            </div>
 
-        <div className="flex items-center gap-3">
-          {isAdmin && (
-            <Link href="/admin">
+            <div className="flex items-center gap-3">
+              {isAdmin && (
+                <Link href="/admin">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="rounded-full border-purple-200 text-purple-800 hover:bg-purple-50 text-xs font-semibold gap-1.5 h-9"
+                  >
+                    <Shield className="h-3.5 w-3.5 text-purple-600" />
+                    Admin News Manager
+                  </Button>
+                </Link>
+              )}
+            </div>
+          </div>
+
+          {/* Filter and Search Bar */}
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            {/* Categories Pills */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {categories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`rounded-full px-3 py-1 text-xs font-medium transition cursor-pointer ${selectedCategory === cat
+                    ? "bg-purple-700 text-white shadow-xs"
+                    : "bg-white text-slate-600 border border-slate-200/80 hover:bg-purple-50 hover:text-purple-900"
+                    }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            {/* Search */}
+            <div className="relative w-full md:w-64">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+              <Input
+                type="text"
+                placeholder="Search news & stories..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="h-9 pl-9 rounded-full border-slate-200 bg-white text-xs focus-visible:ring-purple-400"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Hero / Featured Story Card */}
+          {featuredArticle && (
+            <Card className="group relative overflow-hidden rounded-3xl border border-purple-200/90 bg-white shadow-md hover:shadow-xl hover:border-purple-300 transition duration-300">
+              <div className="grid lg:grid-cols-12 gap-0">
+                {/* Image Column */}
+                <div className="lg:col-span-5 relative min-h-[220px] sm:min-h-[260px] lg:min-h-full overflow-hidden bg-slate-900">
+                  <img
+                    src={
+                      featuredArticle.imageUrl ||
+                      "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1200&q=80"
+                    }
+                    alt={featuredArticle.title}
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent lg:hidden" />
+                  <div className="absolute top-4 left-4 flex flex-wrap items-center gap-2">
+                    <span className="rounded-full bg-purple-700/90 backdrop-blur-md px-3 py-1 text-xs font-bold text-white shadow-xs">
+                      {featuredArticle.category || "Community News"}
+                    </span>
+                    {featuredArticle.isPinned && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/90 backdrop-blur-md px-2.5 py-1 text-xs font-bold text-white shadow-xs">
+                        <Sparkles className="h-3 w-3" /> Featured Story
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Content Column */}
+                <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center gap-3 text-xs text-slate-500 mb-3">
+                      <span className="flex items-center gap-1">
+                        <Calendar className="h-3.5 w-3.5 text-purple-600" />
+                        {formatDate(featuredArticle.createdAt)}
+                      </span>
+                      <span>•</span>
+                      <span className="flex items-center gap-1">
+                        <Clock className="h-3.5 w-3.5 text-slate-400" />
+                        {featuredArticle.readTime || "4 min read"}
+                      </span>
+                    </div>
+
+                    <h3
+                      onClick={() => setSelectedArticle(featuredArticle)}
+                      className="text-xl sm:text-2xl font-bold tracking-tight text-slate-950 group-hover:text-purple-800 transition cursor-pointer"
+                    >
+                      {featuredArticle.title}
+                    </h3>
+
+                    <p className="mt-3 text-sm leading-relaxed text-slate-600 line-clamp-3">
+                      {featuredArticle.summary || featuredArticle.body}
+                    </p>
+                  </div>
+
+                  <div className="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-purple-700 to-indigo-700 text-white text-xs font-bold shadow-xs">
+                        {(featuredArticle.authorName || "Rox")[0]}
+                      </div>
+                      <div>
+                        <div className="text-xs font-semibold text-slate-900">
+                          {featuredArticle.authorName || "Rox Editorial Desk"}
+                        </div>
+                        <div className="text-xs text-slate-400">
+                          {featuredArticle.authorRole || "Administrator"}
+                        </div>
+                      </div>
+                    </div>
+
+                    <Button
+                      onClick={() => setSelectedArticle(featuredArticle)}
+                      className="rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-semibold text-xs px-4 h-9 shadow-xs gap-1.5 cursor-pointer"
+                    >
+                      Read full story
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </Card>
+          )}
+
+          {/* Grid of Other News Articles */}
+          {gridArticles.length > 0 ? (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {gridArticles.map((article) => (
+                <Card
+                  key={article.id}
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs hover:shadow-lg hover:border-purple-300 transition duration-200"
+                >
+                  {/* Thumbnail */}
+                  <div
+                    onClick={() => setSelectedArticle(article)}
+                    className="relative aspect-video w-full overflow-hidden bg-slate-900 cursor-pointer"
+                  >
+                    <img
+                      src={
+                        article.imageUrl ||
+                        "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80"
+                      }
+                      alt={article.title}
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                    <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
+                      <span className="rounded-full bg-slate-950/80 backdrop-blur-md px-2.5 py-0.5 text-xs font-semibold text-white">
+                        {article.category}
+                      </span>
+                      {article.isPinned && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/90 backdrop-blur-md px-2 py-0.5 text-xs font-bold text-white">
+                          <Pin className="h-3 w-3" /> Pinned
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Card Body */}
+                  <CardContent className="flex flex-1 flex-col justify-between p-5">
+                    <div>
+                      <div className="flex items-center gap-2 text-xs text-slate-400 mb-2">
+                        <span>{formatDate(article.createdAt)}</span>
+                        <span>•</span>
+                        <span>{article.readTime || "3 min read"}</span>
+                      </div>
+
+                      <h4
+                        onClick={() => setSelectedArticle(article)}
+                        className="font-bold text-base text-slate-900 group-hover:text-purple-700 transition line-clamp-2 cursor-pointer leading-snug"
+                      >
+                        {article.title}
+                      </h4>
+
+                      <p className="mt-2 text-xs leading-relaxed text-slate-500 line-clamp-2">
+                        {article.summary || article.body}
+                      </p>
+                    </div>
+
+                    {/* Footer */}
+                    <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-purple-100 text-purple-700 text-xs font-bold">
+                          {(article.authorName || "R")[0]}
+                        </div>
+                        <span className="text-xs font-medium text-slate-700 truncate max-w-[140px]">
+                          {article.authorName}
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setSelectedArticle(article)}
+                        className="text-xs font-semibold text-purple-700 hover:text-purple-900 flex items-center gap-1 cursor-pointer"
+                      >
+                        Read
+                        <ChevronRight className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-slate-200 bg-purple-50/20 p-10 text-center">
+              <BookOpen className="mx-auto h-8 w-8 text-purple-400" />
+              <h4 className="mt-2 text-sm font-semibold text-slate-800">
+                No articles found matching &quot;{searchQuery || selectedCategory}&quot;
+              </h4>
+              <p className="mt-1 text-xs text-slate-500">
+                Try adjusting your search query or select &quot;All&quot; categories to see recent stories.
+              </p>
               <Button
                 variant="outline"
                 size="sm"
-                className="rounded-full border-purple-200 text-purple-800 hover:bg-purple-50 text-xs font-semibold gap-1.5 h-9"
+                onClick={() => {
+                  setSelectedCategory("All");
+                  setSearchQuery("");
+                }}
+                className="mt-4 rounded-xl text-xs"
               >
-                <Shield className="h-3.5 w-3.5 text-purple-600" />
-                Admin News Manager
+                Reset Filters
               </Button>
-            </Link>
-          )}
-        </div>
-      </div>
-
-      {/* Filter and Search Bar */}
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        {/* Categories Pills */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setSelectedCategory(cat)}
-              className={`rounded-full px-3 py-1 text-xs font-medium transition cursor-pointer ${selectedCategory === cat
-                ? "bg-purple-700 text-white shadow-xs"
-                : "bg-white text-slate-600 border border-slate-200/80 hover:bg-purple-50 hover:text-purple-900"
-                }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-
-        {/* Search */}
-        <div className="relative w-full md:w-64">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
-          <Input
-            type="text"
-            placeholder="Search news & stories..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="h-9 pl-9 rounded-full border-slate-200 bg-white text-xs focus-visible:ring-purple-400"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-            >
-              <X className="h-3 w-3" />
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Hero / Featured Story Card */}
-      {featuredArticle && (
-        <Card className="group relative overflow-hidden rounded-3xl border border-purple-200/90 bg-white shadow-md hover:shadow-xl hover:border-purple-300 transition duration-300">
-          <div className="grid lg:grid-cols-12 gap-0">
-            {/* Image Column */}
-            <div className="lg:col-span-5 relative min-h-[220px] sm:min-h-[260px] lg:min-h-full overflow-hidden bg-slate-900">
-              <img
-                src={
-                  featuredArticle.imageUrl ||
-                  "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1200&q=80"
-                }
-                alt={featuredArticle.title}
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent lg:hidden" />
-              <div className="absolute top-4 left-4 flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-purple-700/90 backdrop-blur-md px-3 py-1 text-xs font-bold text-white shadow-xs">
-                  {featuredArticle.category || "Community News"}
-                </span>
-                {featuredArticle.isPinned && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/90 backdrop-blur-md px-2.5 py-1 text-xs font-bold text-white shadow-xs">
-                    <Sparkles className="h-3 w-3" /> Featured Story
-                  </span>
-                )}
-              </div>
             </div>
-
-            {/* Content Column */}
-            <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-3 text-xs text-slate-500 mb-3">
-                  <span className="flex items-center gap-1">
-                    <Calendar className="h-3.5 w-3.5 text-purple-600" />
-                    {formatDate(featuredArticle.createdAt)}
-                  </span>
-                  <span>•</span>
-                  <span className="flex items-center gap-1">
-                    <Clock className="h-3.5 w-3.5 text-slate-400" />
-                    {featuredArticle.readTime || "4 min read"}
-                  </span>
-                </div>
-
-                <h3
-                  onClick={() => setSelectedArticle(featuredArticle)}
-                  className="text-xl sm:text-2xl font-bold tracking-tight text-slate-950 group-hover:text-purple-800 transition cursor-pointer"
-                >
-                  {featuredArticle.title}
-                </h3>
-
-                <p className="mt-3 text-sm leading-relaxed text-slate-600 line-clamp-3">
-                  {featuredArticle.summary || featuredArticle.body}
-                </p>
-              </div>
-
-              <div className="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-purple-700 to-indigo-700 text-white text-xs font-bold shadow-xs">
-                    {(featuredArticle.authorName || "Rox")[0]}
-                  </div>
-                  <div>
-                    <div className="text-xs font-semibold text-slate-900">
-                      {featuredArticle.authorName || "Rox Editorial Desk"}
-                    </div>
-                    <div className="text-xs text-slate-400">
-                      {featuredArticle.authorRole || "Administrator"}
-                    </div>
-                  </div>
-                </div>
-
-                <Button
-                  onClick={() => setSelectedArticle(featuredArticle)}
-                  className="rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-semibold text-xs px-4 h-9 shadow-xs gap-1.5 cursor-pointer"
-                >
-                  Read full story
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Button>
-              </div>
-            </div>
-          </div>
-        </Card>
-      )}
-
-      {/* Grid of Other News Articles */}
-      {gridArticles.length > 0 ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {gridArticles.map((article) => (
-            <Card
-              key={article.id}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs hover:shadow-lg hover:border-purple-300 transition duration-200"
-            >
-              {/* Thumbnail */}
-              <div
-                onClick={() => setSelectedArticle(article)}
-                className="relative aspect-video w-full overflow-hidden bg-slate-900 cursor-pointer"
-              >
-                <img
-                  src={
-                    article.imageUrl ||
-                    "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80"
-                  }
-                  alt={article.title}
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-                <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
-                  <span className="rounded-full bg-slate-950/80 backdrop-blur-md px-2.5 py-0.5 text-xs font-semibold text-white">
-                    {article.category}
-                  </span>
-                  {article.isPinned && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/90 backdrop-blur-md px-2 py-0.5 text-xs font-bold text-white">
-                      <Pin className="h-3 w-3" /> Pinned
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {/* Card Body */}
-              <CardContent className="flex flex-1 flex-col justify-between p-5">
-                <div>
-                  <div className="flex items-center gap-2 text-xs text-slate-400 mb-2">
-                    <span>{formatDate(article.createdAt)}</span>
-                    <span>•</span>
-                    <span>{article.readTime || "3 min read"}</span>
-                  </div>
-
-                  <h4
-                    onClick={() => setSelectedArticle(article)}
-                    className="font-bold text-base text-slate-900 group-hover:text-purple-700 transition line-clamp-2 cursor-pointer leading-snug"
-                  >
-                    {article.title}
-                  </h4>
-
-                  <p className="mt-2 text-xs leading-relaxed text-slate-500 line-clamp-2">
-                    {article.summary || article.body}
-                  </p>
-                </div>
-
-                {/* Footer */}
-                <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="flex h-6 w-6 items-center justify-center rounded-full bg-purple-100 text-purple-700 text-xs font-bold">
-                      {(article.authorName || "R")[0]}
-                    </div>
-                    <span className="text-xs font-medium text-slate-700 truncate max-w-[140px]">
-                      {article.authorName}
-                    </span>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setSelectedArticle(article)}
-                    className="text-xs font-semibold text-purple-700 hover:text-purple-900 flex items-center gap-1 cursor-pointer"
-                  >
-                    Read
-                    <ChevronRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      ) : (
-        <div className="rounded-2xl border border-dashed border-slate-200 bg-purple-50/20 p-10 text-center">
-          <BookOpen className="mx-auto h-8 w-8 text-purple-400" />
-          <h4 className="mt-2 text-sm font-semibold text-slate-800">
-            No articles found matching &quot;{searchQuery || selectedCategory}&quot;
-          </h4>
-          <p className="mt-1 text-xs text-slate-500">
-            Try adjusting your search query or select &quot;All&quot; categories to see recent stories.
-          </p>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              setSelectedCategory("All");
-              setSearchQuery("");
-            }}
-            className="mt-4 rounded-xl text-xs"
-          >
-            Reset Filters
-          </Button>
-        </div>
-      )}
+          )}
         </>
       )}
 
