@@ -9,6 +9,7 @@ import { CharityDonationModal } from "@/components/CharityDonationModal";
 import { CharityDonationBox } from "@/components/CharityDonationBox";
 import { AdvertBoard, ToolsUpdatePage } from "@/components/AdvertBoard";
 import { EventsBoard } from "@/components/EventsBoard";
+import { MomentumCoachChallenge } from "@/components/MomentumCoachChallenge";
 import { TechpertyRhythmSection } from "@/components/TechpertyRhythmSection";
 import { PhysicalMembershipCardWidget } from "@/components/PhysicalMembershipCardWidget";
 import { CommunityNewsSection } from "@/components/CommunityNewsSection";
@@ -149,6 +150,7 @@ export const navGroups: NavGroup[] = [
     defaultId: "opportunities",
     sublinks: [
       { id: "opportunities", label: "Opportunity Radar", icon: Compass },
+      { id: "momentum-challenge", label: "Momentum Challenge", icon: Flame },
       { id: "tools-update", label: "Tools Update", icon: Sparkles },
       { id: "machines", label: "Machine Opportunities", icon: Wrench },
       { id: "partners", label: "Partner Perks", icon: Building2 },
@@ -921,7 +923,7 @@ function Workspace({ preview }: { preview: any }) {
           </div>
         </header><main className="mx-auto max-w-[1400px] p-4 sm:p-6 lg:p-9 pb-10 lg:pb-12">{demoMode && <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><CircleDollarSign className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /><div><span className="font-semibold">Starter preview:</span> Content is real seeded demo data. Sign in to create posts, save learning progress, register for classes, earn points, and submit expressions of interest.</div></div>}{active === "overview" && <Overview data={{ ...preview, member, courses, classes, posts, opportunities, points, demoMode, user: displayUser }} onNavigate={go} onOpenDonation={() => setShowDonation(true)} onOpenPassport={() => setShowPassport(true)} />}
 {(active === "membership" || active === "cards") && <Membership plans={preview?.plans || []} demoMode={demoMode} user={displayUser} onOpenPassport={() => setShowPassport(true)} />}
-{active === "notifications" && <NotificationsPage user={displayUser} demoMode={demoMode} onNavigate={go} />}{active === "learn" && <LearningAcademy user={displayUser} demoMode={demoMode} invalidate={invalidate} />}{active === "community" && <Community posts={posts} demoMode={demoMode} invalidate={invalidate} onNavigate={go} isAdmin={isAdmin} />}{active === "classes" && <Classes classes={classes} registrations={currentRegistrations} demoMode={demoMode} invalidate={invalidate} />}{active === "opportunities" && <OpportunityRadar opportunities={opportunities} user={displayUser} demoMode={demoMode} invalidate={invalidate} />}{active === "tools-update" && <ToolsUpdatePage />}{active === "machines" && (isPaidTier ? <Opportunities opportunities={opportunities} demoMode={demoMode} invalidate={invalidate} /> : <LockedOpportunitiesGate onUpgrade={() => go("membership")} />)}
+{active === "notifications" && <NotificationsPage user={displayUser} demoMode={demoMode} onNavigate={go} />}{active === "learn" && <LearningAcademy user={displayUser} demoMode={demoMode} invalidate={invalidate} />}{active === "community" && <Community posts={posts} demoMode={demoMode} invalidate={invalidate} onNavigate={go} isAdmin={isAdmin} />}{active === "classes" && <Classes classes={classes} registrations={currentRegistrations} demoMode={demoMode} invalidate={invalidate} />}{active === "opportunities" && <OpportunityRadar opportunities={opportunities} user={displayUser} demoMode={demoMode} invalidate={invalidate} />}{active === "momentum-challenge" && <MomentumCoachChallenge user={displayUser} demoMode={demoMode} invalidate={invalidate} onNavigate={go} />}{active === "tools-update" && <ToolsUpdatePage />}{active === "machines" && (isPaidTier ? <Opportunities opportunities={opportunities} demoMode={demoMode} invalidate={invalidate} /> : <LockedOpportunitiesGate onUpgrade={() => go("membership")} />)}
 {active === "partners" && <PartnerAccessNetwork user={displayUser} demoMode={demoMode} onNavigateToPortal={() => { window.location.href = "/partners"; }} />}
 {active === "partner-portal" && (
   <div className="mx-auto max-w-lg py-16 text-center">
@@ -1175,7 +1177,7 @@ function Overview({
         {/* Left Column: Focus, Courses, Updates, Community */}
         <div className="space-y-5 min-w-0">
           {/* Automatic Scrolling Events Board (up to 10 events) */}
-          <EventsBoard />
+          <EventsBoard onNavigate={onNavigate} />
 
           {/* Recommended Courses */}
           <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">

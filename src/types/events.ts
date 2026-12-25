@@ -19,13 +19,14 @@ export interface EventFlyer {
 export const INITIAL_EVENT_FLYERS: EventFlyer[] = [
   {
     id: "evt_founder_summit_01",
-    title: "7-Day AI Business Automation Challenge",
-    subtitle: "Build practical AI workflows with Nigerian builders & co-own utility assets.",
-    eventDate: "Live Weekly Cohort",
-    location: "Virtual · Lagos Hub",
+    title: "7-Day Techperty Momentum Challenge",
+    subtitle:
+      "Meet your Momentum Coach for a 7-day practical AI & asset-building sprint. Earn +550 Techperty Points, unlock badges, and enter the Utility Asset Co-Ownership Draw.",
+    eventDate: "7-Day Interactive Challenge",
+    location: "Momentum Coach · +550 Pts",
     flyerUrl: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=80",
-    linkUrl: "/workspace?tab=classes",
-    ctaText: "Reserve Seat",
+    linkUrl: "/workspace?tab=momentum-challenge",
+    ctaText: "Start Challenge",
     isActive: true,
     priority: 1,
     clicks: 0,

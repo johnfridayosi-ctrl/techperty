@@ -27,7 +27,13 @@ function isSafeHref(url?: string): boolean {
   }
 }
 
-export function EventsBoard({ className = "" }: { className?: string }) {
+export function EventsBoard({
+  className = "",
+  onNavigate,
+}: {
+  className?: string;
+  onNavigate?: (tab: string) => void;
+}) {
   const eventsQuery = trpc.events.list.useQuery();
   const clickMutation = trpc.events.click.useMutation();
 
@@ -75,8 +81,15 @@ export function EventsBoard({ className = "" }: { className?: string }) {
     setActiveIndex((prev) => (prev - 1 + total) % total);
   };
 
-  const handleClick = (item: EventFlyer) => {
+  const handleClick = (item: EventFlyer, e?: React.MouseEvent) => {
     clickMutation.mutate({ id: item.id });
+    if (onNavigate && item.linkUrl?.startsWith("/workspace?tab=")) {
+      const targetTab = new URL(item.linkUrl, "https://techperty.roxtech.org").searchParams.get("tab");
+      if (targetTab) {
+        e?.preventDefault();
+        onNavigate(targetTab);
+      }
+    }
   };
 
   if (!current) {
@@ -168,7 +181,7 @@ export function EventsBoard({ className = "" }: { className?: string }) {
       {/* Main Active Event Flyer & Details */}
       <div className="grid gap-5 p-5 sm:p-6 md:grid-cols-[1.18fr_1fr] md:items-center">
         {isInternal ? (
-          <Link href={destination} onClick={() => handleClick(current)}>
+          <Link href={destination} onClick={(e: any) => handleClick(current, e)}>
             {renderFlyerMedia}
           </Link>
         ) : (
@@ -215,10 +228,9 @@ export function EventsBoard({ className = "" }: { className?: string }) {
 
           <div className="pt-1 flex flex-wrap items-center justify-between gap-3">
             {isInternal ? (
-              <Link href={destination}>
+              <Link href={destination} onClick={(e: any) => handleClick(current, e)}>
                 <button
                   type="button"
-                  onClick={() => handleClick(current)}
                   className="inline-flex items-center gap-1.5 rounded-full bg-[#160731] hover:bg-purple-900 px-5 py-2 text-xs font-semibold text-white transition cursor-pointer"
                 >
                   <span>{current.ctaText || "Open Event"}</span>
