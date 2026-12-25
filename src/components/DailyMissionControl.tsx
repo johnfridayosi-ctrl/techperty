@@ -179,7 +179,7 @@ const MISSIONS_CATALOG: Mission[] = [
     id: "m_campaign_charity",
     category: "campaigns",
     categoryLabel: "Special Campaigns",
-    title: "Support Roxtech Community Charity",
+    title: "Sponsor Community Tech Access",
     instructions: "Contribute to community tech education or convert excess points to charity seed funds.",
     points: 25,
     difficulty: "Intermediate",

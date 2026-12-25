@@ -1674,7 +1674,7 @@ const MISSION_REWARDS_CATALOG: Record<
   m_learning_module: { title: "Complete One Practical AI Course Module", points: 30, cadence: "once" },
   m_referral_share: { title: "Share Your Techperty Identity Passport", points: 15, cadence: "weekly" },
   m_referral_invite: { title: "Invite a Builder to Techperty", points: 50, cadence: "weekly" },
-  m_campaign_charity: { title: "Support Roxtech Community Charity", points: 25, cadence: "weekly" },
+  m_campaign_charity: { title: "Sponsor Community Tech Access", points: 25, cadence: "weekly" },
 };
 
 /**
