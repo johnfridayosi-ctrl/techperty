@@ -368,7 +368,7 @@ function Landing({ preview }: { preview: any }) {
     <main className="relative z-10">
       <section className="mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-14 lg:grid-cols-[1.08fr_.92fr] lg:px-8 lg:pb-32 lg:pt-24">
         <div>
-          <h1 className="max-w-3xl text-5xl font-semibold leading-[1.04] tracking-[-0.055em] text-slate-950 sm:text-6xl lg:text-[76px]">Stop just using technology. <span className="bg-gradient-to-r from-[#581c87] via-[#7c3aed] to-[#a855f7] bg-clip-text text-transparent">Start owning it.</span></h1>
+          <h1 className="max-w-3xl text-5xl font-semibold leading-[1.04] tracking-[-0.055em] text-slate-950 sm:text-6xl lg:text-[76px]">Learn AI. Own assets. <span className="bg-gradient-to-r from-[#581c87] via-[#7c3aed] to-[#a855f7] bg-clip-text text-transparent">Grow together.</span></h1>
           <p className="mt-7 max-w-xl text-lg leading-8 text-slate-600">Join Africa’s premier community of founders mastering practical AI and co-owning the revenue-generating assets that power our future. We discover, learn, build, own and grow together.</p>
           <PoolCountdownTimer />
           <div className="mt-9 flex flex-col gap-3 sm:flex-row"><Button size="lg" className="h-12 rounded-full px-7 shadow-xl shadow-purple-200 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white font-medium" onClick={() => startSignUp()}>Start your Techperty journey <ArrowRight className="ml-2 h-4 w-4" /></Button><Link href="/workspace"><Button variant="outline" size="lg" className="h-12 rounded-full border-purple-200 bg-white px-7 hover:bg-purple-50 hover:text-purple-700">Explore the workspace <Play className="ml-2 h-4 w-4 fill-current text-purple-600" /></Button></Link></div>
