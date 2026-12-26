@@ -368,7 +368,7 @@ function Landing({ preview }: { preview: any }) {
       <section className="mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-14 lg:grid-cols-[1.08fr_.92fr] lg:px-8 lg:pb-32 lg:pt-24">
         <div>
           <h1 className="max-w-3xl text-5xl font-semibold leading-[1.04] tracking-[-0.055em] text-slate-950 sm:text-6xl lg:text-[76px]">You don't have to build everything <span className="bg-gradient-to-r from-[#581c87] via-[#7c3aed] to-[#a855f7] bg-clip-text text-transparent">alone.</span></h1>
-          <p className="mt-7 max-w-xl text-lg leading-8 text-slate-600">Join Africa’s premier community of founders mastering practical AI and co-owning the revenue-generating assets that power our future. From Lagos to Nairobi, we build, automate, and grow together.</p>
+          <p className="mt-7 max-w-xl text-lg leading-8 text-slate-600">Join Africa’s premier community of founders mastering practical AI and co-owning the revenue-generating assets that power our future. We discover, learn, build, own and grow together.</p>
           <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-purple-200/80 bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-purple-900">
             <Clock className="h-3.5 w-3.5 text-purple-600 shrink-0" />
             <span>Next utility asset co-ownership pool opens in 14 days</span>
