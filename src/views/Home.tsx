@@ -11,6 +11,8 @@ import { AdvertBoard, ToolsUpdatePage } from "@/components/AdvertBoard";
 import { EventsBoard } from "@/components/EventsBoard";
 import { MomentumCoachChallenge } from "@/components/MomentumCoachChallenge";
 import { PoolCountdownTimer } from "@/components/PoolCountdownTimer";
+import { LanguageToggle } from "@/components/LanguageToggle";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { TechpertyRhythmSection } from "@/components/TechpertyRhythmSection";
 import { PhysicalMembershipCardWidget } from "@/components/PhysicalMembershipCardWidget";
 import { CommunityNewsSection } from "@/components/CommunityNewsSection";
@@ -331,35 +333,37 @@ export function ensureAllPlans(rawPlans: any[] = []) {
 
 function Landing({ preview }: { preview: any }) {
   const { user } = useAuth();
+  const { tr } = useLanguage();
   const [showLandingDonation, setShowLandingDonation] = useState(false);
   return <div className="min-h-screen overflow-hidden bg-[#f6f3fb] text-slate-900">
     <div className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(circle_at_78%_8%,rgba(124,58,237,0.06),transparent_42%),radial-gradient(circle_at_18%_5%,rgba(124,58,237,0.05),transparent_46%)]" />
-    <header className="relative z-10 mx-auto flex max-w-7xl items-center justify-between px-5 py-5 lg:px-8">
+    <header className="relative z-10 mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-5 lg:px-8">
       <Brand />
-      <nav className="hidden items-center gap-7 text-sm text-slate-600 md:flex"><a href="#how-it-works" className="transition hover:text-purple-700">How it works</a><a href="#paths" className="transition hover:text-purple-700">Learning paths</a><a href="#membership" className="transition hover:text-purple-700">Membership</a></nav>
+      <nav className="hidden items-center gap-7 text-sm text-slate-600 md:flex"><a href="#how-it-works" className="transition hover:text-purple-700">{tr("How it works")}</a><a href="#paths" className="transition hover:text-purple-700">{tr("Learning paths")}</a><a href="#membership" className="transition hover:text-purple-700">{tr("Membership")}</a></nav>
       <div className="flex items-center gap-2">
+        <LanguageToggle compact />
         {user ? (
           <div className="flex items-center gap-2">
             {user.role === "admin" && (
               <Link href="/admin">
                 <Button variant="outline" size="sm" className="rounded-full border-purple-200 text-purple-700 hover:bg-purple-50 font-medium">
-                  <ShieldCheck className="mr-1.5 h-3.5 w-3.5" /> Admin Hub
+                  <ShieldCheck className="mr-1.5 h-3.5 w-3.5" /> {tr("Admin Hub")}
                 </Button>
               </Link>
             )}
             <Link href="/workspace">
               <Button size="sm" className="rounded-full px-5 bg-gradient-to-r from-purple-600 via-violet-600 to-purple-700 hover:from-purple-700 hover:to-violet-700 text-white font-medium shadow-md shadow-purple-500/20">
-                <LayoutDashboard className="mr-1.5 h-3.5 w-3.5" /> Dashboard <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+                <LayoutDashboard className="mr-1.5 h-3.5 w-3.5" /> {tr("Dashboard")} <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
               </Button>
             </Link>
           </div>
         ) : (
           <>
             <Button variant="ghost" className="hidden text-slate-700 sm:inline-flex hover:text-purple-700 hover:bg-purple-50" onClick={() => startLogin()}>
-              Sign in
+              {tr("Sign in")}
             </Button>
-            <Button size="sm" className="rounded-full px-5 shadow-lg shadow-purple-200 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white font-medium" onClick={() => startSignUp()}>
-              Own a Techperty <ArrowRight className="ml-2 h-4 w-4" />
+            <Button size="sm" className="rounded-full px-4 sm:px-5 shadow-lg shadow-purple-200 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white font-medium" onClick={() => startSignUp()}>
+              {tr("Own a Techperty")} <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </>
         )}
@@ -368,29 +372,29 @@ function Landing({ preview }: { preview: any }) {
     <main className="relative z-10">
       <section className="mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-14 lg:grid-cols-[1.08fr_.92fr] lg:px-8 lg:pb-32 lg:pt-24">
         <div>
-          <h1 className="max-w-3xl text-5xl font-semibold leading-[1.04] tracking-[-0.055em] text-slate-950 sm:text-6xl lg:text-[76px]">Learn AI. Own assets. <span className="bg-gradient-to-r from-[#581c87] via-[#7c3aed] to-[#a855f7] bg-clip-text text-transparent">Grow together.</span></h1>
-          <p className="mt-7 max-w-xl text-lg leading-8 text-slate-600">Join Africa’s premier community of founders mastering practical AI and co-owning the revenue-generating assets that power our future. We discover, learn, build, own and grow together.</p>
+          <h1 className="max-w-3xl text-5xl font-semibold leading-[1.04] tracking-[-0.055em] text-slate-950 sm:text-6xl lg:text-[76px]">{tr("Learn AI. Own assets.")} <span className="bg-gradient-to-r from-[#581c87] via-[#7c3aed] to-[#a855f7] bg-clip-text text-transparent">{tr("Grow together.")}</span></h1>
+          <p className="mt-7 max-w-xl text-lg leading-8 text-slate-600">{tr("Join Africa’s premier community of founders mastering practical AI and co-owning the revenue-generating assets that power our future. We discover, learn, build, own and grow together.")}</p>
           <PoolCountdownTimer />
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row"><Button size="lg" className="h-12 rounded-full px-7 shadow-xl shadow-purple-200 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white font-medium" onClick={() => startSignUp()}>Start your Techperty journey <ArrowRight className="ml-2 h-4 w-4" /></Button><Link href="/workspace"><Button variant="outline" size="lg" className="h-12 rounded-full border-purple-200 bg-white px-7 hover:bg-purple-50 hover:text-purple-700">Explore the workspace <Play className="ml-2 h-4 w-4 fill-current text-purple-600" /></Button></Link></div>
-          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-500"><div className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-purple-600" /> Secure sign-in</div><div className="flex items-center gap-2"><Database className="h-4 w-4 text-purple-600" /> Real member workflows</div><div className="flex items-center gap-2"><CircleDollarSign className="h-4 w-4 text-purple-600" /> Secure Paystack billing</div></div>
+          <div className="mt-9 flex flex-col gap-3 sm:flex-row"><Button size="lg" className="h-12 rounded-full px-7 shadow-xl shadow-purple-200 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white font-medium" onClick={() => startSignUp()}>{tr("Start your Techperty journey")} <ArrowRight className="ml-2 h-4 w-4" /></Button><Link href="/workspace"><Button variant="outline" size="lg" className="h-12 rounded-full border-purple-200 bg-white px-7 hover:bg-purple-50 hover:text-purple-700">{tr("Explore the workspace")} <Play className="ml-2 h-4 w-4 fill-current text-purple-600" /></Button></Link></div>
+          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-500"><div className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-purple-600" /> {tr("Secure sign-in")}</div><div className="flex items-center gap-2"><Database className="h-4 w-4 text-purple-600" /> {tr("Real member workflows")}</div><div className="flex items-center gap-2"><CircleDollarSign className="h-4 w-4 text-purple-600" /> {tr("Secure Paystack billing")}</div></div>
         </div>
         <div className="relative mx-auto w-full max-w-[540px] lg:pt-8">
           <div className="absolute -inset-6 rounded-[40px] bg-gradient-to-br from-purple-300/70 via-fuchsia-200/50 to-violet-200/60 blur-2xl" />
           <div className="relative rounded-[30px] border border-purple-200/60 bg-[#160731] p-3 shadow-2xl shadow-purple-900/20">
             <div className="rounded-[22px] bg-gradient-to-br from-[#260e4e] to-[#160731] p-6 text-white sm:p-7">
-              <div className="flex items-center justify-between"><div className="flex items-center gap-2 text-xs text-purple-200"><span className="h-2 w-2 rounded-full bg-emerald-400" /> Your Techperty workspace</div><Badge className="border-0 bg-white/10 text-purple-200">Starter preview</Badge></div>
-              <div className="mt-5"><div className="text-sm text-purple-200">Greetings, builder</div><div className="mt-1 text-3xl font-semibold tracking-tight">Make the next useful move.</div></div>
-              <div className="mt-7 grid grid-cols-3 gap-3"><MiniMetric value="2.4k" label="Techperty points" tone="sky" /><MiniMetric value="03" label="day streak" tone="indigo" /><MiniMetric value="68%" label="profile ready" tone="emerald" /></div>
-              <div className="mt-7 rounded-2xl border border-white/10 bg-white/10 p-4"><div className="flex items-center justify-between"><div><div className="text-xs font-medium text-purple-200">Continue learning</div><div className="mt-1 font-medium">AI Tools Every Business Owner Should Know</div></div><div className="flex h-10 w-10 items-center justify-center rounded-full bg-purple-500 text-white"><ArrowRight className="h-4 w-4" /></div></div><div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full w-[64%] rounded-full bg-purple-300" /></div><div className="mt-2 flex justify-between text-xs text-purple-200"><span>Lesson 3 of 4</span><span>64%</span></div></div>
-              <div className="mt-4 grid grid-cols-2 gap-3"><div className="rounded-2xl border border-white/10 bg-white/5 p-4"><Lightbulb className="h-4 w-4 text-amber-300" /><div className="mt-3 text-sm font-medium">Daily insight</div><div className="mt-1 text-xs leading-5 text-purple-200">Document the problem before choosing the tool.</div></div><div className="rounded-2xl border border-white/10 bg-white/5 p-4"><Users className="h-4 w-4 text-purple-300" /><div className="mt-3 text-sm font-medium">Community</div><div className="mt-1 text-xs leading-5 text-purple-200">12 useful conversations today.</div></div></div>
+              <div className="flex items-center justify-between"><div className="flex items-center gap-2 text-xs text-purple-200"><span className="h-2 w-2 rounded-full bg-emerald-400" /> {tr("Your Techperty workspace")}</div><Badge className="border-0 bg-white/10 text-purple-200">{tr("Starter preview")}</Badge></div>
+              <div className="mt-5"><div className="text-sm text-purple-200">{tr("Greetings, builder")}</div><div className="mt-1 text-3xl font-semibold tracking-tight">{tr("Make the next useful move.")}</div></div>
+              <div className="mt-7 grid grid-cols-3 gap-3"><MiniMetric value="2.4k" label={tr("Techperty points")} tone="sky" /><MiniMetric value="03" label={tr("day streak")} tone="indigo" /><MiniMetric value="68%" label={tr("profile ready")} tone="emerald" /></div>
+              <div className="mt-7 rounded-2xl border border-white/10 bg-white/10 p-4"><div className="flex items-center justify-between"><div><div className="text-xs font-medium text-purple-200">{tr("Continue learning")}</div><div className="mt-1 font-medium">AI Tools Every Business Owner Should Know</div></div><div className="flex h-10 w-10 items-center justify-center rounded-full bg-purple-500 text-white"><ArrowRight className="h-4 w-4" /></div></div><div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full w-[64%] rounded-full bg-purple-300" /></div><div className="mt-2 flex justify-between text-xs text-purple-200"><span>Lesson 3 of 4</span><span>64%</span></div></div>
+              <div className="mt-4 grid grid-cols-2 gap-3"><div className="rounded-2xl border border-white/10 bg-white/5 p-4"><Lightbulb className="h-4 w-4 text-amber-300" /><div className="mt-3 text-sm font-medium">{tr("Daily insight")}</div><div className="mt-1 text-xs leading-5 text-purple-200">{tr("Document the problem before choosing the tool.")}</div></div><div className="rounded-2xl border border-white/10 bg-white/5 p-4"><Users className="h-4 w-4 text-purple-300" /><div className="mt-3 text-sm font-medium">{tr("Community")}</div><div className="mt-1 text-xs leading-5 text-purple-200">{tr("12 useful conversations today.")}</div></div></div>
             </div>
           </div>
-          <div className="absolute -bottom-6 -left-5 hidden rounded-2xl border border-purple-100 bg-white p-4 shadow-xl shadow-purple-900/10 sm:block"><div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-50 text-purple-600"><CheckCircle2 className="h-5 w-5" /></div><div><div className="text-xs text-slate-500">Next milestone</div><div className="text-sm font-semibold text-slate-900">Earn your First Step badge</div></div></div></div>
+          <div className="absolute -bottom-6 -left-5 hidden rounded-2xl border border-purple-100 bg-white p-4 shadow-xl shadow-purple-900/10 sm:block"><div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-50 text-purple-600"><CheckCircle2 className="h-5 w-5" /></div><div><div className="text-xs text-slate-500">{tr("Next milestone")}</div><div className="text-sm font-semibold text-slate-900">{tr("Earn your First Step badge")}</div></div></div></div>
         </div>
       </section>
       <TechpertyRhythmSection />
-      <section id="paths" className="mx-auto max-w-7xl px-5 py-20 lg:px-8"><div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><SectionEyebrow>Built for momentum</SectionEyebrow><h2 className="max-w-2xl text-4xl font-semibold tracking-[-0.04em] text-slate-950">Everything you need to make progress that compounds.</h2></div><Link href="/workspace"><Button variant="outline" className="w-fit rounded-full border-purple-200 hover:bg-purple-50 hover:text-purple-700">See the workspace <ArrowRight className="ml-2 h-4 w-4 text-purple-600" /></Button></Link></div><div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4"><FeatureCard icon={BrainCircuit} title="Learn practical AI" body="Short courses, live classes, and a learning assistant that keeps the next step grounded." tone="blue" /><FeatureCard icon={MessageCircle} title="Build in public" body="Ask better questions, share useful discoveries, and find people working through similar problems." tone="indigo" /><FeatureCard icon={Wrench} title="Improve the system" body="Assess your business, track the basics, and turn scattered work into a clearer operating rhythm." tone="sky" /><FeatureCard icon={Compass} title="Explore transparently" body="Follow utility machines opportunity research with clear assumptions, risks, and approval-based workflows." tone="emerald" /></div></section>
-      <section id="membership" className="bg-gradient-to-br from-[#1b0a38] via-[#2d125e] to-[#6b21a8] py-20 text-white"><div className="mx-auto max-w-7xl px-5 lg:px-8"><div className="max-w-2xl"><SectionEyebrow>Membership, your way</SectionEyebrow><h2 className="text-4xl font-semibold tracking-[-0.04em]">Start where you are. Grow when it is useful.</h2><p className="mt-4 leading-7 text-purple-100">Plans are configurable by Rox Technologies. Members can pay securely through hosted Paystack checkout.</p></div><div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">{ensureAllPlans(preview?.plans || []).map((plan: any) => { const slug = (plan.slug || "").toLowerCase(); const isLifetime = slug === "lifetime"; const isPro = slug === "pro" || slug === "core"; const isStandard = slug === "standard"; return <div key={plan.id} className={`rounded-2xl border p-5 ${isLifetime ? "border-amber-300 bg-gradient-to-b from-[#230b47] via-[#170733] to-slate-950 ring-2 ring-amber-400/50 shadow-2xl" : isPro ? "border-amber-400/50 bg-slate-950/80 ring-1 ring-amber-400/30" : isStandard ? "border-purple-300 bg-white/10 ring-2 ring-purple-400/30" : "border-white/10 bg-white/5"}`}><div className="flex items-start justify-between gap-2"><div><div className="flex items-center gap-2 font-semibold"><span>{plan.name}</span><MembershipTierBadge tier={plan.slug} /></div><div className="mt-1 text-sm text-purple-100">{plan.subtitle}</div></div>{isLifetime ? <Badge className="border-0 bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-bold">All Access</Badge> : isStandard ? <Badge className="border-0 bg-purple-600 text-white font-bold">Recommended</Badge> : isPro ? <Badge className="border-0 bg-amber-400/20 text-amber-300 font-bold">VIP</Badge> : null}</div><div className="mt-6 text-2xl font-semibold">{formatNgn(plan.priceMonthly)}{isLifetime ? <span className="text-sm font-normal text-amber-200"> one-time · for life</span> : plan.priceMonthly > 0 && <span className="text-sm font-normal text-purple-100"> / mo</span>}</div><ul className="mt-5 space-y-3 text-sm text-purple-50">{JSON.parse(plan.entitlements || "[]").slice(0, 5).map((item: string) => <li key={item} className="flex gap-2"><Check className={`mt-0.5 h-4 w-4 shrink-0 ${isLifetime || isPro ? "text-amber-400" : isStandard ? "text-purple-300" : "text-sky-300"}`} />{item}</li>)}</ul><Link href="/workspace?tab=membership"><Button className={`mt-7 w-full rounded-full font-bold ${isLifetime ? "bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-400 hover:from-amber-500 hover:to-yellow-500 text-slate-950" : isPro ? "bg-amber-400 hover:bg-amber-500 text-slate-950" : isStandard ? "bg-purple-600 hover:bg-purple-700 text-white" : "border border-white/15 bg-white/10 text-white hover:bg-white/20"}`}>{isLifetime ? "Get Lifetime Access" : isPro ? "Choose Pro" : isStandard ? "Choose Standard" : "Start Free"}</Button></Link></div>; })}</div></div></section>
+      <section id="paths" className="mx-auto max-w-7xl px-5 py-20 lg:px-8"><div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><SectionEyebrow>{tr("Built for momentum")}</SectionEyebrow><h2 className="max-w-2xl text-4xl font-semibold tracking-[-0.04em] text-slate-950">{tr("Everything you need to make progress that compounds.")}</h2></div><Link href="/workspace"><Button variant="outline" className="w-fit rounded-full border-purple-200 hover:bg-purple-50 hover:text-purple-700">{tr("See the workspace")} <ArrowRight className="ml-2 h-4 w-4 text-purple-600" /></Button></Link></div><div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4"><FeatureCard icon={BrainCircuit} title={tr("Learn practical AI")} body={tr("Short courses, live classes, and a learning assistant that keeps the next step grounded.")} tone="blue" /><FeatureCard icon={MessageCircle} title={tr("Build in public")} body={tr("Ask better questions, share useful discoveries, and find people working through similar problems.")} tone="indigo" /><FeatureCard icon={Wrench} title={tr("Improve the system")} body={tr("Assess your business, track the basics, and turn scattered work into a clearer operating rhythm.")} tone="sky" /><FeatureCard icon={Compass} title={tr("Explore transparently")} body={tr("Follow utility machines opportunity research with clear assumptions, risks, and approval-based workflows.")} tone="emerald" /></div></section>
+      <section id="membership" className="bg-gradient-to-br from-[#1b0a38] via-[#2d125e] to-[#6b21a8] py-20 text-white"><div className="mx-auto max-w-7xl px-5 lg:px-8"><div className="max-w-2xl"><SectionEyebrow>{tr("Membership, your way")}</SectionEyebrow><h2 className="text-4xl font-semibold tracking-[-0.04em]">{tr("Start where you are. Grow when it is useful.")}</h2><p className="mt-4 leading-7 text-purple-100">{tr("Plans are configurable by Rox Technologies. Members can pay securely through hosted Paystack checkout.")}</p></div><div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">{ensureAllPlans(preview?.plans || []).map((plan: any) => { const slug = (plan.slug || "").toLowerCase(); const isLifetime = slug === "lifetime"; const isPro = slug === "pro" || slug === "core"; const isStandard = slug === "standard"; return <div key={plan.id} className={`rounded-2xl border p-5 ${isLifetime ? "border-amber-300 bg-gradient-to-b from-[#230b47] via-[#170733] to-slate-950 ring-2 ring-amber-400/50 shadow-2xl" : isPro ? "border-amber-400/50 bg-slate-950/80 ring-1 ring-amber-400/30" : isStandard ? "border-purple-300 bg-white/10 ring-2 ring-purple-400/30" : "border-white/10 bg-white/5"}`}><div className="flex items-start justify-between gap-2"><div><div className="flex items-center gap-2 font-semibold"><span>{plan.name}</span><MembershipTierBadge tier={plan.slug} /></div><div className="mt-1 text-sm text-purple-100">{plan.subtitle}</div></div>{isLifetime ? <Badge className="border-0 bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-bold">{tr("All Access")}</Badge> : isStandard ? <Badge className="border-0 bg-purple-600 text-white font-bold">{tr("Recommended")}</Badge> : isPro ? <Badge className="border-0 bg-amber-400/20 text-amber-300 font-bold">VIP</Badge> : null}</div><div className="mt-6 text-2xl font-semibold">{plan.priceMonthly === 0 ? tr("Free") : formatNgn(plan.priceMonthly)}{isLifetime ? <span className="text-sm font-normal text-amber-200"> {tr("one-time · for life")}</span> : plan.priceMonthly > 0 && <span className="text-sm font-normal text-purple-100"> {tr("/ mo")}</span>}</div><ul className="mt-5 space-y-3 text-sm text-purple-50">{JSON.parse(plan.entitlements || "[]").slice(0, 5).map((item: string) => <li key={item} className="flex gap-2"><Check className={`mt-0.5 h-4 w-4 shrink-0 ${isLifetime || isPro ? "text-amber-400" : isStandard ? "text-purple-300" : "text-sky-300"}`} />{item}</li>)}</ul><Link href="/workspace?tab=membership"><Button className={`mt-7 w-full rounded-full font-bold ${isLifetime ? "bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-400 hover:from-amber-500 hover:to-yellow-500 text-slate-950" : isPro ? "bg-amber-400 hover:bg-amber-500 text-slate-950" : isStandard ? "bg-purple-600 hover:bg-purple-700 text-white" : "border border-white/15 bg-white/10 text-white hover:bg-white/20"}`}>{isLifetime ? tr("Get Lifetime Access") : isPro ? tr("Choose Pro") : isStandard ? tr("Choose Standard") : tr("Start Free")}</Button></Link></div>; })}</div></div></section>
       
       {/* Community News Blog Showcase on Landing */}
       <section className="mx-auto max-w-7xl px-5 py-16 lg:px-8 border-t border-purple-100/70">
@@ -401,7 +405,7 @@ function Landing({ preview }: { preview: any }) {
       <section className="mx-auto max-w-7xl px-5 py-8 lg:px-8 border-t border-purple-100/70">
         <AdvertBoard mode="dashboard" />
       </section>
-      <section className="mx-auto max-w-7xl px-5 py-20 lg:px-8"><div className="rounded-[30px] border border-purple-900/60 bg-[#160731] px-7 py-10 text-white sm:px-12 sm:py-14"><div className="grid items-center gap-8 lg:grid-cols-[1fr_auto]"><div><div className="text-sm font-medium text-purple-200">Your next useful move is waiting.</div><h2 className="mt-3 max-w-2xl text-4xl font-semibold tracking-[-0.04em]">Build with more clarity, community, and courage.</h2></div><Button size="lg" className="h-12 rounded-full bg-white px-7 text-[#160731] hover:bg-purple-50 font-medium" onClick={() => startSignUp()}>Own a Techperty <ArrowRight className="ml-2 h-4 w-4" /></Button></div></div></section>
+      <section className="mx-auto max-w-7xl px-5 py-20 lg:px-8"><div className="rounded-[30px] border border-purple-900/60 bg-[#160731] px-7 py-10 text-white sm:px-12 sm:py-14"><div className="grid items-center gap-8 lg:grid-cols-[1fr_auto]"><div><div className="text-sm font-medium text-purple-200">{tr("Your next useful move is waiting.")}</div><h2 className="mt-3 max-w-2xl text-4xl font-semibold tracking-[-0.04em]">{tr("Build with more clarity, community, and courage.")}</h2></div><Button size="lg" className="h-12 rounded-full bg-white px-7 text-[#160731] hover:bg-purple-50 font-medium" onClick={() => startSignUp()}>{tr("Own a Techperty")} <ArrowRight className="ml-2 h-4 w-4" /></Button></div></div></section>
     </main>
     <div className="relative z-10 mx-auto max-w-7xl px-5 pt-4 pb-8 lg:px-8">
       <CharityDonationBox onOpenDonation={() => setShowLandingDonation(true)} />
@@ -412,7 +416,7 @@ function Landing({ preview }: { preview: any }) {
         <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-xs text-slate-500">
           <span>© 2026 Rox Technologies Limited</span>
           <span>·</span>
-          <span>Learn · Build · Connect</span>
+          <span>{tr("Learn · Build · Connect")}</span>
           <span>·</span>
           <button
             type="button"
@@ -420,7 +424,7 @@ function Landing({ preview }: { preview: any }) {
             className="flex items-center gap-1.5 text-slate-500 hover:text-rose-600 transition cursor-pointer"
           >
             <Heart className="h-3.5 w-3.5 text-rose-500 fill-current" />
-            EMpower
+            {tr("EMpower")}
           </button>
         </div>
       </div>
@@ -434,12 +438,14 @@ function MiniMetric({ value, label, tone }: { value: string; label: string; tone
 }
 
 function FeatureCard({ icon: Icon, title, body, tone }: { icon: any; title: string; body: string; tone: string }) {
+  const { tr } = useLanguage();
   const tones: Record<string, string> = { blue: "bg-purple-50 text-purple-700", indigo: "bg-purple-50 text-purple-700", sky: "bg-purple-50 text-purple-700", emerald: "bg-purple-50 text-purple-700" };
-  return <div className="group rounded-2xl border border-slate-200/80 bg-white p-6 transition hover:-translate-y-0.5 hover:border-purple-300"><div className={`flex h-11 w-11 items-center justify-center rounded-xl ${tones[tone] || "bg-purple-50 text-purple-700"}`}><Icon className="h-5 w-5" /></div><h3 className="mt-6 text-lg font-semibold text-slate-950">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-500">{body}</p><div className="mt-6 flex items-center text-sm font-medium text-purple-700 opacity-0 transition group-hover:opacity-100">Explore <ArrowRight className="ml-2 h-4 w-4" /></div></div>;
+  return <div className="group rounded-2xl border border-slate-200/80 bg-white p-6 transition hover:-translate-y-0.5 hover:border-purple-300"><div className={`flex h-11 w-11 items-center justify-center rounded-xl ${tones[tone] || "bg-purple-50 text-purple-700"}`}><Icon className="h-5 w-5" /></div><h3 className="mt-6 text-lg font-semibold text-slate-950">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-500">{body}</p><div className="mt-6 flex items-center text-sm font-medium text-purple-700 opacity-0 transition group-hover:opacity-100">{tr("Explore")} <ArrowRight className="ml-2 h-4 w-4" /></div></div>;
 }
 
 function Workspace({ preview }: { preview: any }) {
   const { user, isAuthenticated, logout } = useAuth();
+  const { tr } = useLanguage();
   const [, setLocation] = useLocation();
   const [active, setActive] = useState<string>(() => {
     if (typeof window !== "undefined") {
@@ -730,7 +736,7 @@ function Workspace({ preview }: { preview: any }) {
                           isChildActive ? "text-purple-700" : "text-slate-400 group-hover/parent:text-slate-700"
                         }`}
                       />
-                      <span className="truncate">{group.label}</span>
+                      <span className="truncate">{tr(group.label)}</span>
                     </div>
 
                     <button
@@ -772,7 +778,7 @@ function Workspace({ preview }: { preview: any }) {
                                 isSubActive ? "text-white" : "text-slate-400 group-hover/sub:text-slate-700"
                               }`}
                             />
-                            <span className="truncate flex-1">{sub.label}</span>
+                            <span className="truncate flex-1">{tr(sub.label)}</span>
                             {sub.id === "machines" && !isPaidTier && (
                               <Lock className="h-3 w-3 shrink-0 opacity-60" />
                             )}
@@ -790,10 +796,10 @@ function Workspace({ preview }: { preview: any }) {
           {demoMode ? (
             <div className="space-y-2">
               <Button onClick={() => startSignUp()} className="w-full rounded-xl bg-[#160731] font-medium text-white hover:bg-purple-900">
-                Own a Techperty
+                {tr("Own a Techperty")}
               </Button>
               <Button variant="outline" onClick={() => startLogin()} className="w-full rounded-xl border-slate-200 text-xs hover:bg-slate-50 hover:text-slate-950">
-                Sign in to account
+                {tr("Sign in to account")}
               </Button>
             </div>
           ) : (
@@ -801,7 +807,7 @@ function Workspace({ preview }: { preview: any }) {
               {user?.role === "admin" && (
                 <Link href="/admin">
                   <Button variant="outline" className="w-full justify-start rounded-xl border-slate-200 text-xs text-slate-700 hover:border-purple-300 hover:bg-purple-50/50 hover:text-purple-800 font-medium">
-                    <ShieldCheck className="mr-2 h-3.5 w-3.5 text-purple-600" /> Admin Hub
+                    <ShieldCheck className="mr-2 h-3.5 w-3.5 text-purple-600" /> {tr("Admin Hub")}
                   </Button>
                 </Link>
               )}
@@ -809,7 +815,7 @@ function Workspace({ preview }: { preview: any }) {
                 <button
                   type="button"
                   onClick={() => setShowProfile(true)}
-                  title="Profile & settings"
+                  title={tr("Profile & settings")}
                   className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
                 >
                   <Avatar className="h-8 w-8 shrink-0 border border-slate-200">
@@ -821,7 +827,7 @@ function Workspace({ preview }: { preview: any }) {
                       <span className="truncate text-xs font-medium text-slate-900">{displayUser?.name || "Techperty member"}</span>
                       <MembershipTierBadge tier={displayUser?.membershipTier} className="text-xs py-0.5 px-2 shrink-0" />
                     </div>
-                    <div className="truncate text-xs text-slate-400">Profile & settings</div>
+                    <div className="truncate text-xs text-slate-400">{tr("Profile & settings")}</div>
                   </div>
                 </button>
                 <button
@@ -864,19 +870,20 @@ function Workspace({ preview }: { preview: any }) {
 
             {active !== "overview" && currentTabLabel && (
               <span className="text-sm font-semibold text-slate-900 truncate">
-                {currentTabLabel}
+                {tr(currentTabLabel)}
               </span>
             )}
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <LanguageToggle compact />
             {demoMode && (
               <>
                 <Button variant="ghost" size="sm" className="hidden text-xs text-slate-700 sm:inline-flex hover:text-purple-700 hover:bg-purple-50" onClick={() => startLogin()}>
-                  Sign in
+                  {tr("Sign in")}
                 </Button>
                 <Button size="sm" className="hidden sm:inline-flex rounded-full px-3.5 text-xs bg-[#160731] hover:bg-purple-900 text-white font-medium" onClick={() => startSignUp()}>
-                  Sign up
+                  {tr("Sign up")}
                 </Button>
               </>
             )}
@@ -969,7 +976,7 @@ function Workspace({ preview }: { preview: any }) {
   )
 )}
 {active === "profile" && <ComprehensiveMemberProfile user={displayUser} profile={profile} subscription={member?.subscription} invalidate={invalidate} />}
-{active === "rewards" && <RewardsPlatform demoMode={demoMode} invalidate={invalidate} user={displayUser} />}{(active === "contact" || active === "growth") && <ContactAdmin user={displayUser} demoMode={demoMode} />}{showProfile && <ComprehensiveMemberProfile user={displayUser} profile={profile} subscription={member?.subscription} onClose={() => setShowProfile(false)} invalidate={invalidate} isModal={true} />}{!hideDonation && <CharityDonationBox onOpenDonation={() => setShowDonation(true)} className="mt-10" />}<footer className="mt-6 pt-6 border-t border-slate-200/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400"><div>© 2026 Rox Technologies Limited · Learn · Build · Connect</div>{!hideDonation && <button type="button" onClick={() => setShowDonation(true)} className="flex items-center gap-1.5 text-slate-400 hover:text-rose-600 transition cursor-pointer"><Heart className="h-3.5 w-3.5 text-rose-500 fill-current" />EMpower</button>}</footer></main></div>
+{active === "rewards" && <RewardsPlatform demoMode={demoMode} invalidate={invalidate} user={displayUser} />}{(active === "contact" || active === "growth") && <ContactAdmin user={displayUser} demoMode={demoMode} />}{showProfile && <ComprehensiveMemberProfile user={displayUser} profile={profile} subscription={member?.subscription} onClose={() => setShowProfile(false)} invalidate={invalidate} isModal={true} />}{!hideDonation && <CharityDonationBox onOpenDonation={() => setShowDonation(true)} className="mt-10" />}<footer className="mt-6 pt-6 border-t border-slate-200/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400"><div>© 2026 Rox Technologies Limited · {tr("Learn · Build · Connect")}</div>{!hideDonation && <button type="button" onClick={() => setShowDonation(true)} className="flex items-center gap-1.5 text-slate-400 hover:text-rose-600 transition cursor-pointer"><Heart className="h-3.5 w-3.5 text-rose-500 fill-current" />{tr("EMpower")}</button>}</footer></main></div>
       <TechpertyPassport
         user={displayUser}
         points={points}
@@ -999,6 +1006,7 @@ function Overview({
   onOpenDonation?: () => void;
   onOpenPassport?: () => void;
 }) {
+  const { tr } = useLanguage();
   const { member, courses, classes, posts, opportunities, points: initialPoints, demoMode, user } = data;
   const profilePct = member?.profile?.completionPct ?? (demoMode ? 68 : 20);
   const featuredCourse = courses[0];
@@ -1138,33 +1146,33 @@ function Overview({
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard
           icon={Award}
-          label="Points"
+          label={tr("Points")}
           value={points.toLocaleString()}
-          detail={`${currentStreak}d streak · ${annualPoints.toLocaleString()}/${annualCeiling.toLocaleString()} cap`}
+          detail={`${currentStreak}${tr("d streak")} · ${annualPoints.toLocaleString()}/${annualCeiling.toLocaleString()}`}
           tone="amber"
           onClick={() => onNavigate("rewards")}
         />
         <StatCard
           icon={BookOpen}
-          label="Learning"
+          label={tr("Learning")}
           value={demoMode ? "64%" : `${member?.enrollments?.[0]?.enrollment?.progressPct ?? 0}%`}
-          detail={featuredCourse?.title || "Active courses"}
+          detail={featuredCourse?.title || tr("Active courses")}
           tone="purple"
           onClick={() => onNavigate("learn")}
         />
         <StatCard
           icon={Compass}
-          label="Opportunities"
-          value="5+ Active"
-          detail="Radar & Tools Update"
+          label={tr("Opportunities")}
+          value="5+"
+          detail={tr("Radar & Tools Update")}
           tone="emerald"
           onClick={() => onNavigate("opportunities")}
         />
         <StatCard
           icon={CalendarDays}
-          label="Next class"
-          value={classes[0] ? dateLabel(classes[0].startsAt) : "Open"}
-          detail={classes[0]?.title || "Browse schedule"}
+          label={tr("Next class")}
+          value={classes[0] ? dateLabel(classes[0].startsAt) : tr("Open")}
+          detail={classes[0]?.title || tr("Browse schedule")}
           tone="sky"
           onClick={() => onNavigate("classes")}
         />
@@ -1182,10 +1190,10 @@ function Overview({
             <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
               <div>
                 <h3 className="text-base font-semibold tracking-tight text-slate-950">
-                  Recommended courses
+                  {tr("Recommended courses")}
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Practical lessons to sharpen your next move
+                  {tr("Practical lessons to sharpen your next move")}
                 </p>
               </div>
               <button
@@ -1193,7 +1201,7 @@ function Overview({
                 onClick={() => onNavigate("learn")}
                 className="inline-flex items-center gap-1 text-xs font-medium text-purple-700 hover:text-purple-900 transition cursor-pointer shrink-0"
               >
-                View all <ArrowRight className="h-3.5 w-3.5" />
+                {tr("View all")} <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </div>
             <div className="pt-1 space-y-1">
@@ -1240,10 +1248,10 @@ function Overview({
             <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
               <div>
                 <h3 className="text-base font-semibold tracking-tight text-slate-950">
-                  Community pulse
+                  {tr("Community pulse")}
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Recent builder conversations
+                  {tr("Recent builder conversations")}
                 </p>
               </div>
               <button
@@ -1251,7 +1259,7 @@ function Overview({
                 onClick={() => onNavigate("community")}
                 className="inline-flex items-center gap-1 text-xs font-medium text-purple-700 hover:text-purple-900 transition cursor-pointer shrink-0"
               >
-                Open forum <ArrowRight className="h-3.5 w-3.5" />
+                {tr("Open forum")} <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </div>
             <div className="pt-1 space-y-1">
@@ -1271,7 +1279,7 @@ function Overview({
                         {post.title}
                       </div>
                       <div className="mt-0.5 text-xs text-slate-500">
-                        {post.channel} · {post.likesCount} reactions
+                        {post.channel} · {post.likesCount} {tr("reactions")}
                       </div>
                     </div>
                   </div>
@@ -1287,11 +1295,12 @@ function Overview({
           {/* Unified Explore Directory */}
           <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
             <h3 className="text-base font-semibold tracking-tight text-slate-950 pb-3 border-b border-slate-100">
-              Explore
+              {tr("Explore")}
             </h3>
             <div className="pt-1 space-y-0.5">
               {[
                 { id: "opportunities", label: "Opportunity Radar", desc: "Grants, jobs & capital", icon: Compass, tint: "bg-emerald-500/10 text-emerald-700" },
+                { id: "momentum-challenge", label: "Momentum Challenge", desc: "Earn up to +150 pts", icon: Flame, tint: "bg-purple-500/10 text-purple-700" },
                 { id: "tools-update", label: "Tools Update", desc: "Deals & software perks", icon: Sparkles, tint: "bg-purple-500/10 text-purple-700" },
                 { id: "missions", label: "Daily Missions", desc: "Earn up to +150 pts", icon: Target, tint: "bg-amber-500/10 text-amber-700" },
                 { id: "partners", label: "Partner Perks", desc: "Cloud, fiber & co-working", icon: Building2, tint: "bg-sky-500/10 text-sky-700" },
@@ -1313,9 +1322,9 @@ function Overview({
                       </div>
                       <div className="min-w-0">
                         <div className="text-sm font-medium text-slate-900 group-hover:text-purple-800 transition-colors truncate">
-                          {item.label}
+                          {tr(item.label)}
                         </div>
-                        <div className="text-xs text-slate-500 truncate">{item.desc}</div>
+                        <div className="text-xs text-slate-500 truncate">{tr(item.desc)}</div>
                       </div>
                     </div>
                     <ChevronRight className="h-4 w-4 text-slate-300 group-hover:text-purple-600 shrink-0 transition-colors" />
@@ -1329,8 +1338,8 @@ function Overview({
           <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-base font-semibold tracking-tight text-slate-950">Profile</h3>
-                <p className="text-xs text-slate-500 mt-0.5">Better context, better matches</p>
+                <h3 className="text-base font-semibold tracking-tight text-slate-950">{tr("Profile")}</h3>
+                <p className="text-xs text-slate-500 mt-0.5">{tr("Better context, better matches")}</p>
               </div>
               <span className="text-lg font-semibold text-purple-700 tabular-nums">{profilePct}%</span>
             </div>
@@ -1341,7 +1350,7 @@ function Overview({
               className="mt-5 w-full rounded-xl border-slate-200 text-xs font-semibold text-slate-800 hover:border-purple-300 hover:bg-purple-50 hover:text-purple-800 cursor-pointer"
               onClick={() => onNavigate("profile")}
             >
-              Edit member profile <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+              {tr("Edit member profile")} <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
             </Button>
           </div>
 
@@ -1350,14 +1359,14 @@ function Overview({
             <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
               <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
                 <h3 className="text-base font-semibold tracking-tight text-slate-950">
-                  Recent points
+                  {tr("Recent points")}
                 </h3>
                 <button
                   type="button"
                   onClick={() => onNavigate("rewards")}
                   className="inline-flex items-center gap-1 text-xs font-medium text-purple-700 hover:text-purple-900 transition cursor-pointer"
                 >
-                  Ledger <ArrowRight className="h-3.5 w-3.5" />
+                  {tr("Ledger")} <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
               <div className="divide-y divide-slate-100">

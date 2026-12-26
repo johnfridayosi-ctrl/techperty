@@ -2,6 +2,7 @@
 
 import { Heart, ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export function CharityDonationBox({
   onOpenDonation,
@@ -10,6 +11,7 @@ export function CharityDonationBox({
   onOpenDonation: () => void;
   className?: string;
 }) {
+  const { tr } = useLanguage();
   return (
     <div
       className={`relative overflow-hidden rounded-2xl border border-rose-200/90 bg-gradient-to-r from-rose-50/70 via-white to-amber-50/50 p-4 sm:p-5 shadow-sm transition-all hover:shadow-md ${className}`}
@@ -26,14 +28,14 @@ export function CharityDonationBox({
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-bold text-slate-900 tracking-tight">
-                Sponsor Community Tech Access
+                {tr("Sponsor Community Tech Access")}
               </span>
               <Badge className="border-0 bg-rose-100/90 text-rose-800 text-xs font-semibold py-0.5 px-2.5">
-                100% Transparent Impact
+                {tr("100% Transparent Impact")}
               </Badge>
             </div>
             <p className="text-xs text-slate-500 leading-relaxed max-w-xl">
-              Empower underrepresented youth, developer laptops & community solar initiatives. Any donation amount at all is welcomed.
+              {tr("Empower underrepresented youth, developer laptops & community solar initiatives. Any donation amount at all is welcomed.")}
             </p>
           </div>
         </div>
@@ -49,7 +51,7 @@ export function CharityDonationBox({
             <span className="absolute inset-0 w-1/2 h-full bg-white/20 skew-x-12 -translate-x-full group-hover:translate-x-[300%] transition-transform duration-1000 ease-out pointer-events-none" />
 
             <Heart className="h-3.5 w-3.5 fill-current text-white animate-bounce group-hover:scale-125 transition-transform" />
-            <span>EMpower</span>
+            <span>{tr("EMpower")}</span>
             <ArrowRight className="h-3 w-3 opacity-80 group-hover:translate-x-1 transition-transform" />
           </button>
         </div>

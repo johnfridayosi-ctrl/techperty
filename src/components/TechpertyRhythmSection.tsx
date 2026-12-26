@@ -10,6 +10,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { Link } from "wouter";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface RhythmStep {
   number: string;
@@ -70,6 +71,7 @@ const RHYTHM_STEPS: RhythmStep[] = [
 ];
 
 export function TechpertyRhythmSection() {
+  const { tr } = useLanguage();
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -95,12 +97,12 @@ export function TechpertyRhythmSection() {
         <div className="max-w-3xl">
           <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-purple-700">
             <span className="h-1.5 w-1.5 rounded-full bg-purple-600" />
-            <span>The Techperty Rhythm</span>
+            <span>{tr("The Techperty Rhythm")}</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.035em] text-slate-950 leading-tight">
-            You don’t have to build alone.{" "}
+            {tr("You don’t have to build alone.")}{" "}
             <span className="text-slate-500 font-normal">
-              Follow the cycle that turns scattered ideas into compounding systems.
+              {tr("Follow the cycle that turns scattered ideas into compounding systems.")}
             </span>
           </h2>
         </div>
@@ -191,13 +193,13 @@ export function TechpertyRhythmSection() {
                 <div className="flex h-[136px] w-[136px] flex-col items-center justify-center rounded-full bg-[#160731] p-4 text-center text-white border border-purple-900/60">
                   <RefreshCw className="h-4 w-4 text-purple-300 mb-1.5" />
                   <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-purple-300">
-                    Compounding
+                    {tr("Compounding")}
                   </div>
                   <div className="mt-0.5 text-sm font-semibold tracking-tight text-white">
-                    {activeStep.number} · {activeStep.title}
+                    {activeStep.number} · {tr(activeStep.title)}
                   </div>
                   <div className="mt-1 text-[10px] text-purple-200/80 line-clamp-1">
-                    {activeStep.platformFeature}
+                    {tr(activeStep.platformFeature)}
                   </div>
                 </div>
               </div>
@@ -237,7 +239,7 @@ export function TechpertyRhythmSection() {
                       </span>
                     </div>
                     <span className="mt-0.5 text-xs font-semibold text-slate-950">
-                      {step.title}
+                      {tr(step.title)}
                     </span>
                   </button>
                 );
@@ -283,11 +285,11 @@ export function TechpertyRhythmSection() {
                     </div>
 
                     <h3 className="mt-3 text-xl font-semibold tracking-tight text-slate-950">
-                      {step.title}
+                      {tr(step.title)}
                     </h3>
 
                     <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                      {step.description}
+                      {tr(step.description)}
                     </p>
                   </div>
 
@@ -300,10 +302,10 @@ export function TechpertyRhythmSection() {
                     >
                       <div className="min-w-0">
                         <div className="text-xs font-semibold text-purple-700 group-hover/link:text-purple-900 truncate">
-                          {step.platformFeature}
+                          {tr(step.platformFeature)}
                         </div>
                         <div className="text-[11px] text-slate-500 truncate">
-                          {step.platformDetail}
+                          {tr(step.platformDetail)}
                         </div>
                       </div>
                       <ArrowRight className="h-3.5 w-3.5 text-slate-400 group-hover/link:text-purple-700 group-hover/link:translate-x-0.5 transition shrink-0" />

@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface CommunityNewsSectionProps {
   user?: any;
@@ -46,6 +47,7 @@ export function CommunityNewsSection({
   className = "",
   compact = false,
 }: CommunityNewsSectionProps) {
+  const { tr } = useLanguage();
   const [selectedArticle, setSelectedArticle] = useState<Announcement | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -132,10 +134,10 @@ export function CommunityNewsSection({
           <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
             <div>
               <h3 className="text-base font-semibold tracking-tight text-slate-950">
-                Latest updates
+                {tr("Latest updates")}
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Official broadcasts and ecosystem stories
+                {tr("Official broadcasts and ecosystem stories")}
               </p>
             </div>
             {onNavigate && (
@@ -144,7 +146,7 @@ export function CommunityNewsSection({
                 onClick={() => onNavigate("notifications")}
                 className="inline-flex items-center gap-1 text-xs font-medium text-purple-700 hover:text-purple-900 transition cursor-pointer shrink-0"
               >
-                View all <ArrowRight className="h-3.5 w-3.5" />
+                {tr("View all")} <ArrowRight className="h-3.5 w-3.5" />
               </button>
             )}
           </div>
@@ -196,13 +198,13 @@ export function CommunityNewsSection({
             <div>
               <div className="inline-flex items-center gap-2 rounded-full border border-purple-200 bg-purple-50/70 px-3 py-1 text-xs font-semibold text-purple-900 shadow-xs mb-2">
                 <Newspaper className="h-3.5 w-3.5 text-purple-700" />
-                <span>Community News & Blog</span>
+                <span>{tr("Community News & Blog")}</span>
               </div>
               <h2 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
-                Community News
+                {tr("Community News")}
               </h2>
               <p className="mt-1 max-w-2xl text-sm text-slate-500">
-                Practical technology insights, ecosystem roadmap, founder spotlights, and official broadcasts.
+                {tr("Practical technology insights, ecosystem roadmap, founder spotlights, and official broadcasts.")}
               </p>
             </div>
 

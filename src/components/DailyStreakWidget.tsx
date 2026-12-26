@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { playDailyClaimSound } from "@/lib/sounds";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export interface DayProgress {
   day: string;
@@ -66,6 +67,7 @@ export function FancyLiveDailyStreakButton({
   className = "",
   onNavigate,
 }: DailyStreakWidgetProps) {
+  const { tr } = useLanguage();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [celebrating, setCelebrating] = useState(false);
 
@@ -181,7 +183,7 @@ export function FancyLiveDailyStreakButton({
         className={`group inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition hover:border-purple-300 hover:text-purple-800 cursor-pointer ${className}`}
       >
         <Flame className="h-3.5 w-3.5 text-purple-600 shrink-0" />
-        <span>{currentStreak}d streak</span>
+        <span>{currentStreak}{tr("d streak")}</span>
         {canClaimDaily && (
           <span className="rounded-full bg-purple-50 px-2 py-0.5 text-[11px] font-semibold text-purple-700">
             +5

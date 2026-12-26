@@ -14,6 +14,7 @@ import {
   Play,
 } from "lucide-react";
 import { Link } from "wouter";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 function isSafeHref(url?: string): boolean {
   if (!url) return false;
@@ -34,6 +35,7 @@ export function EventsBoard({
   className?: string;
   onNavigate?: (tab: string) => void;
 }) {
+  const { tr } = useLanguage();
   const eventsQuery = trpc.events.list.useQuery();
   const clickMutation = trpc.events.click.useMutation();
 
@@ -98,10 +100,10 @@ export function EventsBoard({
         className={`rounded-2xl border border-slate-200/80 bg-white p-6 text-center ${className}`}
       >
         <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-          Events Board
+          {tr("Events Board")}
         </div>
         <p className="mt-2 text-sm text-slate-500">
-          No active event flyers at the moment. Check back soon.
+          {tr("No active event flyers at the moment. Check back soon.")}
         </p>
       </div>
     );
@@ -118,7 +120,7 @@ export function EventsBoard({
         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
       />
       <div className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-slate-950/75 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-xs">
-        <span>Open link</span>
+        <span>{tr("Open link")}</span>
         {isInternal ? <ArrowRight className="h-3 w-3" /> : <ExternalLink className="h-3 w-3" />}
       </div>
     </div>
@@ -140,7 +142,7 @@ export function EventsBoard({
             <span className="relative inline-flex rounded-full h-2 w-2 bg-purple-600" />
           </span>
           <span className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-700 truncate">
-            Events Board
+            {tr("Events Board")}
           </span>
           <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 tabular-nums shrink-0">
             {safeIndex + 1} / {total}

@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { MembershipTierBadge } from "@/components/MembershipTierBadge";
 import { FancyLiveDailyStreakButton } from "@/components/DailyStreakWidget";
 import { RoxIdBadge } from "@/components/RoxIdBadge";
+import { useLanguage } from "@/contexts/LanguageContext";
 import {
   ArrowRight,
   CreditCard,
@@ -45,6 +46,7 @@ export function PersonalWelcomeCentre({
   weekTracker,
   chiefSeat,
 }: PersonalWelcomeCentreProps) {
+  const { tr } = useLanguage();
   const membershipId = useMemo(() => {
     if (user?.id) {
       const num =
@@ -80,17 +82,17 @@ export function PersonalWelcomeCentre({
           )}
           {demoMode && (
             <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-600">
-              Preview
+              {tr("Preview")}
             </span>
           )}
         </div>
 
         <div>
           <h1 className="text-2xl sm:text-[28px] font-semibold tracking-[-0.025em] text-slate-950 leading-tight">
-            Good to see you, {firstName}
+            {tr("Good to see you")}, {firstName}
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Learning, opportunities, and community activity at a glance.
+            {tr("Learning, opportunities, and community activity at a glance.")}
           </p>
         </div>
       </div>
@@ -105,7 +107,7 @@ export function PersonalWelcomeCentre({
             className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 hover:bg-amber-100/80 px-4 py-2 text-xs font-semibold text-amber-900 transition cursor-pointer disabled:opacity-60"
           >
             <Flame className="h-3.5 w-3.5 text-amber-600" />
-            <span>{isClaimingDaily ? "Checking in…" : "Daily check-in · +5 pts"}</span>
+            <span>{isClaimingDaily ? tr("Checking in…") : tr("Daily check-in · +5 pts")}</span>
           </button>
         ) : (
           <FancyLiveDailyStreakButton
@@ -127,7 +129,7 @@ export function PersonalWelcomeCentre({
           className="group inline-flex items-center gap-2 rounded-full bg-[#160731] hover:bg-purple-900 px-4 py-2 text-xs font-semibold text-white transition cursor-pointer"
         >
           <CreditCard className="h-3.5 w-3.5 text-purple-200" />
-          <span>Receive smart card</span>
+          <span>{tr("Receive smart card")}</span>
           <ArrowRight className="h-3 w-3 text-purple-200 transition-transform group-hover:translate-x-0.5" />
         </button>
       </div>
