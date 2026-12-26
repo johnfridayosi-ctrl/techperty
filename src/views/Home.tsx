@@ -11,7 +11,6 @@ import { AdvertBoard, ToolsUpdatePage } from "@/components/AdvertBoard";
 import { EventsBoard } from "@/components/EventsBoard";
 import { MomentumCoachChallenge } from "@/components/MomentumCoachChallenge";
 import { PoolCountdownTimer } from "@/components/PoolCountdownTimer";
-import { LanguageToggle } from "@/components/LanguageToggle";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { TechpertyRhythmSection } from "@/components/TechpertyRhythmSection";
 import { PhysicalMembershipCardWidget } from "@/components/PhysicalMembershipCardWidget";
@@ -341,7 +340,6 @@ function Landing({ preview }: { preview: any }) {
       <Brand />
       <nav className="hidden items-center gap-7 text-sm text-slate-600 md:flex"><a href="#how-it-works" className="transition hover:text-purple-700">{tr("How it works")}</a><a href="#paths" className="transition hover:text-purple-700">{tr("Learning paths")}</a><a href="#membership" className="transition hover:text-purple-700">{tr("Membership")}</a></nav>
       <div className="flex items-center gap-2">
-        <LanguageToggle compact />
         {user ? (
           <div className="flex items-center gap-2">
             {user.role === "admin" && (
@@ -876,7 +874,6 @@ function Workspace({ preview }: { preview: any }) {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <LanguageToggle compact />
             {demoMode && (
               <>
                 <Button variant="ghost" size="sm" className="hidden text-xs text-slate-700 sm:inline-flex hover:text-purple-700 hover:bg-purple-50" onClick={() => startLogin()}>
