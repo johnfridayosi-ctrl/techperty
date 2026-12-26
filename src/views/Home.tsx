@@ -10,6 +10,7 @@ import { CharityDonationBox } from "@/components/CharityDonationBox";
 import { AdvertBoard, ToolsUpdatePage } from "@/components/AdvertBoard";
 import { EventsBoard } from "@/components/EventsBoard";
 import { MomentumCoachChallenge } from "@/components/MomentumCoachChallenge";
+import { PoolCountdownTimer } from "@/components/PoolCountdownTimer";
 import { TechpertyRhythmSection } from "@/components/TechpertyRhythmSection";
 import { PhysicalMembershipCardWidget } from "@/components/PhysicalMembershipCardWidget";
 import { CommunityNewsSection } from "@/components/CommunityNewsSection";
@@ -369,10 +370,7 @@ function Landing({ preview }: { preview: any }) {
         <div>
           <h1 className="max-w-3xl text-5xl font-semibold leading-[1.04] tracking-[-0.055em] text-slate-950 sm:text-6xl lg:text-[76px]">You don't have to build everything <span className="bg-gradient-to-r from-[#581c87] via-[#7c3aed] to-[#a855f7] bg-clip-text text-transparent">alone.</span></h1>
           <p className="mt-7 max-w-xl text-lg leading-8 text-slate-600">Join Africa’s premier community of founders mastering practical AI and co-owning the revenue-generating assets that power our future. We discover, learn, build, own and grow together.</p>
-          <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-purple-200/80 bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-purple-900">
-            <Clock className="h-3.5 w-3.5 text-purple-600 shrink-0" />
-            <span>Next utility asset co-ownership pool opens in 14 days</span>
-          </div>
+          <PoolCountdownTimer />
           <div className="mt-9 flex flex-col gap-3 sm:flex-row"><Button size="lg" className="h-12 rounded-full px-7 shadow-xl shadow-purple-200 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white font-medium" onClick={() => startSignUp()}>Start your Techperty journey <ArrowRight className="ml-2 h-4 w-4" /></Button><Link href="/workspace"><Button variant="outline" size="lg" className="h-12 rounded-full border-purple-200 bg-white px-7 hover:bg-purple-50 hover:text-purple-700">Explore the workspace <Play className="ml-2 h-4 w-4 fill-current text-purple-600" /></Button></Link></div>
           <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-500"><div className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-purple-600" /> Secure sign-in</div><div className="flex items-center gap-2"><Database className="h-4 w-4 text-purple-600" /> Real member workflows</div><div className="flex items-center gap-2"><CircleDollarSign className="h-4 w-4 text-purple-600" /> Secure Paystack billing</div></div>
         </div>
