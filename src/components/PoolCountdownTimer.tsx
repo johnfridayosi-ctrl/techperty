@@ -64,7 +64,7 @@ export function PoolCountdownTimer() {
   ];
 
   return (
-    <div className="mt-6 max-w-md rounded-2xl border border-purple-200/80 bg-white/95 p-3.5 sm:px-4 sm:py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+    <div className="mt-6 max-w-md overflow-visible rounded-2xl border border-purple-200/80 bg-white/95 p-3.5 sm:px-4 sm:py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
       <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
         <span className="relative flex h-2 w-2 shrink-0">
           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75" />
@@ -74,12 +74,64 @@ export function PoolCountdownTimer() {
         <span>{tr("Next utility asset co-ownership pool opens in")}</span>
       </div>
 
-      <div className="mt-2.5 grid grid-cols-4 gap-2">
+      <div className="mt-5 grid grid-cols-4 gap-2 overflow-visible">
         {units.map((u) => (
           <div
             key={u.label}
-            className="flex flex-col items-center justify-center rounded-xl border border-purple-100 bg-[#160731] px-2 py-2 text-white"
+            className="relative flex flex-col items-center justify-center rounded-xl border border-purple-100 bg-[#160731] px-2 py-2 text-white"
           >
+            {u.label === "Days" && (
+              <svg
+                viewBox="0 0 64 52"
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-5 -left-2 z-10 h-9 w-11 -rotate-12 drop-shadow-[0_2px_4px_rgba(15,23,42,0.35)]"
+              >
+                <defs>
+                  <linearGradient id="santa-cap-red" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#ef4444" />
+                    <stop offset="60%" stopColor="#dc2626" />
+                    <stop offset="100%" stopColor="#991b1b" />
+                  </linearGradient>
+                </defs>
+                {/* Red conical cap body drooping toward the right */}
+                <path
+                  d="M14 35 C16 18, 28 7, 41 11 C49 13, 53 19, 53 24 C46 21, 44 27, 47 35 Z"
+                  fill="url(#santa-cap-red)"
+                  stroke="#991b1b"
+                  strokeWidth="1.2"
+                  strokeLinejoin="round"
+                />
+                {/* Soft inner highlight */}
+                <path
+                  d="M21 31 C22 20, 29 13, 38 14"
+                  fill="none"
+                  stroke="#fca5a5"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  opacity="0.55"
+                />
+                {/* Fluffy white pom-pom */}
+                <circle
+                  cx="53.5"
+                  cy="24.5"
+                  r="5.5"
+                  fill="#ffffff"
+                  stroke="#e2e8f0"
+                  strokeWidth="1.2"
+                />
+                {/* Fluffy white fur brim */}
+                <rect
+                  x="9"
+                  y="32"
+                  width="42"
+                  height="11.5"
+                  rx="5.75"
+                  fill="#ffffff"
+                  stroke="#e2e8f0"
+                  strokeWidth="1.2"
+                />
+              </svg>
+            )}
             <span className="text-lg sm:text-xl font-bold tracking-tight tabular-nums leading-none">
               {u.value}
             </span>
