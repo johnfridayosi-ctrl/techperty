@@ -23,11 +23,13 @@ import {
   CircleDollarSign,
   Clock,
   Loader2,
+  Lock,
   RefreshCw,
   Search,
   Send,
   ShieldCheck,
   TrendingUp,
+  Unlock,
   Users,
   Wallet,
   Zap,
@@ -89,6 +91,10 @@ export function AdminCommunityPoolManagement() {
   const [tenorFilter, setTenorFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [processingBatch, setProcessingBatch] = useState(false);
+  const [isPoolOpen, setIsPoolOpen] = useState(false);
+  const [poolStatusUpdatedAt, setPoolStatusUpdatedAt] = useState<string | null>(null);
+  const [poolStatusUpdatedBy, setPoolStatusUpdatedBy] = useState<string | null>(null);
+  const [togglingPoolStatus, setTogglingPoolStatus] = useState(false);
 
   // Action modal state
   const [selectedPosition, setSelectedPosition] = useState<PoolInvestorPosition | null>(null);
@@ -110,6 +116,9 @@ export function AdminCommunityPoolManagement() {
       if (res.ok && json?.success) {
         setKpis(json.kpis || kpis);
         setContributions(json.contributions || []);
+        setIsPoolOpen(Boolean(json.isPoolOpen));
+        setPoolStatusUpdatedAt(json.poolStatusUpdatedAt || null);
+        setPoolStatusUpdatedBy(json.poolStatusUpdatedBy || null);
       } else {
         toast.error(json?.error || "Could not load community pool investors.");
       }
@@ -123,6 +132,36 @@ export function AdminCommunityPoolManagement() {
   useEffect(() => {
     loadInvestors();
   }, [statusFilter, tenorFilter]);
+
+  const handleTogglePoolStatus = async (nextOpen: boolean) => {
+    setTogglingPoolStatus(true);
+    try {
+      const res = await fetch("/api/community-pool", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "admin_set_pool_status",
+          isOpen: nextOpen,
+        }),
+      });
+      const json = await res.json().catch(() => null);
+      if (res.ok && json?.success) {
+        setIsPoolOpen(Boolean(json.isPoolOpen));
+        setPoolStatusUpdatedAt(json.updatedAt || new Date().toISOString());
+        setPoolStatusUpdatedBy(json.updatedByName || json.updatedByEmail || null);
+        window.dispatchEvent(new CustomEvent("community-pool-updated"));
+        toast.success(
+          json.message || (nextOpen ? "Community Pool opened for contributions." : "Community Pool frozen.")
+        );
+      } else {
+        toast.error(json?.error || "Could not update Community Pool status.");
+      }
+    } catch {
+      toast.error("Network error updating Community Pool status.");
+    } finally {
+      setTogglingPoolStatus(false);
+    }
+  };
 
   const handleBatchAutoPayout = async () => {
     setProcessingBatch(true);
@@ -259,6 +298,34 @@ export function AdminCommunityPoolManagement() {
         <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
+            size="sm"
+            disabled={togglingPoolStatus || loading}
+            onClick={() => handleTogglePoolStatus(!isPoolOpen)}
+            className={`rounded-xl text-xs font-bold shadow-xs cursor-pointer ${
+              isPoolOpen
+                ? "bg-amber-500 hover:bg-amber-600 text-slate-950"
+                : "bg-purple-700 hover:bg-purple-800 text-white"
+            }`}
+          >
+            {togglingPoolStatus ? (
+              <>
+                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                Updating Pool...
+              </>
+            ) : isPoolOpen ? (
+              <>
+                <Lock className="mr-1.5 h-3.5 w-3.5" />
+                Freeze Community Pool
+              </>
+            ) : (
+              <>
+                <Unlock className="mr-1.5 h-3.5 w-3.5" />
+                Open Community Pool
+              </>
+            )}
+          </Button>
+          <Button
+            type="button"
             variant="outline"
             size="sm"
             onClick={loadInvestors}
@@ -288,6 +355,66 @@ export function AdminCommunityPoolManagement() {
             )}
           </Button>
         </div>
+      </div>
+
+      {/* Pool Contribution Access Status Bar */}
+      <div
+        className={`rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+          isPoolOpen
+            ? "border-emerald-200 bg-emerald-50/70"
+            : "border-amber-300/90 bg-amber-50/80"
+        }`}
+      >
+        <div className="flex items-start gap-3">
+          <div
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+              isPoolOpen ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"
+            }`}
+          >
+            {isPoolOpen ? <Unlock className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
+          </div>
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm font-extrabold text-slate-900">
+                Pool Contribution Access: {isPoolOpen ? "OPEN (Live)" : "FROZEN (Paused)"}
+              </span>
+              <Badge
+                className={
+                  isPoolOpen
+                    ? "bg-emerald-600 text-white text-[11px] font-bold"
+                    : "bg-amber-200 text-amber-950 border-amber-300 text-[11px] font-bold"
+                }
+              >
+                {isPoolOpen ? "Accepting Contributions" : "New Deposits Blocked"}
+              </Badge>
+            </div>
+            <p className="mt-0.5 text-xs text-slate-600">
+              {isPoolOpen
+                ? "Members can currently contribute to the 9-month (12%) and 12-month (15%) Community Pool via Paystack."
+                : "New contributions are currently frozen for all members. Click 'Open Community Pool' above whenever you are ready to accept inflows."}
+              {poolStatusUpdatedAt && (
+                <span className="ml-1.5 text-slate-500">
+                  · Last updated {new Date(poolStatusUpdatedAt).toLocaleString()}
+                  {poolStatusUpdatedBy ? ` by ${poolStatusUpdatedBy}` : ""}
+                </span>
+              )}
+            </p>
+          </div>
+        </div>
+        <Button
+          type="button"
+          size="sm"
+          variant={isPoolOpen ? "outline" : "default"}
+          disabled={togglingPoolStatus || loading}
+          onClick={() => handleTogglePoolStatus(!isPoolOpen)}
+          className={`rounded-xl text-xs font-bold shrink-0 cursor-pointer ${
+            isPoolOpen
+              ? "border-amber-300 bg-white text-amber-900 hover:bg-amber-50"
+              : "bg-purple-700 hover:bg-purple-800 text-white"
+          }`}
+        >
+          {isPoolOpen ? "Freeze Pool Now" : "Open Pool at Will"}
+        </Button>
       </div>
 
       {/* KPI Cards */}

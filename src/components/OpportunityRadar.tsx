@@ -40,6 +40,7 @@ import {
   Handshake,
   Laptop,
   Layers,
+  Lock,
   Mail,
   MapPin,
   MessageCircle,
@@ -102,6 +103,9 @@ export function OpportunityRadar({
     }
     return "all";
   });
+
+  // Community Pool Live Open/Frozen Status (frozen by default until opened by Admin)
+  const [isPoolOpen, setIsPoolOpen] = useState(false);
 
   // Search & Filtering States
   const [searchQuery, setSearchQuery] = useState("");
@@ -200,6 +204,21 @@ export function OpportunityRadar({
     // 2. Fetch authenticated trackers & published database opportunities
     loadTrackingData();
     loadDbOpportunities();
+
+    const loadPoolStatus = async () => {
+      try {
+        const res = await fetch("/api/community-pool");
+        const data = await res.json().catch(() => null);
+        if (res.ok && data?.success) {
+          setIsPoolOpen(Boolean(data.isPoolOpen));
+        }
+      } catch {}
+    };
+    loadPoolStatus();
+
+    const onPoolUpdated = () => loadPoolStatus();
+    window.addEventListener("community-pool-updated", onPoolUpdated);
+    return () => window.removeEventListener("community-pool-updated", onPoolUpdated);
   }, []);
 
   // Prevent background scroll when any modal is open
@@ -550,8 +569,13 @@ export function OpportunityRadar({
                 : "bg-amber-400/20 text-amber-200 border border-amber-300/30 hover:bg-amber-400/30 hover:text-white"
                 }`}
             >
-              <DollarSign className="h-3.5 w-3.5" />
+              {isPoolOpen ? <DollarSign className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
               <span>Community Pool (12% / 15%)</span>
+              {!isPoolOpen && (
+                <span className="ml-0.5 rounded-md bg-slate-950/35 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide">
+                  Frozen
+                </span>
+              )}
             </button>
 
             <button
@@ -582,9 +606,8 @@ export function OpportunityRadar({
             <button
               type="button"
               onClick={() => setActiveTab("tools")}
-              className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                activeTab === "tools" ? "bg-white text-purple-950 shadow-md" : "text-white/80 hover:text-white hover:bg-white/5"
-              }`}
+              className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${activeTab === "tools" ? "bg-white text-purple-950 shadow-md" : "text-white/80 hover:text-white hover:bg-white/5"
+                }`}
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span>Tools Update</span>
@@ -625,11 +648,23 @@ export function OpportunityRadar({
 
       {/* Community Investment Pool Spotlight Banner (shown on Explore All tab) */}
       {activeTab === "all" && (
-        <div className="rounded-3xl border border-amber-300/80 bg-gradient-to-r from-amber-50 via-white to-purple-50 p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div
+          className={`rounded-3xl border p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 ${
+            isPoolOpen
+              ? "border-amber-300/80 bg-gradient-to-r from-amber-50 via-white to-purple-50"
+              : "border-slate-200 bg-gradient-to-r from-slate-50 via-white to-amber-50/40"
+          }`}
+        >
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge className="bg-amber-500 text-slate-950 font-bold text-xs px-2.5 py-0.5">
-                Community Pool · Paystack Live
+              <Badge
+                className={
+                  isPoolOpen
+                    ? "bg-amber-500 text-slate-950 font-bold text-xs px-2.5 py-0.5"
+                    : "bg-amber-100 text-amber-900 border border-amber-300 font-bold text-xs px-2.5 py-0.5"
+                }
+              >
+                {isPoolOpen ? "Community Pool · Paystack Live" : "Community Pool · Frozen by Admin"}
               </Badge>
               <Badge variant="outline" className="border-purple-200 text-purple-800 text-xs font-semibold">
                 ₦100 – ₦200,000,000
@@ -639,16 +674,22 @@ export function OpportunityRadar({
               Earn 12% (9 Months) or 15% (12 Months) in the Community Pool
             </h2>
             <p className="text-xs text-slate-600 max-w-2xl leading-relaxed">
-              Contribute any amount from ₦100 up to ₦200 million via Paystack for a 9-month (12% profit) or 12-month (15% profit) cycle.
+              {isPoolOpen
+                ? "Contribute any amount from ₦100 up to ₦200 million via Paystack for a 9-month (12% profit) or 12-month (15% profit) cycle."
+                : "The Community Pool is temporarily frozen while preparing the next cycle. Contributions will reopen once unlocked by an administrator."}
             </p>
           </div>
           <Button
             type="button"
             onClick={() => setActiveTab("pool")}
-            className="rounded-xl bg-gradient-to-r from-purple-700 to-indigo-700 hover:brightness-110 text-white font-bold text-xs px-5 h-10 shrink-0 shadow-sm cursor-pointer"
+            className={`rounded-xl font-bold text-xs px-5 h-10 shrink-0 shadow-sm cursor-pointer ${
+              isPoolOpen
+                ? "bg-gradient-to-r from-purple-700 to-indigo-700 hover:brightness-110 text-white"
+                : "bg-slate-800 hover:bg-slate-900 text-white"
+            }`}
           >
-            Contribute to Community Pool
-            <ArrowRight className="ml-2 h-4 w-4" />
+            {isPoolOpen ? "Contribute to Community Pool" : "View Pool Status"}
+            {isPoolOpen ? <ArrowRight className="ml-2 h-4 w-4" /> : <Lock className="ml-2 h-3.5 w-3.5" />}
           </Button>
         </div>
       )}

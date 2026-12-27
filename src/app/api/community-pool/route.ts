@@ -8,6 +8,7 @@ import {
   adminGetCommunityPoolInvestorsAction,
   adminUpdatePoolContributionAction,
   adminExecutePoolPayoutAction,
+  adminSetCommunityPoolStatusAction,
   processMaturedCommunityPoolPayoutsAction,
 } from "@/actions/community-pool";
 import { getCurrentUser } from "@/lib/session";
@@ -111,6 +112,28 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(res, { status: res.success ? 200 : 400 });
     }
 
+    if (action === "admin_set_pool_status") {
+      if (typeof body.isOpen !== "boolean") {
+        return NextResponse.json(
+          { success: false, error: "Invalid pool status payload." },
+          { status: 400 }
+        );
+      }
+      try {
+        const res = await adminSetCommunityPoolStatusAction({
+          isOpen: body.isOpen,
+          clientToken: token,
+        });
+        return NextResponse.json(res);
+      } catch (err: any) {
+        const isAuthErr = err?.message?.includes("Unauthorized") || err?.message?.includes("Access denied");
+        return NextResponse.json(
+          { success: false, error: err?.message || "Failed to update Community Pool status." },
+          { status: isAuthErr ? 403 : 400 }
+        );
+      }
+    }
+
     if (action === "admin_process_matured") {
       const admin = await getCurrentUser(token);
       if (!admin) {
@@ -146,7 +169,9 @@ export async function POST(req: NextRequest) {
     });
 
     if (!res.success) {
-      return NextResponse.json(res, { status: res.needLogin ? 401 : 400 });
+      return NextResponse.json(res, {
+        status: res.needLogin ? 401 : res.isFrozen ? 403 : 400,
+      });
     }
 
     return NextResponse.json(res);

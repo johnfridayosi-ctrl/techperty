@@ -89,6 +89,7 @@ export function CommunityPoolPanel({ user, demoMode = false }: CommunityPoolPane
   const [submitting, setSubmitting] = useState(false);
   const [verifyingRef, setVerifyingRef] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isPoolOpen, setIsPoolOpen] = useState(false);
   const [poolStats, setPoolStats] = useState({
     totalPoolVolume: 0,
     totalExpectedPayout: 0,
@@ -114,6 +115,7 @@ export function CommunityPoolPanel({ user, demoMode = false }: CommunityPoolPane
       });
       const data = await res.json().catch(() => null);
       if (res.ok && data?.success) {
+        setIsPoolOpen(Boolean(data.isPoolOpen));
         if (data.poolStats) setPoolStats(data.poolStats);
         if (Array.isArray(data.myContributions)) setMyContributions(data.myContributions);
         if (Array.isArray(data.banks) && data.banks.length > 0) setBanks(data.banks);
@@ -175,6 +177,11 @@ export function CommunityPoolPanel({ user, demoMode = false }: CommunityPoolPane
 
   const handleContributePaystack = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!isPoolOpen) {
+      toast.info("The Community Pool is currently frozen. New contributions will resume once reopened by an administrator.");
+      return;
+    }
 
     if (demoMode || !user) {
       toast.info("Please sign in to contribute to the Community Pool via Paystack.");
@@ -348,6 +355,29 @@ export function CommunityPoolPanel({ user, demoMode = false }: CommunityPoolPane
 
   return (
     <div className="space-y-6">
+      {!isPoolOpen && (
+        <div className="rounded-2xl border border-amber-300/90 bg-gradient-to-r from-amber-50 via-orange-50/70 to-amber-50 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-800 border border-amber-200">
+              <Lock className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-sm font-extrabold text-amber-950">
+                  Community Pool Currently Frozen
+                </h3>
+                <Badge className="bg-amber-200/90 text-amber-950 border-amber-300 text-[11px] font-bold">
+                  Admin Paused
+                </Badge>
+              </div>
+              <p className="mt-1 text-xs text-amber-900/90 leading-relaxed max-w-3xl">
+                New 9-month (12% profit) and 12-month (15% profit) contributions are temporarily paused by administration. Existing active positions and payout bank settings below remain unaffected.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Summary Metrics Strip */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="border-purple-200/80 bg-white shadow-xs">
@@ -430,8 +460,14 @@ export function CommunityPoolPanel({ user, demoMode = false }: CommunityPoolPane
                   Select a 9-month (12% profit) or 12-month (15% profit) tenor and complete contribution securely via Paystack.
                 </CardDescription>
               </div>
-              <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 text-xs font-bold px-2.5 py-1">
-                Paystack Secured
+              <Badge
+                className={
+                  isPoolOpen
+                    ? "bg-emerald-100 text-emerald-800 border-emerald-200 text-xs font-bold px-2.5 py-1"
+                    : "bg-amber-100 text-amber-900 border-amber-200 text-xs font-bold px-2.5 py-1"
+                }
+              >
+                {isPoolOpen ? "Paystack Secured" : "Frozen by Admin"}
               </Badge>
             </div>
           </CardHeader>
@@ -546,10 +582,19 @@ export function CommunityPoolPanel({ user, demoMode = false }: CommunityPoolPane
 
               <Button
                 type="submit"
-                disabled={submitting || Boolean(amountError)}
-                className="w-full h-12 rounded-xl bg-gradient-to-r from-purple-700 via-violet-700 to-indigo-700 hover:brightness-110 text-white font-bold text-sm shadow-md shadow-purple-500/20 cursor-pointer"
+                disabled={!isPoolOpen || submitting || Boolean(amountError)}
+                className={`w-full h-12 rounded-xl font-bold text-sm shadow-md ${
+                  !isPoolOpen
+                    ? "bg-slate-200 text-slate-600 shadow-none cursor-not-allowed hover:bg-slate-200"
+                    : "bg-gradient-to-r from-purple-700 via-violet-700 to-indigo-700 hover:brightness-110 text-white shadow-purple-500/20 cursor-pointer"
+                }`}
               >
-                {submitting ? (
+                {!isPoolOpen ? (
+                  <>
+                    <Lock className="mr-2 h-4 w-4" />
+                    Community Pool Frozen — Contributions Paused
+                  </>
+                ) : submitting ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     Connecting to Paystack...

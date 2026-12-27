@@ -1,5 +1,7 @@
 "use server";
 
+import fs from "fs/promises";
+import path from "path";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 import { saveCardAuthorization, type PaystackAuthorizationData } from "@/lib/paystack";
@@ -15,6 +17,53 @@ import {
 } from "@/lib/community-pool-constants";
 import { canAccessModule } from "@/lib/admin-constants";
 import { revalidatePath } from "next/cache";
+
+const POOL_SETTINGS_FILE = path.join(process.cwd(), "data", "community-pool-settings.json");
+
+interface PoolStatusSettings {
+  isOpen: boolean;
+  isFrozen: boolean;
+  updatedByEmail: string | null;
+  updatedByName: string | null;
+  updatedAt: string | null;
+}
+
+async function readPoolStatusFallback(): Promise<PoolStatusSettings> {
+  try {
+    const raw = await fs.readFile(POOL_SETTINGS_FILE, "utf8");
+    const parsed = JSON.parse(raw);
+    const isOpen = parsed?.isOpen === true;
+    return {
+      isOpen,
+      isFrozen: !isOpen,
+      updatedByEmail: typeof parsed?.updatedByEmail === "string" ? parsed.updatedByEmail : null,
+      updatedByName: typeof parsed?.updatedByName === "string" ? parsed.updatedByName : null,
+      updatedAt: typeof parsed?.updatedAt === "string" ? parsed.updatedAt : null,
+    };
+  } catch {
+    return {
+      isOpen: false,
+      isFrozen: true,
+      updatedByEmail: null,
+      updatedByName: null,
+      updatedAt: null,
+    };
+  }
+}
+
+async function writePoolStatusFallback(settings: {
+  isOpen: boolean;
+  updatedByEmail: string | null;
+  updatedByName: string | null;
+  updatedAt: string;
+}): Promise<void> {
+  try {
+    await fs.mkdir(path.dirname(POOL_SETTINGS_FILE), { recursive: true });
+    await fs.writeFile(POOL_SETTINGS_FILE, JSON.stringify(settings, null, 2), "utf8");
+  } catch (err) {
+    console.warn("[CommunityPool] Could not write settings fallback file:", err);
+  }
+}
 
 let poolSchemaEnsured = false;
 
@@ -80,15 +129,69 @@ export async function ensureCommunityPoolSchema(): Promise<void> {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `);
 
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS community_pool_settings (
+        id INT PRIMARY KEY,
+        isOpen TINYINT(1) NOT NULL DEFAULT 0,
+        updatedByEmail VARCHAR(320) NULL,
+        updatedByName VARCHAR(255) NULL,
+        updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `);
+
     poolSchemaEnsured = true;
   } catch (err) {
     console.warn("[CommunityPool] Schema sync notice:", err);
   }
 }
 
+export async function getCommunityPoolStatus(): Promise<PoolStatusSettings> {
+  await ensureCommunityPoolSchema();
+  try {
+    const rows = (await prisma
+      .$queryRawUnsafe<any[]>(
+        `SELECT isOpen, updatedByEmail, updatedByName, updatedAt
+         FROM community_pool_settings
+         WHERE id = 1
+         LIMIT 1`
+      )
+      .catch(() => null)) as any[] | null;
+
+    if (Array.isArray(rows) && rows.length > 0) {
+      const row = rows[0];
+      const isOpen = Number(row.isOpen) === 1 || row.isOpen === true;
+      return {
+        isOpen,
+        isFrozen: !isOpen,
+        updatedByEmail: row.updatedByEmail ? String(row.updatedByEmail) : null,
+        updatedByName: row.updatedByName ? String(row.updatedByName) : null,
+        updatedAt: row.updatedAt ? new Date(row.updatedAt).toISOString() : null,
+      };
+    }
+
+    const fallback = await readPoolStatusFallback();
+    await prisma
+      .$executeRawUnsafe(
+        `INSERT IGNORE INTO community_pool_settings (id, isOpen, updatedByEmail, updatedByName)
+         VALUES (1, ?, ?, ?)`,
+        fallback.isOpen ? 1 : 0,
+        fallback.updatedByEmail,
+        fallback.updatedByName
+      )
+      .catch(() => {});
+
+    return fallback;
+  } catch {
+    return readPoolStatusFallback();
+  }
+}
+
 export async function getCommunityPoolOverviewAction(clientToken?: string) {
   await ensureCommunityPoolSchema();
-  const user = await getCurrentUser(clientToken);
+  const [user, poolStatus] = await Promise.all([
+    getCurrentUser(clientToken),
+    getCommunityPoolStatus(),
+  ]);
 
   const statsRows = (await prisma
     .$queryRawUnsafe<any[]>(
@@ -199,6 +302,10 @@ export async function getCommunityPoolOverviewAction(clientToken?: string) {
 
   return {
     success: true,
+    isPoolOpen: poolStatus.isOpen,
+    isFrozen: poolStatus.isFrozen,
+    poolStatusUpdatedAt: poolStatus.updatedAt,
+    poolStatusUpdatedBy: poolStatus.updatedByName || poolStatus.updatedByEmail,
     poolStats,
     myContributions,
     payoutAccount,
@@ -224,6 +331,7 @@ export async function initializeCommunityPoolContributionAction(input: {
   reference?: string;
   error?: string;
   needLogin?: boolean;
+  isFrozen?: boolean;
 }> {
   try {
     await ensureCommunityPoolSchema();
@@ -233,6 +341,16 @@ export async function initializeCommunityPoolContributionAction(input: {
         success: false,
         needLogin: true,
         error: "Please sign in to contribute to the Community Pool.",
+      };
+    }
+
+    const poolStatus = await getCommunityPoolStatus();
+    if (!poolStatus.isOpen) {
+      return {
+        success: false,
+        isFrozen: true,
+        error:
+          "The Community Pool (12% / 15%) is currently frozen. New contributions will resume once opened by an administrator.",
       };
     }
 
@@ -794,6 +912,64 @@ async function recordPoolAdminAudit(
   } catch {}
 }
 
+export async function adminSetCommunityPoolStatusAction(input: {
+  isOpen: boolean;
+  clientToken?: string;
+}) {
+  await ensureCommunityPoolSchema();
+  const admin = await requireCommunityPoolAdmin(input.clientToken);
+  const nextOpen = Boolean(input.isOpen);
+  const nowIso = new Date().toISOString();
+  const adminEmail = admin.email || "admin@roxtech.org";
+  const adminName = admin.name || "Administrator";
+
+  await prisma
+    .$executeRawUnsafe(
+      `INSERT INTO community_pool_settings (id, isOpen, updatedByEmail, updatedByName, updatedAt)
+       VALUES (1, ?, ?, ?, NOW())
+       ON DUPLICATE KEY UPDATE
+         isOpen = VALUES(isOpen),
+         updatedByEmail = VALUES(updatedByEmail),
+         updatedByName = VALUES(updatedByName),
+         updatedAt = NOW()`,
+      nextOpen ? 1 : 0,
+      adminEmail,
+      adminName
+    )
+    .catch((err) => {
+      console.warn("[CommunityPool] Failed updating DB pool settings:", err);
+    });
+
+  await writePoolStatusFallback({
+    isOpen: nextOpen,
+    updatedByEmail: adminEmail,
+    updatedByName: adminName,
+    updatedAt: nowIso,
+  });
+
+  await recordPoolAdminAudit(
+    admin,
+    "financial_adjustment",
+    "community-pool-status",
+    `${nextOpen ? "Opened" : "Froze"} the Community Pool (12% / 15%) for contributions.`
+  );
+
+  revalidatePath("/workspace");
+  revalidatePath("/admin");
+
+  return {
+    success: true,
+    isPoolOpen: nextOpen,
+    isFrozen: !nextOpen,
+    updatedByEmail: adminEmail,
+    updatedByName: adminName,
+    updatedAt: nowIso,
+    message: nextOpen
+      ? "Community Pool is now OPEN. Members can contribute via Paystack."
+      : "Community Pool has been FROZEN. New contributions are paused.",
+  };
+}
+
 export async function adminGetCommunityPoolInvestorsAction(input?: {
   status?: string;
   tenor?: string;
@@ -802,6 +978,7 @@ export async function adminGetCommunityPoolInvestorsAction(input?: {
 }) {
   await ensureCommunityPoolSchema();
   await requireCommunityPoolAdmin(input?.clientToken);
+  const poolStatus = await getCommunityPoolStatus();
 
   const rows = (await prisma
     .$queryRawUnsafe<any[]>(
@@ -922,6 +1099,10 @@ export async function adminGetCommunityPoolInvestorsAction(input?: {
 
   return {
     success: true,
+    isPoolOpen: poolStatus.isOpen,
+    isFrozen: poolStatus.isFrozen,
+    poolStatusUpdatedAt: poolStatus.updatedAt,
+    poolStatusUpdatedBy: poolStatus.updatedByName || poolStatus.updatedByEmail,
     kpis,
     contributions: filtered,
   };
