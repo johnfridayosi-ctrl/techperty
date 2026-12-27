@@ -45,7 +45,6 @@ import {
   ShieldCheck,
   Sparkles,
   Trash2,
-  TrendingUp,
   Users,
   Video,
   Wallet,
@@ -72,7 +71,6 @@ import { AdminReportsCenter } from "@/components/admin/AdminReportsCenter";
 import { AdminAuditLogs } from "@/components/admin/AdminAuditLogs";
 import { AdminSettings } from "@/components/admin/AdminSettings";
 import { AdminMentorsManagement } from "@/components/admin/AdminMentorsManagement";
-import { AdminCommunityPoolManagement } from "@/components/admin/AdminCommunityPoolManagement";
 import { AdminChiefsManagement } from "@/components/admin/AdminChiefsManagement";
 import { canAccessModule, ADMIN_ROLES, AdminRoleKey } from "@/lib/admin-constants";
 import { RecaptchaWidget, RECAPTCHA_SITE_KEY } from "@/components/RecaptchaWidget";
@@ -91,7 +89,6 @@ export const ADMIN_NAV_SECTIONS = [
     items: [
       { id: "financial-records", label: "Financial Records", icon: CircleDollarSign, moduleId: "financial_records" },
       { id: "wallet-ledger", label: "Wallet Ledger", icon: Wallet, moduleId: "wallet_ledger" },
-      { id: "community-pool", label: "Community Pool (12%/15%)", icon: TrendingUp, moduleId: "community_pool" },
       { id: "payments", label: "Membership Plans", icon: CreditCard, moduleId: "plans" },
     ],
   },
@@ -144,7 +141,6 @@ export type Tab =
   | "chiefs"
   | "financial-records"
   | "wallet-ledger"
-  | "community-pool"
   | "payments"
   | "rewards"
   | "card-orders"
@@ -611,7 +607,6 @@ function AdminHub() {
     chiefs: "chiefs_council",
     "financial-records": "financial_records",
     "wallet-ledger": "wallet_ledger",
-    "community-pool": "community_pool",
     payments: "plans",
     rewards: "rewards",
     "card-orders": "rewards",
@@ -834,8 +829,6 @@ function AdminHub() {
               {tab === "financial-records" && <AdminFinanceManagement userRole={userAdminRole} isOwner={isOwner} />}
 
               {tab === "wallet-ledger" && <AdminFinanceManagement userRole={userAdminRole} isOwner={isOwner} />}
-
-              {tab === "community-pool" && <AdminCommunityPoolManagement />}
 
               {tab === "payments" && <Payments data={data} updatePlan={updatePlan} />}
 

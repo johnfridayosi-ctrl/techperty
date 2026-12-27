@@ -170,7 +170,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
       (1, 'free', 'Free', 'A simple starting point for curious builders.', 0, 0, '["Community announcements","Selected technology insights","Public starter content","Basic member profile"]', 'slate', 0, 1, 1),
       (2, 'standard', 'Standard', 'A focused starting point for curious builders.', 1700, 17000, '["Selected technology insights","Community announcements","Free starter classes","Basic member profile","Utility machine co-ownership opportunities","1.80% monthly commission on direct referrals for 12 months"]', 'emerald', 0, 1, 1),
       (3, 'core', 'Pro', 'The practical path from ideas to systems.', 3750, 37500, '["Everything in Standard tier","Core AI learning library & advanced classes","Live workshops & mastermind sessions","Business growth challenges","Utility machine co-ownership opportunities","Grand Champion podium & leaderboard eligibility"]', 'blue', 1, 1, 1),
-      (4, 'lifetime', 'Lifetime', 'Pay once for life. Full unlimited access to every feature forever.', 99000, 99000, '["Everything in Pro tier — unlocked for life","One-time ₦99,000 payment with zero renewals","All AI learning courses, workshops & certifications","Full utility machine & community pool opportunities","Priority partner perks & Grand Champion eligibility","Founding Lifetime status on your Techperty Passport"]', 'amber', 1, 1, 1);
+      (4, 'lifetime', 'Lifetime', 'Pay once for life. Full unlimited access to every feature forever.', 99000, 99000, '["Everything in Pro tier — unlocked for life","One-time ₦99,000 payment with zero renewals","All AI learning courses, workshops & certifications","Full utility machine co-ownership opportunities","Priority partner perks & Grand Champion eligibility","Founding Lifetime status on your Techperty Passport"]', 'amber', 1, 1, 1);
     `).catch(() => {});
 
     // Ensure prices are exact
@@ -181,7 +181,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
       "UPDATE membership_plans SET priceMonthly = 3750, priceAnnual = 37500, name = 'Pro' WHERE slug IN ('pro', 'core') OR name = 'Pro'"
     ).catch(() => {});
     await prisma.$executeRawUnsafe(
-      `UPDATE membership_plans SET priceMonthly = 99000, priceAnnual = 99000, name = 'Lifetime', active = 1, entitlements = '["Everything in Pro tier — unlocked for life","One-time ₦99,000 payment with zero renewals","All AI learning courses, workshops & certifications","Full utility machine & community pool opportunities","Priority partner perks & Grand Champion eligibility","Founding Lifetime status on your Techperty Passport"]' WHERE slug = 'lifetime'`
+      `UPDATE membership_plans SET priceMonthly = 99000, priceAnnual = 99000, name = 'Lifetime', active = 1, entitlements = '["Everything in Pro tier — unlocked for life","One-time ₦99,000 payment with zero renewals","All AI learning courses, workshops & certifications","Full utility machine co-ownership opportunities","Priority partner perks & Grand Champion eligibility","Founding Lifetime status on your Techperty Passport"]' WHERE slug = 'lifetime'`
     ).catch(() => {});
 
     // 2. Ensure points_accounts table exists and has all required columns
@@ -399,7 +399,7 @@ export async function ensureDatabaseSchema(): Promise<void> {
       "UPDATE membership_plans SET priceMonthly = 3750, priceAnnual = 37500, name = 'Pro' WHERE slug IN ('pro', 'core') OR name = 'Pro'"
     ).catch(() => {});
     await prisma.$executeRawUnsafe(
-      `UPDATE membership_plans SET priceMonthly = 99000, priceAnnual = 99000, name = 'Lifetime', entitlements = '["Everything in Pro tier — unlocked for life","One-time ₦99,000 payment with zero renewals","All AI learning courses, workshops & certifications","Full utility machine & community pool opportunities","Priority partner perks & Grand Champion eligibility","Founding Lifetime status on your Techperty Passport"]' WHERE slug = 'lifetime'`
+      `UPDATE membership_plans SET priceMonthly = 99000, priceAnnual = 99000, name = 'Lifetime', entitlements = '["Everything in Pro tier — unlocked for life","One-time ₦99,000 payment with zero renewals","All AI learning courses, workshops & certifications","Full utility machine co-ownership opportunities","Priority partner perks & Grand Champion eligibility","Founding Lifetime status on your Techperty Passport"]' WHERE slug = 'lifetime'`
     ).catch(() => {});
 
     // 13. Ensure profiles table exists and has all Phase 1 columns
@@ -1194,49 +1194,6 @@ export async function ensureDatabaseSchema(): Promise<void> {
         ).catch(() => {});
       }
     } catch (e) {}
-
-    await prisma.$executeRawUnsafe(`
-      CREATE TABLE IF NOT EXISTS community_pool_contributions (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        reference VARCHAR(120) NOT NULL UNIQUE,
-        userId INT NOT NULL,
-        memberName VARCHAR(255) NULL,
-        memberEmail VARCHAR(320) NULL,
-        amount DOUBLE NOT NULL,
-        tenorMonths INT NOT NULL,
-        profitRate DOUBLE NOT NULL,
-        expectedProfit DOUBLE NOT NULL,
-        expectedReturn DOUBLE NOT NULL,
-        currency VARCHAR(16) NOT NULL DEFAULT 'NGN',
-        paymentStatus VARCHAR(32) NOT NULL DEFAULT 'pending',
-        poolStatus VARCHAR(32) NOT NULL DEFAULT 'pending',
-        provider VARCHAR(32) NOT NULL DEFAULT 'paystack',
-        paidAt DATETIME NULL,
-        maturesAt DATETIME NULL,
-        notes TEXT NULL,
-        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
-        updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-        INDEX idx_pool_user (userId),
-        INDEX idx_pool_status (poolStatus, paymentStatus)
-      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-    `).catch(() => {});
-
-    await prisma.$executeRawUnsafe(`
-      CREATE TABLE IF NOT EXISTS community_pool_payout_accounts (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        userId INT NOT NULL UNIQUE,
-        bankCode VARCHAR(32) NOT NULL,
-        bankName VARCHAR(160) NOT NULL,
-        accountNumber VARCHAR(20) NOT NULL,
-        accountName VARCHAR(255) NOT NULL,
-        paystackRecipientCode VARCHAR(120) NULL,
-        autoPayoutEnabled TINYINT(1) NOT NULL DEFAULT 1,
-        verified TINYINT(1) NOT NULL DEFAULT 0,
-        createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
-        updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-        INDEX idx_pool_payout_user (userId)
-      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-    `).catch(() => {});
 
     // Reconcile every individual user's points_accounts & users.points with all summed streaks and ledger entries
     try {

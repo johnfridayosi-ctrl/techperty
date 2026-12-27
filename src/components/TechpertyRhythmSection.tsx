@@ -62,7 +62,7 @@ const RHYTHM_STEPS: RhythmStep[] = [
     title: "Scale",
     description:
       "Automate the workflow, expand your reach, or pool resources with the community to co-own income-generating assets.",
-    platformFeature: "Machines & Community Pool",
+    platformFeature: "Utility Machines & Assets",
     platformDetail: "Workflow automation & asset-backed co-ownership",
     href: "/workspace?tab=machines",
     icon: Layers,

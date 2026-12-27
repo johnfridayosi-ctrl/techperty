@@ -2,10 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "node:crypto";
 import { handleSuccessfulPlanPayment, saveCardAuthorization } from "@/lib/paystack";
 import {
-  confirmCommunityPoolPayment,
-  markCommunityPoolPaymentFailed,
-} from "@/actions/community-pool";
-import {
   confirmChiefSeatPayment,
   markChiefSeatDonationFailed,
 } from "@/actions/chiefs";
@@ -77,13 +73,6 @@ export async function POST(req: NextRequest) {
         });
 
         console.log(`[Paystack Webhook] Processed plan payment for user ${userId}, plan ${planId}`);
-      } else if (metadata.kind === "community_pool") {
-        await confirmCommunityPoolPayment({
-          reference,
-          verifiedAmountNgn: data.amount ? Number(data.amount) / 100 : undefined,
-          authorization,
-        });
-        console.log(`[Paystack Webhook] Processed community pool contribution ${reference}`);
       } else if (metadata.kind === "chiefs_seat") {
         await confirmChiefSeatPayment({
           reference,
@@ -136,9 +125,7 @@ export async function POST(req: NextRequest) {
 
       console.warn(`[Paystack Webhook] Payment failed for reference ${reference}: ${data.gateway_response || data.message || "Failed"}`);
 
-      if (metadata.kind === "community_pool" && reference) {
-        await markCommunityPoolPaymentFailed(reference);
-      } else if (metadata.kind === "chiefs_seat" && reference) {
+      if (metadata.kind === "chiefs_seat" && reference) {
         await markChiefSeatDonationFailed(reference);
       }
 
@@ -160,21 +147,6 @@ export async function POST(req: NextRequest) {
             },
           }).catch((err) => console.error("[Paystack Webhook] Failed to record failed payment:", err));
         }
-      }
-    } else if (event.event === "transfer.failed" || event.event === "transfer.reversed") {
-      const data = event.data;
-      const reference = data?.reference;
-      if (reference && String(reference).startsWith("rox_pool_out_")) {
-        await prisma
-          .$executeRawUnsafe(
-            `UPDATE community_pool_contributions
-             SET poolStatus = 'matured',
-                 adminNotes = ?
-             WHERE payoutReference = ? AND poolStatus = 'paid_out'`,
-            `Paystack transfer ${event.event}: ${data?.reason || data?.status || "Transfer failed"}`,
-            reference
-          )
-          .catch(() => {});
       }
     }
 

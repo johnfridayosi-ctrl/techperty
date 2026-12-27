@@ -1000,7 +1000,7 @@ export async function initializePaystack(input: {
                   "Everything in Pro tier — unlocked for life",
                   "One-time ₦99,000 payment with zero renewals",
                   "All AI learning courses, workshops & certifications",
-                  "Full utility machine & community pool opportunities",
+                  "Full utility machine co-ownership opportunities",
                   "Priority partner perks & Grand Champion eligibility",
                 ]),
                 accent: "amber",
