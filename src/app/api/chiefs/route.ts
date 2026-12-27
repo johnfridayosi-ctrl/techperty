@@ -25,7 +25,7 @@ export async function GET(req: NextRequest) {
 
     const clientToken = resolveToken(req);
     const data = await getChiefsCouncilOverviewAction(clientToken);
-    return NextResponse.json(data);
+    return NextResponse.json(data, { status: (data as any)?.restricted ? 403 : 200 });
   } catch (err: any) {
     console.error("[API Chiefs GET Error]", err);
     return NextResponse.json(
@@ -107,7 +107,7 @@ export async function POST(req: NextRequest) {
     }
 
     const overview = await getChiefsCouncilOverviewAction(clientToken);
-    return NextResponse.json(overview);
+    return NextResponse.json(overview, { status: (overview as any)?.restricted ? 403 : 200 });
     });
   } catch (err: any) {
     console.error("[API Chiefs POST Error]", err);

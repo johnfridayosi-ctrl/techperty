@@ -10,6 +10,7 @@ import {
   CreditCard,
   Crown,
   Flame,
+  Lock,
 } from "lucide-react";
 
 interface PersonalWelcomeCentreProps {
@@ -60,6 +61,13 @@ export function PersonalWelcomeCentre({
 
   const firstName = (user?.name || "Builder").split(" ")[0];
   const tier = (user?.membershipTier || "free").toLowerCase();
+  const isAdmin = Boolean(
+    !demoMode &&
+      (user?.role === "admin" ||
+        user?.role === "super_admin" ||
+        (user?.adminRole && user.adminRole !== "member"))
+  );
+  const canAccessChiefs = !demoMode && (isAdmin || tier === "pro" || tier === "core");
 
   return (
     <div className="flex flex-col gap-5 rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:flex-row sm:items-center sm:justify-between">
@@ -72,11 +80,23 @@ export function PersonalWelcomeCentre({
           {chiefSeat && (
             <button
               type="button"
-              onClick={() => onNavigate("chiefs")}
-              className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50/70 px-2.5 py-0.5 text-xs font-medium text-amber-900 hover:border-amber-300 transition cursor-pointer"
-              title={chiefSeat.seatTitle}
+              onClick={() => onNavigate(canAccessChiefs ? "chiefs" : "membership")}
+              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium transition cursor-pointer ${
+                canAccessChiefs
+                  ? "border-amber-200 bg-amber-50/70 text-amber-900 hover:border-amber-300"
+                  : "border-slate-200 bg-slate-100 text-slate-600 hover:border-purple-300"
+              }`}
+              title={
+                canAccessChiefs
+                  ? chiefSeat.seatTitle
+                  : "Council of 12 Chiefs is restricted to Admin and Pro members"
+              }
             >
-              <Crown className="h-3 w-3 text-amber-600 shrink-0" />
+              {canAccessChiefs ? (
+                <Crown className="h-3 w-3 text-amber-600 shrink-0" />
+              ) : (
+                <Lock className="h-3 w-3 text-slate-500 shrink-0" />
+              )}
               <span>Chief #{chiefSeat.seatNumber}</span>
             </button>
           )}

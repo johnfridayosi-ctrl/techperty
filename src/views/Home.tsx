@@ -474,6 +474,7 @@ function Workspace({ preview }: { preview: any }) {
       displayUser?.email === "admin@roxtech.org"
     )
   );
+  const canAccessChiefs = !demoMode && (isAdmin || userTier === "pro" || userTier === "core");
 
   const visibleNavGroups = useMemo(() => {
     return navGroups.map((group) => ({
@@ -777,7 +778,7 @@ function Workspace({ preview }: { preview: any }) {
                               }`}
                             />
                             <span className="truncate flex-1">{tr(sub.label)}</span>
-                            {sub.id === "machines" && !isPaidTier && (
+                            {((sub.id === "machines" && !isPaidTier) || (sub.id === "chiefs" && !canAccessChiefs)) && (
                               <Lock className="h-3 w-3 shrink-0 opacity-60" />
                             )}
                           </button>
@@ -947,7 +948,7 @@ function Workspace({ preview }: { preview: any }) {
   </div>
 )}
 {active === "missions" && <DailyMissionControl user={displayUser} points={points} demoMode={demoMode} onNavigate={go} invalidate={invalidate} />}
-{active === "chiefs" && <TwelveChiefsCouncil user={displayUser} demoMode={demoMode} invalidate={invalidate} />}
+{active === "chiefs" && (canAccessChiefs ? <TwelveChiefsCouncil user={displayUser} demoMode={demoMode} invalidate={invalidate} /> : <LockedChiefsGate onUpgrade={() => go("membership")} demoMode={demoMode} />)}
 {active === "collaborators" && <FindCollaboratorBoard user={displayUser} demoMode={demoMode} onOpenPassportModal={() => setShowPassport(true)} />}
 {active === "directory" && (
   isAdmin ? (
@@ -2437,6 +2438,53 @@ function Classes({ classes, registrations, demoMode, invalidate }: any) {
   const registeredIds = new Set((registrations || []).map((item: any) => item.class?.id));
   return <div className="space-y-7"><PageHeading eyebrow={<button type="button" className="group mb-3 inline-flex items-center gap-2.5 rounded-full border border-purple-200/90 bg-gradient-to-r from-purple-50 via-white to-violet-50/70 px-4 py-1.5 text-xs font-semibold text-slate-800 shadow-xs transition-all duration-200 hover:border-purple-300 hover:bg-purple-100/60 hover:text-purple-950 hover:shadow-md hover:shadow-purple-500/10 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-purple-600 to-violet-600 text-white shadow-xs group-hover:scale-110 transition-transform"><CalendarDays className="h-3 w-3" /></span><span className="font-bold tracking-tight text-slate-900 group-hover:text-purple-700 transition-colors">Classes & Events</span><span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/80 px-2 py-0.5 text-xs font-semibold text-emerald-800"><span className="relative flex h-1.5 w-1.5"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" /><span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" /></span>Scheduled</span></button>} title="Learn with a room full of people." description="Practical sessions, office hours, and working clinics designed around real questions." action={<Badge className="border-0 bg-purple-100 text-purple-800">UTC dates · local display</Badge>} /><div className="grid gap-5 lg:grid-cols-2">{classes.map((item: any, index: number) => <Card key={item.id} className="border-slate-200/80 shadow-sm"><CardContent className="p-6"><div className="flex items-start justify-between gap-4"><div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${index === 0 ? "bg-purple-50 text-purple-700" : "bg-indigo-50 text-indigo-700"}`}><CalendarDays className="h-5 w-5" /></div><Badge variant="outline" className="border-slate-200">{item.format}</Badge></div><div className="mt-6 text-sm font-semibold text-purple-700">{dateLabel(item.startsAt)} · {new Date(item.startsAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</div><h3 className="mt-2 text-xl font-semibold tracking-tight">{item.title}</h3><p className="mt-3 text-sm leading-6 text-slate-600">{item.description}</p><div className="mt-5 grid grid-cols-2 gap-3 text-xs text-slate-500"><div><div className="font-medium text-slate-800">Instructor</div><div className="mt-1">{item.instructor}</div></div><div><div className="font-medium text-slate-800">Eligibility</div><div className="mt-1">{item.eligibility}</div></div></div><div className="mt-5 flex flex-wrap gap-2">{item.calendarEventUrl && <a href={item.calendarEventUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-800 hover:bg-blue-100"><CalendarDays className="h-3.5 w-3.5" /> Add to Google Calendar</a>}{item.pdfUrl && <a href={item.pdfUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-purple-200 bg-purple-50 px-3 py-2 text-xs font-semibold text-purple-800 hover:bg-purple-100"><FileText className="h-3.5 w-3.5" /> Class PDF</a>}</div>{registeredIds.has(item.id) ? <Button className="mt-4 w-full rounded-xl bg-emerald-600 hover:bg-emerald-700"><Check className="mr-2 h-4 w-4" /> Registered</Button> : <Button disabled={demoMode || register.isPending} onClick={() => register.mutate({ classId: item.id })} className="mt-4 w-full rounded-xl bg-purple-600 hover:bg-purple-700 text-white">{demoMode ? "Sign in to register" : "Register for this class"}<ArrowRight className="ml-2 h-4 w-4" /></Button>}</CardContent></Card>)}</div></div>;
 }
+function LockedChiefsGate({
+  onUpgrade,
+  demoMode,
+}: {
+  onUpgrade: () => void;
+  demoMode: boolean;
+}) {
+  return (
+    <div className="space-y-6 max-w-2xl mx-auto py-8">
+      <div className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-10 text-center space-y-5">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-purple-200 bg-purple-50 text-purple-700">
+          <Lock className="h-7 w-7" />
+        </div>
+        <div className="space-y-2">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700">
+            <Crown className="h-3.5 w-3.5 text-purple-600" />
+            <span>Admin &amp; Pro Members Only</span>
+          </div>
+          <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
+            Council of 12 Chiefs is Locked
+          </h2>
+          <p className="text-sm text-slate-600 max-w-lg mx-auto leading-relaxed">
+            Access to the Council of 12 Chiefs seats and governance portfolio is reserved exclusively for Administrators and Pro tier members.
+          </p>
+        </div>
+        <div className="pt-2 flex flex-wrap justify-center gap-3">
+          {demoMode ? (
+            <Button
+              onClick={() => startLogin()}
+              className="rounded-full bg-[#160731] hover:bg-purple-900 text-white px-6 text-xs font-semibold"
+            >
+              Sign in to continue <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+            </Button>
+          ) : (
+            <Button
+              onClick={onUpgrade}
+              className="rounded-full bg-[#160731] hover:bg-purple-900 text-white px-6 text-xs font-semibold"
+            >
+              Upgrade to Pro <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function LockedOpportunitiesGate({ onUpgrade }: { onUpgrade: () => void }) {
   return (
     <div className="space-y-7">

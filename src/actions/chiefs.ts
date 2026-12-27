@@ -41,6 +41,13 @@ function checkIsAdmin(user: any): boolean {
   );
 }
 
+function checkIsAdminOrPro(user: any): boolean {
+  if (!user) return false;
+  if (checkIsAdmin(user)) return true;
+  const tier = String(user.membershipTier || "").trim().toLowerCase();
+  return tier === "pro" || tier === "core";
+}
+
 export async function ensureChiefsSchema(): Promise<void> {
   if (chiefsSchemaEnsured) return;
   try {
@@ -235,6 +242,27 @@ export async function getChiefsCouncilOverviewAction(clientToken?: string) {
   await ensureChiefsSchema();
   await releaseExpiredPendingHolds();
   const user = await getCurrentUser(clientToken);
+  if (!user || !checkIsAdminOrPro(user)) {
+    return {
+      success: false,
+      restricted: true,
+      error: "Council of 12 Chiefs is accessible only to Admin and Pro members.",
+      seats: [],
+      myInterests: [],
+      summary: {
+        totalSeats: TWELVE_CHIEF_SEATS.length,
+        occupiedCount: 0,
+        vacantCount: TWELVE_CHIEF_SEATS.length,
+        canSeeAmount: false,
+        donationUsd: null,
+        donationNgn: null,
+        fxRate: null,
+        totalEndowmentUsd: null,
+      },
+      currentUserSeat: null,
+      currentUserCode: null,
+    };
+  }
   const fxRate = getUsdToNgnRate();
   const donationNgn = Math.round(CHIEFS_DONATION_USD * fxRate);
   const isViewerAdmin = checkIsAdmin(user);
@@ -386,6 +414,13 @@ export async function submitChiefSeatInterestAction(input: {
       };
     }
 
+    if (!checkIsAdminOrPro(user)) {
+      return {
+        success: false,
+        error: "Council of 12 Chiefs is restricted to Admin and Pro members.",
+      };
+    }
+
     const seatNumber = Number(input.seatNumber);
     if (!Number.isInteger(seatNumber) || seatNumber < 1 || seatNumber > 12) {
       return { success: false, error: "Please select a valid chair between Chair 01 and Chair 12." };
@@ -530,6 +565,13 @@ export async function initializeChiefSeatDonationAction(input: {
         success: false,
         needLogin: true,
         error: "Please sign in to your member account before completing a Council seat endowment.",
+      };
+    }
+
+    if (!checkIsAdminOrPro(user)) {
+      return {
+        success: false,
+        error: "Council of 12 Chiefs is restricted to Admin and Pro members.",
       };
     }
 
