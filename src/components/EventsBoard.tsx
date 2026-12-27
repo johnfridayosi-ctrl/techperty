@@ -198,10 +198,10 @@ export function EventsBoard({
           </a>
         )}
 
-        <div className="flex flex-col justify-between space-y-4 min-w-0">
+        <div className="flex flex-col items-center text-center md:items-start md:text-left justify-between space-y-4 min-w-0">
           <div className="space-y-2.5">
             {(current.eventDate || current.location) && (
-              <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium">
+              <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 text-[11px] font-medium">
                 {current.eventDate && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-purple-50 border border-purple-100 px-2.5 py-0.5 text-purple-800">
                     <CalendarDays className="h-3 w-3 shrink-0" />
@@ -228,7 +228,7 @@ export function EventsBoard({
             )}
           </div>
 
-          <div className="pt-1 flex flex-wrap items-center justify-between gap-3">
+          <div className="pt-1 flex flex-col sm:flex-row flex-wrap items-center justify-center sm:justify-between gap-3 w-full">
             {isInternal ? (
               <Link href={destination} onClick={(e: any) => handleClick(current, e)}>
                 <button

@@ -70,10 +70,10 @@ export function PersonalWelcomeCentre({
   const canAccessChiefs = !demoMode && (isAdmin || tier === "pro" || tier === "core");
 
   return (
-    <div className="flex flex-col gap-5 rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col items-center text-center gap-5 rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:flex-row sm:items-center sm:justify-between sm:text-left">
       {/* Left: Quiet Identity & Editorial Greeting */}
-      <div className="space-y-2.5 min-w-0">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="space-y-2.5 min-w-0 w-full sm:w-auto">
+        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
           <RoxIdBadge membershipId={membershipId} variant="compact" />
           <span className="h-3.5 w-px bg-slate-200 hidden sm:inline-block" />
           <MembershipTierBadge tier={tier} className="text-xs py-0.5 px-2.5" />
@@ -118,7 +118,7 @@ export function PersonalWelcomeCentre({
       </div>
 
       {/* Right: Refined Two-Action Cluster */}
-      <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+      <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2.5 shrink-0">
         {canClaimDaily && onClaimDaily ? (
           <button
             type="button"

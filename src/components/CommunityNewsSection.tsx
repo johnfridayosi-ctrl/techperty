@@ -131,7 +131,7 @@ export function CommunityNewsSection({
     <div className={compact ? className : `space-y-6 ${className}`}>
       {compact ? (
         <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-          <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div className="flex flex-col items-center text-center sm:flex-row sm:items-center sm:justify-between sm:text-left gap-3 pb-4 border-b border-slate-100">
             <div>
               <h3 className="text-base font-semibold tracking-tight text-slate-950">
                 {tr("Latest updates")}
@@ -194,9 +194,9 @@ export function CommunityNewsSection({
       ) : (
         <>
           {/* Blog Header */}
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end justify-between border-b border-purple-100/80 pb-5">
+          <div className="flex flex-col items-center text-center gap-4 sm:flex-row sm:items-end sm:text-left justify-between border-b border-purple-100/80 pb-5">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-purple-200 bg-purple-50/70 px-3 py-1 text-xs font-semibold text-purple-900 shadow-xs mb-2">
+              <div className="mx-auto sm:mx-0 inline-flex items-center gap-2 rounded-full border border-purple-200 bg-purple-50/70 px-3 py-1 text-xs font-semibold text-purple-900 shadow-xs mb-2">
                 <Newspaper className="h-3.5 w-3.5 text-purple-700" />
                 <span>{tr("Community News & Blog")}</span>
               </div>
@@ -227,7 +227,7 @@ export function CommunityNewsSection({
           {/* Filter and Search Bar */}
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             {/* Categories Pills */}
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-1.5">
               {categories.map((cat) => (
                 <button
                   key={cat}
@@ -293,9 +293,9 @@ export function CommunityNewsSection({
                 </div>
 
                 {/* Content Column */}
-                <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between">
+                <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between text-center lg:text-left">
                   <div>
-                    <div className="flex items-center gap-3 text-xs text-slate-500 mb-3">
+                    <div className="flex items-center justify-center lg:justify-start gap-3 text-xs text-slate-500 mb-3">
                       <span className="flex items-center gap-1">
                         <Calendar className="h-3.5 w-3.5 text-purple-600" />
                         {formatDate(featuredArticle.createdAt)}
@@ -319,7 +319,7 @@ export function CommunityNewsSection({
                     </p>
                   </div>
 
-                  <div className="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+                  <div className="mt-6 pt-4 border-t border-slate-100 flex flex-col sm:flex-row flex-wrap items-center justify-center sm:justify-between gap-4">
                     <div className="flex items-center gap-2.5">
                       <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-purple-700 to-indigo-700 text-white text-xs font-bold shadow-xs">
                         {(featuredArticle.authorName || "Rox")[0]}

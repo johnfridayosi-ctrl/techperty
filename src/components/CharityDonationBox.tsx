@@ -16,8 +16,8 @@ export function CharityDonationBox({
     <div
       className={`relative overflow-hidden rounded-2xl border border-rose-200/90 bg-gradient-to-r from-rose-50/70 via-white to-amber-50/50 p-4 sm:p-5 shadow-sm transition-all hover:shadow-md ${className}`}
     >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-start gap-3.5">
+      <div className="flex flex-col items-center text-center sm:flex-row sm:items-center sm:text-left justify-between gap-4">
+        <div className="flex flex-col items-center sm:flex-row sm:items-start gap-3.5">
           <div className="relative mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600 shadow-sm">
             <span className="absolute -top-0.5 -right-0.5 flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75" />
@@ -26,7 +26,7 @@ export function CharityDonationBox({
             <Heart className="h-4 w-4 fill-current text-rose-600 animate-pulse" />
           </div>
           <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
               <span className="text-xs font-bold text-slate-900 tracking-tight">
                 {tr("Sponsor Community Tech Access")}
               </span>
@@ -41,7 +41,7 @@ export function CharityDonationBox({
         </div>
 
         {/* Animated Donate Button */}
-        <div className="shrink-0 sm:self-center">
+        <div className="shrink-0 self-center">
           <button
             type="button"
             onClick={onOpenDonation}

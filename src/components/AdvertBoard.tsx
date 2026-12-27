@@ -184,9 +184,9 @@ export function AdvertBoard({ mode = "dashboard", className = "", onOpenPage }: 
         className={`relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-5 sm:p-6 ${className}`}
       >
         {/* Top Control Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="flex flex-col items-center text-center sm:flex-row sm:items-center sm:text-left justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
               <button
                 type="button"
                 onClick={() => setShowAllModal(true)}
@@ -204,7 +204,7 @@ export function AdvertBoard({ mode = "dashboard", className = "", onOpenPage }: 
             </p>
           </div>
 
-          <div className="flex items-center gap-2 self-end sm:self-auto">
+          <div className="flex items-center justify-center gap-2 self-center sm:self-auto">
             <Button
               variant="outline"
               size="sm"
@@ -240,10 +240,10 @@ export function AdvertBoard({ mode = "dashboard", className = "", onOpenPage }: 
           {displayAdverts.map((ad, idx) => (
             <div
               key={`${ad.id}-${idx}`}
-              className={`group relative flex flex-col justify-between rounded-2xl border bg-slate-50/40 p-5 transition-colors ${MINIMAL_CARD_STYLE.border}`}
+              className={`group relative flex flex-col justify-between text-center sm:text-left rounded-2xl border bg-slate-50/40 p-5 transition-colors ${MINIMAL_CARD_STYLE.border}`}
             >
               <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-center sm:justify-between gap-2">
                   <Badge className={`border-0 text-xs font-semibold py-0.5 px-2.5 ${MINIMAL_CARD_STYLE.badgeBg}`}>
                     {ad.badge}
                   </Badge>
@@ -264,7 +264,7 @@ export function AdvertBoard({ mode = "dashboard", className = "", onOpenPage }: 
                 </p>
               </div>
 
-              <div className="mt-5 pt-3 border-t border-slate-200/70 flex items-center justify-between gap-2">
+              <div className="mt-5 pt-3 border-t border-slate-200/70 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-2">
                 <span className="text-xs font-medium text-slate-400">Verified Perk</span>
                 {ad.linkUrl.startsWith("/") ? (
                   <Link href={ad.linkUrl}>

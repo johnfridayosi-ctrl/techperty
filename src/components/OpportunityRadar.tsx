@@ -503,9 +503,9 @@ export function OpportunityRadar({
         <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-cyan-500/15 blur-3xl" />
         <div className="pointer-events-none absolute right-1/3 -bottom-24 h-64 w-64 rounded-full bg-purple-500/20 blur-3xl" />
 
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="relative z-10 flex flex-col items-center text-center md:flex-row md:items-center md:text-left justify-between gap-6">
           <div className="space-y-3">
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-semibold backdrop-blur-md">
+            <div className="mx-auto md:mx-0 inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-semibold backdrop-blur-md">
               {/* Official Rox Tech 3x3 Hexagon Matrix Logo Container */}
               <div className="flex h-5 w-5 items-center justify-center rounded-md bg-white p-0.5 shadow-xs">
                 <Image src="/rox-tech-logo.png" alt="Rox Tech" width={16} height={16} className="object-contain" />
@@ -526,7 +526,7 @@ export function OpportunityRadar({
           </div>
 
           {/* Navigation Tabs */}
-          <div className="flex flex-wrap items-center gap-2 bg-white/10 p-1.5 rounded-2xl border border-white/15 backdrop-blur-md shrink-0">
+          <div className="flex flex-wrap items-center justify-center gap-2 bg-white/10 p-1.5 rounded-2xl border border-white/15 backdrop-blur-md shrink-0">
             <button
               type="button"
               onClick={() => setActiveTab("all")}

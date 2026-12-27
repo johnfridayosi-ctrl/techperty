@@ -94,8 +94,8 @@ export function TechpertyRhythmSection() {
     >
       <div className="mx-auto max-w-7xl px-5 py-16 sm:py-20 lg:px-8">
         {/* Section Heading */}
-        <div className="max-w-3xl">
-          <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-purple-700">
+        <div className="mx-auto lg:mx-0 max-w-3xl text-center lg:text-left">
+          <div className="mb-3 flex items-center justify-center lg:justify-start gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-purple-700">
             <span className="h-1.5 w-1.5 rounded-full bg-purple-600" />
             <span>{tr("The Techperty Rhythm")}</span>
           </div>
@@ -258,14 +258,14 @@ export function TechpertyRhythmSection() {
                   key={step.number}
                   onMouseEnter={() => setActiveIndex(idx)}
                   onClick={() => setActiveIndex(idx)}
-                  className={`group flex flex-col justify-between rounded-2xl border p-5 transition-all duration-200 cursor-pointer ${
+                  className={`group flex flex-col justify-between text-center sm:text-left rounded-2xl border p-5 transition-all duration-200 cursor-pointer ${
                     isSelected
                       ? "border-purple-300 bg-purple-50/40 ring-1 ring-purple-200"
                       : "border-slate-200/80 bg-white hover:border-purple-200"
                   }`}
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center justify-center sm:justify-between gap-2">
                       <span
                         className={`text-xs font-bold tracking-wider ${
                           isSelected ? "text-purple-700" : "text-slate-400"
@@ -298,7 +298,7 @@ export function TechpertyRhythmSection() {
                     <Link
                       href={step.href}
                       onClick={(e) => e.stopPropagation()}
-                      className="flex items-center justify-between gap-2 text-left group/link"
+                      className="flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-1.5 sm:gap-2 text-center sm:text-left group/link"
                     >
                       <div className="min-w-0">
                         <div className="text-xs font-semibold text-purple-700 group-hover/link:text-purple-900 truncate">

@@ -49,7 +49,7 @@ export function PoolCountdownTimer() {
 
   if (timeLeft.isLive) {
     return (
-      <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-900">
+      <div className="mt-5 mx-auto lg:mx-0 inline-flex items-center justify-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-900">
         <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
         <span>{tr("Utility asset co-ownership pool is now open")}</span>
       </div>
@@ -64,8 +64,8 @@ export function PoolCountdownTimer() {
   ];
 
   return (
-    <div className="mt-6 max-w-md overflow-visible rounded-2xl border border-purple-200/80 bg-white/95 p-3.5 sm:px-4 sm:py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-      <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+    <div className="mt-6 mx-auto lg:mx-0 w-full max-w-md overflow-visible rounded-2xl border border-purple-200/80 bg-white/95 p-3.5 sm:px-4 sm:py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+      <div className="flex items-center justify-center lg:justify-start gap-2 text-xs font-semibold text-slate-700 text-center lg:text-left">
         <span className="relative flex h-2 w-2 shrink-0">
           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75" />
           <span className="relative inline-flex rounded-full h-2 w-2 bg-purple-600" />
