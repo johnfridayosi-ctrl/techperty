@@ -163,21 +163,21 @@ export function CharityDonationModal({
         </button>
 
         {/* Modal Header */}
-        <div className="relative overflow-hidden rounded-t-3xl bg-gradient-to-br from-rose-600 via-rose-500 to-orange-500 p-6 text-white sm:p-8">
-          <div className="flex items-center gap-2 text-rose-100 text-xs font-semibold uppercase tracking-wider">
+        <div className="relative overflow-hidden rounded-t-3xl bg-gradient-to-br from-rose-600 via-rose-500 to-orange-500 p-6 text-white sm:p-8 text-center sm:text-left">
+          <div className="flex items-center justify-center sm:justify-start gap-2 text-rose-100 text-xs font-semibold uppercase tracking-wider">
             <Heart className="h-4 w-4 fill-current text-white animate-pulse" />
             Roxtech Community Giving
           </div>
           <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Donate to Charity
+            Fund a young builder
           </h2>
-          <p className="mt-1.5 text-xs sm:text-sm text-rose-100 leading-relaxed max-w-md">
+          <p className="mx-auto sm:mx-0 mt-1.5 text-xs sm:text-sm text-rose-100 leading-relaxed max-w-md">
             100% transparent community giving. Donate <span className="font-semibold text-white">any amount at all</span> to empower underrepresented tech builders, students, and community welfare initiatives.
           </p>
 
           {/* Quick Stats Pill */}
           {stats && stats.totalAmountRaised > 0 && (
-            <div className="mt-4 flex flex-wrap items-center gap-2">
+            <div className="mt-4 flex flex-wrap items-center justify-center sm:justify-start gap-2">
               <Badge className="border-0 bg-white/20 text-white text-xs font-semibold">
                 <Coins className="mr-1 h-3.5 w-3.5" />
                 ₦{stats.totalAmountRaised.toLocaleString()} Raised
@@ -201,22 +201,20 @@ export function CharityDonationModal({
               <button
                 type="button"
                 onClick={() => setDonationMethod("paystack")}
-                className={`flex-1 rounded-xl py-2 text-xs font-semibold transition ${
-                  donationMethod === "paystack"
-                    ? "bg-white text-slate-900 shadow-sm"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
+                className={`flex-1 rounded-xl py-2 text-xs font-semibold transition ${donationMethod === "paystack"
+                  ? "bg-white text-slate-900 shadow-sm"
+                  : "text-slate-600 hover:text-slate-900"
+                  }`}
               >
                 <CreditCard className="inline-block mr-1.5 h-3.5 w-3.5" /> Pay with Paystack (Card / Transfer)
               </button>
               <button
                 type="button"
                 onClick={() => setDonationMethod("points")}
-                className={`flex-1 rounded-xl py-2 text-xs font-semibold transition ${
-                  donationMethod === "points"
-                    ? "bg-white text-rose-600 shadow-sm"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
+                className={`flex-1 rounded-xl py-2 text-xs font-semibold transition ${donationMethod === "points"
+                  ? "bg-white text-rose-600 shadow-sm"
+                  : "text-slate-600 hover:text-slate-900"
+                  }`}
               >
                 <Sparkles className="inline-block mr-1.5 h-3.5 w-3.5" /> Donate Points ({userPointsBalance.toLocaleString()} pts)
               </button>
@@ -233,11 +231,10 @@ export function CharityDonationModal({
                 <label
                   key={c.id}
                   onClick={() => setCause(c.label)}
-                  className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3 text-left transition ${
-                    cause === c.label
-                      ? "border-rose-400 bg-rose-50/50 ring-1 ring-rose-400/50"
-                      : "border-slate-200 hover:border-slate-300 hover:bg-slate-50/60"
-                  }`}
+                  className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3 text-left transition ${cause === c.label
+                    ? "border-rose-400 bg-rose-50/50 ring-1 ring-rose-400/50"
+                    : "border-slate-200 hover:border-slate-300 hover:bg-slate-50/60"
+                    }`}
                 >
                   <input
                     type="radio"
@@ -275,11 +272,10 @@ export function CharityDonationModal({
                     key={preset}
                     type="button"
                     onClick={() => handlePresetSelect(preset)}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
-                      isSelected
-                        ? "bg-rose-600 text-white shadow-md shadow-rose-200"
-                        : "border border-slate-200 bg-white text-slate-700 hover:border-rose-300 hover:bg-rose-50/50"
-                    }`}
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${isSelected
+                      ? "bg-rose-600 text-white shadow-md shadow-rose-200"
+                      : "border border-slate-200 bg-white text-slate-700 hover:border-rose-300 hover:bg-rose-50/50"
+                      }`}
                   >
                     ₦{preset.toLocaleString()}
                   </button>
