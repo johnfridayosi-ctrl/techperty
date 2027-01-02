@@ -1213,15 +1213,33 @@ function Overview({
           />
 
           {/* Community Pulse */}
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <div className="animate-heartbeat-card rounded-2xl border border-rose-200/70 bg-white p-5 sm:p-6">
             <div className="flex flex-col items-center text-center sm:flex-row sm:items-center sm:justify-between sm:text-left gap-3 pb-4 border-b border-slate-100">
-              <div>
-                <h3 className="text-base font-semibold tracking-tight text-slate-950">
-                  {tr("Community pulse")}
-                </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  {tr("Recent builder conversations")}
-                </p>
+              <div className="flex items-center justify-center sm:justify-start gap-3">
+                <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600 ring-1 ring-rose-200/80">
+                  <span className="animate-heartbeat-ring pointer-events-none absolute inset-0 rounded-xl bg-rose-400/35" />
+                  <Heart className="animate-heartbeat relative h-4 w-4 fill-current text-rose-600" />
+                </span>
+                <div>
+                  <h3 className="text-base font-semibold tracking-tight text-slate-950 flex items-center justify-center sm:justify-start gap-2">
+                    <span>{tr("Community pulse")}</span>
+                    <svg
+                      viewBox="0 0 28 14"
+                      aria-hidden="true"
+                      className="h-3.5 w-6 text-rose-500 animate-heartbeat"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.9"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M1 7h5l2.5-5 4 10 3.5-7 2 2h9" />
+                    </svg>
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {tr("Recent builder conversations")}
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
